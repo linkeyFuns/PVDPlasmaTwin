@@ -1,0 +1,428 @@
+[
+  {
+    "summary": {
+      "key": "single_p",
+      "label": "仅分压 p(t)",
+      "kind": "单观测量",
+      "channels": "p_Pa",
+      "success": true,
+      "chi2": 196.5555027026679,
+      "reduced_chi2": 0.8189812612611163,
+      "dof": 240,
+      "condition_number": 17.11892515181137,
+      "relative_rank": 3,
+      "max_abs_correlation": 0.8950865520696775,
+      "identifiable_no_profile": true,
+      "val_rmse_over_sigma": 1.0724107666249738,
+      "val_nRMSE_mean": 0.024919055248120395,
+      "alpha_target_estimate": 0.14982969318292727,
+      "alpha_target_std_error": 0.0006609002052977037,
+      "alpha_target_rel_error": -0.0011353787804848268,
+      "alpha_collector_estimate": 0.08003979601689332,
+      "alpha_collector_std_error": 0.0001723953320282508,
+      "alpha_collector_rel_error": 0.000497450211166435,
+      "yield_compound_estimate": 0.0998898292916634,
+      "yield_compound_std_error": 0.000258611110173149,
+      "yield_compound_rel_error": -0.0011017070833660436
+    },
+    "identifiability": {
+      "identifiable": true,
+      "verdict": "在当前观测通道、工况与噪声假设下可辨识（合成数据方法验证）",
+      "reasons": [],
+      "flags": {
+        "rank_deficient": false,
+        "ill_conditioned": false,
+        "strong_correlation": false,
+        "profile_weak": false
+      },
+      "relative_rank": 3,
+      "practical_rank": 3,
+      "practical_rank_relative_tolerance": 1e-06,
+      "n_parameters": 3,
+      "relative_singular_values": [
+        3341.588869714099,
+        473.28484608001185,
+        195.1985209398805
+      ],
+      "min_relative_singular_value": 195.1985209398805,
+      "condition_number": 17.11892515181137,
+      "max_abs_correlation": 0.8950865520696775,
+      "max_correlation_pair": [
+        "alpha_target",
+        "yield_compound"
+      ],
+      "profiles": {}
+    },
+    "validation_overall": {
+      "n": 182,
+      "chi2": 209.3118031319158,
+      "rmse_over_sigma": 1.0724107666249738,
+      "mean_abs_standardized_residual": 0.8457912392911333,
+      "max_abs_standardized_residual": 2.8508268145940847
+    },
+    "validation_metrics": [
+      {
+        "protocol_id": "val_step_into_window",
+        "channel": "p_Pa",
+        "n": 61,
+        "rmse": 5.8408202859631986e-05,
+        "mae": 4.7220220149339193e-05,
+        "bias": 5.442026414008312e-06,
+        "max_abs_error": 0.00013400363530148302,
+        "nrmse_mean": 0.022167858342948814,
+        "rmse_over_sigma": 1.0647710773929238,
+        "r2": 0.9704155687173982
+      },
+      {
+        "protocol_id": "val_ramp_down",
+        "channel": "p_Pa",
+        "n": 121,
+        "rmse": 0.003660892479473018,
+        "mae": 0.002208180822298952,
+        "bias": 0.0005748428328026865,
+        "max_abs_error": 0.014499161941432304,
+        "nrmse_mean": 0.027670252153291972,
+        "rmse_over_sigma": 1.0762416195026576,
+        "r2": 0.9987083834885668
+      }
+    ]
+  },
+  {
+    "summary": {
+      "key": "single_flux",
+      "label": "仅相对沉积通量",
+      "kind": "单观测量",
+      "channels": "rel_flux",
+      "success": true,
+      "chi2": 241.4059753947108,
+      "reduced_chi2": 1.0058582308112949,
+      "dof": 240,
+      "condition_number": 40.83398130393598,
+      "relative_rank": 3,
+      "max_abs_correlation": 0.9807318174531862,
+      "identifiable_no_profile": false,
+      "val_rmse_over_sigma": 1.1132897742666412,
+      "val_nRMSE_mean": 0.019789149787408703,
+      "alpha_target_estimate": 0.14569786353903594,
+      "alpha_target_std_error": 0.0020664436083301556,
+      "alpha_target_rel_error": -0.02868090973976038,
+      "alpha_collector_estimate": 0.07849270078461845,
+      "alpha_collector_std_error": 0.0009470853235239194,
+      "alpha_collector_rel_error": -0.01884124019226937,
+      "yield_compound_estimate": 0.09919206075803509,
+      "yield_compound_std_error": 0.0003248371182853382,
+      "yield_compound_rel_error": -0.00807939241964914
+    },
+    "identifiability": {
+      "identifiable": false,
+      "verdict": "不可辨识或弱可辨识：参数强相关（|r|=0.981，['alpha_target', 'alpha_collector']）",
+      "reasons": [
+        "参数强相关（|r|=0.981，['alpha_target', 'alpha_collector']）"
+      ],
+      "flags": {
+        "rank_deficient": false,
+        "ill_conditioned": false,
+        "strong_correlation": true,
+        "profile_weak": false
+      },
+      "relative_rank": 3,
+      "practical_rank": 3,
+      "practical_rank_relative_tolerance": 1e-06,
+      "n_parameters": 3,
+      "relative_singular_values": [
+        2175.9766458574363,
+        442.67704611569167,
+        53.28837836460719
+      ],
+      "min_relative_singular_value": 53.28837836460719,
+      "condition_number": 40.83398130393598,
+      "max_abs_correlation": 0.9807318174531862,
+      "max_correlation_pair": [
+        "alpha_target",
+        "alpha_collector"
+      ],
+      "profiles": {}
+    },
+    "validation_overall": {
+      "n": 182,
+      "chi2": 225.57337011057373,
+      "rmse_over_sigma": 1.1132897742666412,
+      "mean_abs_standardized_residual": 0.7890104728272112,
+      "max_abs_standardized_residual": 5.915232280182041
+    },
+    "validation_metrics": [
+      {
+        "protocol_id": "val_step_into_window",
+        "channel": "rel_flux",
+        "n": 61,
+        "rmse": 0.01022601672887345,
+        "mae": 0.007736323199382022,
+        "bias": -0.0011055100903258515,
+        "max_abs_error": 0.02544962376612203,
+        "nrmse_mean": 0.0138613994768084,
+        "rmse_over_sigma": 0.9142498060726959,
+        "r2": 0.9174860372075734
+      },
+      {
+        "protocol_id": "val_ramp_down",
+        "channel": "rel_flux",
+        "n": 121,
+        "rmse": 0.008820139981475265,
+        "mae": 0.004548922458371169,
+        "bias": 5.935096629743695e-05,
+        "max_abs_error": 0.052591946113971444,
+        "nrmse_mean": 0.025716900098009008,
+        "rmse_over_sigma": 1.2011920901442275,
+        "r2": 0.99925869901153
+      }
+    ]
+  },
+  {
+    "summary": {
+      "key": "multi_p_flux",
+      "label": "分压 + 相对沉积通量",
+      "kind": "多观测量",
+      "channels": "p_Pa+rel_flux",
+      "success": true,
+      "chi2": 443.6062792157602,
+      "reduced_chi2": 0.9184395014819051,
+      "dof": 483,
+      "condition_number": 15.1974670666138,
+      "relative_rank": 3,
+      "max_abs_correlation": 0.8326648026635302,
+      "identifiable_no_profile": true,
+      "val_rmse_over_sigma": 0.9872244574817006,
+      "val_nRMSE_mean": 0.020864780049992683,
+      "alpha_target_estimate": 0.14927916494870574,
+      "alpha_target_std_error": 0.00048613334559176986,
+      "alpha_target_rel_error": -0.004805567008628331,
+      "alpha_collector_estimate": 0.07997179820512608,
+      "alpha_collector_std_error": 0.0001685235087894538,
+      "alpha_collector_rel_error": -0.000352522435924027,
+      "yield_compound_estimate": 0.09971758640280019,
+      "yield_compound_std_error": 0.00015000737565208947,
+      "yield_compound_rel_error": -0.0028241359719981263
+    },
+    "identifiability": {
+      "identifiable": true,
+      "verdict": "在当前观测通道、工况与噪声假设下可辨识（合成数据方法验证）",
+      "reasons": [],
+      "flags": {
+        "rank_deficient": false,
+        "ill_conditioned": false,
+        "strong_correlation": false,
+        "profile_weak": false
+      },
+      "relative_rank": 3,
+      "practical_rank": 3,
+      "practical_rank_relative_tolerance": 1e-06,
+      "n_parameters": 3,
+      "relative_singular_values": [
+        3944.336394063659,
+        645.6426131623595,
+        259.539065080699
+      ],
+      "min_relative_singular_value": 259.539065080699,
+      "condition_number": 15.1974670666138,
+      "max_abs_correlation": 0.8326648026635302,
+      "max_correlation_pair": [
+        "alpha_target",
+        "yield_compound"
+      ],
+      "profiles": {}
+    },
+    "validation_overall": {
+      "n": 364,
+      "chi2": 354.7588151198138,
+      "rmse_over_sigma": 0.9872244574817006,
+      "mean_abs_standardized_residual": 0.7709784666219412,
+      "max_abs_standardized_residual": 3.0052969670011733
+    },
+    "validation_metrics": [
+      {
+        "protocol_id": "val_step_into_window",
+        "channel": "p_Pa",
+        "n": 61,
+        "rmse": 5.8694111590956254e-05,
+        "mae": 4.771836169694483e-05,
+        "bias": 7.798708015193297e-06,
+        "max_abs_error": 0.00013590662004718968,
+        "nrmse_mean": 0.02227637022903167,
+        "rmse_over_sigma": 1.0705213744472681,
+        "r2": 0.9701252276731183
+      },
+      {
+        "protocol_id": "val_step_into_window",
+        "channel": "rel_flux",
+        "n": 61,
+        "rmse": 0.010218064084870226,
+        "mae": 0.007737061344540786,
+        "bias": -0.0009830641989737926,
+        "max_abs_error": 0.0253054747292506,
+        "nrmse_mean": 0.013850619641575558,
+        "rmse_over_sigma": 0.913824059908654,
+        "r2": 0.9176143274359054
+      },
+      {
+        "protocol_id": "val_ramp_down",
+        "channel": "p_Pa",
+        "n": 121,
+        "rmse": 0.0036725400068435346,
+        "mae": 0.0022180436074712836,
+        "bias": 0.0006240523047666567,
+        "max_abs_error": 0.014576002925526632,
+        "nrmse_mean": 0.027758288068335007,
+        "rmse_over_sigma": 1.0790778819868334,
+        "r2": 0.9987001515773404
+      },
+      {
+        "protocol_id": "val_ramp_down",
+        "channel": "rel_flux",
+        "n": 121,
+        "rmse": 0.006713251910596864,
+        "mae": 0.0036661325847641125,
+        "bias": -0.0010283689091088143,
+        "max_abs_error": 0.04235858685164695,
+        "nrmse_mean": 0.0195738422610285,
+        "rmse_over_sigma": 0.876784136360747,
+        "r2": 0.9995705530605348
+      }
+    ]
+  },
+  {
+    "summary": {
+      "key": "multi_all",
+      "label": "分压 + 沉积通量 + OES",
+      "kind": "多观测量",
+      "channels": "p_Pa+rel_flux+oes",
+      "success": true,
+      "chi2": 688.4426725706037,
+      "reduced_chi2": 0.9482681440366442,
+      "dof": 726,
+      "condition_number": 14.746359574837038,
+      "relative_rank": 3,
+      "max_abs_correlation": 0.876579824991914,
+      "identifiable_no_profile": true,
+      "val_rmse_over_sigma": 1.0212378077441673,
+      "val_nRMSE_mean": 0.020270920724406685,
+      "alpha_target_estimate": 0.14951409112318975,
+      "alpha_target_std_error": 0.00033377276074035404,
+      "alpha_target_rel_error": -0.0032393925120682843,
+      "alpha_collector_estimate": 0.07998293850511332,
+      "alpha_collector_std_error": 0.0001036277622057844,
+      "alpha_collector_rel_error": -0.00021326868608357447,
+      "yield_compound_estimate": 0.09979562278931713,
+      "yield_compound_std_error": 0.00013280519718504222,
+      "yield_compound_rel_error": -0.002043772106828795
+    },
+    "identifiability": {
+      "identifiable": true,
+      "verdict": "在当前观测通道、工况与噪声假设下可辨识（合成数据方法验证）",
+      "reasons": [],
+      "flags": {
+        "rank_deficient": false,
+        "ill_conditioned": false,
+        "strong_correlation": false,
+        "profile_weak": false
+      },
+      "relative_rank": 3,
+      "practical_rank": 3,
+      "practical_rank_relative_tolerance": 1e-06,
+      "n_parameters": 3,
+      "relative_singular_values": [
+        5639.395008304153,
+        799.5982995476161,
+        382.4262510136488
+      ],
+      "min_relative_singular_value": 382.4262510136488,
+      "condition_number": 14.746359574837038,
+      "max_abs_correlation": 0.876579824991914,
+      "max_correlation_pair": [
+        "alpha_target",
+        "yield_compound"
+      ],
+      "profiles": {}
+    },
+    "validation_overall": {
+      "n": 546,
+      "chi2": 569.4379563414976,
+      "rmse_over_sigma": 1.0212378077441673,
+      "mean_abs_standardized_residual": 0.8009652113177367,
+      "max_abs_standardized_residual": 3.7393130055856365
+    },
+    "validation_metrics": [
+      {
+        "protocol_id": "val_step_into_window",
+        "channel": "p_Pa",
+        "n": 61,
+        "rmse": 5.865242276545659e-05,
+        "mae": 4.76440894018873e-05,
+        "bias": 7.432169704273969e-06,
+        "max_abs_error": 0.00013555568472966434,
+        "nrmse_mean": 0.02226054793125645,
+        "rmse_over_sigma": 1.0697265707434829,
+        "r2": 0.9701676510724723
+      },
+      {
+        "protocol_id": "val_step_into_window",
+        "channel": "rel_flux",
+        "n": 61,
+        "rmse": 0.010225899451628693,
+        "mae": 0.007743719232139382,
+        "bias": -0.0010786681138444797,
+        "max_abs_error": 0.025404248918791894,
+        "nrmse_mean": 0.013861240507115485,
+        "rmse_over_sigma": 0.9142679844861815,
+        "r2": 0.9174879298222594
+      },
+      {
+        "protocol_id": "val_step_into_window",
+        "channel": "oes",
+        "n": 61,
+        "rmse": 0.012031497377921961,
+        "mae": 0.009229015190608713,
+        "bias": -0.0010543569582592946,
+        "max_abs_error": 0.029944600540001032,
+        "nrmse_mean": 0.01706918485723656,
+        "rmse_over_sigma": 1.1304817785320402,
+        "r2": 0.9036236876777511
+      },
+      {
+        "protocol_id": "val_ramp_down",
+        "channel": "p_Pa",
+        "n": 121,
+        "rmse": 0.003666885364551256,
+        "mae": 0.0022131429271563066,
+        "bias": 0.0006000501771571264,
+        "max_abs_error": 0.0145402526026569,
+        "nrmse_mean": 0.02771554838697552,
+        "rmse_over_sigma": 1.075017708606698,
+        "r2": 0.9987041512719842
+      },
+      {
+        "protocol_id": "val_ramp_down",
+        "channel": "rel_flux",
+        "n": 121,
+        "rmse": 0.006715686101690699,
+        "mae": 0.003667292814432846,
+        "bias": -0.0009858064314327303,
+        "max_abs_error": 0.04239903274283907,
+        "nrmse_mean": 0.01958093963695576,
+        "rmse_over_sigma": 0.8736883914778489,
+        "r2": 0.9995702415735089
+      },
+      {
+        "protocol_id": "val_ramp_down",
+        "channel": "oes",
+        "n": 121,
+        "rmse": 0.005484551476571806,
+        "mae": 0.0027345823148527577,
+        "bias": 0.00045863738649419333,
+        "max_abs_error": 0.027932687316059468,
+        "nrmse_mean": 0.02113806302690032,
+        "rmse_over_sigma": 1.0698344596912797,
+        "r2": 0.9997707066620942
+      }
+    ]
+  }
+]

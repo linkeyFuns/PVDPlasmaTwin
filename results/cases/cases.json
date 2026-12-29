@@ -1,0 +1,52 @@
+{
+  "synthetic_lab": {
+    "info": {
+      "label": "合成实验室案例（全部为明确标注的合成参数）",
+      "short_label": "合成案例 synthetic_lab",
+      "provenance": "全部数值为合成设定，仅用于展示迟滞、动态响应与反演方法，不代表任何真实材料或设备。y_m=0.9 与 y_c=0.10 的量级参考 Gudmundsson (2020) 第 5 节所述金属/氧化物溅射产额差异。",
+      "status": "synthetic"
+    },
+    "parameters_si": {
+      "pumping_speed_m3_s": 0.015,
+      "chamber_volume_m3": 0.04,
+      "target_area_m2": 0.008,
+      "collector_area_m2": 0.2,
+      "ion_current_density_A_m2": 40.0,
+      "gas_temperature_K": 300.0,
+      "reactive_gas_molar_mass_kg_mol": 0.031998,
+      "stoichiometry_z": 2.0,
+      "alpha_target": 0.15,
+      "alpha_collector": 0.08,
+      "yield_metal": 0.9,
+      "yield_compound": 0.1,
+      "site_density_target_m2": 1e+19,
+      "site_density_collector_m2": 1e+19,
+      "secondary_electron_yield": 0.0
+    }
+  },
+  "literature_berg2005": {
+    "info": {
+      "label": "文献可追溯案例（Berg & Nyberg 2005 / Gudmundsson 2020 图 12 参数）",
+      "short_label": "文献案例 Berg2005",
+      "provenance": "S_p=80 L/s, A_t=150 cm^2, A_s=2500 cm^2, I_D=0.5 A, Y_MM=1.5, Y_CC=0.3, S_RG=1 取自 Gudmundsson (2020) 图 12/13 说明（转引 Berg & Nyberg 2005）。J_i=I_D/A_t。V=50 L、n=1e19 m^-2、z=2、T=300 K、O2 为补充设定；Y_CC=0.3 按 z=2 映射为每离子化合物化学式单位数。",
+      "status": "literature_traceable_with_synthetic_completion"
+    },
+    "parameters_si": {
+      "pumping_speed_m3_s": 0.08,
+      "chamber_volume_m3": 0.05,
+      "target_area_m2": 0.015,
+      "collector_area_m2": 0.25,
+      "ion_current_density_A_m2": 33.333333333333336,
+      "gas_temperature_K": 300.0,
+      "reactive_gas_molar_mass_kg_mol": 0.031998,
+      "stoichiometry_z": 2.0,
+      "alpha_target": 1.0,
+      "alpha_collector": 1.0,
+      "yield_metal": 1.5,
+      "yield_compound": 0.3,
+      "site_density_target_m2": 1e+19,
+      "site_density_collector_m2": 1e+19,
+      "secondary_electron_yield": 0.0
+    }
+  }
+}

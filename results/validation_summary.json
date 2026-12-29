@@ -1,0 +1,1471 @@
+{
+  "generated_at": "2026-12-29T23:43:39",
+  "all_checks_passed": true,
+  "headline": {
+    "synthetic_Q_upper_fold_sccm": 1.9031939855432993,
+    "synthetic_Q_lower_fold_sccm": 1.3527625368343306,
+    "synthetic_hysteresis_width_sccm": 0.5504314487089688,
+    "synthetic_dynamic_forward_jump_sccm": 2.07540536266034,
+    "synthetic_dynamic_reverse_jump_sccm": 1.163957609774914,
+    "max_conservation_closure_error": 2.0144681233138795e-13,
+    "validation_rmse_over_sigma": 0.9872244574817006,
+    "fit_max_abs_relative_error": 0.004805567008628331,
+    "unidentifiable_chi2_A": 0.0,
+    "all_checks_passed": true
+  },
+  "checks": {
+    "coverage_in_unit_interval": {
+      "passed": true,
+      "value": [
+        0.039537959753300406,
+        0.9999473273935906
+      ],
+      "criterion": "0 <= theta_t, theta_s <= 1 (tolerance 1e-8) across all simulated protocols"
+    },
+    "nonnegative_physical_quantities": {
+      "passed": true,
+      "value": 9.554364921360169e-05,
+      "criterion": "p, coverages, fluxes and relative flux >= -1e-9"
+    },
+    "reactive_molecule_conservation": {
+      "passed": true,
+      "value": 2.0144681233138795e-13,
+      "criterion": "max relative closed-budget error < 1e-8 (extended diagnostic ODE states)"
+    },
+    "steady_state_molecule_balance": {
+      "passed": true,
+      "value": 1.9284151897148137e-16,
+      "criterion": "|inlet - pump - chemisorption| / inlet < 1e-10 at all reported steady roots"
+    },
+    "solver_tolerance_insensitivity": {
+      "passed": true,
+      "value": {
+        "max_abs_p_error_Pa": 4.019287011547412e-08,
+        "max_abs_theta_t_error": 8.68071803328263e-09,
+        "max_abs_rel_flux_error": 7.716193795026527e-09
+      },
+      "criterion": "LSODA rtol=1e-8 vs tight Radau reference: errors < 1e-5"
+    },
+    "steady_dynamic_consistency": {
+      "passed": true,
+      "value": {
+        "max_p_error_Pa": 7.1585632242521235e-06,
+        "max_theta_target_error": 4.7334415309574496e-07,
+        "max_relative_flux_error": 4.207503583042449e-07
+      },
+      "criterion": "after long constant-flow holds, final dynamic state matches nearest steady state (<1e-4)"
+    },
+    "finite_rate_scan_convergence": {
+      "passed": true,
+      "value": {
+        "duration_short_s": 25.0,
+        "duration_long_s": 400.0,
+        "forward_lag_short_sccm": 0.6141254391220952,
+        "forward_lag_long_sccm": 0.11006721214757942,
+        "reverse_lag_short_sccm": -0.7204827829092482,
+        "reverse_lag_long_sccm": -0.11975585487112683
+      },
+      "criterion": "jump lags shrink by >2x and approach static folds as ramp duration increases 25 -> 400 s"
+    },
+    "identifiable_case_parameter_recovery": {
+      "passed": true,
+      "value": {
+        "max_abs_relative_error": 0.004805567008628331,
+        "max_abs_z_score": 1.882664742131157,
+        "estimates": {
+          "alpha_target": 0.14927916494870574,
+          "alpha_collector": 0.07997179820512608,
+          "yield_compound": 0.09971758640280019
+        },
+        "std_errors": {
+          "alpha_target": 0.00048613334559176986,
+          "alpha_collector": 0.0001685235087894538,
+          "yield_compound": 0.00015000737565208947
+        }
+      },
+      "criterion": "synthetic recovery: success, max relative error < 5%, max |z| < 3.5"
+    },
+    "identifiable_case_diagnostics": {
+      "passed": true,
+      "value": {
+        "identifiable": true,
+        "condition_number": 15.1974670666138,
+        "max_abs_correlation": 0.8326648026635302,
+        "profile_ci": {
+          "alpha_target": [
+            0.14835170447313678,
+            0.15021531036751468
+          ],
+          "alpha_collector": [
+            0.07965096949934897,
+            0.08029580202619141
+          ],
+          "yield_compound": [
+            0.09943085657254971,
+            0.10000515008441345
+          ]
+        }
+      },
+      "criterion": "identifiability verdict true, full practical rank, all profile CIs bounded"
+    },
+    "independent_validation_prediction": {
+      "passed": true,
+      "value": {
+        "fit_rmse_over_sigma": 0.9872244574817006,
+        "truth_rmse_over_sigma": 0.9746473715957056,
+        "held_out_protocols": [
+          "val_ramp_down",
+          "val_step_into_window"
+        ]
+      },
+      "criterion": "held-out validation standardized residual RMS in [0.5, 1.5] (noise-limited)"
+    },
+    "multi_channel_improves_precision": {
+      "passed": true,
+      "value": {
+        "alpha_target_se_single_p": 0.0006609002052977037,
+        "alpha_target_se_multi": 0.00048613334559176986,
+        "yield_compound_se_single_p": 0.000258611110173149,
+        "yield_compound_se_multi": 0.00015000737565208947,
+        "condition_single_flux": 40.83398130393598,
+        "condition_multi": 15.1974670666138,
+        "single_flux_flagged": true
+      },
+      "criterion": "multi-channel lowers SEs and condition number; flux-only is flagged for |r|>0.98"
+    },
+    "unidentifiable_counterexample": {
+      "passed": true,
+      "value": {
+        "fit_a": {
+          "alpha_target": 0.3,
+          "yield_compound": 0.2
+        },
+        "fit_b": {
+          "alpha_target": 0.075,
+          "yield_compound": 0.05
+        },
+        "chi2_a": 0.0,
+        "chi2_b": 0.0,
+        "p_star_true_Pa": 0.006189228365441947,
+        "p_star_a_Pa": 0.006189228365441947,
+        "p_star_b_Pa": 0.006189228365441947,
+        "practical_rank": 1,
+        "conditional_number": 44433606482.847336,
+        "profile_ci": [
+          0.05,
+          0.5
+        ],
+        "profile_ci_bounded": [
+          false,
+          false
+        ]
+      },
+      "criterion": "two distinct pairs fit chi2~0, practical rank<2, profile CI unbounded over full bounds"
+    }
+  },
+  "cases": {
+    "synthetic_lab": {
+      "parameters_si": {
+        "pumping_speed_m3_s": 0.015,
+        "chamber_volume_m3": 0.04,
+        "target_area_m2": 0.008,
+        "collector_area_m2": 0.2,
+        "ion_current_density_A_m2": 40.0,
+        "gas_temperature_K": 300.0,
+        "reactive_gas_molar_mass_kg_mol": 0.031998,
+        "stoichiometry_z": 2.0,
+        "alpha_target": 0.15,
+        "alpha_collector": 0.08,
+        "yield_metal": 0.9,
+        "yield_compound": 0.1,
+        "site_density_target_m2": 1e+19,
+        "site_density_collector_m2": 1e+19,
+        "secondary_electron_yield": 0.0
+      },
+      "branch_metrics": {
+        "has_hysteresis": true,
+        "q_flow_upper_fold_sccm": 1.9031939855432993,
+        "q_flow_lower_fold_sccm": 1.3527625368343306,
+        "hysteresis_width_sccm": 0.5504314487089688,
+        "forward_jump_p_Pa": 0.006105204292023703,
+        "forward_jump_theta_target": 0.4965828405523365,
+        "reverse_jump_p_Pa": 0.044499419905344444,
+        "reverse_jump_theta_target": 0.8778971510074967,
+        "q_mid_hysteresis_sccm": 1.627978261188815
+      },
+      "protocol_info": {
+        "q_low_sccm": 0.4734668878920157,
+        "q_mid_sccm": 1.627978261188815,
+        "q_high_sccm": 3.2354297754236088,
+        "q_lower_fold_sccm": 1.3527625368343306,
+        "q_upper_fold_sccm": 1.9031939855432993,
+        "ramp_duration_s": 266.6666666666667,
+        "step_duration_s": 32.0,
+        "tau_gas_s": 2.666666666666667
+      }
+    },
+    "literature_berg2005": {
+      "parameters_si": {
+        "pumping_speed_m3_s": 0.08,
+        "chamber_volume_m3": 0.05,
+        "target_area_m2": 0.015,
+        "collector_area_m2": 0.25,
+        "ion_current_density_A_m2": 33.333333333333336,
+        "gas_temperature_K": 300.0,
+        "reactive_gas_molar_mass_kg_mol": 0.031998,
+        "stoichiometry_z": 2.0,
+        "alpha_target": 1.0,
+        "alpha_collector": 1.0,
+        "yield_metal": 1.5,
+        "yield_compound": 0.3,
+        "site_density_target_m2": 1e+19,
+        "site_density_collector_m2": 1e+19,
+        "secondary_electron_yield": 0.0
+      },
+      "branch_metrics": {
+        "has_hysteresis": true,
+        "q_flow_upper_fold_sccm": 6.268557892652712,
+        "q_flow_lower_fold_sccm": 4.1827334569580215,
+        "hysteresis_width_sccm": 2.0858244356946907,
+        "forward_jump_p_Pa": 0.0016127583565072258,
+        "forward_jump_theta_target": 0.40998311245730945,
+        "reverse_jump_p_Pa": 0.018545614944017734,
+        "reverse_jump_theta_target": 0.8887713689280395,
+        "q_mid_hysteresis_sccm": 5.225645674805367
+      },
+      "protocol_info": {
+        "q_low_sccm": 1.4639567099353075,
+        "q_mid_sccm": 5.225645674805367,
+        "q_high_sccm": 10.65654841750961,
+        "q_lower_fold_sccm": 4.1827334569580215,
+        "q_upper_fold_sccm": 6.268557892652712,
+        "ramp_duration_s": 120.0,
+        "step_duration_s": 25.0,
+        "tau_gas_s": 0.625
+      }
+    }
+  },
+  "conservation": {
+    "max_relative_closure_error": 2.0144681233138795e-13,
+    "per_protocol_max": 2.0144681233138795e-13,
+    "coverage_min": 0.039537959753300406,
+    "coverage_max": 0.9999473273935906,
+    "nonnegativity_min": 9.554364921360169e-05,
+    "max_steady_balance_rel_error": 1.9284151897148137e-16
+  },
+  "scan": {
+    "analysis": {
+      "forward": {
+        "jump_time_s": 116.0,
+        "jump_flow_sccm": 2.07540536266034,
+        "jump_p_Pa": 0.020631445241400218,
+        "transition_onset_flow_sccm": 1.930402311064931,
+        "transition_end_flow_sccm": 2.1237397131921427,
+        "theta_before": 0.43146916179530687,
+        "theta_after": 0.9478091864301693,
+        "rel_flux_before": 0.6164718561819496,
+        "rel_flux_after": 0.15750294539540508,
+        "max_coverage_rate_per_s": 0.09978659812889312
+      },
+      "reverse": {
+        "jump_time_s": 150.0,
+        "jump_flow_sccm": 1.163957609774914,
+        "jump_p_Pa": 0.006348560045933679,
+        "transition_onset_flow_sccm": 1.2122919603067168,
+        "transition_end_flow_sccm": 1.1156232592431112,
+        "theta_before": 0.8519293173033686,
+        "theta_after": 0.20016509369026628,
+        "rel_flux_before": 0.242729495730339,
+        "rel_flux_after": 0.8220754722753189,
+        "max_coverage_rate_per_s": -0.1893314691001406
+      },
+      "static_q_upper_fold_sccm": 1.9031939855432993,
+      "static_q_lower_fold_sccm": 1.3527625368343306,
+      "static_hysteresis_width_sccm": 0.5504314487089688,
+      "dynamic_hysteresis_width_sccm": 0.9114477528854259,
+      "forward_finite_rate_lag_sccm": 0.1722113771170406,
+      "reverse_finite_rate_lag_sccm": -0.18880492705941654,
+      "ramp_duration_s": 200.0,
+      "ramp_rate_sccm_per_s": 0.013809814437657966,
+      "width_ratio_dynamic_over_static": 1.655878774774256
+    },
+    "rate_convergence": [
+      {
+        "duration_s": 25.0,
+        "ramp_rate_sccm_per_s": 0.11047851550126372,
+        "forward_jump_sccm": 2.5173194246653945,
+        "reverse_jump_sccm": 0.6322797539250824,
+        "forward_jump_time_s": 18.5,
+        "reverse_jump_time_s": 23.5625,
+        "forward_theta_before": 0.10844895155818701,
+        "forward_theta_after": 0.9509502660444414,
+        "reverse_theta_before": 0.8813390371053548,
+        "reverse_theta_after": 0.13878431950518083,
+        "static_q_upper_fold_sccm": 1.9031939855432993,
+        "static_q_lower_fold_sccm": 1.3527625368343306,
+        "forward_finite_rate_lag_sccm": 0.6141254391220952,
+        "reverse_finite_rate_lag_sccm": -0.7204827829092482,
+        "dynamic_hysteresis_width_sccm": 1.885039670740312,
+        "static_hysteresis_width_sccm": 0.5504314487089688
+      },
+      {
+        "duration_s": 50.0,
+        "ramp_rate_sccm_per_s": 0.05523925775063186,
+        "forward_jump_sccm": 2.3101722081005254,
+        "reverse_jump_sccm": 0.8946662282405837,
+        "forward_jump_time_s": 33.25,
+        "reverse_jump_time_s": 42.375,
+        "forward_theta_before": 0.2723187687344376,
+        "forward_theta_after": 0.9490254110225214,
+        "reverse_theta_before": 0.8727748894789874,
+        "reverse_theta_after": 0.13656489702934824,
+        "static_q_upper_fold_sccm": 1.9031939855432993,
+        "static_q_lower_fold_sccm": 1.3527625368343306,
+        "forward_finite_rate_lag_sccm": 0.40697822255722604,
+        "reverse_finite_rate_lag_sccm": -0.45809630859374684,
+        "dynamic_hysteresis_width_sccm": 1.4155059798599416,
+        "static_hysteresis_width_sccm": 0.5504314487089688
+      },
+      {
+        "duration_s": 100.0,
+        "ramp_rate_sccm_per_s": 0.02761962887531593,
+        "forward_jump_sccm": 2.1720740637239455,
+        "reverse_jump_sccm": 1.060384001492479,
+        "forward_jump_time_s": 61.5,
+        "reverse_jump_time_s": 78.75,
+        "forward_theta_before": 0.3690789784808408,
+        "forward_theta_after": 0.9484297628833219,
+        "reverse_theta_before": 0.8634922650111955,
+        "reverse_theta_after": 0.176551337622467,
+        "static_q_upper_fold_sccm": 1.9031939855432993,
+        "static_q_lower_fold_sccm": 1.3527625368343306,
+        "forward_finite_rate_lag_sccm": 0.2688800781806462,
+        "reverse_finite_rate_lag_sccm": -0.29237853534185154,
+        "dynamic_hysteresis_width_sccm": 1.1116900622314665,
+        "static_hysteresis_width_sccm": 0.5504314487089688
+      },
+      {
+        "duration_s": 200.0,
+        "ramp_rate_sccm_per_s": 0.013809814437657966,
+        "forward_jump_sccm": 2.07540536266034,
+        "reverse_jump_sccm": 1.163957609774914,
+        "forward_jump_time_s": 116.0,
+        "reverse_jump_time_s": 150.0,
+        "forward_theta_before": 0.43146916179530687,
+        "forward_theta_after": 0.9478091864301693,
+        "reverse_theta_before": 0.8519293173033686,
+        "reverse_theta_after": 0.20016509369026628,
+        "static_q_upper_fold_sccm": 1.9031939855432993,
+        "static_q_lower_fold_sccm": 1.3527625368343306,
+        "forward_finite_rate_lag_sccm": 0.1722113771170406,
+        "reverse_finite_rate_lag_sccm": -0.18880492705941654,
+        "dynamic_hysteresis_width_sccm": 0.9114477528854259,
+        "static_hysteresis_width_sccm": 0.5504314487089688
+      },
+      {
+        "duration_s": 400.0,
+        "ramp_rate_sccm_per_s": 0.006904907218828983,
+        "forward_jump_sccm": 2.0132611976908787,
+        "reverse_jump_sccm": 1.2330066819632037,
+        "forward_jump_time_s": 223.0,
+        "reverse_jump_time_s": 290.0,
+        "forward_theta_before": 0.46634302013671564,
+        "forward_theta_after": 0.9488111201870735,
+        "reverse_theta_before": 0.8541473320602951,
+        "reverse_theta_after": 0.21225361695469086,
+        "static_q_upper_fold_sccm": 1.9031939855432993,
+        "static_q_lower_fold_sccm": 1.3527625368343306,
+        "forward_finite_rate_lag_sccm": 0.11006721214757942,
+        "reverse_finite_rate_lag_sccm": -0.11975585487112683,
+        "dynamic_hysteresis_width_sccm": 0.780254515727675,
+        "static_hysteresis_width_sccm": 0.5504314487089688
+      }
+    ]
+  },
+  "inference": {
+    "seed": 20261229,
+    "channels": [
+      "p_Pa",
+      "rel_flux"
+    ],
+    "fit_parameters": [
+      {
+        "parameter": "alpha_target",
+        "x0": 0.24,
+        "estimate": 0.14927916494870574,
+        "std_error": 0.00048613334559176986,
+        "std_error_scaled": 0.0004658871038412831,
+        "relative_std_error": 0.0032565384845153144,
+        "lower_bound": 0.02,
+        "upper_bound": 0.5,
+        "true_value": 0.15,
+        "abs_error": -0.0007208350512942496,
+        "rel_error": -0.004805567008628331,
+        "z_score": -1.48279285473984
+      },
+      {
+        "parameter": "alpha_collector",
+        "x0": 0.15,
+        "estimate": 0.07997179820512608,
+        "std_error": 0.0001685235087894538,
+        "std_error_scaled": 0.00016150492483397926,
+        "relative_std_error": 0.002107286725717913,
+        "lower_bound": 0.01,
+        "upper_bound": 0.4,
+        "true_value": 0.08,
+        "abs_error": -2.820179487392216e-05,
+        "rel_error": -0.000352522435924027,
+        "z_score": -0.16734635468073655
+      },
+      {
+        "parameter": "yield_compound",
+        "x0": 0.14,
+        "estimate": 0.09971758640280019,
+        "std_error": 0.00015000737565208947,
+        "std_error_scaled": 0.00014375994247485858,
+        "relative_std_error": 0.0015043221668658146,
+        "lower_bound": 0.02,
+        "upper_bound": 0.3,
+        "true_value": 0.1,
+        "abs_error": -0.0002824135971998126,
+        "rel_error": -0.0028241359719981263,
+        "z_score": -1.882664742131157
+      }
+    ],
+    "identifiability": {
+      "identifiable": true,
+      "verdict": "在当前观测通道、工况与噪声假设下可辨识（合成数据方法验证）",
+      "reasons": [],
+      "flags": {
+        "rank_deficient": false,
+        "ill_conditioned": false,
+        "strong_correlation": false,
+        "profile_weak": false
+      },
+      "relative_rank": 3,
+      "practical_rank": 3,
+      "practical_rank_relative_tolerance": 1e-06,
+      "n_parameters": 3,
+      "relative_singular_values": [
+        3944.336394063659,
+        645.6426131623595,
+        259.539065080699
+      ],
+      "min_relative_singular_value": 259.539065080699,
+      "condition_number": 15.1974670666138,
+      "max_abs_correlation": 0.8326648026635302,
+      "max_correlation_pair": [
+        "alpha_target",
+        "yield_compound"
+      ],
+      "correlation": [
+        [
+          1.0,
+          0.7556644924432155,
+          0.8326648026635302
+        ],
+        [
+          0.7556644924432157,
+          1.0,
+          0.29744276595901664
+        ],
+        [
+          0.8326648026635304,
+          0.29744276595901664,
+          1.0
+        ]
+      ],
+      "profiles": {
+        "alpha_target": {
+          "ci_low": 0.14835170447313678,
+          "ci_high": 0.15021531036751468,
+          "ci_bounded_low": true,
+          "ci_bounded_high": true,
+          "ci_width_fraction_of_bounds": 0.003882512279953949,
+          "weak": false
+        },
+        "alpha_collector": {
+          "ci_low": 0.07965096949934897,
+          "ci_high": 0.08029580202619141,
+          "ci_bounded_low": true,
+          "ci_bounded_high": true,
+          "ci_width_fraction_of_bounds": 0.0016534167354934426,
+          "weak": false
+        },
+        "yield_compound": {
+          "ci_low": 0.09943085657254971,
+          "ci_high": 0.10000515008441345,
+          "ci_bounded_low": true,
+          "ci_bounded_high": true,
+          "ci_width_fraction_of_bounds": 0.0020510482566561982,
+          "weak": false
+        }
+      }
+    },
+    "validation_overall": {
+      "n": 364,
+      "chi2": 354.7588151198138,
+      "rmse_over_sigma": 0.9872244574817006,
+      "mean_abs_standardized_residual": 0.7709784666219412,
+      "max_abs_standardized_residual": 3.0052969670011733
+    },
+    "truth_validation_overall": {
+      "n": 364,
+      "chi2": 345.7772496208639,
+      "rmse_over_sigma": 0.9746473715957056,
+      "mean_abs_standardized_residual": 0.766225489891754,
+      "max_abs_standardized_residual": 3.0112406901599655
+    },
+    "validation_metrics": [
+      {
+        "protocol_id": "val_step_into_window",
+        "channel": "p_Pa",
+        "n": 61,
+        "rmse": 5.8694111590956254e-05,
+        "mae": 4.771836169694483e-05,
+        "bias": 7.798708015193297e-06,
+        "max_abs_error": 0.00013590662004718968,
+        "nrmse_mean": 0.02227637022903167,
+        "rmse_over_sigma": 1.0705213744472681,
+        "r2": 0.9701252276731183
+      },
+      {
+        "protocol_id": "val_step_into_window",
+        "channel": "rel_flux",
+        "n": 61,
+        "rmse": 0.010218064084870226,
+        "mae": 0.007737061344540786,
+        "bias": -0.0009830641989737926,
+        "max_abs_error": 0.0253054747292506,
+        "nrmse_mean": 0.013850619641575558,
+        "rmse_over_sigma": 0.913824059908654,
+        "r2": 0.9176143274359054
+      },
+      {
+        "protocol_id": "val_ramp_down",
+        "channel": "p_Pa",
+        "n": 121,
+        "rmse": 0.0036725400068435346,
+        "mae": 0.0022180436074712836,
+        "bias": 0.0006240523047666567,
+        "max_abs_error": 0.014576002925526632,
+        "nrmse_mean": 0.027758288068335007,
+        "rmse_over_sigma": 1.0790778819868334,
+        "r2": 0.9987001515773404
+      },
+      {
+        "protocol_id": "val_ramp_down",
+        "channel": "rel_flux",
+        "n": 121,
+        "rmse": 0.006713251910596864,
+        "mae": 0.0036661325847641125,
+        "bias": -0.0010283689091088143,
+        "max_abs_error": 0.04235858685164695,
+        "nrmse_mean": 0.0195738422610285,
+        "rmse_over_sigma": 0.876784136360747,
+        "r2": 0.9995705530605348
+      }
+    ],
+    "profiles": {
+      "alpha_target": {
+        "parameter": "alpha_target",
+        "ci_low": 0.14835170447313678,
+        "ci_high": 0.15021531036751468,
+        "ci_bounded_low": true,
+        "ci_bounded_high": true,
+        "threshold": 3.841458820694124,
+        "n_optimizations": 11,
+        "n_failed": 0
+      },
+      "alpha_collector": {
+        "parameter": "alpha_collector",
+        "ci_low": 0.07965096949934897,
+        "ci_high": 0.08029580202619141,
+        "ci_bounded_low": true,
+        "ci_bounded_high": true,
+        "threshold": 3.841458820694124,
+        "n_optimizations": 11,
+        "n_failed": 0
+      },
+      "yield_compound": {
+        "parameter": "yield_compound",
+        "ci_low": 0.09943085657254971,
+        "ci_high": 0.10000515008441345,
+        "ci_bounded_low": true,
+        "ci_bounded_high": true,
+        "threshold": 3.841458820694124,
+        "n_optimizations": 11,
+        "n_failed": 0
+      }
+    }
+  },
+  "channel_comparison": [
+    {
+      "summary": {
+        "key": "single_p",
+        "label": "仅分压 p(t)",
+        "kind": "单观测量",
+        "channels": "p_Pa",
+        "success": true,
+        "chi2": 196.5555027026679,
+        "reduced_chi2": 0.8189812612611163,
+        "dof": 240,
+        "condition_number": 17.11892515181137,
+        "relative_rank": 3,
+        "max_abs_correlation": 0.8950865520696775,
+        "identifiable_no_profile": true,
+        "val_rmse_over_sigma": 1.0724107666249738,
+        "val_nRMSE_mean": 0.024919055248120395,
+        "alpha_target_estimate": 0.14982969318292727,
+        "alpha_target_std_error": 0.0006609002052977037,
+        "alpha_target_rel_error": -0.0011353787804848268,
+        "alpha_collector_estimate": 0.08003979601689332,
+        "alpha_collector_std_error": 0.0001723953320282508,
+        "alpha_collector_rel_error": 0.000497450211166435,
+        "yield_compound_estimate": 0.0998898292916634,
+        "yield_compound_std_error": 0.000258611110173149,
+        "yield_compound_rel_error": -0.0011017070833660436
+      },
+      "identifiability": {
+        "identifiable": true,
+        "verdict": "在当前观测通道、工况与噪声假设下可辨识（合成数据方法验证）",
+        "reasons": [],
+        "flags": {
+          "rank_deficient": false,
+          "ill_conditioned": false,
+          "strong_correlation": false,
+          "profile_weak": false
+        },
+        "relative_rank": 3,
+        "practical_rank": 3,
+        "practical_rank_relative_tolerance": 1e-06,
+        "n_parameters": 3,
+        "relative_singular_values": [
+          3341.588869714099,
+          473.28484608001185,
+          195.1985209398805
+        ],
+        "min_relative_singular_value": 195.1985209398805,
+        "condition_number": 17.11892515181137,
+        "max_abs_correlation": 0.8950865520696775,
+        "max_correlation_pair": [
+          "alpha_target",
+          "yield_compound"
+        ],
+        "profiles": {}
+      },
+      "validation_overall": {
+        "n": 182,
+        "chi2": 209.3118031319158,
+        "rmse_over_sigma": 1.0724107666249738,
+        "mean_abs_standardized_residual": 0.8457912392911333,
+        "max_abs_standardized_residual": 2.8508268145940847
+      },
+      "validation_metrics": [
+        {
+          "protocol_id": "val_step_into_window",
+          "channel": "p_Pa",
+          "n": 61,
+          "rmse": 5.8408202859631986e-05,
+          "mae": 4.7220220149339193e-05,
+          "bias": 5.442026414008312e-06,
+          "max_abs_error": 0.00013400363530148302,
+          "nrmse_mean": 0.022167858342948814,
+          "rmse_over_sigma": 1.0647710773929238,
+          "r2": 0.9704155687173982
+        },
+        {
+          "protocol_id": "val_ramp_down",
+          "channel": "p_Pa",
+          "n": 121,
+          "rmse": 0.003660892479473018,
+          "mae": 0.002208180822298952,
+          "bias": 0.0005748428328026865,
+          "max_abs_error": 0.014499161941432304,
+          "nrmse_mean": 0.027670252153291972,
+          "rmse_over_sigma": 1.0762416195026576,
+          "r2": 0.9987083834885668
+        }
+      ]
+    },
+    {
+      "summary": {
+        "key": "single_flux",
+        "label": "仅相对沉积通量",
+        "kind": "单观测量",
+        "channels": "rel_flux",
+        "success": true,
+        "chi2": 241.4059753947108,
+        "reduced_chi2": 1.0058582308112949,
+        "dof": 240,
+        "condition_number": 40.83398130393598,
+        "relative_rank": 3,
+        "max_abs_correlation": 0.9807318174531862,
+        "identifiable_no_profile": false,
+        "val_rmse_over_sigma": 1.1132897742666412,
+        "val_nRMSE_mean": 0.019789149787408703,
+        "alpha_target_estimate": 0.14569786353903594,
+        "alpha_target_std_error": 0.0020664436083301556,
+        "alpha_target_rel_error": -0.02868090973976038,
+        "alpha_collector_estimate": 0.07849270078461845,
+        "alpha_collector_std_error": 0.0009470853235239194,
+        "alpha_collector_rel_error": -0.01884124019226937,
+        "yield_compound_estimate": 0.09919206075803509,
+        "yield_compound_std_error": 0.0003248371182853382,
+        "yield_compound_rel_error": -0.00807939241964914
+      },
+      "identifiability": {
+        "identifiable": false,
+        "verdict": "不可辨识或弱可辨识：参数强相关（|r|=0.981，['alpha_target', 'alpha_collector']）",
+        "reasons": [
+          "参数强相关（|r|=0.981，['alpha_target', 'alpha_collector']）"
+        ],
+        "flags": {
+          "rank_deficient": false,
+          "ill_conditioned": false,
+          "strong_correlation": true,
+          "profile_weak": false
+        },
+        "relative_rank": 3,
+        "practical_rank": 3,
+        "practical_rank_relative_tolerance": 1e-06,
+        "n_parameters": 3,
+        "relative_singular_values": [
+          2175.9766458574363,
+          442.67704611569167,
+          53.28837836460719
+        ],
+        "min_relative_singular_value": 53.28837836460719,
+        "condition_number": 40.83398130393598,
+        "max_abs_correlation": 0.9807318174531862,
+        "max_correlation_pair": [
+          "alpha_target",
+          "alpha_collector"
+        ],
+        "profiles": {}
+      },
+      "validation_overall": {
+        "n": 182,
+        "chi2": 225.57337011057373,
+        "rmse_over_sigma": 1.1132897742666412,
+        "mean_abs_standardized_residual": 0.7890104728272112,
+        "max_abs_standardized_residual": 5.915232280182041
+      },
+      "validation_metrics": [
+        {
+          "protocol_id": "val_step_into_window",
+          "channel": "rel_flux",
+          "n": 61,
+          "rmse": 0.01022601672887345,
+          "mae": 0.007736323199382022,
+          "bias": -0.0011055100903258515,
+          "max_abs_error": 0.02544962376612203,
+          "nrmse_mean": 0.0138613994768084,
+          "rmse_over_sigma": 0.9142498060726959,
+          "r2": 0.9174860372075734
+        },
+        {
+          "protocol_id": "val_ramp_down",
+          "channel": "rel_flux",
+          "n": 121,
+          "rmse": 0.008820139981475265,
+          "mae": 0.004548922458371169,
+          "bias": 5.935096629743695e-05,
+          "max_abs_error": 0.052591946113971444,
+          "nrmse_mean": 0.025716900098009008,
+          "rmse_over_sigma": 1.2011920901442275,
+          "r2": 0.99925869901153
+        }
+      ]
+    },
+    {
+      "summary": {
+        "key": "multi_p_flux",
+        "label": "分压 + 相对沉积通量",
+        "kind": "多观测量",
+        "channels": "p_Pa+rel_flux",
+        "success": true,
+        "chi2": 443.6062792157602,
+        "reduced_chi2": 0.9184395014819051,
+        "dof": 483,
+        "condition_number": 15.1974670666138,
+        "relative_rank": 3,
+        "max_abs_correlation": 0.8326648026635302,
+        "identifiable_no_profile": true,
+        "val_rmse_over_sigma": 0.9872244574817006,
+        "val_nRMSE_mean": 0.020864780049992683,
+        "alpha_target_estimate": 0.14927916494870574,
+        "alpha_target_std_error": 0.00048613334559176986,
+        "alpha_target_rel_error": -0.004805567008628331,
+        "alpha_collector_estimate": 0.07997179820512608,
+        "alpha_collector_std_error": 0.0001685235087894538,
+        "alpha_collector_rel_error": -0.000352522435924027,
+        "yield_compound_estimate": 0.09971758640280019,
+        "yield_compound_std_error": 0.00015000737565208947,
+        "yield_compound_rel_error": -0.0028241359719981263
+      },
+      "identifiability": {
+        "identifiable": true,
+        "verdict": "在当前观测通道、工况与噪声假设下可辨识（合成数据方法验证）",
+        "reasons": [],
+        "flags": {
+          "rank_deficient": false,
+          "ill_conditioned": false,
+          "strong_correlation": false,
+          "profile_weak": false
+        },
+        "relative_rank": 3,
+        "practical_rank": 3,
+        "practical_rank_relative_tolerance": 1e-06,
+        "n_parameters": 3,
+        "relative_singular_values": [
+          3944.336394063659,
+          645.6426131623595,
+          259.539065080699
+        ],
+        "min_relative_singular_value": 259.539065080699,
+        "condition_number": 15.1974670666138,
+        "max_abs_correlation": 0.8326648026635302,
+        "max_correlation_pair": [
+          "alpha_target",
+          "yield_compound"
+        ],
+        "profiles": {}
+      },
+      "validation_overall": {
+        "n": 364,
+        "chi2": 354.7588151198138,
+        "rmse_over_sigma": 0.9872244574817006,
+        "mean_abs_standardized_residual": 0.7709784666219412,
+        "max_abs_standardized_residual": 3.0052969670011733
+      },
+      "validation_metrics": [
+        {
+          "protocol_id": "val_step_into_window",
+          "channel": "p_Pa",
+          "n": 61,
+          "rmse": 5.8694111590956254e-05,
+          "mae": 4.771836169694483e-05,
+          "bias": 7.798708015193297e-06,
+          "max_abs_error": 0.00013590662004718968,
+          "nrmse_mean": 0.02227637022903167,
+          "rmse_over_sigma": 1.0705213744472681,
+          "r2": 0.9701252276731183
+        },
+        {
+          "protocol_id": "val_step_into_window",
+          "channel": "rel_flux",
+          "n": 61,
+          "rmse": 0.010218064084870226,
+          "mae": 0.007737061344540786,
+          "bias": -0.0009830641989737926,
+          "max_abs_error": 0.0253054747292506,
+          "nrmse_mean": 0.013850619641575558,
+          "rmse_over_sigma": 0.913824059908654,
+          "r2": 0.9176143274359054
+        },
+        {
+          "protocol_id": "val_ramp_down",
+          "channel": "p_Pa",
+          "n": 121,
+          "rmse": 0.0036725400068435346,
+          "mae": 0.0022180436074712836,
+          "bias": 0.0006240523047666567,
+          "max_abs_error": 0.014576002925526632,
+          "nrmse_mean": 0.027758288068335007,
+          "rmse_over_sigma": 1.0790778819868334,
+          "r2": 0.9987001515773404
+        },
+        {
+          "protocol_id": "val_ramp_down",
+          "channel": "rel_flux",
+          "n": 121,
+          "rmse": 0.006713251910596864,
+          "mae": 0.0036661325847641125,
+          "bias": -0.0010283689091088143,
+          "max_abs_error": 0.04235858685164695,
+          "nrmse_mean": 0.0195738422610285,
+          "rmse_over_sigma": 0.876784136360747,
+          "r2": 0.9995705530605348
+        }
+      ]
+    },
+    {
+      "summary": {
+        "key": "multi_all",
+        "label": "分压 + 沉积通量 + OES",
+        "kind": "多观测量",
+        "channels": "p_Pa+rel_flux+oes",
+        "success": true,
+        "chi2": 688.4426725706037,
+        "reduced_chi2": 0.9482681440366442,
+        "dof": 726,
+        "condition_number": 14.746359574837038,
+        "relative_rank": 3,
+        "max_abs_correlation": 0.876579824991914,
+        "identifiable_no_profile": true,
+        "val_rmse_over_sigma": 1.0212378077441673,
+        "val_nRMSE_mean": 0.020270920724406685,
+        "alpha_target_estimate": 0.14951409112318975,
+        "alpha_target_std_error": 0.00033377276074035404,
+        "alpha_target_rel_error": -0.0032393925120682843,
+        "alpha_collector_estimate": 0.07998293850511332,
+        "alpha_collector_std_error": 0.0001036277622057844,
+        "alpha_collector_rel_error": -0.00021326868608357447,
+        "yield_compound_estimate": 0.09979562278931713,
+        "yield_compound_std_error": 0.00013280519718504222,
+        "yield_compound_rel_error": -0.002043772106828795
+      },
+      "identifiability": {
+        "identifiable": true,
+        "verdict": "在当前观测通道、工况与噪声假设下可辨识（合成数据方法验证）",
+        "reasons": [],
+        "flags": {
+          "rank_deficient": false,
+          "ill_conditioned": false,
+          "strong_correlation": false,
+          "profile_weak": false
+        },
+        "relative_rank": 3,
+        "practical_rank": 3,
+        "practical_rank_relative_tolerance": 1e-06,
+        "n_parameters": 3,
+        "relative_singular_values": [
+          5639.395008304153,
+          799.5982995476161,
+          382.4262510136488
+        ],
+        "min_relative_singular_value": 382.4262510136488,
+        "condition_number": 14.746359574837038,
+        "max_abs_correlation": 0.876579824991914,
+        "max_correlation_pair": [
+          "alpha_target",
+          "yield_compound"
+        ],
+        "profiles": {}
+      },
+      "validation_overall": {
+        "n": 546,
+        "chi2": 569.4379563414976,
+        "rmse_over_sigma": 1.0212378077441673,
+        "mean_abs_standardized_residual": 0.8009652113177367,
+        "max_abs_standardized_residual": 3.7393130055856365
+      },
+      "validation_metrics": [
+        {
+          "protocol_id": "val_step_into_window",
+          "channel": "p_Pa",
+          "n": 61,
+          "rmse": 5.865242276545659e-05,
+          "mae": 4.76440894018873e-05,
+          "bias": 7.432169704273969e-06,
+          "max_abs_error": 0.00013555568472966434,
+          "nrmse_mean": 0.02226054793125645,
+          "rmse_over_sigma": 1.0697265707434829,
+          "r2": 0.9701676510724723
+        },
+        {
+          "protocol_id": "val_step_into_window",
+          "channel": "rel_flux",
+          "n": 61,
+          "rmse": 0.010225899451628693,
+          "mae": 0.007743719232139382,
+          "bias": -0.0010786681138444797,
+          "max_abs_error": 0.025404248918791894,
+          "nrmse_mean": 0.013861240507115485,
+          "rmse_over_sigma": 0.9142679844861815,
+          "r2": 0.9174879298222594
+        },
+        {
+          "protocol_id": "val_step_into_window",
+          "channel": "oes",
+          "n": 61,
+          "rmse": 0.012031497377921961,
+          "mae": 0.009229015190608713,
+          "bias": -0.0010543569582592946,
+          "max_abs_error": 0.029944600540001032,
+          "nrmse_mean": 0.01706918485723656,
+          "rmse_over_sigma": 1.1304817785320402,
+          "r2": 0.9036236876777511
+        },
+        {
+          "protocol_id": "val_ramp_down",
+          "channel": "p_Pa",
+          "n": 121,
+          "rmse": 0.003666885364551256,
+          "mae": 0.0022131429271563066,
+          "bias": 0.0006000501771571264,
+          "max_abs_error": 0.0145402526026569,
+          "nrmse_mean": 0.02771554838697552,
+          "rmse_over_sigma": 1.075017708606698,
+          "r2": 0.9987041512719842
+        },
+        {
+          "protocol_id": "val_ramp_down",
+          "channel": "rel_flux",
+          "n": 121,
+          "rmse": 0.006715686101690699,
+          "mae": 0.003667292814432846,
+          "bias": -0.0009858064314327303,
+          "max_abs_error": 0.04239903274283907,
+          "nrmse_mean": 0.01958093963695576,
+          "rmse_over_sigma": 0.8736883914778489,
+          "r2": 0.9995702415735089
+        },
+        {
+          "protocol_id": "val_ramp_down",
+          "channel": "oes",
+          "n": 121,
+          "rmse": 0.005484551476571806,
+          "mae": 0.0027345823148527577,
+          "bias": 0.00045863738649419333,
+          "max_abs_error": 0.027932687316059468,
+          "nrmse_mean": 0.02113806302690032,
+          "rmse_over_sigma": 1.0698344596912797,
+          "r2": 0.9997707066620942
+        }
+      ]
+    }
+  ],
+  "unidentifiable": {
+    "fit_a": {
+      "param_names": [
+        "alpha_target",
+        "yield_compound"
+      ],
+      "x0": [
+        0.3,
+        0.2
+      ],
+      "x": [
+        0.3,
+        0.2
+      ],
+      "lower": [
+        0.05,
+        0.02
+      ],
+      "upper": [
+        0.5,
+        0.3
+      ],
+      "channels": [
+        "steady_target_oes"
+      ],
+      "dataset": "steady_pressure_controlled",
+      "success": true,
+      "status": 1,
+      "message": "start_A: `gtol` termination condition is satisfied.",
+      "nfev": 1,
+      "njev": 1,
+      "chi2": 0.0,
+      "dof": 38,
+      "reduced_chi2": 0.0,
+      "n_residuals": 40,
+      "std_errors": [
+        6616965253.975903,
+        4411310169.266892
+      ],
+      "std_errors_scaled": [
+        0.0,
+        0.0
+      ],
+      "relative_singular_values": [
+        1.4244886876058278,
+        3.2058813145309775e-11
+      ],
+      "relative_rank": 2,
+      "condition_number": 44433606482.847336,
+      "correlation": [
+        [
+          1.0,
+          1.0000000000000002
+        ],
+        [
+          1.0000000000000002,
+          1.0
+        ]
+      ],
+      "config": {
+        "model": "steady_target_oes_controlled_pressure",
+        "noise_relative": 0.0,
+        "p_grid_Pa": [
+          0.0001,
+          0.00011727470767766648,
+          0.0001375335706088211,
+          0.000161292092890152,
+          0.00018915483044411587,
+          0.00022183077446152256,
+          0.0002601513922888542,
+          0.00030509178482613286,
+          0.00035779549880342256,
+          0.00041960362530556205,
+          0.0004920889249819889,
+          0.000577095848286799,
+          0.0006767874690982925,
+          0.0007937005259841,
+          0.0009308099716839536,
+          0.0010916046733269267,
+          0.0012801761896398995,
+          0.00150132288415928,
+          0.0017606720236957054,
+          0.002064822968951593,
+          0.002421515100899295,
+          0.002839824755950199,
+          0.003330396181098598,
+          0.0039057123858915453,
+          0.0045804127832847225,
+          0.0053716657020276256,
+          0.00629960524947437,
+          0.007387843641167992,
+          0.008664072033862826,
+          0.010160765150695082,
+          0.011916007628291866,
+          0.01397446311292771,
+          0.016388510765209304,
+          0.019219578092622116,
+          0.02253970402500339,
+          0.026433372006733954,
+          0.030999659750247335,
+          0.036354760353173796,
+          0.04263493893110076,
+          0.05
+        ],
+        "observed": [
+          0.9840997982281133,
+          0.9814041622880468,
+          0.9782616175542918,
+          0.9746017521007225,
+          0.9703443922017546,
+          0.9653987321563122,
+          0.959662571896621,
+          0.9530217516588647,
+          0.9453499015396268,
+          0.936508656008654,
+          0.9263485172770825,
+          0.9147105828721771,
+          0.9014293754328908,
+          0.8863370172709848,
+          0.8692689663157506,
+          0.850071459197819,
+          0.8286106770359727,
+          0.8047834497901399,
+          0.7785290459612048,
+          0.7498412736606388,
+          0.7187797882534978,
+          0.6854792282457698,
+          0.6501546710359631,
+          0.6131020000909249,
+          0.5746921629021706,
+          0.5353589721799634,
+          0.4955809770777716,
+          0.4558588451492891,
+          0.41669044583058745,
+          0.37854622751582956,
+          0.3418474284225861,
+          0.3069491701001954,
+          0.27412967833610635,
+          0.24358595417132056,
+          0.21543537648131883,
+          0.18972210353656516,
+          0.166426819381858,
+          0.1454783284749641,
+          0.12676567175944875,
+          0.11014973057093103
+        ],
+        "sigma": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "fit_b": {
+      "param_names": [
+        "alpha_target",
+        "yield_compound"
+      ],
+      "x0": [
+        0.075,
+        0.05
+      ],
+      "x": [
+        0.075,
+        0.05
+      ],
+      "lower": [
+        0.05,
+        0.02
+      ],
+      "upper": [
+        0.5,
+        0.3
+      ],
+      "channels": [
+        "steady_target_oes"
+      ],
+      "dataset": "steady_pressure_controlled",
+      "success": true,
+      "status": 1,
+      "message": "start_B: `gtol` termination condition is satisfied.",
+      "nfev": 1,
+      "njev": 1,
+      "chi2": 0.0,
+      "dof": 38,
+      "reduced_chi2": 0.0,
+      "n_residuals": 40,
+      "std_errors": [
+        1654241313.4939756,
+        1102827542.316723
+      ],
+      "std_errors_scaled": [
+        0.0,
+        0.0
+      ],
+      "relative_singular_values": [
+        1.4244886876058278,
+        3.2058813145309775e-11
+      ],
+      "relative_rank": 2,
+      "condition_number": 44433606482.847336,
+      "correlation": [
+        [
+          1.0,
+          1.0000000000000002
+        ],
+        [
+          1.0000000000000002,
+          1.0
+        ]
+      ],
+      "config": {
+        "model": "steady_target_oes_controlled_pressure",
+        "noise_relative": 0.0,
+        "p_grid_Pa": [
+          0.0001,
+          0.00011727470767766648,
+          0.0001375335706088211,
+          0.000161292092890152,
+          0.00018915483044411587,
+          0.00022183077446152256,
+          0.0002601513922888542,
+          0.00030509178482613286,
+          0.00035779549880342256,
+          0.00041960362530556205,
+          0.0004920889249819889,
+          0.000577095848286799,
+          0.0006767874690982925,
+          0.0007937005259841,
+          0.0009308099716839536,
+          0.0010916046733269267,
+          0.0012801761896398995,
+          0.00150132288415928,
+          0.0017606720236957054,
+          0.002064822968951593,
+          0.002421515100899295,
+          0.002839824755950199,
+          0.003330396181098598,
+          0.0039057123858915453,
+          0.0045804127832847225,
+          0.0053716657020276256,
+          0.00629960524947437,
+          0.007387843641167992,
+          0.008664072033862826,
+          0.010160765150695082,
+          0.011916007628291866,
+          0.01397446311292771,
+          0.016388510765209304,
+          0.019219578092622116,
+          0.02253970402500339,
+          0.026433372006733954,
+          0.030999659750247335,
+          0.036354760353173796,
+          0.04263493893110076,
+          0.05
+        ],
+        "observed": [
+          0.9840997982281133,
+          0.9814041622880468,
+          0.9782616175542918,
+          0.9746017521007225,
+          0.9703443922017546,
+          0.9653987321563122,
+          0.959662571896621,
+          0.9530217516588647,
+          0.9453499015396268,
+          0.936508656008654,
+          0.9263485172770825,
+          0.9147105828721771,
+          0.9014293754328908,
+          0.8863370172709848,
+          0.8692689663157506,
+          0.850071459197819,
+          0.8286106770359727,
+          0.8047834497901399,
+          0.7785290459612048,
+          0.7498412736606388,
+          0.7187797882534978,
+          0.6854792282457698,
+          0.6501546710359631,
+          0.6131020000909249,
+          0.5746921629021706,
+          0.5353589721799634,
+          0.4955809770777716,
+          0.4558588451492891,
+          0.41669044583058745,
+          0.37854622751582956,
+          0.3418474284225861,
+          0.3069491701001954,
+          0.27412967833610635,
+          0.24358595417132056,
+          0.21543537648131883,
+          0.18972210353656516,
+          0.166426819381858,
+          0.1454783284749641,
+          0.12676567175944875,
+          0.11014973057093103
+        ],
+        "sigma": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "identifiability": {
+      "identifiable": false,
+      "verdict": "不可辨识或弱可辨识：灵敏度矩阵相对秩亏，存在不可辨识方向；相对灵敏度矩阵病态（条件数过大）；参数强相关（|r|=1.000，['alpha_target', 'yield_compound']）；轮廓似然区间过宽或触及边界：['alpha_target']",
+      "reasons": [
+        "灵敏度矩阵相对秩亏，存在不可辨识方向",
+        "相对灵敏度矩阵病态（条件数过大）",
+        "参数强相关（|r|=1.000，['alpha_target', 'yield_compound']）",
+        "轮廓似然区间过宽或触及边界：['alpha_target']"
+      ],
+      "flags": {
+        "rank_deficient": true,
+        "ill_conditioned": true,
+        "strong_correlation": true,
+        "profile_weak": true
+      },
+      "relative_rank": 2,
+      "practical_rank": 1,
+      "practical_rank_relative_tolerance": 1e-06,
+      "n_parameters": 2,
+      "relative_singular_values": [
+        1.4244886876058278,
+        3.2058813145309775e-11
+      ],
+      "min_relative_singular_value": 3.2058813145309775e-11,
+      "condition_number": 44433606482.847336,
+      "max_abs_correlation": 1.0000000000000002,
+      "max_correlation_pair": [
+        "alpha_target",
+        "yield_compound"
+      ],
+      "correlation": [
+        [
+          1.0,
+          1.0000000000000002
+        ],
+        [
+          1.0000000000000002,
+          1.0
+        ]
+      ],
+      "profiles": {
+        "alpha_target": {
+          "ci_low": 0.05,
+          "ci_high": 0.5,
+          "ci_bounded_low": false,
+          "ci_bounded_high": false,
+          "ci_width_fraction_of_bounds": 1.0,
+          "weak": true
+        }
+      }
+    },
+    "profile": {
+      "parameter": "alpha_target",
+      "ci_low": 0.05,
+      "ci_high": 0.5,
+      "ci_bounded_low": false,
+      "ci_bounded_high": false,
+      "threshold": 3.841458820694124,
+      "n_optimizations": 21,
+      "n_failed": 0
+    }
+  }
+}

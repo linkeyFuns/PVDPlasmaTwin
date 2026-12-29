@@ -1,0 +1,207 @@
+{
+  "param_names": [
+    "alpha_target",
+    "alpha_collector",
+    "yield_compound"
+  ],
+  "x0": [
+    0.24,
+    0.15,
+    0.14
+  ],
+  "x": [
+    0.14927916494870574,
+    0.07997179820512608,
+    0.09971758640280019
+  ],
+  "lower": [
+    0.02,
+    0.01,
+    0.02
+  ],
+  "upper": [
+    0.5,
+    0.4,
+    0.3
+  ],
+  "channels": [
+    "p_Pa",
+    "rel_flux"
+  ],
+  "dataset": "train",
+  "success": true,
+  "status": 3,
+  "message": "`xtol` termination condition is satisfied.",
+  "nfev": 17,
+  "njev": 13,
+  "chi2": 443.6062792157602,
+  "dof": 483,
+  "reduced_chi2": 0.9184395014819051,
+  "n_residuals": 486,
+  "std_errors": [
+    0.00048613334559176986,
+    0.0001685235087894538,
+    0.00015000737565208947
+  ],
+  "std_errors_scaled": [
+    0.0004658871038412831,
+    0.00016150492483397926,
+    0.00014375994247485858
+  ],
+  "relative_singular_values": [
+    3944.336394063659,
+    645.6426131623595,
+    259.539065080699
+  ],
+  "relative_rank": 3,
+  "condition_number": 15.1974670666138,
+  "correlation": [
+    [
+      1.0,
+      0.7556644924432155,
+      0.8326648026635302
+    ],
+    [
+      0.7556644924432157,
+      1.0,
+      0.29744276595901664
+    ],
+    [
+      0.8326648026635304,
+      0.29744276595901664,
+      1.0
+    ]
+  ],
+  "config": {
+    "method": "LSODA",
+    "rtol": 1e-08,
+    "atol": [
+      1e-10,
+      1e-11,
+      1e-11
+    ],
+    "diff_step": 0.001,
+    "max_nfev": 100,
+    "noise": {
+      "p_Pa": {
+        "relative": 0.02,
+        "absolute": 1e-05
+      },
+      "rel_flux": {
+        "relative": 0.015,
+        "absolute": 0.0001
+      },
+      "oes": {
+        "relative": 0.015,
+        "absolute": 0.0001
+      }
+    },
+    "lower": {
+      "alpha_target": 0.02,
+      "alpha_collector": 0.01,
+      "yield_compound": 0.02
+    },
+    "upper": {
+      "alpha_target": 0.5,
+      "alpha_collector": 0.4,
+      "yield_compound": 0.3
+    },
+    "channels": [
+      "p_Pa",
+      "rel_flux"
+    ],
+    "dataset": "train",
+    "n_observations": 486
+  },
+  "identifiability": {
+    "identifiable": true,
+    "verdict": "在当前观测通道、工况与噪声假设下可辨识（合成数据方法验证）",
+    "reasons": [],
+    "flags": {
+      "rank_deficient": false,
+      "ill_conditioned": false,
+      "strong_correlation": false,
+      "profile_weak": false
+    },
+    "relative_rank": 3,
+    "practical_rank": 3,
+    "practical_rank_relative_tolerance": 1e-06,
+    "n_parameters": 3,
+    "relative_singular_values": [
+      3944.336394063659,
+      645.6426131623595,
+      259.539065080699
+    ],
+    "min_relative_singular_value": 259.539065080699,
+    "condition_number": 15.1974670666138,
+    "max_abs_correlation": 0.8326648026635302,
+    "max_correlation_pair": [
+      "alpha_target",
+      "yield_compound"
+    ],
+    "correlation": [
+      [
+        1.0,
+        0.7556644924432155,
+        0.8326648026635302
+      ],
+      [
+        0.7556644924432157,
+        1.0,
+        0.29744276595901664
+      ],
+      [
+        0.8326648026635304,
+        0.29744276595901664,
+        1.0
+      ]
+    ],
+    "profiles": {
+      "alpha_target": {
+        "ci_low": 0.14835170447313678,
+        "ci_high": 0.15021531036751468,
+        "ci_bounded_low": true,
+        "ci_bounded_high": true,
+        "ci_width_fraction_of_bounds": 0.003882512279953949,
+        "weak": false
+      },
+      "alpha_collector": {
+        "ci_low": 0.07965096949934897,
+        "ci_high": 0.08029580202619141,
+        "ci_bounded_low": true,
+        "ci_bounded_high": true,
+        "ci_width_fraction_of_bounds": 0.0016534167354934426,
+        "weak": false
+      },
+      "yield_compound": {
+        "ci_low": 0.09943085657254971,
+        "ci_high": 0.10000515008441345,
+        "ci_bounded_low": true,
+        "ci_bounded_high": true,
+        "ci_width_fraction_of_bounds": 0.0020510482566561982,
+        "weak": false
+      }
+    }
+  },
+  "train_overall": {
+    "n": 486,
+    "chi2": 443.6062792157602,
+    "rmse_over_sigma": 0.9553900364998203,
+    "mean_abs_standardized_residual": 0.7697979576468931,
+    "max_abs_standardized_residual": 3.4063385983106587
+  },
+  "validation_overall": {
+    "n": 364,
+    "chi2": 354.7588151198138,
+    "rmse_over_sigma": 0.9872244574817006,
+    "mean_abs_standardized_residual": 0.7709784666219412,
+    "max_abs_standardized_residual": 3.0052969670011733
+  },
+  "truth_validation_overall": {
+    "n": 364,
+    "chi2": 345.7772496208639,
+    "rmse_over_sigma": 0.9746473715957056,
+    "mean_abs_standardized_residual": 0.766225489891754,
+    "max_abs_standardized_residual": 3.0112406901599655
+  }
+}

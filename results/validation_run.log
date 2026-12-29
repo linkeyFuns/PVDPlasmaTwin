@@ -1,0 +1,78 @@
+[1/8] Steady branches and steady-state roots
+  synthetic folds: {'has_hysteresis': True, 'q_flow_upper_fold_sccm': 1.9031939855432993, 'q_flow_lower_fold_sccm': 1.3527625368343306, 'hysteresis_width_sccm': 0.5504314487089688, 'forward_jump_p_Pa': 0.006105204292023703, 'forward_jump_theta_target': 0.4965828405523365, 'reverse_jump_p_Pa': 0.044499419905344444, 'reverse_jump_theta_target': 0.8778971510074967, 'q_mid_hysteresis_sccm': 1.627978261188815}
+  literature folds: {'has_hysteresis': True, 'q_flow_upper_fold_sccm': 6.268557892652712, 'q_flow_lower_fold_sccm': 4.1827334569580215, 'hysteresis_width_sccm': 2.0858244356946907, 'forward_jump_p_Pa': 0.0016127583565072258, 'forward_jump_theta_target': 0.40998311245730945, 'reverse_jump_p_Pa': 0.018545614944017734, 'reverse_jump_theta_target': 0.8887713689280395, 'q_mid_hysteresis_sccm': 5.225645674805367}
+  max steady-state molecule balance relative error: 1.9284151897148137e-16
+[2/8] Synthetic observations, dynamic runs, conservation and consistency
+  coverage range: 0.039537959753300406 0.9999473273935906 | nonneg min: 9.554364921360169e-05 | max closure: 2.0144681233138795e-13
+      case          protocol_id  steady_p_error_Pa  steady_theta_target_error  steady_relative_flux_error
+ synthetic        train_step_up       7.158563e-06               4.733442e-07                4.207504e-07
+ synthetic      train_step_down       1.238194e-13               2.508135e-11                2.229450e-11
+ synthetic        train_ramp_up       3.306798e-03               2.210441e-04                1.964836e-04
+ synthetic val_step_into_window       6.233807e-10               5.519895e-08                4.906573e-08
+ synthetic        val_ramp_down       1.949851e-06               8.746234e-04                7.774430e-04
+literature        train_step_up       8.919587e-12               6.235013e-13                4.987954e-13
+literature      train_step_down       1.707618e-18               1.144917e-15                7.771561e-16
+literature        train_ramp_up       1.042178e-03               7.859230e-05                6.287384e-05
+literature val_step_into_window       1.145649e-13               3.601228e-11                2.880984e-11
+literature        val_ramp_down       4.366939e-07               5.272035e-04                4.217628e-04
+[3/8] Hysteresis scans and scan-rate convergence
+{'jump_time_s': 116.0, 'jump_flow_sccm': 2.07540536266034, 'jump_p_Pa': 0.020631445241400218, 'transition_onset_flow_sccm': 1.930402311064931, 'transition_end_flow_sccm': 2.1237397131921427, 'theta_before': 0.43146916179530687, 'theta_after': 0.9478091864301693, 'rel_flux_before': 0.6164718561819496, 'rel_flux_after': 0.15750294539540508, 'max_coverage_rate_per_s': 0.09978659812889312}
+{'jump_time_s': 150.0, 'jump_flow_sccm': 1.163957609774914, 'jump_p_Pa': 0.006348560045933679, 'transition_onset_flow_sccm': 1.2122919603067168, 'transition_end_flow_sccm': 1.1156232592431112, 'theta_before': 0.8519293173033686, 'theta_after': 0.20016509369026628, 'rel_flux_before': 0.242729495730339, 'rel_flux_after': 0.8220754722753189, 'max_coverage_rate_per_s': -0.1893314691001406}
+ duration_s  forward_jump_sccm  reverse_jump_sccm  forward_finite_rate_lag_sccm  reverse_finite_rate_lag_sccm
+       25.0           2.517319           0.632280                      0.614125                     -0.720483
+       50.0           2.310172           0.894666                      0.406978                     -0.458096
+      100.0           2.172074           1.060384                      0.268880                     -0.292379
+      200.0           2.075405           1.163958                      0.172211                     -0.188805
+      400.0           2.013261           1.233007                      0.110067                     -0.119756
+[4/8] Parameter influence sweeps
+  pumping_speed_m3_s: width 0.2564 -> 0.8864 sccm
+  target_area_m2: width 0.2325 -> 0.9372 sccm
+  ion_current_density_A_m2: width 0.1927 -> 1.101 sccm
+  alpha_target: width 0.4554 -> 0.584 sccm
+[5/8] Solver sensitivity study
+                      variant  nfev  max_abs_p_error_Pa  max_abs_theta_t_error  max_abs_rel_flux_error
+               LSODA tol 1e-6   794        4.343796e-07           1.384546e-06            1.230708e-06
+               LSODA tol 1e-8  1049        4.019287e-08           8.680718e-09            7.716194e-09
+              LSODA tol 1e-10  2022        2.176814e-10           1.131502e-10            1.005780e-10
+               Radau tol 1e-6  1002        6.669693e-08           4.719764e-08            4.195346e-08
+               Radau tol 1e-8  2865        5.477676e-10           1.750671e-09            1.556152e-09
+                 BDF tol 1e-8  1125        9.135477e-09           8.038175e-09            7.145044e-09
+           LSODA max_step=2 s  1049        4.019287e-08           8.680718e-09            7.716194e-09
+         LSODA max_step=0.5 s  1047        4.019287e-08           8.680718e-09            7.716194e-09
+Radau tol 1e-8 max_step=0.5 s  2914        5.477676e-10           1.750671e-09            1.556152e-09
+[6/8] Identification experiment (synthetic data)
+      parameter   x0  estimate  std_error  std_error_scaled  relative_std_error  lower_bound  upper_bound  true_value  abs_error  rel_error   z_score
+   alpha_target 0.24  0.149279   0.000486          0.000466            0.003257         0.02          0.5        0.15  -0.000721  -0.004806 -1.482793
+alpha_collector 0.15  0.079972   0.000169          0.000162            0.002107         0.01          0.4        0.08  -0.000028  -0.000353 -0.167346
+ yield_compound 0.14  0.099718   0.000150          0.000144            0.001504         0.02          0.3        0.10  -0.000282  -0.002824 -1.882665
+  identifiability: True {'rank_deficient': False, 'ill_conditioned': False, 'strong_correlation': False, 'profile_weak': False} cond 15.1974670666138
+  train RMS/sigma: 0.9553900364998203 | validation RMS/sigma: 0.9872244574817006 | truth validation: 0.9746473715957056
+         key  condition_number  max_abs_correlation  identifiable_no_profile  val_rmse_over_sigma
+    single_p         17.118925             0.895087                     True             1.072411
+ single_flux         40.833981             0.980732                    False             1.113290
+multi_p_flux         15.197467             0.832665                     True             0.987224
+   multi_all         14.746360             0.876580                     True             1.021238
+  profile alpha_target: CI [0.148352, 0.150215] bounded=(True,True)
+  profile alpha_collector: CI [0.079651, 0.0802958] bounded=(True,True)
+  profile yield_compound: CI [0.0994309, 0.100005] bounded=(True,True)
+[7/8] Non-identifiability counterexample
+  fit A: {'alpha_target': 0.3, 'yield_compound': 0.2} chi2 0.0
+  fit B: {'alpha_target': 0.075, 'yield_compound': 0.05} chi2 0.0
+  verdict: 不可辨识或弱可辨识：灵敏度矩阵相对秩亏，存在不可辨识方向；相对灵敏度矩阵病态（条件数过大）；参数强相关（|r|=1.000，['alpha_target', 'yield_compound']）；轮廓似然区间过宽或触及边界：['alpha_target']
+  profile CI: 0.05 0.5 bounded: False False
+[8/8] Figures and validation summary
+
+=== VALIDATION CHECKS ===
+[PASS] coverage_in_unit_interval: [0.039537959753300406, 0.9999473273935906]
+[PASS] nonnegative_physical_quantities: 9.554364921360169e-05
+[PASS] reactive_molecule_conservation: 2.0144681233138795e-13
+[PASS] steady_state_molecule_balance: 1.9284151897148137e-16
+[PASS] solver_tolerance_insensitivity: {'max_abs_p_error_Pa': 4.019287011547412e-08, 'max_abs_theta_t_error': 8.68071803328263e-09, 'max_abs_rel_flux_error': 7.716193795026527e-09}
+[PASS] steady_dynamic_consistency: {'max_p_error_Pa': 7.1585632242521235e-06, 'max_theta_target_error': 4.7334415309574496e-07, 'max_relative_flux_error': 4.207503583042449e-07}
+[PASS] finite_rate_scan_convergence: {'duration_short_s': 25.0, 'duration_long_s': 400.0, 'forward_lag_short_sccm': 0.6141254391220952, 'forward_lag_long_sccm': 0.11006721214757942, 'reverse_lag_short_sccm': -0.7204827829092482, 'reverse_lag_long_sccm': -0.11975585487112683}
+[PASS] identifiable_case_parameter_recovery: {'max_abs_relative_error': 0.004805567008628331, 'max_abs_z_score': 1.882664742131157, 'estimates': {'alpha_target': 0.14927916494870574, 'alpha_collector': 0.07997179820512608, 'yield_compound': 0.09971758640280019}, 'std_errors': {'alpha_target': 0.00048613334559176986, 'alpha_collector': 0.0001685235087894538, 'yield_compound': 0.00015000737565208947}}
+[PASS] identifiable_case_diagnostics: {'identifiable': True, 'condition_number': 15.1974670666138, 'max_abs_correlation': 0.8326648026635302, 'profile_ci': {'alpha_target': [0.14835170447313678, 0.15021531036751468], 'alpha_collector': [0.07965096949934897, 0.08029580202619141], 'yield_compound': [0.09943085657254971, 0.10000515008441345]}}
+[PASS] independent_validation_prediction: {'fit_rmse_over_sigma': 0.9872244574817006, 'truth_rmse_over_sigma': 0.9746473715957056, 'held_out_protocols': ['val_ramp_down', 'val_step_into_window']}
+[PASS] multi_channel_improves_precision: {'alpha_target_se_single_p': 0.0006609002052977037, 'alpha_target_se_multi': 0.00048613334559176986, 'yield_compound_se_single_p': 0.000258611110173149, 'yield_compound_se_multi': 0.00015000737565208947, 'condition_single_flux': 40.83398130393598, 'condition_multi': 15.1974670666138, 'single_flux_flagged': True}
+[PASS] unidentifiable_counterexample: {'fit_a': {'alpha_target': 0.3, 'yield_compound': 0.2}, 'fit_b': {'alpha_target': 0.075, 'yield_compound': 0.05}, 'chi2_a': 0.0, 'chi2_b': 0.0, 'p_star_true_Pa': 0.006189228365441947, 'p_star_a_Pa': 0.006189228365441947, 'p_star_b_Pa': 0.006189228365441947, 'practical_rank': 1, 'conditional_number': 44433606482.847336, 'profile_ci': [0.05, 0.5], 'profile_ci_bounded': [False, False]}
+ALL CHECKS PASSED: True

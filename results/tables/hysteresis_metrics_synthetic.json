@@ -1,0 +1,35 @@
+{
+  "forward": {
+    "jump_time_s": 116.0,
+    "jump_flow_sccm": 2.07540536266034,
+    "jump_p_Pa": 0.020631445241400218,
+    "transition_onset_flow_sccm": 1.930402311064931,
+    "transition_end_flow_sccm": 2.1237397131921427,
+    "theta_before": 0.43146916179530687,
+    "theta_after": 0.9478091864301693,
+    "rel_flux_before": 0.6164718561819496,
+    "rel_flux_after": 0.15750294539540508,
+    "max_coverage_rate_per_s": 0.09978659812889312
+  },
+  "reverse": {
+    "jump_time_s": 150.0,
+    "jump_flow_sccm": 1.163957609774914,
+    "jump_p_Pa": 0.006348560045933679,
+    "transition_onset_flow_sccm": 1.2122919603067168,
+    "transition_end_flow_sccm": 1.1156232592431112,
+    "theta_before": 0.8519293173033686,
+    "theta_after": 0.20016509369026628,
+    "rel_flux_before": 0.242729495730339,
+    "rel_flux_after": 0.8220754722753189,
+    "max_coverage_rate_per_s": -0.1893314691001406
+  },
+  "static_q_upper_fold_sccm": 1.9031939855432993,
+  "static_q_lower_fold_sccm": 1.3527625368343306,
+  "static_hysteresis_width_sccm": 0.5504314487089688,
+  "dynamic_hysteresis_width_sccm": 0.9114477528854259,
+  "forward_finite_rate_lag_sccm": 0.1722113771170406,
+  "reverse_finite_rate_lag_sccm": -0.18880492705941654,
+  "ramp_duration_s": 200.0,
+  "ramp_rate_sccm_per_s": 0.013809814437657966,
+  "width_ratio_dynamic_over_static": 1.655878774774256
+}
