@@ -44,7 +44,7 @@
 | 模块 | 职责 | 允许依赖 | 不允许 |
 |---|---|---|---|
 | `pvdplasmatwin.state` | `PlasmaState`、`Zone`、`EEDF`、规范物种、校验、JSON+NPZ I/O | numpy | scipy、Streamlit、ArSpecTwin、legacy |
-| `pvdplasmatwin.discharge` | W2 纯 Ar 全局模型核心（粒子/能量/中性平衡、壁面闭合、Jacobian、诊断、DC 功率换算）；后续 W3 求解器、IRM | `state`、`data.rates`、numpy/scipy | 直接写 UI、跨项目 import、在核心内静默裁剪越界状态 |
+| `pvdplasmatwin.discharge` | W2 纯 Ar 全局模型核心；W3 稳态/瞬态求解器、参数扫描、守恒追踪与一致性工具；后续 IRM | `state`、`data.rates`、numpy/scipy/pandas | 直接写 UI、跨项目 import、在核心内静默裁剪越界状态 |
 | `pvdplasmatwin.data` | W1 速率数据 manifest/哈希/许可校验、本地摄取、Maxwell 速率积分、数据治理 | numpy、`state.EEDF` | 把受限原始数据放入公开仓库、把合成基准当真实数据 |
 | `pvdplasmatwin.surface`（后续） | 反应溅射表面与气相耦合 | `state`、`discharge` 公共接口 | 反向依赖 `app` |
 | `pvdplasmatwin.inference`（后续） | 参数反演、数据同化、UQ、可辨识性 | 模型 callable、`state` | 把特定实验硬编码进核心 |
@@ -71,7 +71,7 @@ src/pvdplasmatwin/
 │   ├── eedf.py          # EEDF 契约 + Maxwellian 构造
 │   ├── plasma_state.py  # PlasmaState / Zone 与校验
 │   └── io.py            # JSON manifest + NPZ
-├── discharge/           # W2：global_ar.py（模型核心）、power.py；W3 求解器待加
+├── discharge/           # W2：global_ar.py / power.py；W3：solver.py（稳态/瞬态/扫描）
 ├── surface/             # Phase 4 占位
 ├── inference/           # Phase 5 占位
 ├── data/                # W1：rates.py、ingest.py、manifests/、rates/（合成基准）

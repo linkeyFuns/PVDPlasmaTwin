@@ -412,8 +412,10 @@ class ArGlobalModel:
         f_g = refill - ground_ion_loss - ground_exc_loss + wall_loss + star_quench_return
 
         if self._include_pool:
-            f_s = k_exc * n * n_g - k_sw * n * n_star - nu_q * n_star
+            star_stepwise_loss = k_sw * n * n_star
+            f_s = ground_exc_loss - star_stepwise_loss - nu_q * n_star
         else:
+            star_stepwise_loss = 0.0
             f_s = 0.0
 
         p_abs_density = p.absorbed_power_W / p.volume_m3
@@ -422,7 +424,7 @@ class ArGlobalModel:
             + k_exc * self._energy_loss_eV["excitation"]
         )
         p_stepwise = (
-            e * n * n_star * k_sw * self._energy_loss_eV["stepwise"]
+            e * star_stepwise_loss * self._energy_loss_eV["stepwise"]
             if self._include_pool and self._processes["stepwise"] is not None
             else 0.0
         )
@@ -445,6 +447,7 @@ class ArGlobalModel:
             "refill": refill,
             "ground_ion_loss": ground_ion_loss,
             "ground_exc_loss": ground_exc_loss,
+            "star_stepwise_loss": star_stepwise_loss,
             "star_quench_return": star_quench_return,
             "f_g": f_g,
             "f_s": f_s,
@@ -462,12 +465,17 @@ class ArGlobalModel:
             return np.array([terms["f_n"], terms["f_g"], terms["f_s"], terms["f_w"]], dtype=float)
         return np.array([terms["f_n"], terms["f_g"], terms["f_w"]], dtype=float)
 
-    def rhs(self, t: float, y) -> np.ndarray:
-        """Time derivative dy/dt for ODE solver signature ``rhs(t, y)``."""
+    def rhs_and_balance(self, t: float, y) -> tuple[np.ndarray, dict[str, float]]:
+        """Return ``(rhs, balance_terms)`` from a single rate evaluation (used by W3 solvers)."""
         n, n_g, n_star, w = self._unpack(y)
         te = _TE_FROM_W_FACTOR * w / n
         rates, _ = self._rates(te, with_derivatives=False)
-        return self._rhs_from_terms(self._evaluate(n, n_g, n_star, w, rates))
+        terms = self._evaluate(n, n_g, n_star, w, rates)
+        return self._rhs_from_terms(terms), terms
+
+    def rhs(self, t: float, y) -> np.ndarray:
+        """Time derivative dy/dt for ODE solver signature ``rhs(t, y)``."""
+        return self.rhs_and_balance(t, y)[0]
 
     def steady_residual(self, y) -> np.ndarray:
         """Steady-state residual, equal to rhs(0, y) (the model is autonomous)."""
