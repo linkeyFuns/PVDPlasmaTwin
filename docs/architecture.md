@@ -1,0 +1,87 @@
+# 架构说明
+
+## 1. 目标与非目标
+
+**目标**：建立从 PVD 工艺/电学输入到等离子体状态的物理约束计算引擎，以版本化的 `PlasmaState` 作为唯一对外状态接口，使后续表面反应、数据同化、光谱协作与工艺优化都围绕同一状态定义展开。
+
+**当前非目标（Phase 1 前）**：完整三维等离子体仿真、PIC-MCC、金属/反应气体化学、HiPIMS IRM、多靶/多区空间模型、数据库/微服务、真实设备闭环控制、ArSpecTwin 运行期耦合。
+
+## 2. 分层与数据流
+
+```text
+工艺/设备/电学输入（配置、波形、工况）
+              │
+              ▼
+┌─────────────────────────────────────────────┐
+│ discharge/                                  │
+│  chemistry / rate data / EEDF               │
+│  power & electrical coupling                │
+│  global model (Phase 1) → IRM (Phase 3)     │
+└─────────────────────────────────────────────┘
+              │  写出
+              ▼
+┌─────────────────────────────────────────────┐
+│ state/  PlasmaState v0.1（共享契约，只依赖 numpy）│
+│  JSON manifest + NPZ arrays                 │
+└─────────────────────────────────────────────┘
+        │              │              │
+        ▼              ▼              ▼
+  visualization/   inference/    文件导出（未来）
+  诊断与图表       反演/UQ/同化   版本化 JSON/NPZ/CSV
+        │
+        ▼
+   app/ 与 cli.py（编排层，不写物理公式）
+```
+
+未来扩展（均**尚未实现**，当前不引入）：
+
+- `surface/`（Phase 4）：读取 `PlasmaState` 的离子通量/能量与气体密度，耦合反应溅射表面覆盖率，返回有效产额/气体消耗。
+- 外部光谱/CR 协作（另立任务）：仅通过版本化文件导出 `PlasmaState`，不在本仓库 import ArSpecTwin。
+- `inference/`（Phase 5）：把正演模型封装为 callable，使用电学/OES/其他观测反演状态参数并报告可辨识性。
+
+## 3. 模块职责与依赖方向
+
+| 模块 | 职责 | 允许依赖 | 不允许 |
+|---|---|---|---|
+| `pvdplasmatwin.state` | `PlasmaState`、`Zone`、`EEDF`、规范物种、校验、JSON+NPZ I/O | numpy | scipy、Streamlit、ArSpecTwin、legacy |
+| `pvdplasmatwin.discharge` | 放电化学、速率系数、EEDF、功率/电学耦合、全局/IRM 求解 | `state`、numpy/scipy | 直接写 UI、跨项目 import |
+| `pvdplasmatwin.surface`（后续） | 反应溅射表面与气相耦合 | `state`、`discharge` 公共接口 | 反向依赖 `app` |
+| `pvdplasmatwin.inference`（后续） | 参数反演、数据同化、UQ、可辨识性 | 模型 callable、`state` | 把特定实验硬编码进核心 |
+| `pvdplasmatwin.visualization` | 读状态/结果作图 | `state`、绘图库 | 修改物理状态 |
+| `pvdplasmatwin.app`、`cli.py` | 参数输入、调用核心、产物导出 | 所有公共模块 | 重复实现物理公式 |
+
+**依赖规则**：
+
+1. `state/` 是叶子模块，只依赖 numpy；任何模块都可以依赖它，它不依赖任何业务模块。
+2. `discharge/` 只通过 `PlasmaState` 与外部交换结果；内部求解器可有自己的私有数据结构，但输出必须可无损转成 `PlasmaState`。
+3. `legacy/` 与新主线完全隔离；新包不得 `import pvdstatelab` 或 `from legacy...`。
+4. Phase 1 不得在 `pyproject.toml`、源码、测试中依赖或调用 ArSpecTwin。
+5. 核心物理模块不得在 import 时要求 Streamlit；UI 只是薄编排层。
+
+## 4. 当前目录
+
+```text
+src/pvdplasmatwin/
+├── __init__.py          # 版本
+├── __main__.py          # python -m pvdplasmatwin
+├── cli.py               # info / demo-state / validate-state
+├── state/
+│   ├── species.py       # 规范物种 + 别名 + Phase 1 启用检查
+│   ├── eedf.py          # EEDF 契约 + Maxwellian 构造
+│   ├── plasma_state.py  # PlasmaState / Zone 与校验
+│   └── io.py            # JSON manifest + NPZ
+├── discharge/           # Phase 1 占位
+├── surface/             # Phase 4 占位
+├── inference/           # Phase 5 占位
+├── data/                # manifest/本地数据摄取占位
+├── visualization/       # 占位
+└── app/                 # 后续轻量工作区占位
+```
+
+## 5. 关键设计取舍
+
+- **为什么选择 JSON manifest + NPZ 而不是单个 JSON**：时间/分区/物种数组可能较大；manifest 可读、可 diff、可记录来源与适用域，NPZ 高效且 `allow_pickle=False` 安全加载。
+- **为什么数组统一为 `(n_times, n_zones)`**：稳态是 `(1, 1)` 的特例，Phase 3 的 IR/体区双区模型不需要更换 schema；同时避免一维数组在时间/分区之间的歧义。
+- **为什么 `Ar*` 显式标记 `effective_lumped`**：全局模型的激发态损失与步进电离需要有效池，但它不是能级布居；接口层必须防止未来被误当作光谱输入。
+- **为什么 Phase 1 不与 ArSpecTwin 耦合**：当前 ArSpecTwin 没有 `PlasmaState` 契约，且其 CR 入口只接受 `te_eV/ne_m3/total_ar_m3/...`；先独立完成纯 Ar 基准与契约，后续再以文件接口对接，避免两个项目互相锁死。
+- **多 Agent 并行**：契约层冻结后，速率数据/manifest、全局模型核心、求解器/验证、CLI/UI 可以由不同 Agent 在独立目录并行；共享文件修改需走 ADR 与契约测试。

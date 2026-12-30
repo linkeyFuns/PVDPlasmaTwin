@@ -1,0 +1,86 @@
+# AGENTS.md — PVDPlasmaTwin 多 Agent 协作规范
+
+本文件对所有在本仓库工作的 Agent 与开发者具有约束力。开始任务前必须先读本文件、[docs/architecture.md](docs/architecture.md)、[docs/roadmap.md](docs/roadmap.md) 与 [docs/plasma_state_contract.md](docs/plasma_state_contract.md)。若用户当次指令与本文件冲突，以用户当次指令为准，并在交付说明中记录偏差。
+
+## 1. 项目当前状态与硬边界
+
+- 仓库：`PVDPlasmaTwin`（由 `PVDStateLab` 改名而来；旧快照在 `legacy/pvdstatelab/`，标签 `pvdstatelab-v0.1.0`）。
+- 当前阶段：**Phase 0 已完成，Phase 1 待开始**。`src/pvdplasmatwin/discharge/` 目前只有占位，不得声称已有放电模型。
+- **Phase 1 独立开发**：不得在依赖、代码、测试、CI 中引入、导入或调用 ArSpecTwin。状态导出仅按 `PlasmaState` 契约文件进行；未来跨项目协作另立任务。
+- **Phase 1 范围**：纯 Ar 0D 全局模型；物种 `Ar / Ar+ / e`，Maxwell EEDF；`Ar*` 仅作为可选的、`effective_lumped=true` 的有效池。不得加入金属、N₂、空间分辨、PIC、HiPIMS IRM，除非用户明确批准进入后续阶段。
+- **金属光谱另立任务**：Al/Cu 金属 CR/光谱不在当前仓库范围。
+- **不修改 `legacy/`**：除非任务明确要求维护归档；新主线不得 import `legacy` 或 `pvdstatelab`。
+- **不做真实设备控制/连接**；合成数据与文献数据验证不得表述为真实实验验证。
+
+## 2. 必须遵守的工程与物理规则
+
+1. **单位**：核心内部统一 SI；`electron_temperature_eV`、`mean_electron_energy_eV`、EEDF 能量用 eV，`gas_temperature_K` 用 K；界面/文件边界必须显式换算并写清单。禁止隐式单位混用（如 cm⁻³、mTorr、cm²/s 直接进核心）。
+2. **规范物种 ID**：只使用 `pvdplasmatwin.state.species` 注册表（`Ar, Ar+, Ar*, Al, Al+, Cu, Cu+`）。别名仅允许出现在显式 import/export 映射处；`Ar*` 不得传给任何光谱/CR 模块当作真实能级。
+3. **数据与参数来源**：禁止伪造材料常数；每个参数/速率/截面记录来源、版本、适用域、许可与哈希。区分 `synthetic` / `literature` / `experimental`。受限数据（例如 LXCat Puech/NGFSRDW、McElroy、OPEN-ADAS 等按各自条款）不得进入公开仓库；放 `data_local/` 或通过本地摄取脚本加载，manifest 入库。
+4. **守恒与验收优先**：每个物理模型必须有粒子守恒、能量守恒、准中性/边界检查、非负/有界检查、稳态–瞬态一致性、求解器容差与步长敏感性；新增模型必须附带可复跑验证脚本或测试。数值验证仅证明实现与方法，不夸大为实验验证。
+5. **可辨识性**：涉及反演时，必须给出估计值与不确定度；参数简并/不可辨识时必须明确报告，不得输出伪唯一解。
+6. **接口契约**：`src/pvdplasmatwin/state/` 是共享契约层。修改字段、单位、语义、默认值、序列化格式必须：
+   - 更新 `docs/plasma_state_contract.md`；
+   - 递增 `SCHEMA_VERSION`（语义化版本）并保留加载旧版本的迁移策略；
+   - 新增/修改 ADR 与契约测试；
+   - 在 PR 中显式标注影响范围。
+7. **依赖方向**：`state/` 只依赖 numpy；`discharge/` 可依赖 `state/`；`visualization/` 只读结果；`app/`、`cli.py` 做编排。核心物理模块不得依赖 Streamlit、FastAPI 或 ArSpecTwin。
+8. **禁止提交**：`.venv/`、缓存、密钥/令牌、`data_local/`、原始受限数据、本机绝对路径、未经来源核验的常数表。
+
+## 3. 目录与写入范围
+
+| 目录/文件 | 用途 | 协作规则 |
+|---|---|---|
+| `src/pvdplasmatwin/state/` | PlasmaState 契约、物种、EEDF、I/O | **共享契约文件**；修改前检查其他分支/任务；必须更新契约文档与测试 |
+| `src/pvdplasmatwin/discharge/` | Phase 1 全局模型 | Phase 1 主开发区；一个任务只动自己声明的子模块 |
+| `src/pvdplasmatwin/surface/`、`inference/`、`data/`、`visualization/`、`app/` | 后续阶段 | 当前保持占位，不提前实现后续阶段 |
+| `tests/` | 自动测试 | 与代码改动同 PR 提交；不得删除既有有效测试来“通过” |
+| `docs/decisions/` | ADR | 契约/边界/架构决策必须记录 |
+| `docs/roadmap.md`、`docs/architecture.md`、`AGENTS.md`、`README.md`、`pyproject.toml`、`.github/` | 共享治理文件 | 修改需在任务说明/PR 中列出原因；不要顺手格式化 |
+| `legacy/` | 归档 | 只读；除明确归档修复任务外不修改 |
+| `data_local/` | 本地受限数据 | 已 gitignore；不得强制加入版本库 |
+
+**写入纪律**：
+
+- 只修改任务声明范围内的文件；需要跨范围改动时先说明。
+- 发现工作区有他人未提交改动时，**不要覆盖、回退、stash 或提交他人的文件**；只 `git add` 自己改的文件。
+- 不使用 `git add -A` / `git add .`；不 `commit --amend` 已发布提交；不 `push --force`；不修改 git 配置；不推送/合并远程，除非用户明确要求。
+- 每个独立任务使用独立分支：`feat/<phase>-<topic>`、`fix/<topic>`、`docs/<topic>`、`chore/<topic>`。
+
+## 4. 任务工作流（Agent 必须按此执行）
+
+1. **读上下文**：本文件 → 阶段路线图 → 架构 → 相关源码/测试/ADR。
+2. **声明范围**：在开工说明或分支/提交信息中写清阶段、目标、允许修改的目录、明确不做什么。
+3. **小步实现**：一个可验收纵切；不顺手重构无关代码，不新开全面架构调整。
+4. **验证**：运行 `python -m pytest -q`；若涉及契约，运行 `python -m pvdplasmatwin.cli validate-state` 或相应契约测试；记录实际命令与关键数值。不能验证的部分明确写出原因。
+5. **文档**：新增/修改模型需要方程、单位、参数来源、适用域/未闭合项；新增契约字段需要契约文档 + ADR + schema 版本。
+6. **交付/交接**：按下方格式报告；不要声称未运行或未通过的检查已通过。
+
+### 交接报告格式
+
+```text
+阶段/范围：
+改动文件：
+实现内容：
+验证命令与实际结果：
+已知局限 / 未闭合项：
+需要其他 Agent 或用户确认的事项：
+```
+
+## 5. 阶段闸门（未通过不得越级）
+
+- **G0 → Phase 1**：仓库结构/CI 通过；PlasmaState v0.1 契约测试通过；无 ArSpecTwin 依赖；受限数据未入库。
+- **G1 → Phase 2**：纯 Ar 全局模型粒子/能量闭合、稳态–瞬态一致性、求解器敏感性、速率系数核对、有限域登记、CLI/最小 UI 与文档完成（阈值见 `docs/validation.md`）。
+- **G2 → Phase 3**：Ar–Al/Cu 粒子/能量闭合、模式 B 电学能量一致性、UQ 与电学单源不可辨识反例、有限域表完成。
+- **G3 → Phase 4**：IRM 周期收敛、脉冲能量闭合、已发表工况趋势/量级核对完成。
+- **G4 → Phase 5**：反应溅射 Berg 耦合回归通过、Ar–N₂ 降阶化学来源与边界清晰。
+
+## 6. 当前 Phase 1 任务清单（供派发）
+
+- [ ] 任务 1：Ar 截面/速率数据 manifest 与 Maxwellian 速率积分器（来源/许可/哈希齐全；公开 CI 使用 synthetic 或可再分发小表）。
+- [ ] 任务 2：纯 Ar 0D 全局模型核心（粒子平衡、电子能量平衡、壁面损失、功率耦合、可选集总 Ar*）。
+- [ ] 任务 3：稳态/瞬态求解器、功率与气压扫描、守恒诊断与稳态–瞬态一致性验证。
+- [ ] 任务 4：`PlasmaState` 导出（`mode=A/B` 最小入口）、CLI 案例、最小 Streamlit 工作区。
+- [ ] 任务 5：验证报告 `docs/validation.md` 更新（实际数值、有限域登记、未闭合项）与 Phase 1 闸门评审。
+
+任务划分时保持接口先定：任务 1/2 可使用合成或占位速率函数测试数值结构，但**不得把占位结果标为物理验证**。

@@ -1,0 +1,56 @@
+# 数据来源、许可与公开仓库红线
+
+## 1. 原则
+
+1. **可追溯**：每条速率系数/截面/原子数据记录来源（文献/数据库/版本/访问日期）、适用域、单位、许可与文件哈希（sha256）。
+2. **不伪造**：不得凭记忆填写材料常数、产额、截面或文献数值；未找到可靠来源的数据必须标为 `synthetic` 并说明理由与适用边界。
+3. **公开仓库最小化**：仓库只放 manifest、元数据、可再分发的小表、明确标记的 `synthetic` 数据与本地摄取/校验脚本。受限原始数据只放本机 `data_local/`（已 gitignore）。
+4. **类型标记**：数据与案例必须区分 `synthetic` / `literature` / `experimental`；`synthetic` 仅用于数值与方法验证，不得表述为真实实验验证。
+5. **模型与数据解耦**：状态/结果记录所用的 manifest 版本与哈希，使结果可复算；数据更新不静默改变基准。
+
+## 2. 已知外部数据的许可边界（参考）
+
+以下约束来自前期对 ArSpecTwin 数据资产的核对，PVDPlasmaTwin 必须同样遵守，除非获得明确授权：
+
+| 来源 | 已知限制 | 在 PVDPlasmaTwin 中的处理 |
+|---|---|---|
+| LXCat（如 Puech、NGFSRDW 等） | 不可再分发；不得用于商业用途（以具体条目为准） | 仅提供 manifest/下载说明/本地摄取脚本；原始文件不入公开仓库 |
+| BOLSIG+ CSV 边界文件 | 由本地 BOLSIG+ 计算生成，输入数据集受上游许可约束 | 本地生成/保存，仓库只放 manifest 与哈希；可再分发小表须逐项核对 |
+| McElroy 2024 Ar II ADF04 | 需引用 DOI，本地使用受限 | 仅本地 `data_local/`；manifest 记录 DOI 与许可状态 |
+| OPEN-ADAS | 个人使用限制，无书面再分发许可 | 仅本地摄取，不提交原始数据 |
+| NIST ASD | 公开数据库，使用须引用并遵守 NIST 条款 | 可记录引用与哈希；原始导出大文件仍建议本地摄取 |
+| 合成数据 | 无第三方许可问题 | 必须显式标记 `synthetic` 与生成参数/随机种子 |
+
+> 本表是工程约束，不构成法律意见；具体许可以各数据源原始条款为准。若需将某数据集纳入公开仓库，必须先确认许可并在 PR 中记录。
+
+## 3. 数据 manifest 建议字段（Phase 1 实现）
+
+```json
+{
+  "dataset_id": "ar_collision_rates_v0.1",
+  "kind": "electron_impact_rate_table",
+  "origin": "synthetic | external | published_fit",
+  "license": {"name": "synthetic", "redistributable": true, "notes": "..."},
+  "sources": [
+    {"source_id": "...", "version": "...", "access_date": "YYYY-MM-DD", "doi": "...", "url": "...", "sha256": "..."}
+  ],
+  "species_ids": ["Ar", "Ar+"],
+  "processes": ["elastic_momentum_transfer", "ionization", "excitation_lumped"],
+  "units": {"energy": "eV", "cross_section": "m^2", "rate_coefficient": "m^3/s"},
+  "validity": {"electron_temperature_eV": [1.0, 5.0], "notes": "..."},
+  "files": [{"path": "data/rates/ar/...", "sha256": "...", "redistributable": true}]
+}
+```
+
+Phase 1 实现速率数据模块时必须给出实际 manifest，并在公开 CI 中使用 synthetic 或可再分发表，确保 CI 不依赖本地受限数据。
+
+## 4. 提交前检查
+
+- `git status --short` / `git diff --cached --name-only` 确认没有 `data_local/`、大体积原始表、密钥或本机绝对路径。
+- 新增文献数值：在文档/代码注释中给出出处（作者/年份/DOI 或表号）与适用域。
+- 新增合成数据：记录生成脚本、参数、随机种子与 `origin: "synthetic"`。
+- 修改已有数据 manifest：递增版本并记录变更原因；不要覆盖历史哈希而不留记录。
+
+## 5. 当前仓库状态
+
+截至 Phase 0，本仓库**不包含任何外部原子/碰撞数据**；`demo-state` 使用的只是 `PlasmaState` 契约演示数值（明确 `demo_only`），不是物理速率数据。
