@@ -1,6 +1,6 @@
 {
   "phase": "Phase 7",
-  "generated_at": "2026-12-30T13:49:42Z",
+  "generated_at": "2026-12-30T14:17:04Z",
   "gate_status": "PASS_FOR_NUMERICAL_AND_INDEPENDENT_MODULE_BENCHMARK_SCOPE_DEVICE_VALIDATION_BLOCKED",
   "local_data_mode": "full_local_physical_data",
   "scope": "module-level independent physical data/model benchmarks with local-only real datasets; device-level physical validation remains BLOCKED; no real-device control",
@@ -393,7 +393,7 @@
         "dcms_metal_dataset_id": "ar_metal_nifs_aladdin_20261230",
         "dcms_target_source_class": "literature",
         "dcms_credibility": "mixed_synthetic_external_sources",
-        "elapsed_s": 1.68
+        "elapsed_s": 1.76
       },
       "threshold": "zero exceptions/errors; pure Ar and DCMS states use real local datasets; target source_class literature; preview/state credibility mixed_synthetic_external_sources",
       "evidence": "tables/ui_phase7_local_assets.json"
@@ -458,7 +458,7 @@
     "ui_preview_credibility": "mixed_synthetic_external_sources",
     "ui_dcms_credibility": "mixed_synthetic_external_sources"
   },
-  "elapsed_s": 50.44,
+  "elapsed_s": 66.44,
   "artifacts": {
     "tables": [
       "results/phase7/tables/benchmark_bohm_current_distribution.csv",

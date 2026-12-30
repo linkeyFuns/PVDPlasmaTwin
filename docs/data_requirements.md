@@ -115,7 +115,7 @@ python -m pvdplasmatwin.cli ingest-rates --spec data_local/ar_spec.json --output
 
 ## 5. Phase 7 实际数据接入与处理状态
 
-Phase 7 在本地 `data_local/` 实际摄取了 5 个真实外部数据集（不提交 raw 文件）：NIFS/IEEJ Ar、LXCat Puech Ar、NIFS ALADDIN Al/Cu I 电离、NIFS ALADDIN Ar I 与 Ar II 电离；公开仓库新增 CC BY 4.0 文献靶拟合资产 `ar_al_cu_literature_targets_v0.1`（Gudmundsson 2020/Anders 2010）。详细来源、哈希、许可与基准见 [phase7_data_and_benchmarks.md](phase7_data_and_benchmarks.md) 与 [validation_phase7.md](validation_phase7.md)。
+Phase 7 在本地 `data_local/` 实际摄取了 5 个真实外部数据集（不提交 raw 文件）：NIFS/IEEJ Ar、LXCat Puech Ar、NIFS ALADDIN Al/Cu I 电离、NIFS ALADDIN Ar I 与 Ar II 电离；公开仓库新增 CC BY 4.0 文献靶拟合资产 `ar_al_cu_literature_targets_v0.1`（Gudmundsson 2020/Anders 2010）。详细来源、哈希、许可与基准见 [phase7_data_and_benchmarks.md](phase7_data_and_benchmarks.md)、[validation_phase7.md](validation_phase7.md) 与联网检索记录 [phase7_web_data_search.md](phase7_web_data_search.md)。项目代码采用 MIT License（所有者 2026-12-30 确认），不覆盖本地受限/第三方数据（见 [THIRD_PARTY_DATA.md](../THIRD_PARTY_DATA.md)）。
 
 27 项需求登记新增字段 `phase7_status`（取值 `acquired_callable` / `source_found_license_pending` / `theoretically_supplemented` / `no_reliable_data`）、`phase7_assets`、`phase7_evidence`，完整逐项证据：`results/phase7/tables/phase7_data_requirement_status.csv`。汇总：`acquired_callable=9`（Ar 弹性/激发/电离、Al/Cu 电离、Al/Cu 溅射与自溅射、标准摩尔质量）、`source_found_license_pending=2`（Al/Cu 表面专属 SEE）、`theoretically_supplemented=6`（壁损失/储气交换/金属损失/IR 交换/稀薄化/Maxwell EEDF 有效闭合或理论假设）、`no_reliable_data=10`（Ar* 步进、Al/Cu 激发/弹性/电荷交换、η_abs、SEE/加热拆分、等离子体势、N₂/AlN 表面参数、真实波形、真实 Mode C 观测、完整器件级基准）。
 

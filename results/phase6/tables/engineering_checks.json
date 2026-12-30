@@ -35,5 +35,7 @@
   "forbidden_import": false,
   "license_review_present": true,
   "license_review_ok": true,
+  "license_file_present": true,
+  "license_decision": "MIT",
   "tracked_data_local_empty": true
 }

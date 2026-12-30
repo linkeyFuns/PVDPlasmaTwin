@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2026-12-30T09:23:01Z",
+  "created_utc": "2026-12-30T14:15:50Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "ar_al_berg_coupled_example",
@@ -391,7 +391,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "d3747d4612baa6db3d9eb6775237fb87348020b80862ba7f4c1024f8a7410202",
+    "state_manifest_sha256": "324252b65ec39e780a9f65775cc8855b0ca8529c0280d869d735e30d9f6bf63b",
     "state_arrays_sha256": "11705f15f0ecdafb9342840e32e3cce2c48c7cd2eaf81c34f84333edd1ba5fd4",
     "state_id": "phase6-ar-al-berg-coupled",
     "state_summary": {

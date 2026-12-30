@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T09:22:54Z",
+  "written_utc": "2026-12-30T14:15:46Z",
   "state_id": "phase6-ar-al-hipims-csv",
   "mode": "B",
   "arrays_file": "ar_al_hipims_csv_state.npz",
@@ -372,7 +372,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T09:22:54Z",
+    "created_utc": "2026-12-30T14:15:46Z",
     "model": "ar_metal_hipims_irm_0d_two_zone",
     "model_kind": "periodic",
     "mode": "B",
@@ -944,7 +944,7 @@
             "notes": "Synthetic example waveform used to validate CSV import; not experimental data."
           }
         },
-        "wall_time_s": 3.523010600001726,
+        "wall_time_s": 2.240759000000253,
         "nfev_total": 19643,
         "within_rates_validity": false,
         "energy_integration_grid_points": 4002,

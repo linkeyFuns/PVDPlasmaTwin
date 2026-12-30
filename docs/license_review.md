@@ -1,12 +1,17 @@
-# 许可证状态与建议（Phase 6 W6.6）
+# 许可证状态与建议（Phase 6 W6.6 / Phase 7 决定）
 
 更新：2026-12-30。
 
-## 1. 当前状态检查
+## 0. 所有者决定（2026-12-30）
 
-- 仓库根目录**没有 `LICENSE` / `COPYING` 文件**；
-- `pyproject.toml` **没有** `license` 字段或 `license-files` 声明；
-- `README.md` 未声明项目代码许可证；
+- **项目代码许可证：MIT License**（所有者明确确认“MIT许可”）；已添加根目录 `LICENSE`（Copyright (c) 2026 PVDPlasmaTwin contributors）；`pyproject.toml` 添加 `license = {file = "LICENSE"}`；`README.md` 更新许可声明；新增 `THIRD_PARTY_DATA.md` 说明第三方数据边界。
+- **该决定不改变第三方/本地受限数据的许可**：LXCat Puech、NIFS/IEEJ、NIFS ALADDIN 等本地 raw 数据仍不入公开仓库且按各自条款使用；CC BY 4.0 文献靶拟合参数继续保留归属与引用。MIT 仅覆盖原创代码与自制合成资产。
+
+## 1. 决定前状态检查（历史记录）
+
+- 仓库根目录当时没有 `LICENSE` / `COPYING` 文件；
+- `pyproject.toml` 当时没有 `license` 字段；
+- `README.md` 当时未声明项目代码许可证；
 - 代码仓库为公开 GitHub 仓库，但公开可见不等于自动授予再分发/商业使用许可；
 - 仓库包含的数据资产为明确标记的合成基准（`origin=synthetic`，自制），不涉及第三方数据再分发；
 - 外部/受限数据（如未来接入的 LXCat、NIST 导出、文献数据）按各来源条款单独管理，`data_local/` 已 gitignore，**不得因项目代码许可证而自动再分发**。
@@ -22,9 +27,9 @@
 
 若项目涉及机构职务成果、基金资助或商业转化约束，应先取得机构/资助方确认后再选择；如希望防止未授权商业使用，则需考虑其他更严格许可，但会降低采用便利性，应明确权衡。
 
-## 3. 本轮处置
+## 3. 本轮处置（Phase 6 历史记录；Phase 7 已由所有者确认 MIT）
 
-- **未擅自添加 `LICENSE` 文件或修改授权条款**（遵守“不擅自决定授权条款”）；
+- Phase 6 当轮未擅自添加 `LICENSE` 文件或修改授权条款（遵守“不擅自决定授权条款”）；
 - 建议所有者决定后：
   1. 在根目录添加选定许可证全文（如 `LICENSE`）；
   2. 在 `pyproject.toml` 添加 `license = {file = "LICENSE"}` 或 SPDX 表达式（按所选工具链）；
@@ -41,4 +46,4 @@
 
 - 本地摄取的真实数据集（LXCat Puech、NIFS/IEEJ、NIFS ALADDIN）**不进入公开仓库**：Puech 明确 `redistribution_allowed=false`、`commercial_use_allowed=false`；NIFS 数据为免费公开访问但要求引用/致谢，再分发与商业使用需逐项复核。公开仓库仅保存来源、引用、许可状态与 SHA256 元数据及解析/摄取脚本。
 - 公开新增的 `ar_al_cu_literature_targets_v0.1` 拟合参数与通用 SEE 参考来自开放获取综述 J. T. Gudmundsson, *Plasma Sources Sci. Technol.* **29** (2020) 113001（DOI `10.1088/1361-6595/abb7bd`，CC BY 4.0，文中 Table 1 引 Anders 2010；§7.5 引 Phelps/Petrović 拟合）。manifest 已记录 CC BY 4.0 归属、DOI 与来源；使用/转引时需保留引用。若项目未来选择 LICENSE，须同时检查该 CC BY 归属与本地受限数据不得再分发的边界。
-- 项目代码许可证仍未决定；本轮未添加 `LICENSE` 文件。
+- 2026-12-30 项目所有者确认采用 **MIT License**，已按上述步骤添加 `LICENSE`、`pyproject.toml` license 字段、README 许可声明与 `THIRD_PARTY_DATA.md`；本地受限数据与 CC BY 4.0 归属边界见 `THIRD_PARTY_DATA.md`。

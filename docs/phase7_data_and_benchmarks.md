@@ -1,8 +1,8 @@
 # Phase 7 物理数据接入与独立基准（Physics Data & Reference Benchmark）
 
-更新：2026-12-30。相关：[validation_phase7.md](validation_phase7.md)、[results/phase7_report.md](../results/phase7_report.md)、[ADR-0009](decisions/ADR-0009-phase7-physical-data-and-independent-benchmarks.md)。摄取脚本：[scripts/ingest_local_physical_data.py](../scripts/ingest_local_physical_data.py)；解析模块：[src/pvdplasmatwin/data/external.py](../src/pvdplasmatwin/data/external.py)。
+更新：2026-12-30。相关：[validation_phase7.md](validation_phase7.md)、[results/phase7_report.md](../results/phase7_report.md)、[ADR-0009](decisions/ADR-0009-phase7-physical-data-and-independent-benchmarks.md)、[phase7_web_data_search.md](phase7_web_data_search.md)、[license_review.md](license_review.md)。摄取脚本：[scripts/ingest_local_physical_data.py](../scripts/ingest_local_physical_data.py)；解析模块：[src/pvdplasmatwin/data/external.py](../src/pvdplasmatwin/data/external.py)。
 
-> **数据分层与许可声明**：本轮接入的真实外部物理数据（LXCat Puech、NIFS/IEEJ、NIFS ALADDIN）均为**本地受限/仅本地研究使用**，原始文件与完整派生截面表保存在 gitignored 的 `data_local/`，**不进入公开仓库**；公开仓库只包含解析/摄取脚本、来源/许可/哈希元数据、CC BY 4.0 文献拟合参数（带引用）与基准汇总结果。`data_local` 数据在公开 CI 中不可用，CI 仅运行接口/回归检查。
+> **数据分层与许可声明**：项目原创代码与自制合成资产采用 **MIT License**（根目录 `LICENSE`，所有者 2026-12-30 确认），但 MIT **不覆盖**第三方数据；本轮接入的真实外部物理数据（LXCat Puech、NIFS/IEEJ、NIFS ALADDIN）均为**本地受限/仅本地研究使用**，原始文件与完整派生截面表保存在 gitignored 的 `data_local/`，**不进入公开仓库**；公开仓库只包含解析/摄取脚本、来源/许可/哈希元数据、CC BY 4.0 文献拟合参数（带引用）与基准汇总结果。`data_local` 数据在公开 CI 中不可用，CI 仅运行接口/回归检查。第三方数据归属与边界见 [THIRD_PARTY_DATA.md](../THIRD_PARTY_DATA.md)。
 
 ## 1. 实际接入的数据资产
 
@@ -55,6 +55,7 @@
 ## 4. 边界与未解决项
 
 - **器件级/完整装置物理验证仍 BLOCKED**：缺少许可允许、含完整几何/波形/测量量的独立装置数据集；本轮提供的是模块级独立数据/模型基准，不等价于真实装置验证。
+- **联网检索结果（2026-12-30）**：按“以上所需数据先联网检索”要求检索公开数据后，未发现可直接摄取且许可允许的完整装置/真实波形/表面专属 SEE/Al·Cu 激发数据集；候选来源（Zenodo 15044956 真实 HiPIMS 波形 CC BY 4.0 但为 Ti 靶且文件下载受限 403/429、ONERA Cu TEEY 为电子诱导非离子诱导、HPLPB/Acta Physica Sinica 摘要、arXiv 2301.03524 AlN 无开放数据、NIFS ALADDIN Al 多类查询无记录）及阻塞依据记录于 [phase7_web_data_search.md](phase7_web_data_search.md)；27 项需求状态未虚增。
 - 真实碰撞数据为本地受限许可：LXCat Puech 禁止再分发/商业使用；NIFS/IEEJ/ALADDIN 需引用且再分发需复核；原始与完整派生截面表未入公开仓库。
 - 集总激发采用单一有效能量损失近似（Te=3 eV 速率加权：IEEJ 12.642 eV、Puech 12.938 eV），多阈值能级结构被压缩；影响高能电子能量平衡，需后续多组/能级数据改进。
 - `ar_metal` 模型的金属激发/弹性/电荷交换仍缺失；目标 SEE 仅通用金属 0.07–0.16 范围；表面特定 SEE、N₂/AlN 表面参数与真实波形仍缺失。

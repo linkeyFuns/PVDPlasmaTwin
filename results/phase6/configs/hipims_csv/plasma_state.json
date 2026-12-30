@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T09:23:00Z",
+  "written_utc": "2026-12-30T14:15:50Z",
   "state_id": "phase6-ar-al-hipims-csv",
   "mode": "B",
   "arrays_file": "plasma_state.npz",
@@ -370,7 +370,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T09:23:00Z",
+    "created_utc": "2026-12-30T14:15:50Z",
     "model": "ar_metal_hipims_irm_0d_two_zone",
     "model_kind": "periodic",
     "mode": "B",
@@ -940,7 +940,7 @@
             "notes": "Synthetic trapezoid converted to CSV to exercise format/unit/polarity import; not a real experimental waveform."
           }
         },
-        "wall_time_s": 3.623117600000114,
+        "wall_time_s": 2.418709300000046,
         "nfev_total": 19643,
         "within_rates_validity": false,
         "energy_integration_grid_points": 4002,

@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2026-12-30T09:23:00Z",
+  "created_utc": "2026-12-30T14:15:50Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "ar_al_hipims_csv_example",
@@ -500,7 +500,7 @@
           "notes": "Synthetic trapezoid converted to CSV to exercise format/unit/polarity import; not a real experimental waveform."
         }
       },
-      "wall_time_s": 3.623117600000114,
+      "wall_time_s": 2.418709300000046,
       "nfev_total": 19643,
       "within_rates_validity": false,
       "energy_integration_grid_points": 4002,
@@ -512,7 +512,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "2f6344dd73803b84398914d43897128c852deffa666e22c656e20686830addb0",
+    "state_manifest_sha256": "86813eb844bc1a89dce1e8bad6a5d3c87e2b92e6b1ea1acf97189628b9397113",
     "state_arrays_sha256": "95af5986100d58c304368bbe6fca0636e5b7f21e4d6a5c7dd72ae0ee928ea08e",
     "state_id": "phase6-ar-al-hipims-csv",
     "state_summary": {

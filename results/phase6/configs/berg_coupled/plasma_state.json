@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T09:23:01Z",
+  "written_utc": "2026-12-30T14:15:50Z",
   "state_id": "phase6-ar-al-berg-coupled",
   "mode": "B",
   "arrays_file": "plasma_state.npz",
@@ -410,7 +410,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T09:23:01Z",
+    "created_utc": "2026-12-30T14:15:50Z",
     "model": "ar_metal_0d_global_model",
     "model_kind": "steady",
     "mode": "B",

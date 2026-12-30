@@ -6,7 +6,7 @@
     "min_Te_ir_eV": 0.07079752976221564,
     "validity_fraction": 1.0,
     "max_closure_relative": 6.425156839652103e-07,
-    "elapsed_s": 1.5472020000015618
+    "elapsed_s": 3.0833822000058717
   },
   "baseline_puech": {
     "n_periods": 15,
@@ -15,7 +15,7 @@
     "min_Te_ir_eV": 0.07028997231955676,
     "validity_fraction": 1.0,
     "max_closure_relative": 5.575655960322646e-07,
-    "elapsed_s": 1.966129300002649
+    "elapsed_s": 4.142240799999854
   },
   "baseline_synthetic": {
     "n_periods": 20,
@@ -24,7 +24,7 @@
     "min_Te_ir_eV": 0.06467442954481044,
     "validity_fraction": 0.1951219512195122,
     "max_closure_relative": 3.639154533251062e-07,
-    "elapsed_s": 2.271693700000469
+    "elapsed_s": 4.3508616000035545
   },
   "initial_state_sensitivity_max_relative": 0.0001742193670785097,
   "low_te_rate_behavior": {

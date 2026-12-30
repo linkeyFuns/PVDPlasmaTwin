@@ -1,8 +1,8 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T13:49:07Z",
-  "state_id": "ar-al-hipims-irm-periodic-20261230T134900Z",
+  "written_utc": "2026-12-30T14:16:25Z",
+  "state_id": "ar-al-hipims-irm-periodic-20261230T141612Z",
   "mode": "B",
   "arrays_file": "ar_al_hipims_real_ieej_lit_target.npz",
   "zones": [
@@ -390,7 +390,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T13:49:00Z",
+    "created_utc": "2026-12-30T14:16:12Z",
     "model": "ar_metal_hipims_irm_0d_two_zone",
     "model_kind": "periodic",
     "mode": "B",
@@ -907,7 +907,7 @@
             "synthetic_example": true
           }
         },
-        "wall_time_s": 1.536157499998808,
+        "wall_time_s": 3.0546996999983094,
         "nfev_total": 11627,
         "within_rates_validity": true,
         "energy_integration_grid_points": 4002,

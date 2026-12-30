@@ -178,7 +178,7 @@
       "license_action": "future scope extension; do not fabricate",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "Al excitation/elastic/charge-exchange remain omitted from the reduced model; no verified dataset/model expansion acquired; not fabricated."
+      "phase7_evidence": "Al excitation/elastic/charge-exchange remain omitted; NIFS ALADDIN queries PR=EXC/ELAST/SPU/ELE for Al on 2026-12-30 returned \"No Record found\"; no verified dataset acquired; not fabricated."
     },
     {
       "id": "DATA-CU-EXCITATION",
@@ -197,7 +197,7 @@
       "license_action": "future scope extension",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "Cu excitation/elastic/charge-exchange remain omitted; no verified dataset acquired; not fabricated."
+      "phase7_evidence": "Cu excitation/elastic/charge-exchange remain omitted; no verified dataset acquired via web/NIFS search; not fabricated."
     },
     {
       "id": "DATA-AL-SPUTTER",
@@ -274,7 +274,7 @@
       "phase7_assets": [
         "ar_al_cu_literature_targets_v0.1"
       ],
-      "phase7_evidence": "Generic clean/contaminated metal Ar+ SEE reference 0.07/0.16 at 400 eV (Phelps/Petrovic fits reported in Gudmundsson 2020 open-access Section 7.5) acquired as sensitivity range; Al surface-specific SEE curve remains missing and requires licensed/surface-condition data."
+      "phase7_evidence": "Generic clean/contaminated metal Ar+ SEE reference 0.07/0.16 at 400 eV (Phelps/Petrovic fits reported in Gudmundsson 2020 open-access Section 7.5) remains available as sensitivity range. Web search 2026-12-30 found no open Al/Cu ion-induced SEE dataset: Zenodo 10.5281/zenodo.3648704 (ONERA Cu TEEY, CC BY 4.0) is electron-induced rather than ion-induced; HPLPB 2026 DOI 10.11884/HPLPB202739.260248 reports metal-ion SEY for Ti/Gd on alloys, not Al/Cu and not an accessible dataset. Al-specific ion-induced SEE still requires licensed/authorized surface-condition data."
     },
     {
       "id": "DATA-CU-SEE",
@@ -299,7 +299,7 @@
       "phase7_assets": [
         "ar_al_cu_literature_targets_v0.1"
       ],
-      "phase7_evidence": "Generic clean/contaminated metal Ar+ SEE reference 0.07/0.16 at 400 eV acquired from open-access review as sensitivity range; Cu surface-specific SEE curve remains missing/requires authorization."
+      "phase7_evidence": "Generic clean/contaminated metal Ar+ SEE reference 0.07/0.16 at 400 eV remains available as sensitivity range. Web search 2026-12-30 found no open Cu ion-induced SEE dataset: ONERA Cu TEEY Zenodo 10.5281/zenodo.3648704 is electron-induced; surface-specific Cu ion-induced SEE requires licensed/authorized data."
     },
     {
       "id": "DATA-MOLAR-MASSES",
@@ -548,7 +548,7 @@
       "license_action": "requires sourced surface experiments/theory before real use; keep synthetic label",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "No verified N2/AlN surface data acquired; default al_n2_synthetic case remains synthetic effective parameters; legacy O2 literature case regression-only."
+      "phase7_evidence": "No verified complete N2/AlN parameter set acquired; default al_n2_synthetic case remains synthetic effective parameters. Web search 2026-12-30 found arXiv:2301.03524 / J. Phys. D 10.1088/1361-6463/acc07e (AlN sputtering ANN; reports Al sticking ~98-99% but arXiv non-exclusive license/no open dataset package confirmed) and MDPI review 10.3390/ma16083258 (open access background only); no full Berg parameter dataset with reusable license. Requires author/license data or experiments."
     },
     {
       "id": "DATA-WAVEFORM",
@@ -568,7 +568,7 @@
       "license_action": "user-supplied local CSV; record sha256 and import metadata",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "CSV waveform import interface supports real data (units/polarity/period/policies) but no real measured HiPIMS waveform was provided; examples are synthetic and labeled."
+      "phase7_evidence": "CSV waveform import interface supports real data but no real measured Al/Cu HiPIMS waveform obtained. Web search 2026-12-30 found Zenodo 10.5281/zenodo.15044956 (CC BY 4.0; Farahani et al., PSST 2025, DOI 10.1088/1361-6595/adbdef; 77 MB waveform archive) but target is Ti (100 mm planar, 24.4 L, Ar 1 Pa 40 sccm, 500 W negative + 100 V positive), not Al/Cu, and file download returned HTTP 403/429 unusual-traffic restrictions from this network (not bypassed). No Al/Cu waveform dataset acquired."
     },
     {
       "id": "DATA-EEDF",
@@ -610,7 +610,7 @@
       "license_action": "real OES/absorption/electrical campaign and calibration required before real assimilation",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "No real calibrated electrical/OES/absorption observations supplied; Phase 5 synthetic observation model remains synthetic-only."
+      "phase7_evidence": "No real calibrated electrical/OES/absorption observations supplied. Web search 2026-12-30 found no open calibrated low-pressure Ar/Al magnetron OES + absorption + electrical dataset with reusable license; generic OES papers are atmospheric/other systems or paywalled. Requires user-provided calibrated observations."
     },
     {
       "id": "DATA-LITERATURE-BENCHMARK",
@@ -631,7 +631,7 @@
       "license_action": "user supplies/authorizes dataset; ingest locally, verify license and fields; never substitute synthetic data",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "No complete licensed device dataset (geometry + V/I waveform + measured plasma observables) acquired; Phase 7 performs module-level independent benchmarks (real cross sections/literature curves) instead; full device benchmark remains blocked."
+      "phase7_evidence": "No complete licensed device dataset acquired; module-level independent benchmarks performed in Phase 7. Web search 2026-12-30 found no open complete Ar-Al/Cu DCMS/HiPIMS device dataset with geometry+V/I+measured plasma observables; open-access Gudmundsson 2020 provides narrative ranges only (already used for HiPIMS order-of-magnitude check); Acta Physica Sinica 2026 DOI 10.7498/aps.75.20251748 reports Ti HiPIMS probe/OES/IRM values in abstract but no open dataset/license. Device validation remains blocked."
     }
   ],
   "phase7_status_vocabulary": {

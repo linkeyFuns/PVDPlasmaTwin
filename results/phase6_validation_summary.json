@@ -1,6 +1,6 @@
 {
   "phase": "Phase 6",
-  "generated_at": "2026-12-30T09:23:11Z",
+  "generated_at": "2026-12-30T14:15:56Z",
   "gate_status": "PASS_FOR_NUMERICAL_AND_SOFTWARE_SCOPE_PHYSICAL_VALIDATION_BLOCKED",
   "scope": "numerical/software validation and synthetic benchmark scope; physical validation blocked/not performed (no real experimental validation claim)",
   "validation_regimes": {
@@ -195,14 +195,14 @@
         "exceptions": 0,
         "errors": 0,
         "download_buttons": 3,
-        "elapsed_s": 7.13
+        "elapsed_s": 4.09
       },
       "threshold": "zero exceptions/errors; DCMS/HiPIMS/Berg states and export artifact present; >=3 download buttons",
       "evidence": "tables/ui_apptest_summary.json"
     },
     {
       "id": "P6-ENG-01",
-      "description": "Engineering closure: version/docs/CI Python 3.11-3.13 matrix/build checks, CLI smoke, compile and import hygiene, license review present (no unilateral license file)",
+      "description": "Engineering closure: version/docs/CI Python 3.11-3.13 matrix/build checks, CLI smoke, compile and import hygiene, license review present and owner-selected MIT LICENSE/THIRD_PARTY_DATA present",
       "validation_type": "software_engineering",
       "status": "PASS",
       "value": {
@@ -270,7 +270,8 @@
     "ci_matrix_3_11_3_12_3_13": true,
     "cli_smoke_ok": true,
     "license_review_present": true,
-    "license_file_added": false
+    "license_file_added": true,
+    "license_decision": "MIT"
   },
   "finite_domain_registry": {
     "registry_domains": 5,
@@ -328,7 +329,7 @@
     "Mode B target current is imposed from I/(e A_t (1+gamma)); the Bohm target current is diagnostic only and not forced equal to input current (closure limitation).",
     "HiPIMS afterglow Te below the synthetic rate validity marker is extrapolated and flagged; non-Maxwellian/time-zone-resolved EEDF is not stored in PlasmaState v0.1.",
     "Unified workbench uses synthetic benchmark defaults in public CI; real OES/spectral forward calibration, device control/closed-loop, PIC-MCC and detailed N2/metal CR remain future tasks.",
-    "License choice remains an owner decision; docs/license_review.md provides options (MIT vs Apache-2.0) and does not unilaterally add a LICENSE file."
+    "Project code license decided by owner on 2026-12-30: MIT (LICENSE added; see THIRD_PARTY_DATA.md for local-only/third-party data boundaries); local-only raw data and CC BY attribution remain separate."
   ],
-  "elapsed_s": 24.87
+  "elapsed_s": 15.15
 }

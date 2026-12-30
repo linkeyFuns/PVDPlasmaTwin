@@ -84,3 +84,7 @@ Phase 3 未新增任何真实 HiPIMS 波形/材料数据：周期梯形脉冲由
 - **本地受限真实数据**（不提交）：LXCat Puech Ar（`redistribution_allowed=false`、`commercial_use_allowed=false`，Puech & Torchin 1986）、NIFS/IEEJ 推荐 Ar（IEEJ Technical Report #853, 2001；免费访问需引用、再分发需复核）、NIFS ALADDIN Ar I/II 与 Al/Cu I 电离（BELFAST/LOTZ；免费访问需引用、再分发需复核）。元数据登记：`src/pvdplasmatwin/data/manifests/local_physical_sources_v0.1.json`（URL/引用/许可/期望本地路径/SHA256）；raw 与摄取产物位于 gitignored `data_local/`，使用 `scripts/ingest_local_physical_data.py` 在本地重建并由 `--allow-restricted-local` 显式加载。
 - **公开可再分发文献拟合**：`src/pvdplasmatwin/data/manifests/ar_al_cu_literature_targets_v0.1.json` 的 Al/Cu 溅射/自溅射幂律拟合参数与通用清洁/污染金属 SEE 参考来自开放获取综述 J. T. Gudmundsson, *Plasma Sources Sci. Technol.* **29** (2020) 113001（DOI `10.1088/1361-6595/abb7bd`，CC BY 4.0；Table 1 转引 Anders 2010；§7.5 引 Phelps/Petrović 拟合），已在 manifest 中保留 CC BY 归属与引用，且 SEE 标注为非材料专属。
 - **可信度传播**：真实 rate_dataset（evaluated/literature）与仍为合成的 `effective_closures` 组件组合后，导出状态可信度为 `mixed_synthetic_external_sources`；`validated_domain=null`、`physical_validation.status=not_validated`。模块级独立基准结果见 `results/phase7/`，不改变器件级物理验证 BLOCKED 声明。
+
+## 8. 项目代码许可（2026-12-30 决定）
+
+项目原创代码与自制合成基准资产采用 MIT License（见根目录 `LICENSE` 与 `THIRD_PARTY_DATA.md`）；该许可不覆盖本地受限真实数据（LXCat Puech、NIFS/IEEJ、NIFS ALADDIN，raw 在 `data_local/` 不入库）及第三方文献/CC BY 4.0 参数归属。详见 `docs/license_review.md`。

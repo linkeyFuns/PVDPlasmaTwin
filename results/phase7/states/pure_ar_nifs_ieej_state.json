@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T13:48:55Z",
+  "written_utc": "2026-12-30T14:16:02Z",
   "state_id": "phase7-pure-ar-nifs_ieej",
   "mode": "A",
   "arrays_file": "pure_ar_nifs_ieej_state.npz",
@@ -253,7 +253,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T13:48:55Z",
+    "created_utc": "2026-12-30T14:16:02Z",
     "model": "pure_ar_0d_global_model",
     "model_kind": "steady",
     "mode": "A",

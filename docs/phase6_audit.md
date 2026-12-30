@@ -18,7 +18,7 @@
 | 状态 provenance | `manifest_path` 直接写入本机绝对路径；`rates` provenance 未含 `source_class`/license | 改为便携引用 `package://pvdplasmatwin/data/...` 或 `local://<filename>`；增加 `source_class`、license、sources、manifest SHA256；状态新增 `data_credibility`、`model_capability`、`physical_validation`、`uncertainty_status` |
 | 配置/运行记录 | 只有 CLI 参数，无可复现实验配置与运行记录 | 新增 `DeviceConfig`/`ConditionConfig`（v0.1.0）与 `run_condition_config`，记录配置/设备 SHA256、数据选择/可信度、模型能力、求解摘要、状态 SHA256 |
 | 契约 | `PlasmaState v0.1`；新增信息需避免破坏字段 | 未改变 schema 版本/字段/形状；新增数据全部在 `applicability`/`provenance`/`uncertainty` 中，schema 保持 `0.1.0`（ADR-0008） |
-| 工程一致性 | `cli info` 仍称 Phase 5 not started；README/roadmap/architecture 多处旧状态；旧结果含本机绝对路径；无 LICENSE | 修复 `info`/文档/版本（软件版本 0.2.0）；CI 增加 3.11–3.13、ruff、compileall、wheel build；历史结果在 Phase 6 验证复跑时重写为便携路径；许可证仅给出建议（见 `license_review.md`），未擅自添加 LICENSE |
+| 工程一致性 | `cli info` 仍称 Phase 5 not started；README/roadmap/architecture 多处旧状态；旧结果含本机绝对路径；无 LICENSE | 修复 `info`/文档/版本（软件版本 0.2.0）；CI 增加 3.11–3.13、ruff、compileall、wheel build；历史结果在 Phase 6 验证复跑时重写为便携路径；许可证仅给出建议（见 `license_review.md`），未擅自添加 LICENSE（Phase 7 所有者已确认 MIT，详见 `THIRD_PARTY_DATA.md`） |
 
 ## 3. 物理模型闭合审查
 

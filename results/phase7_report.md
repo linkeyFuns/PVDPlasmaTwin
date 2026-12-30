@@ -1,9 +1,9 @@
 # Phase 7 验证报告：物理数据接入与独立基准
 
-生成时间：2026-12-30T13:49:42Z  
+生成时间：2026-12-30T14:17:04Z  
 命令：`python scripts/run_phase7_validation.py`  
 状态：**PASS_FOR_NUMERICAL_AND_INDEPENDENT_MODULE_BENCHMARK_SCOPE_DEVICE_VALIDATION_BLOCKED**  
-模式：`full_local_physical_data`；运行时间约 50.4 s
+模式：`full_local_physical_data`；运行时间约 66.4 s
 
 > **范围声明**：Phase 7 接入的真实外部物理数据仅保存在本地 `data_local/`（版权/许可限制，不入公开仓库）；本轮完成模块级独立数据/模型基准（截面/速率、纯 Ar 全局模型、Ar–Al/Cu DCMS、HiPIMS 真实数据与开放文献范围、溅射/SEE 文献拟合、独立表面 ODE 程序）。**器件级/完整装置物理验证仍为 BLOCKED**，未声称真实设备验证；有效输运/闭合参数仍未标定，仅作为显式合成的 effective closure 组件。
 
