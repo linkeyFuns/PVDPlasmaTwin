@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.resources
 import json
+import math
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -97,9 +98,9 @@ def validate_literature_benchmark_case(case: Mapping[str, Any]) -> dict[str, Any
     """Gate an external literature benchmark case before allowing physical validation claims.
 
     Required keys: benchmark_id, case_id, observables (mapping with all required
-    observables present and finite), data_components (sequence of provenance
-    mappings), source_citations (non-empty sequence), license_status.
-    Synthetic data or missing observables/citations are rejected.
+    observables present and finite/non-empty), data_components (sequence of
+    provenance mappings), source_citations (non-empty sequence), license_status.
+    Synthetic data, missing/None/non-finite values, or missing citations are rejected.
     """
     if not isinstance(case, Mapping):
         raise BenchmarkValidationError("benchmark case must be a mapping")
@@ -107,20 +108,6 @@ def validate_literature_benchmark_case(case: Mapping[str, Any]) -> dict[str, Any
     case_id = str(case.get("case_id", "")).strip()
     if not case_id:
         raise BenchmarkValidationError("case_id must not be empty")
-    observables = case.get("observables")
-    if not isinstance(observables, Mapping):
-        raise BenchmarkValidationError("observables must be a mapping")
-    required = list(benchmark["required_observables"])
-    missing_obs = [
-        name
-        for name in required
-        if name not in observables and not any(key.split(" ")[0] == name.split(" ")[0] for key in observables)
-    ]
-    if missing_obs:
-        raise BenchmarkValidationError(f"benchmark case missing required observables: {missing_obs}")
-    for name, value in observables.items():
-        if isinstance(value, (int, float)) and not float(value) == float(value):
-            raise BenchmarkValidationError(f"observable {name!r} is NaN")
     components: Sequence[Mapping[str, Any]] = case.get("data_components", ())
     if not components:
         raise BenchmarkValidationError("benchmark case requires explicit data_components provenance")
@@ -155,6 +142,42 @@ def validate_literature_benchmark_case(case: Mapping[str, Any]) -> dict[str, Any
         raise BenchmarkValidationError(
             "license_status must be verified_redistributable/verified_local_only/user_authorized_local"
         )
+    observables = case.get("observables")
+    if not isinstance(observables, Mapping):
+        raise BenchmarkValidationError("observables must be a mapping")
+    required = list(benchmark["required_observables"])
+    missing_obs = [
+        name
+        for name in required
+        if name not in observables and not any(key.split(" ")[0] == name.split(" ")[0] for key in observables)
+    ]
+    if missing_obs:
+        raise BenchmarkValidationError(f"benchmark case missing required observables: {missing_obs}")
+    descriptive_hints = ("source", "license", "citation", "geometry_or_volume", "notes")
+    for name, value in observables.items():
+        if value is None:
+            raise BenchmarkValidationError(f"observable {name!r} must not be None")
+        if isinstance(value, bool):
+            raise BenchmarkValidationError(f"observable {name!r} must be a measurement or descriptive value, not boolean")
+        if isinstance(value, (int, float)):
+            if not math.isfinite(float(value)):
+                raise BenchmarkValidationError(f"observable {name!r} must be finite")
+        elif isinstance(value, str):
+            if not value.strip():
+                raise BenchmarkValidationError(f"observable {name!r} must not be an empty string")
+        elif isinstance(value, Mapping):
+            if not value:
+                raise BenchmarkValidationError(f"observable {name!r} must not be an empty mapping")
+        elif isinstance(value, (list, tuple)):
+            if not value:
+                raise BenchmarkValidationError(f"observable {name!r} must not be empty")
+        else:
+            raise BenchmarkValidationError(f"observable {name!r} has unsupported value type {type(value).__name__}")
+        if not any(hint in name.lower() for hint in descriptive_hints):
+            if not isinstance(value, (int, float)) or isinstance(value, bool):
+                raise BenchmarkValidationError(
+                    f"measurement observable {name!r} must be a finite numeric value"
+                )
     return {
         "accepted": True,
         "benchmark_id": benchmark["benchmark_id"],
@@ -163,7 +186,6 @@ def validate_literature_benchmark_case(case: Mapping[str, Any]) -> dict[str, Any
         "license_status": license_status,
         "citation_count": len(citations),
     }
-
 
 def physical_validation_status() -> dict[str, Any]:
     registry = load_benchmark_registry()

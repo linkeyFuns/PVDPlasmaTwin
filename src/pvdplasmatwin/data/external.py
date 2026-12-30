@@ -350,6 +350,9 @@ def build_lumped_excitation_process(
     *,
     process_id: str = "ar_excitation_lumped",
     reference_temperature_eV: float = 3.0,
+    midpoint_tolerance: float = 1.0e-3,
+    max_refinement_iterations: int = 12,
+    max_grid_points: int = 6000,
 ) -> dict[str, Any]:
     """Sum many excitation cross sections and derive an effective constant energy loss.
 
@@ -365,13 +368,57 @@ def build_lumped_excitation_process(
         for idx, proc in enumerate(excitation_processes, start=1)
     ]
     grids = [obj.energy_eV for obj in raw_objects]
-    union = np.unique(np.concatenate(grids))
-    union = union[union >= min(proc.threshold_eV for proc in excitation_processes)]
-    if union.size < 2:
+    threshold_min = float(min(proc.threshold_eV for proc in excitation_processes))
+    common_upper = float(min(float(proc.energy_eV[-1]) for proc in excitation_processes))
+    grid = np.unique(np.concatenate(grids))
+    grid = grid[(grid >= threshold_min) & (grid <= common_upper)]
+    if grid[-1] < common_upper:
+        grid = np.append(grid, common_upper)
+    if grid.size < 2:
         raise ExternalDataParseError("insufficient energy grid for lumped excitation")
-    total_sigma = np.zeros_like(union)
+    tolerance = float(midpoint_tolerance)
+    if not math.isfinite(tolerance) or tolerance <= 0.0:
+        raise ExternalDataParseError("midpoint_tolerance must be finite and > 0")
+    iterations = 0
+    max_midpoint_error = 0.0
+    max_points = int(max_grid_points)
+    while iterations < int(max_refinement_iterations) and grid.size < max_points:
+        total_grid = np.zeros_like(grid)
+        for obj in raw_objects:
+            total_grid += obj.cross_section_on_grid(grid)
+        midpoints = 0.5 * (grid[:-1] + grid[1:])
+        exact_mid = np.zeros_like(midpoints)
+        for obj in raw_objects:
+            exact_mid += obj.cross_section_on_grid(midpoints)
+        predicted_mid = np.empty_like(midpoints)
+        for index in range(midpoints.size):
+            e0, e1 = float(grid[index]), float(grid[index + 1])
+            s0, s1 = float(total_grid[index]), float(total_grid[index + 1])
+            em = float(midpoints[index])
+            if s0 > 0.0 and s1 > 0.0 and e0 > 0.0 and e1 > 0.0:
+                log_s = math.log(s0) + (math.log(em) - math.log(e0)) / (
+                    math.log(e1) - math.log(e0)
+                ) * (math.log(s1) - math.log(s0))
+                predicted_mid[index] = math.exp(log_s)
+            else:
+                predicted_mid[index] = s0 + (s1 - s0) * (em - e0) / (e1 - e0)
+        positive = exact_mid > 0.0
+        if not np.any(positive):
+            max_midpoint_error = 0.0
+            break
+        rel_err = np.zeros_like(midpoints)
+        rel_err[positive] = np.abs(predicted_mid[positive] - exact_mid[positive]) / exact_mid[positive]
+        max_midpoint_error = float(np.max(rel_err))
+        if max_midpoint_error <= tolerance:
+            break
+        refine = midpoints[(rel_err > tolerance) & positive]
+        if refine.size == 0:
+            break
+        grid = np.unique(np.concatenate([grid, refine]))
+        iterations += 1
+    total_sigma = np.zeros_like(grid)
     for obj in raw_objects:
-        total_sigma += obj.cross_section_on_grid(union)
+        total_sigma += obj.cross_section_on_grid(grid)
     rates: list[float] = []
     thresholds: list[float] = []
     for proc, obj in zip(excitation_processes, raw_objects):
@@ -383,9 +430,8 @@ def build_lumped_excitation_process(
         effective_loss = float(np.mean(thr_arr))
     else:
         effective_loss = float(np.sum(rate_arr * thr_arr) / np.sum(rate_arr))
-    threshold_min = float(np.min(thr_arr))
     # Ensure positive above threshold.
-    valid = (union >= threshold_min) & (total_sigma > 0.0)
+    valid = (grid >= threshold_min) & (total_sigma > 0.0)
     if not np.any(valid):
         raise ExternalDataParseError("lumped excitation has no positive cross section")
     return {
@@ -396,16 +442,26 @@ def build_lumped_excitation_process(
         "energy_loss_eV": effective_loss,
         "energy_loss_rule": "constant",
         "interpolation": "log_log",
-        "energy_eV": [float(v) for v in union],
+        "energy_eV": [float(v) for v in grid],
         "cross_section_m2": [float(v) for v in total_sigma],
         "lumping_metadata": {
             "n_group_processes": len(excitation_processes),
             "group_thresholds_eV": thresholds,
             "reference_temperature_eV": float(reference_temperature_eV),
             "rate_weighted_mean_threshold_eV": effective_loss,
+            "midpoint_refinement_tolerance": tolerance,
+            "midpoint_refinement_iterations": iterations,
+            "max_midpoint_relative_error": max_midpoint_error,
+            "n_grid_points": int(grid.size),
+            "common_upper_energy_eV": common_upper,
+            "channels_truncated_to_common_upper": [
+                proc.name for proc in excitation_processes if float(proc.energy_eV[-1]) > common_upper
+            ],
             "note": (
-                "Total excitation rate from summed cross sections is exact; constant effective "
-                "energy loss replaces the true multi-threshold energy loss in the reduced 0D model."
+                "Channel cross sections are summed and the grid is adaptively refined until the "
+                "log-log interpolant of the sum matches the sum of channel interpolants within "
+                "midpoint_tolerance on all refined intervals; constant effective energy loss replaces "
+                "the true multi-threshold energy loss in the reduced 0D model."
             ),
             "group_names": [proc.name for proc in excitation_processes],
         },

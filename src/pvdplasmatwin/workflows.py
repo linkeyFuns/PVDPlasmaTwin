@@ -552,15 +552,26 @@ def _build_waveform(parameters: Mapping[str, Any], base_dir: Path) -> tuple[Any,
         import_cfg = waveform_cfg.get("import", {})
         if not isinstance(import_cfg, Mapping):
             raise ConfigError("parameters.waveform.import must be a mapping")
-        resolved_source_class = str(
-            waveform_cfg.get(
-                "source_class",
-                "synthetic" if waveform_cfg.get("synthetic_example") else "unclassified_external",
+        inner_source_class = import_cfg.get("source_class")
+        outer_source_class = waveform_cfg.get("source_class")
+        if (
+            inner_source_class is not None
+            and outer_source_class is not None
+            and str(inner_source_class).strip() != str(outer_source_class).strip()
+        ):
+            raise ConfigError(
+                "conflicting waveform source_class declarations: parameters.waveform.source_class="
+                f"{outer_source_class!r} vs parameters.waveform.import.source_class={inner_source_class!r}"
             )
+        explicit_source_class = inner_source_class if inner_source_class is not None else outer_source_class
+        resolved_source_class = str(
+            explicit_source_class
+            if explicit_source_class is not None
+            else ("synthetic" if waveform_cfg.get("synthetic_example") else "unclassified_external")
         )
         try:
             import_payload = dict(import_cfg)
-            import_payload.setdefault("source_class", resolved_source_class)
+            import_payload["source_class"] = resolved_source_class
             spec = WaveformImportSpec.from_dict(import_payload)
             result = import_waveform_csv(csv_ref, spec)
         except (TypeError, ValueError, FileNotFoundError) as exc:

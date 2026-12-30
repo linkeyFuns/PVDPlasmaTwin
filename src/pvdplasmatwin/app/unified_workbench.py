@@ -118,7 +118,7 @@ def _load_sidebar_assets() -> dict[str, Any] | None:
             allow_restricted = st.checkbox("允许受限本地数据（allow_restricted_local）", key="unified_allow_restricted")
         target_element = st.selectbox("靶材元素", ["Al", "Cu"], key="unified_target_element")
         st.divider()
-        st.caption("设备/工况参数（SI 显式输入）")
+        st.caption("设备/工况参数（SI 显式输入；HiPIMS 分区体积按 chamber 体积 10% IR / 90% bulk 显式分配）")
         volume_L = st.number_input("腔体体积 (L)", min_value=0.01, value=10.0, step=1.0, key="unified_volume_L")
         wall_cm2 = st.number_input("有效壁面损失面积 (cm²)", min_value=1.0, value=500.0, step=50.0, key="unified_wall_cm2")
         target_cm2 = st.number_input("靶面积 (cm²)", min_value=1.0, value=50.0, step=5.0, key="unified_target_cm2")
@@ -146,9 +146,13 @@ def _load_sidebar_assets() -> dict[str, Any] | None:
             if target_element not in targets:
                 raise ValueError(f"target manifest lacks {target_element!r}; available: {sorted(targets)}")
             target = targets[target_element]
+        total_volume_m3 = float(volume_L) * 1.0e-3
+        ir_volume_fraction = 0.10
         device = DeviceConfig(
             config_id="workbench_device",
-            volume_m3=float(volume_L) * 1.0e-3,
+            volume_m3=total_volume_m3,
+            volume_ir_m3=total_volume_m3 * ir_volume_fraction,
+            volume_bulk_m3=total_volume_m3 * (1.0 - ir_volume_fraction),
             effective_wall_loss_area_m2=float(wall_cm2) * 1.0e-4,
             target_area_m2=float(target_cm2) * 1.0e-4,
             pressure_Pa=float(pressure),
@@ -177,6 +181,7 @@ def _load_sidebar_assets() -> dict[str, Any] | None:
         model_id="workbench_preview",
     )
     st.session_state["unified_asset_credibility"] = credibility["status"]
+    st.session_state["unified_device_config"] = device.to_dict()
     st.sidebar.caption(
         f"Ar: `{ar_rates.dataset_id}` ({ar_rates.source_class}) · "
         f"metal: `{metal_rates.dataset_id}` ({metal_rates.source_class}) · "

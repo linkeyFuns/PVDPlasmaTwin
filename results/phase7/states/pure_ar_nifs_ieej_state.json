@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T09:19:49Z",
+  "written_utc": "2026-12-30T13:48:55Z",
   "state_id": "phase7-pure-ar-nifs_ieej",
   "mode": "A",
   "arrays_file": "pure_ar_nifs_ieej_state.npz",
@@ -118,11 +118,11 @@
             "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
           },
           "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
-          "manifest_sha256": "423677a4705dfd999a862e7b78dfae4ed03a113b0ebb396903b8468309942e9a",
+          "manifest_sha256": "d2f228e3c85256dd6f9a189191806c1a7e3a24a0faa9f70d6adb54bc29cb9c3b",
           "files": [
             {
               "path": "ar_nifs_ieej_20261224.data.json",
-              "sha256": "834fc5ca629d0601ca0e2e1955cd20233c592c6b45441ebbe2978e4ce8e2e2c4",
+              "sha256": "3625924ddb1aa75627917d8e17e3ae80e16aa030c8430ae2997f93fcac0d7eeb",
               "redistributable": false
             }
           ],
@@ -244,8 +244,8 @@
       5.0
     ],
     "electron_temperature_eV_range": [
-      2.7607502011096754,
-      2.7607502011096754
+      2.760750201109656,
+      2.760750201109656
     ],
     "validated_domain": null,
     "notes": "Phase 1 pure-Ar 0D global-model output. No real-device quantitative validation; synthetic/collisional data are not evaluated experimental data."
@@ -253,7 +253,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T09:19:49Z",
+    "created_utc": "2026-12-30T13:48:55Z",
     "model": "pure_ar_0d_global_model",
     "model_kind": "steady",
     "mode": "A",
@@ -297,7 +297,7 @@
       "files": [
         {
           "path": "ar_nifs_ieej_20261224.data.json",
-          "sha256": "834fc5ca629d0601ca0e2e1955cd20233c592c6b45441ebbe2978e4ce8e2e2c4",
+          "sha256": "3625924ddb1aa75627917d8e17e3ae80e16aa030c8430ae2997f93fcac0d7eeb",
           "redistributable": false
         }
       ],
@@ -335,11 +335,11 @@
             "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
           },
           "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
-          "manifest_sha256": "423677a4705dfd999a862e7b78dfae4ed03a113b0ebb396903b8468309942e9a",
+          "manifest_sha256": "d2f228e3c85256dd6f9a189191806c1a7e3a24a0faa9f70d6adb54bc29cb9c3b",
           "files": [
             {
               "path": "ar_nifs_ieej_20261224.data.json",
-              "sha256": "834fc5ca629d0601ca0e2e1955cd20233c592c6b45441ebbe2978e4ce8e2e2c4",
+              "sha256": "3625924ddb1aa75627917d8e17e3ae80e16aa030c8430ae2997f93fcac0d7eeb",
               "redistributable": false
             }
           ],
@@ -447,11 +447,11 @@
     },
     "solution": {
       "solver_kind": "steady",
-      "relative_residual": 3.1489125368263766e-14,
+      "relative_residual": 5.521744464685888e-15,
       "residual_tolerance": 1e-08,
-      "nfev": 68,
+      "nfev": 70,
       "stable": true,
-      "max_real_eigenvalue_per_s": -10.000550321304495,
+      "max_real_eigenvalue_per_s": -10.000563945479522,
       "message": "`gtol` termination condition is satisfied.; 5 candidate guess(es) queued"
     },
     "assumptions": [

@@ -98,21 +98,21 @@ def test_phase7_validation_summary_records_gate_and_benchmarks():
         pytest.skip("Phase 7 validation summary not generated in this environment")
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     assert summary["phase"] == "Phase 7"
-    expected_ids = {
-        "P7-CLOSEOUT-01",
-        "P7-DATA-01",
-        "P7-RATE-01",
-        "P7-AR-01",
-        "P7-DCMS-01",
-        "P7-HIPIMS-01",
-        "P7-HIPIMS-02",
-        "P7-BOHM-01",
-        "P7-SURFACE-01",
-        "P7-INTEROP-01",
-        "P7-UI-01",
-    }
-    assert {check["id"] for check in summary["checks"]} == expected_ids
     if summary["local_data_mode"] == "full_local_physical_data":
+        expected_ids = {
+            "P7-CLOSEOUT-01",
+            "P7-DATA-01",
+            "P7-RATE-01",
+            "P7-AR-01",
+            "P7-DCMS-01",
+            "P7-HIPIMS-01",
+            "P7-HIPIMS-02",
+            "P7-BOHM-01",
+            "P7-SURFACE-01",
+            "P7-INTEROP-01",
+            "P7-UI-01",
+        }
+        assert {check["id"] for check in summary["checks"]} == expected_ids
         assert summary["gate_status"] == (
             "PASS_FOR_NUMERICAL_AND_INDEPENDENT_MODULE_BENCHMARK_SCOPE_DEVICE_VALIDATION_BLOCKED"
         )
@@ -158,4 +158,22 @@ def test_phase7_validation_summary_records_gate_and_benchmarks():
         ):
             assert (ROOT / relative).is_file(), f"missing {relative}"
     else:
+        assert {check["id"] for check in summary["checks"]} == {"P7-CLOSEOUT-01", "P7-DATA-01"}
+        assert len(summary["checks"]) == 2
+        assert all(check["status"] == "PASS" for check in summary["checks"])
         assert summary["gate_status"] == "PASS_FOR_INTERFACE_SCOPE_LOCAL_PHYSICAL_DATA_ABSENT"
+
+
+def test_unified_workbench_partitions_chamber_volume_for_hipims_zones():
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=120)
+    at.run()
+    at.radio(key="workspace_page").set_value("统一科研工作台（Phase 6）").run()
+    at.number_input(key="unified_volume_L").set_value(20.0).run()
+    assert not at.exception and not at.error
+    device = at.session_state["unified_device_config"]
+    assert device["volume_m3"] == pytest.approx(0.020)
+    assert device["volume_ir_m3"] == pytest.approx(0.002)
+    assert device["volume_bulk_m3"] == pytest.approx(0.018)
+    assert device["volume_ir_m3"] + device["volume_bulk_m3"] == pytest.approx(device["volume_m3"])

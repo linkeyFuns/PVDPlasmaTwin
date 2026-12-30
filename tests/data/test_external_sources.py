@@ -5,11 +5,17 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from pvdplasmatwin.data import (
+    BenchmarkValidationError,
     ExternalDataParseError,
     MetalTarget,
+    get_literature_benchmark,
+    validate_literature_benchmark_case,
+    ParsedProcess,
+    process_payload_to_rate_process,
     build_lumped_excitation_process,
     load_bundled_literature_targets,
     load_data_requirement_registry,
@@ -217,3 +223,67 @@ def test_local_real_data_assets_when_present_are_local_only_and_valid():
         assert dataset.redistributable is False
         rates = dataset.maxwellian_rate_coefficients(3.0, n_points=400)
         assert rates and all(value >= 0.0 for value in rates.values())
+
+
+def test_lumped_excitation_refines_grid_to_preserve_channel_sum_rates():
+    first = ParsedProcess(
+        name="exc_a",
+        kind="excitation_lumped",
+        target="Ar",
+        threshold_eV=1.0,
+        energy_loss_eV=1.0,
+        energy_eV=(1.0, 10.0),
+        cross_section_m2=(1.0e-21, 1.0e-19),
+        metadata={},
+    )
+    second = ParsedProcess(
+        name="exc_b",
+        kind="excitation_lumped",
+        target="Ar",
+        threshold_eV=1.0,
+        energy_loss_eV=1.0,
+        energy_eV=(1.0, 10.0),
+        cross_section_m2=(1.0e-19, 1.0e-21),
+        metadata={},
+    )
+    lumped = build_lumped_excitation_process([first, second], reference_temperature_eV=3.0, midpoint_tolerance=1.0e-3)
+    assert lumped["lumping_metadata"]["max_midpoint_relative_error"] <= 1.0e-3
+    process = process_payload_to_rate_process(lumped)
+    midpoint = np.sqrt(10.0)
+    expected_mid = 2.0e-20
+    actual_mid = float(process.cross_section_on_grid(np.array([midpoint]))[0])
+    assert abs(actual_mid - expected_mid) / expected_mid <= 2.0e-3
+    from pvdplasmatwin.data.rates import maxwellian_rate_coefficient
+
+    lumped_rate = maxwellian_rate_coefficient(process, 3.0, n_points=600)
+    channel_rates = 0.0
+    for raw in (first, second):
+        channel_process = process_payload_to_rate_process(
+            processed_payload(raw, process_id=raw.name, reaction="e + Ar -> Ar*")
+        )
+        channel_rates += maxwellian_rate_coefficient(channel_process, 3.0, n_points=600)
+    assert abs(lumped_rate - channel_rates) / channel_rates <= 2.0e-3
+
+
+def test_literature_benchmark_gate_rejects_none_and_nonfinite_observables():
+    benchmark = get_literature_benchmark()
+    case = {
+        "benchmark_id": benchmark["benchmark_id"],
+        "case_id": "bad-values",
+        "observables": {name: 1.0 for name in benchmark["required_observables"]},
+        "data_components": [{"component": "rate", "source_class": "literature", "origin": "external"}],
+        "source_citations": ["unit-test citation placeholder"],
+        "license_status": "verified_local_only",
+    }
+    ok = validate_literature_benchmark_case(case)
+    assert ok["accepted"] is True
+    for bad_value in (None, float("inf"), float("nan"), "", {}):
+        bad = {**case, "observables": {**case["observables"], "target_voltage_V": bad_value}}
+        with pytest.raises(BenchmarkValidationError):
+            validate_literature_benchmark_case(bad)
+    missing = {**case, "observables": {**case["observables"]}}
+    missing["observables"].pop("target_voltage_V")
+    with pytest.raises(BenchmarkValidationError, match="missing required observables"):
+        validate_literature_benchmark_case(missing)
+    textual = {**case, "observables": {**case["observables"], "Ar-Al collision data source/license": "unit-test citation"}}
+    assert validate_literature_benchmark_case(textual)["accepted"] is True

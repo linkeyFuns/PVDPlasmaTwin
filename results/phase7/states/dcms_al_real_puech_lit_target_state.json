@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T09:19:53Z",
+  "written_utc": "2026-12-30T13:48:57Z",
   "state_id": "phase7-dcms-al_real_puech_lit_target",
   "mode": "B",
   "arrays_file": "dcms_al_real_puech_lit_target_state.npz",
@@ -131,7 +131,7 @@
     "npz_key_probability_per_eV": "eedf/probability_per_eV",
     "n_points": 600,
     "source": "maxwellian",
-    "description": "Maxwellian EEDF, Te=2.53491 eV, constructed by pvdplasmatwin",
+    "description": "Maxwellian EEDF, Te=2.5349 eV, constructed by pvdplasmatwin",
     "normalization": "integral probability_per_eV d(energy_eV) = 1"
   },
   "applicability": {
@@ -153,11 +153,11 @@
             "notes": "Acquired as a local copy from the user's ArSpecTwin local-only data directory for Phase 7 local ingestion; do not commit raw data."
           },
           "manifest_path": "local://ar_lxcat_puech_20260911.manifest.json",
-          "manifest_sha256": "de1c7389d2bc00e940ba12fe4249fe48ac2dfdc4a04f9c8991cbee100145fc0e",
+          "manifest_sha256": "30653a61d8eef0d8c605cc48c396a757ed688bb55a29ac99d6e15418d5742119",
           "files": [
             {
               "path": "ar_lxcat_puech_20260911.data.json",
-              "sha256": "26b8f078de3c44467473c356b2038a4edd75de4ee7dd6da38c1ca1e93299585d",
+              "sha256": "37be0b6f76b7343d7116aee1dc0cf0fe2b2781912fa6bdaf1ac4e8ee2cfb9b4e",
               "redistributable": false
             }
           ],
@@ -351,8 +351,8 @@
       5.0
     ],
     "electron_temperature_eV_range": [
-      2.5349083796446576,
-      2.5349083796446576
+      2.534903597496084,
+      2.534903597496084
     ],
     "validated_domain": null,
     "metal_spectra_or_cr_included": false,
@@ -361,7 +361,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T09:19:53Z",
+    "created_utc": "2026-12-30T13:48:57Z",
     "model": "ar_metal_0d_global_model",
     "model_kind": "steady",
     "mode": "B",
@@ -455,11 +455,11 @@
             "notes": "Acquired as a local copy from the user's ArSpecTwin local-only data directory for Phase 7 local ingestion; do not commit raw data."
           },
           "manifest_path": "local://ar_lxcat_puech_20260911.manifest.json",
-          "manifest_sha256": "de1c7389d2bc00e940ba12fe4249fe48ac2dfdc4a04f9c8991cbee100145fc0e",
+          "manifest_sha256": "30653a61d8eef0d8c605cc48c396a757ed688bb55a29ac99d6e15418d5742119",
           "files": [
             {
               "path": "ar_lxcat_puech_20260911.data.json",
-              "sha256": "26b8f078de3c44467473c356b2038a4edd75de4ee7dd6da38c1ca1e93299585d",
+              "sha256": "37be0b6f76b7343d7116aee1dc0cf0fe2b2781912fa6bdaf1ac4e8ee2cfb9b4e",
               "redistributable": false
             }
           ],
@@ -638,8 +638,8 @@
       "secondary_electron_yield": 0.061250000000000006,
       "target_ion_flux_m2_s": 2.3525122542137154e+21,
       "target_current_from_flux_A": 2.0,
-      "target_bohm_current_A": 1.562200083006888,
-      "target_bohm_to_imposed_current_ratio": 0.781100041503444,
+      "target_bohm_current_A": 1.5623783278319856,
+      "target_bohm_to_imposed_current_ratio": 0.7811891639159928,
       "input_voltage_V": [
         -350.0
       ],
@@ -669,7 +669,7 @@
         "files": [
           {
             "path": "ar_lxcat_puech_20260911.data.json",
-            "sha256": "26b8f078de3c44467473c356b2038a4edd75de4ee7dd6da38c1ca1e93299585d",
+            "sha256": "37be0b6f76b7343d7116aee1dc0cf0fe2b2781912fa6bdaf1ac4e8ee2cfb9b4e",
             "redistributable": false
           }
         ],
@@ -741,11 +741,11 @@
     },
     "solution": {
       "solver_kind": "steady",
-      "relative_residual": 1.8089502324434373e-14,
+      "relative_residual": 1.3541792300662391e-14,
       "residual_tolerance": 1e-08,
-      "nfev": 482,
+      "nfev": 479,
       "stable": true,
-      "max_real_eigenvalue_per_s": -50.02631636802698,
+      "max_real_eigenvalue_per_s": -50.026071748016875,
       "message": "`xtol` termination condition is satisfied.; 5 candidate guess(es) queued"
     },
     "assumptions": [

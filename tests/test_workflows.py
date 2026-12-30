@@ -187,3 +187,34 @@ def test_validate_config_and_info_cli(capsys):
     assert info["version"] == "0.2.0"
     assert "Phase 0-6" in info["phase"]
     assert "file adapter" in info["arspec_dependency"]
+
+
+def test_csv_waveform_source_class_single_authority_and_conflict(tmp_path):
+    from pvdplasmatwin.workflows import _build_waveform
+
+    waveform_csv = CONFIG_DIR.parent / "waveforms" / "hipims_synthetic_waveform_v0.1.csv"
+    base_params = {
+        "waveform": {
+            "kind": "csv",
+            "path": str(waveform_csv),
+            "import": {
+                "time_unit": "us",
+                "time_column": "time_us",
+                "voltage_column": "voltage_V",
+                "current_column": "current_A",
+                "period_s": 0.001,
+                "source_class": "experimental",
+            },
+        }
+    }
+    waveform, metadata = _build_waveform(base_params, tmp_path)
+    assert metadata["source_class"] == "experimental"
+    assert waveform.metadata["source_class"] == "experimental"
+    conflict = {
+        "waveform": {
+            **base_params["waveform"],
+            "source_class": "synthetic",
+        }
+    }
+    with pytest.raises(Exception, match="conflicting waveform source_class"):
+        _build_waveform(conflict, tmp_path)

@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T09:19:55Z",
+  "written_utc": "2026-12-30T13:48:59Z",
   "state_id": "phase7-dcms-cu_synthetic_baseline",
   "mode": "B",
   "arrays_file": "dcms_cu_synthetic_baseline_state.npz",
@@ -338,7 +338,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T09:19:55Z",
+    "created_utc": "2026-12-30T13:48:59Z",
     "model": "ar_metal_0d_global_model",
     "model_kind": "steady",
     "mode": "B",

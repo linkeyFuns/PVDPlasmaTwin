@@ -1,21 +1,21 @@
 {
   "baseline_ieej": {
-    "n_periods": 27,
-    "peak_Te_ir_eV": 3.131097248492875,
-    "peak_ne_ir_m3": 8.567732149529448e+18,
-    "min_Te_ir_eV": 0.07080563218270955,
+    "n_periods": 11,
+    "peak_Te_ir_eV": 3.1311122404606295,
+    "peak_ne_ir_m3": 8.566999754668341e+18,
+    "min_Te_ir_eV": 0.07079752976221564,
     "validity_fraction": 1.0,
-    "max_closure_relative": 5.695160149087261e-07,
-    "elapsed_s": 5.030043399998249
+    "max_closure_relative": 6.425156839652103e-07,
+    "elapsed_s": 1.5472020000015618
   },
   "baseline_puech": {
-    "n_periods": 11,
-    "peak_Te_ir_eV": 3.1597327460117897,
-    "peak_ne_ir_m3": 8.289125757770953e+18,
-    "min_Te_ir_eV": 0.07028807718054449,
+    "n_periods": 15,
+    "peak_Te_ir_eV": 3.1597374550418316,
+    "peak_ne_ir_m3": 8.28982073975864e+18,
+    "min_Te_ir_eV": 0.07028997231955676,
     "validity_fraction": 1.0,
-    "max_closure_relative": 1.4372707697757498e-06,
-    "elapsed_s": 2.243480200002523
+    "max_closure_relative": 5.575655960322646e-07,
+    "elapsed_s": 1.966129300002649
   },
   "baseline_synthetic": {
     "n_periods": 20,
@@ -24,9 +24,9 @@
     "min_Te_ir_eV": 0.06467442954481044,
     "validity_fraction": 0.1951219512195122,
     "max_closure_relative": 3.639154533251062e-07,
-    "elapsed_s": 3.7914854000009655
+    "elapsed_s": 2.271693700000469
   },
-  "initial_state_sensitivity_max_relative": 4.020295919471284e-05,
+  "initial_state_sensitivity_max_relative": 0.0001742193670785097,
   "low_te_rate_behavior": {
     "0.05": {
       "nifs_ieej": {
@@ -55,12 +55,12 @@
     "0.5": {
       "nifs_ieej": {
         "ar_elastic_momentum_transfer": 6.262321658524684e-15,
-        "ar_excitation_lumped": 1.8076959003856924e-25,
+        "ar_excitation_lumped": 1.84207551914343e-25,
         "ar_ionization": 0.0
       },
       "lxcat_puech": {
         "ar_elastic_momentum_transfer": 6.274829905714802e-15,
-        "ar_excitation_lumped": 2.657253792035793e-25,
+        "ar_excitation_lumped": 2.657243498855694e-25,
         "ar_ionization": 0.0
       }
     }
@@ -73,8 +73,8 @@
     ],
     "reported_condition": "peak ne 1e18-1e19 m^-3 within IR for discharge current densities 1-4 A/cm^2 at 0.5 and 2 Pa Ar; typical Te ~3 eV",
     "our_baseline_current_density_A_cm2": 0.2,
-    "our_baseline_peak_ne_ir_m3": 8.567732149529448e+18,
-    "our_baseline_peak_Te_ir_eV": 3.131097248492875,
+    "our_baseline_peak_ne_ir_m3": 8.566999754668341e+18,
+    "our_baseline_peak_Te_ir_eV": 3.1311122404606295,
     "within_reported_ne_range": true,
     "within_expected_Te_2_5_eV": true,
     "digitalization_error": "not applicable: literature range from narrative/table-free text; no digitized curve",
