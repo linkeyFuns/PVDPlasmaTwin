@@ -26,12 +26,11 @@ import warnings
 
 import numpy as np
 
+from pvdplasmatwin.constants import ELECTRON_MASS_KG, ELEMENTARY_CHARGE_C
 from pvdplasmatwin.state import EEDF, canonical_species_id, maxwellian_eedf
 
 RATE_MANIFEST_VERSION = "0.1.0"
 RATE_DATA_VERSION = "0.1.0"
-ELECTRON_MASS_KG = 9.1093837015e-31  # CODATA 2018
-ELEMENTARY_CHARGE_C = 1.602176634e-19  # exact SI
 BUNDLED_SYNTHETIC_MANIFEST = "ar_synthetic_rate_benchmark_v0.1.manifest.json"
 
 ALLOWED_PROCESS_KINDS = (

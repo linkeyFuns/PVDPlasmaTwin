@@ -1,16 +1,16 @@
 # 验证记录与阶段验收矩阵
 
-更新：2026-12-30。当前阶段：**Phase 0 完成；Phase 1 / W1（Ar 速率数据与 Maxwell 积分器）完成；W2–W5 待做**。
+更新：2026-12-30。当前阶段：**Phase 0 完成；Phase 1 / W1–W2（Ar 速率数据与 Maxwell 积分器、纯 Ar 0D 全局模型核心）完成；W3–W5 待做**。
 
-> 本文档只记录实际运行过的检查。Phase 0 证据证明仓库规范、PlasmaState v0.1 契约、序列化与 CLI 可用；W1 证据证明速率数据 manifest/哈希/许可/摄取与 Maxwell 积分器实现自洽。二者均**不证明任何放电物理模型正确性**，内置速率数据为合成基准而非真实 Ar 原子数据。
+> 本文档只记录实际运行过的检查。Phase 0 证据证明仓库规范、PlasmaState v0.1 契约、序列化与 CLI 可用；W1 证据证明速率数据 manifest/哈希/许可/摄取与 Maxwell 积分器实现自洽；W2 证据证明全局模型核心的逐点平衡、半解析 Jacobian 与解析极限自洽。它们均**不证明真实磁控溅射实验或真实 Ar 原子数据正确性**；内置速率数据为合成基准。
 
-## 1. Phase 0 + Phase 1 / W1 实际验证结果（2026-12-30）
+## 1. Phase 0 + Phase 1 / W1–W2 实际验证结果（2026-12-30）
 
 环境：Windows，Python 3.13，包以 editable 模式安装于仓库独立 `.venv`。
 
 ```text
 python -m pytest -q
-79 passed
+101 passed
 ```
 
 测试分布：
@@ -23,6 +23,8 @@ python -m pytest -q
 | `tests/state/test_io.py` | 4 | 瞬态多分区往返（含 EEDF、uncertainty、电学字段）、`allow_pickle=False`、目录/文件路径、错误 kind/schema/缺失 NPZ/非法后缀拒绝 |
 | `tests/data/test_rates.py` | 19 | 内置合成数据哈希/许可/元数据、Maxwell 积分解析阶跃校验、任意 EEDF 与 log-log/线性插值、表覆盖不足警告、非法过程定义、哈希篡改/许可闸门/结构校验 |
 | `tests/data/test_ingest.py` | 8 | 可再分发与受限数据本地摄取、`data_local` 位置闸门、CLI、坏 CSV/坏 spec/路径穿越与重复过程拒绝 |
+| `tests/discharge/test_global_ar.py` | 15 | 参数/过程校验、状态量、逐点粒子/氩核/能量守恒（约化与 Ar* 两种模式）、Bohm 壁面闭合、零功率/封闭气体/储气极限、速率适用域标记、Jacobian 对中心差分（两模式）、约化与 Ar* 稳态根解析平衡 |
+| `tests/discharge/test_power.py` | 7 | DC 功率 `η|V|I` 幅值/效率与非法输入拒绝 |
 | `tests/test_cli.py` | 5 | `info`、`demo-state`→`validate-state` 往返、缺失文件错误码、`rates` 默认合成数据集、版本字段 |
 | `tests/test_repository.py` | 3 | 无 ArSpecTwin/legacy 依赖（pyproject + AST 导入检查）、治理文档与归档存在、Phase 1 物种范围 |
 
@@ -48,7 +50,7 @@ python -m pvdplasmatwin.cli validate-state out/plasma_state.json
 - `AGENTS.md` 明确 Phase 1 不依赖 ArSpecTwin；`pyproject.toml` 中无 ArSpecTwin 依赖。
 - `legacy/pvdstatelab/` 不参与根 `pyproject.toml` 打包与 `tests/` 收集；根测试不 import `pvdstatelab`。
 - 无受限原子数据进入仓库；`data_local/` 已 gitignore；内置速率数据集为 `origin: synthetic`、`redistributable: true`。
-- `.github/workflows/ci.yml` 在 `main` push 与 PR 上执行安装、pytest 与 CLI smoke check（demo-state/validate-state/rates）。Phase 0 提交 `0bd8df3` CI 成功；W1 首个提交 `e365167` 因 Windows CRLF 写出的速率 JSON 哈希与 Git LF 规范化 blob 不一致而在 CI 失败，已由 `5f11c90`（显式 LF 写入 + 阈值分段积分）修复，最新 CI run `52671136541` 成功。
+- `.github/workflows/ci.yml` 在 `main` push 与 PR 上执行安装、pytest 与 CLI smoke check（demo-state/validate-state/rates）。Phase 0 提交 `0bd8df3` CI 成功；W1 首个提交 `e365167` 因 Windows CRLF 写出的速率 JSON 哈希与 Git LF 规范化 blob 不一致而在 CI 失败，已由 `5f11c90`（显式 LF 写入 + 阈值分段积分）修复，CI run `52671136541` 成功；文档提交 `66cf9e8` CI run `52671269779` 成功。W2 核心由同一 CI 工作流验证（pytest 101 项 + CLI smoke check；最新运行状态见 GitHub Actions）。
 
 ### 1.1 W1 专项实测（2026-12-30）
 
@@ -72,13 +74,36 @@ python -m pvdplasmatwin.cli rates --te 2 3 4 --n-points 600
 - **打包**：`pip wheel . --no-deps` 生成的 wheel 已检查包含 `pvdplasmatwin/data/manifests/*.manifest.json` 与 `pvdplasmatwin/data/rates/*.data.json`。
 - **未验证**：真实 Ar 截面/速率数值正确性、真实数据源许可适用性、全局模型物理行为（W2/W3 待做）。
 
-**Phase 0 / W1 未包含**：任何放电物理（粒子/能量平衡、功率耦合、稳态/瞬态放电解）；不得据此宣称已能计算等离子体状态。
+**Phase 0 / W1 / W2 未包含**：生产稳态/瞬态求解器、功率/气压扫描、`PlasmaState` 导出、CLI/UI、求解器容差/步长敏感性与有限域登记（W3–W5）；W2 仅提供模型平衡核心与测试内根求解校验，不得据此宣称已完成可用的稳态/瞬态计算工具。
+
+### 1.2 W2 专项实测（2026-12-30）
+
+```text
+python -m pytest tests/discharge -q
+22 passed        # test_global_ar.py 15 + test_power.py 7
+```
+
+**约化模式稳态根**（内置**合成**速率数据；$P_{\mathrm{abs}}=200$ W，$V=0.01$ m³，$A_{\mathrm{eff}}=0.05$ m²，$p=0.5$ Pa，$T_g=300$ K，$\nu_g=10$ s⁻¹；测试内对数状态有界最小二乘辅助求根）：
+
+| 量 | 数值 |
+|---|---:|
+| $n_e$ | 2.269330e17 m$^{-3}$ |
+| $n_g$ | 1.207162e20 m$^{-3}$ |
+| $T_e$ / 平均电子能量 | 2.749129 / 4.123694 eV |
+| 吸收功率密度 / 总损失 | 20000 / 20000 W m$^{-3}$ |
+| 非弹性 / 弹性 / 壁面损失 | 17386.86 / 37.51 / 2575.63 W m$^{-3}$ |
+
+- 粒子平衡解析条件 $k_{\mathrm{iz}}n_g=\nu_{\mathrm{wall}}$、基态平衡、能量平衡与总氩核平衡相对残差均 `< 1e-9`；$T_e$ 位于合成数据适用域 1–5 eV。
+- **Ar* 池稳态根**（测试用常数截面数据；$E_{\mathrm{sw}}=4.21$ eV，$\nu_q=10^6$ s⁻¹）：$n_e=2.326075\times10^{17}$ m$^{-3}$、$n_*=6.438052\times10^{15}$ m$^{-3}$、$T_e=1.985568$ eV；四条平衡方程相对残差 `< 1e-9`；步进电离功率 7.13 W m$^{-3}$。
+- **Jacobian 对完整 RHS 中心差分**（样例状态 $n_e=1.5\times10^{16}$、$n_g=1.1\times10^{20}$、$T_e=3$ eV）：约化模式最大行归一化相对误差 `1.42e-4`，含 Ar* 模式 `4.89e-5`（判据 `< 5e-4`）。
+- **逐点守恒诊断**：约化与 Ar* 模式的电子粒子、总氩核、电子能量闭合残差相对误差 `< 1e-12`；零功率时 $\dot w_e=-P_{\mathrm{loss}}<0$；封闭气体时 $d(n_e+n_g+n_*)/dt=0$；Bohm 速度/壁面损失频率/壁面能量与显式 $A_{\mathrm{eff}}/V$、$h_l$ 公式一致。
+- **未验证**：真实 Ar 速率数据下的定量预测、真实装置标定、非 Maxwell EEDF、空间/气体加热/波形/金属化学；且上述稳态根由测试辅助求解器得到，生产求解器与扫描属于 W3。
 
 ---
 
 ## 2. Phase 1（纯 Ar 0D 全局模型）验收矩阵（待执行）
 
-以下为 Phase 1 的进入闸门 G1 的暂定判据；W1 已提供速率数据/契约部分，其余项待 W2–W5。首轮实测后冻结具体数值并写入本文档；任何未通过项必须显式列出，未通过前不进入 Phase 2。
+以下为 Phase 1 的进入闸门 G1 的暂定判据；W1（速率数据/契约）与 W2（核心平衡/Jacobian/逐点诊断）已完成相应部分，稳态/瞬态求解、扫描、求解器敏感性与有限域登记待 W3–W5。首轮实测后冻结具体数值并写入本文档；任何未通过项必须显式列出，未通过前不进入 Phase 2。
 
 | # | 类别 | 判据（暂定） | 证据要求 |
 |---|---|---|---|

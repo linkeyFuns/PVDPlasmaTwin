@@ -2,8 +2,8 @@
 
 面向磁控溅射与 PVD 工艺的**物理约束等离子体状态建模引擎**：从设备/工艺条件（功率、气压、气体、靶材、电压电流波形等）求解等离子体状态，并为后续反应溅射表面模型、数据同化与工艺优化提供统一状态接口。
 
-> **当前状态：Phase 0（仓库规范 + PlasmaState v0.1 契约）与 Phase 1 / W1（Ar 速率数据 manifest + Maxwell EEDF 积分器）已完成；W2–W5（全局模型核心、求解/验证、CLI/UI、Phase 1 闸门评审）待实现。**
-> 当前代码不包含放电求解器；`demo-state` 生成的是明确标记的合成占位状态，内置速率数据集是明确标记的合成基准，不是真实 Ar 原子数据。
+> **当前状态：Phase 0 与 Phase 1 / W1–W2 已完成：仓库规范 + PlasmaState v0.1 契约；Ar 速率数据 manifest + Maxwell EEDF 积分器；纯 Ar 0D 全局模型核心（粒子/能量/中性平衡、Bohm 壁面闭合、半解析 Jacobian、守恒诊断、DC 功率换算）。W3–W5（稳态/瞬态求解器、扫描/验证、PlasmaState 导出、CLI/UI、Phase 1 闸门）待实现。**
+> 当前无生产稳态/瞬态求解器与 UI；`demo-state` 是合成占位状态，内置速率数据集是明确标记的合成基准，不是真实 Ar 原子数据。
 
 [![ci](https://github.com/linkeyFuns/PVDPlasmaTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/linkeyFuns/PVDPlasmaTwin/actions/workflows/ci.yml)
 
@@ -55,19 +55,20 @@ PVDPlasmaTwin/
 ├── pyproject.toml / requirements.txt
 ├── src/pvdplasmatwin/
 │   ├── state/                    # PlasmaState v0.1：species、EEDF、状态校验、JSON+NPZ I/O
-│   ├── discharge/                # Phase 1 W2–W4：纯 Ar 0D 全局模型（待实现）
+│   ├── discharge/                # W2：纯 Ar 0D 全局模型核心（global_ar.py）、DC 功率换算（power.py）；W3 求解器待加
 │   ├── surface/                  # Phase 4：反应溅射 Berg 模块（占位）
 │   ├── inference/                # Phase 5：反演、数据同化、可辨识性（占位）
 │   ├── data/                     # W1：速率 manifest/哈希/许可、本地摄取、Maxwell 积分器
 │   ├── visualization/            # 图表（占位）
-│   ├── app/                      # 轻量交互界面（待 Phase 1）
+│   ├── app/                      # 轻量交互界面（待 W4）
 │   └── cli.py                    # info / demo-state / validate-state / rates / ingest-rates
-├── tests/                        # 契约、速率数据/摄取、CLI 与仓库治理测试
+├── tests/                        # 契约、速率数据/摄取、全局模型核心、CLI 与仓库治理测试
 ├── docs/
 │   ├── architecture.md           # 分层、依赖方向、接口边界
 │   ├── roadmap.md                # Phase 0–5、闸门与当前状态
 │   ├── plasma_state_contract.md  # PlasmaState v0.1 契约（实现与文档一致）
 │   ├── rate_data.md              # W1：速率 manifest、积分公式、本地摄取与合成基准警告
+│   ├── global_model.md           # W2：纯 Ar 0D 全局模型方程、闭合、Jacobian、诊断与解析校验
 │   ├── data_provenance.md        # 数据来源、许可与公开仓库红线
 │   ├── validation.md             # 当前验证证据与 Phase 1 验收矩阵
 │   └── decisions/                # ADR-0001..0003
@@ -94,13 +95,13 @@ PVDPlasmaTwin/
 | 阶段 | 目标 | 状态 |
 |---|---|---|
 | Phase 0 | 改名归档、仓库规范、PlasmaState v0.1、CI 与协作规范 | 已完成 |
-| Phase 1 | 纯 Ar 0D 全局模型：W1 速率数据/积分器；W2 核心；W3 求解/验证；W4 CLI/UI；W5 文档/闸门 | **W1 完成；W2–W5 待做** |
+| Phase 1 | 纯 Ar 0D 全局模型：W1 速率数据/积分器；W2 全局模型核心；W3 求解/验证；W4 CLI/UI/状态导出；W5 文档/闸门 | **W1–W2 完成；W3–W5 待做** |
 | Phase 2 | Ar–Al/Cu DCMS、溅射与二次电子、模式 B 电学约束 | 计划 |
 | Phase 3 | HiPIMS 瞬态电离区模型（IRM）与波形驱动 | 计划 |
 | Phase 4 | Ar–N₂–Al 反应溅射 + Berg 耦合 | 计划 |
 | Phase 5 | 模式 C 数据同化、UQ、代理模型与工艺优化 | 计划 |
 
-Phase 1 的详细任务、定量验收与闸门见 [docs/roadmap.md](docs/roadmap.md) 与 [docs/validation.md](docs/validation.md)；W1 速率数据与积分器说明见 [docs/rate_data.md](docs/rate_data.md)。
+Phase 1 的详细任务、定量验收与闸门见 [docs/roadmap.md](docs/roadmap.md) 与 [docs/validation.md](docs/validation.md)；W1 速率数据与积分器说明见 [docs/rate_data.md](docs/rate_data.md)，W2 全局模型核心的方程/闭合/诊断见 [docs/global_model.md](docs/global_model.md)。
 
 ---
 

@@ -70,7 +70,7 @@ def cmd_info(args: argparse.Namespace) -> int:
         "plasma_state_schema": SCHEMA_VERSION,
         "rate_manifest_version": RATE_MANIFEST_VERSION,
         "rate_data_version": RATE_DATA_VERSION,
-        "phase": "Phase 1 W1 complete (rate-data pipeline); pure-Ar global-model solver not yet implemented",
+        "phase": "Phase 1 W1-W2 complete (rate data + pure-Ar global-model core); W3-W5 solvers/export/UI pending",
         "phase1_required_species": list(PHASE1_REQUIRED_SPECIES),
         "phase1_optional_species": list(PHASE1_OPTIONAL_SPECIES),
         "arspec_dependency": "none (Phase 1 develops independently)",

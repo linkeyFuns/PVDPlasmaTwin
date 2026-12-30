@@ -1,6 +1,20 @@
-"""Phase 1 pure-Ar 0D global-model package (implementation starts after Phase 0 gate).
+"""Phase 1 pure-Ar 0D global-model core (W2) and electrical power helper.
 
-Planned modules: chemistry/rate coefficients, global particle and electron-energy
-balance, power coupling and waveform inputs, steady/transient solvers.  This
-package must not import ArSpecTwin during Phase 1.
+This package implements the model balances, semi-analytic Jacobian and pointwise
+conservation diagnostics.  Steady-state and transient numerical solvers belong to
+W3; scan/CLI/UI and PlasmaState export belong to W4.
 """
+
+from pvdplasmatwin.discharge.global_ar import (
+    ArGlobalModel,
+    ArGlobalParameters,
+    GlobalModelDiagnostics,
+)
+from pvdplasmatwin.discharge.power import absorbed_power_from_electrical
+
+__all__ = [
+    "ArGlobalModel",
+    "ArGlobalParameters",
+    "GlobalModelDiagnostics",
+    "absorbed_power_from_electrical",
+]

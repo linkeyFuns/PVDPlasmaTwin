@@ -35,6 +35,8 @@ def test_required_governance_documents_and_legacy_archive_exist():
         "docs/architecture.md",
         "docs/roadmap.md",
         "docs/plasma_state_contract.md",
+        "docs/rate_data.md",
+        "docs/global_model.md",
         "docs/data_provenance.md",
         "docs/validation.md",
         "docs/decisions/ADR-0001-rename-and-independence.md",
