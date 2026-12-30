@@ -28,7 +28,6 @@ if str(SRC) not in sys.path:
 
 from pvdplasmatwin.inference import (  # noqa: E402
     PARAMETER_NAMES,
-    build_response_surrogate,
     default_assimilation_config,
     export_mode_c_state,
     generate_synthetic_observations,
@@ -225,7 +224,6 @@ def main() -> int:
     )
     _write_csv(TABLES / "fit_parameters.csv", fit_parameter_frame)
     _write_csv(TABLES / "uq_parameters.csv", parameter_table)
-    baseline_result = baseline["result"]
     baseline_payload = {
         "x": baseline["x"].tolist(),
         "timing_s": baseline["time_s"],
@@ -799,7 +797,7 @@ def main() -> int:
     lines.append("## 3. 关键数值")
     lines.append("")
     lines.append(f"- **渐进融合秩/条件数**：electrical-only rank 1/3（cond=inf）、+OES rank 2/3（cond=inf）、+metal absorption rank 3/3（cond={float(full_row['condition_number']):.3f}）；全融合参数相对标准误 " + ", ".join(f"{n}={v*100:.2f}%" for n, v in zip(PARAMETER_NAMES, full_std)) + "。")
-    lines.append(f"- **真值恢复（噪声合成训练）**：估计值 " + ", ".join(f"{n}={fit_param_dict[n]:.5f}" for n in PARAMETER_NAMES) + f"；相对真值最大误差 `{float(np.max(np.abs(assisted.truth_relative_errors)))*100:.3f}%`；最大 |z| `{float(np.max(np.abs(assisted.truth_z_scores))):.3f}`；reduced χ² `{assisted.reduced_chi2:.3f}`（dof {assisted.dof}）；代理辅助/物理基线参数最大相对差 `{baseline_x_diff:.2e}`、χ² 相对差 `{baseline_chi2_diff:.2e}`。")
+    lines.append("- **真值恢复（噪声合成训练）**：估计值 " + ", ".join(f"{n}={fit_param_dict[n]:.5f}" for n in PARAMETER_NAMES) + f"；相对真值最大误差 `{float(np.max(np.abs(assisted.truth_relative_errors)))*100:.3f}%`；最大 |z| `{float(np.max(np.abs(assisted.truth_z_scores))):.3f}`；reduced χ² `{assisted.reduced_chi2:.3f}`（dof {assisted.dof}）；代理辅助/物理基线参数最大相对差 `{baseline_x_diff:.2e}`、χ² 相对差 `{baseline_chi2_diff:.2e}`。")
     lines.append(f"- **留出工况验证**：6 个未见 DC 工况×3 通道=18 残差；总体 RMSE/σ=`{validation['overall']['rmse_over_sigma']:.3f}`，MAE/σ=`{validation['overall']['mae_over_sigma']:.3f}`，最大 |标准化残差| `{validation['overall']['max_abs_standardized_residual']:.2f}`；分工况 RMSE/σ 最大 `{validation['per_condition']['rmse_over_sigma'].max():.3f}`。")
     lines.append(f"- **UQ**：全融合参数 95% 线性区间均覆盖真值；完整融合 η_abs 95% 剖面区间 `[{full_interval['lower']:.4f}, {full_interval['upper']:.4f}]`（有界，含真值 0.70）；电学单源剖面完全平坦（max Δχ² `{profile_frames['electrical_only']['delta_cost'].max():.2e}`）且区间无界；输出线性 vs 代理 MC 相对 1σ 比值范围 `[{ratios.min():.3f}, {ratios.max():.3f}]`，真值均落在 2σ 线性区间与 MC 90% 区间内。")
     lines.append(f"- **代理误差/加速**：独立内点测试最大相对误差 `{max_surrogate_error*100:.2f}%`（各输出见 `surrogate_error_summary.csv`）；单次前向加速 `{speed.speedup:.0f}×`（物理 `{speed.physics_per_eval_s*1e3:.1f} ms` vs 代理 `{speed.surrogate_per_eval_s*1e6:.1f} µs`）；仅拟合耗时 `{assisted.timing['assisted_fit_only_time_s']:.2f} s` vs 物理基线 `{baseline['time_s']:.2f} s`（`{fit_only_speedup:.2f}×`）；含 27 点训练 `{assisted.timing['assisted_including_training_s']:.2f} s`（`{speed_payload['speedup_including_training']:.2f}×`，重复反演摊销拐点约 `{speed_payload['amortized_break_even_fits']:.1f}` 次拟合）。")

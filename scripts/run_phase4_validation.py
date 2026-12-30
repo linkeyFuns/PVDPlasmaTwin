@@ -10,7 +10,6 @@ PlasmaState coupling.  No real-material or real-device validation is claimed.
 
 from __future__ import annotations
 
-from dataclasses import replace
 from datetime import datetime, timezone
 import json
 import math
@@ -30,11 +29,6 @@ from pvdplasmatwin.data import (  # noqa: E402
     load_bundled_synthetic_dataset,
     load_bundled_synthetic_metal_dataset,
 )
-from pvdplasmatwin.discharge import (  # noqa: E402
-    build_mode_b_model,
-    solve_steady_metal,
-)
-from pvdplasmatwin.export import metal_steady_to_plasma_state  # noqa: E402
 from pvdplasmatwin.state import load_plasma_state, save_plasma_state  # noqa: E402
 from pvdplasmatwin.state.io import to_jsonable  # noqa: E402
 from pvdplasmatwin.surface import (  # noqa: E402
@@ -61,12 +55,9 @@ from pvdplasmatwin.surface import (  # noqa: E402
     surface_response_from_plasma_state,
 )
 from pvdplasmatwin.surface.berg import (  # noqa: E402
-    classify_mode,
     derived_outputs,
-    theta_target_steady_at_pressure,
 )
 from pvdplasmatwin.surface.parameters import KB, SCCM_TO_PA_M3_S  # noqa: E402
-from pvdplasmatwin.surface.solver import steady_consistency_for_simulation, steady_state_at_q  # noqa: E402
 from pvdplasmatwin.visualization.phase4_figs import (  # noqa: E402
     plot_boundary_inputs,
     plot_coupling_convergence,

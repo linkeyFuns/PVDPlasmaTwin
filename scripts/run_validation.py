@@ -37,7 +37,6 @@ from pvdplasmatwin.discharge import (  # noqa: E402
     solve_steady,
     steady_transient_consistency,
 )
-from pvdplasmatwin.discharge.solver import SteadySolution  # noqa: E402
 from pvdplasmatwin.export import steady_to_plasma_state, transient_to_plasma_state  # noqa: E402
 from pvdplasmatwin.state import load_plasma_state, save_plasma_state  # noqa: E402
 from pvdplasmatwin.state.io import to_jsonable  # noqa: E402
