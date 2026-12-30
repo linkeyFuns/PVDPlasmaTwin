@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2026-12-30T14:15:50Z",
+  "created_utc": "2026-12-30T17:26:13Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "ar_al_berg_coupled_example",
@@ -303,6 +303,10 @@
       "self_sputter_fit_b": null,
       "self_sputter_ion": null,
       "see_fit_note": "",
+      "excitation_process_id": null,
+      "see_model": "linear",
+      "see_table_energy_eV": [],
+      "see_table_yield": [],
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "surface_case": "al_n2_synthetic"
@@ -361,7 +365,7 @@
         1.0
       ],
       "ion_flux_source": "target_closure_from_state_waveform_and_target_provenance",
-      "ion_energy_source": "voltage_minus_plasma_potential",
+      "ion_energy_source": "plasma_potential_minus_target_voltage",
       "rarefaction_source": "unity_single_zone_or_missing_dual_ar",
       "notes": [
         "target ion flux reconstructed as |I| / (e A_t (1 + gamma_see(E_i))) from PlasmaState current/voltage and target closure in provenance"
@@ -391,7 +395,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "324252b65ec39e780a9f65775cc8855b0ca8529c0280d869d735e30d9f6bf63b",
+    "state_manifest_sha256": "3669dacc501f7516a8d6a7ee7de071c1409fb53a20cdc0ba656c9b99ef7e3191",
     "state_arrays_sha256": "11705f15f0ecdafb9342840e32e3cce2c48c7cd2eaf81c34f84333edd1ba5fd4",
     "state_id": "phase6-ar-al-berg-coupled",
     "state_summary": {

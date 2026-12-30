@@ -75,6 +75,10 @@
       "self_sputter_fit_b": null,
       "self_sputter_ion": null,
       "see_fit_note": "",
+      "excitation_process_id": null,
+      "see_model": "linear",
+      "see_table_energy_eV": [],
+      "see_table_yield": [],
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "Cu": {
@@ -115,6 +119,10 @@
       "self_sputter_fit_b": null,
       "self_sputter_ion": null,
       "see_fit_note": "",
+      "excitation_process_id": null,
+      "see_model": "linear",
+      "see_table_energy_eV": [],
+      "see_table_yield": [],
       "notes": "Synthetic Cu target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     }
   },

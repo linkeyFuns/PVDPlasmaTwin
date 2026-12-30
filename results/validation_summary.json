@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T09:21:17Z",
+  "generated_at": "2026-12-30T17:28:17Z",
   "phase": "Phase 1 pure-Ar 0D global model MVP",
   "scope": "synthetic/analytical benchmark only; no real Ar rate data or real-device validation",
   "all_checks_passed": true,

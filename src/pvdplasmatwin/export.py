@@ -979,7 +979,7 @@ def hipims_periodic_to_plasma_state(
             "P_sheath_total": "I * E_i",
             "P_ion_target": "I * E_i / (1 + gamma)",
             "P_see_sheath": "I * E_i * gamma / (1 + gamma)",
-            "P_plasma_potential": "P_elec - I * E_i",
+            "P_plasma_potential": "V_plasma * I",
             "P_see_heating": "eta_see * P_see_sheath (deposited in IR electrons)",
             "P_other_heating": "eta_other * (P_elec - P_see_sheath), split by other_heating_ir_fraction",
             "P_abs": "P_see_heating + P_other_heating = eta_see*P_see_sheath + eta_other*(P_elec-P_see_sheath) <= P_elec",

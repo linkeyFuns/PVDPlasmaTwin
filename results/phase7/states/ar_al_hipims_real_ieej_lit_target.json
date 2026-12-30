@@ -1,8 +1,8 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T14:16:25Z",
-  "state_id": "ar-al-hipims-irm-periodic-20261230T141612Z",
+  "written_utc": "2026-12-30T17:26:54Z",
+  "state_id": "ar-al-hipims-irm-periodic-20261230T172644Z",
   "mode": "B",
   "arrays_file": "ar_al_hipims_real_ieej_lit_target.npz",
   "zones": [
@@ -152,11 +152,11 @@
             "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
           },
           "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
-          "manifest_sha256": "d2f228e3c85256dd6f9a189191806c1a7e3a24a0faa9f70d6adb54bc29cb9c3b",
+          "manifest_sha256": "3ced8df22af64f2dd4efe6bb2b29486c9bac234a920e9c0b82360611d7dbfd79",
           "files": [
             {
               "path": "ar_nifs_ieej_20261224.data.json",
-              "sha256": "3625924ddb1aa75627917d8e17e3ae80e16aa030c8430ae2997f93fcac0d7eeb",
+              "sha256": "e142a49e3326999c4dc8d137fc7972ff03a83c6ab4fe1f6e503b030e693a4f6c",
               "redistributable": false
             }
           ],
@@ -191,11 +191,11 @@
             "notes": "Raw HTML remains local-only; no explicit redistribution license found on page."
           },
           "manifest_path": "local://ar_metal_nifs_aladdin_20261230.manifest.json",
-          "manifest_sha256": "8410b21e85c8456195f464c37e62e290b75c025e5b36b15e1a8a736c886bac97",
+          "manifest_sha256": "6f57d487dd95b203095b6904ad48f3f18f9979eea3871e9715e196ae29fef229",
           "files": [
             {
               "path": "ar_metal_nifs_aladdin_20261230.data.json",
-              "sha256": "038546af2ed12ccdfb6f57f23bb14bb818da5a453925b3b3790fe65596391fbf",
+              "sha256": "577cd0e93ed2654db66da180e5dc2eb44a4299eb1abccc5fd351d294dc11e881",
               "redistributable": false
             }
           ],
@@ -379,8 +379,8 @@
       5.0
     ],
     "electron_temperature_eV_range": [
-      0.07079752976221564,
-      3.181697216541014
+      0.07079788368936359,
+      3.181697998259029
     ],
     "validated_domain": null,
     "metal_spectra_or_cr_included": false,
@@ -390,7 +390,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T14:16:12Z",
+    "created_utc": "2026-12-30T17:26:44Z",
     "model": "ar_metal_hipims_irm_0d_two_zone",
     "model_kind": "periodic",
     "mode": "B",
@@ -410,7 +410,7 @@
       "P_sheath_total": "I * E_i",
       "P_ion_target": "I * E_i / (1 + gamma)",
       "P_see_sheath": "I * E_i * gamma / (1 + gamma)",
-      "P_plasma_potential": "P_elec - I * E_i",
+      "P_plasma_potential": "V_plasma * I",
       "P_see_heating": "eta_see * P_see_sheath (deposited in IR electrons)",
       "P_other_heating": "eta_other * (P_elec - P_see_sheath), split by other_heating_ir_fraction",
       "P_abs": "P_see_heating + P_other_heating = eta_see*P_see_sheath + eta_other*(P_elec-P_see_sheath) <= P_elec"
@@ -503,6 +503,10 @@
       "self_sputter_fit_b": 0.37,
       "self_sputter_ion": "Al+",
       "see_fit_note": "Generic clean metal Phelps/Petrovic fit at 400 eV as reported in Gudmundsson 2020 Section 7.5 (contaminated surface 0.16); not Al-specific; linear clipped model approximates near-400 eV behavior.",
+      "excitation_process_id": null,
+      "see_model": "linear",
+      "see_table_energy_eV": [],
+      "see_table_yield": [],
       "notes": "Ar+->Al sputter yield fit Y=0.0296 E^0.512 (Anders 2010 via Gudmundsson 2020 Table 1); self-sputter Al+->Al fit Y=0.1042 E^0.370."
     },
     "waveform": {
@@ -534,11 +538,11 @@
             "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
           },
           "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
-          "manifest_sha256": "d2f228e3c85256dd6f9a189191806c1a7e3a24a0faa9f70d6adb54bc29cb9c3b",
+          "manifest_sha256": "3ced8df22af64f2dd4efe6bb2b29486c9bac234a920e9c0b82360611d7dbfd79",
           "files": [
             {
               "path": "ar_nifs_ieej_20261224.data.json",
-              "sha256": "3625924ddb1aa75627917d8e17e3ae80e16aa030c8430ae2997f93fcac0d7eeb",
+              "sha256": "e142a49e3326999c4dc8d137fc7972ff03a83c6ab4fe1f6e503b030e693a4f6c",
               "redistributable": false
             }
           ],
@@ -573,11 +577,11 @@
             "notes": "Raw HTML remains local-only; no explicit redistribution license found on page."
           },
           "manifest_path": "local://ar_metal_nifs_aladdin_20261230.manifest.json",
-          "manifest_sha256": "8410b21e85c8456195f464c37e62e290b75c025e5b36b15e1a8a736c886bac97",
+          "manifest_sha256": "6f57d487dd95b203095b6904ad48f3f18f9979eea3871e9715e196ae29fef229",
           "files": [
             {
               "path": "ar_metal_nifs_aladdin_20261230.data.json",
-              "sha256": "038546af2ed12ccdfb6f57f23bb14bb818da5a453925b3b3790fe65596391fbf",
+              "sha256": "577cd0e93ed2654db66da180e5dc2eb44a4299eb1abccc5fd351d294dc11e881",
               "redistributable": false
             }
           ],
@@ -758,7 +762,7 @@
         "files": [
           {
             "path": "ar_nifs_ieej_20261224.data.json",
-            "sha256": "3625924ddb1aa75627917d8e17e3ae80e16aa030c8430ae2997f93fcac0d7eeb",
+            "sha256": "e142a49e3326999c4dc8d137fc7972ff03a83c6ab4fe1f6e503b030e693a4f6c",
             "redistributable": false
           }
         ],
@@ -795,7 +799,7 @@
         "files": [
           {
             "path": "ar_metal_nifs_aladdin_20261230.data.json",
-            "sha256": "038546af2ed12ccdfb6f57f23bb14bb818da5a453925b3b3790fe65596391fbf",
+            "sha256": "577cd0e93ed2654db66da180e5dc2eb44a4299eb1abccc5fd351d294dc11e881",
             "redistributable": false
           }
         ],
@@ -830,54 +834,54 @@
     },
     "solution": {
       "converged": true,
-      "n_periods_iterated": 11,
+      "n_periods_iterated": 23,
       "period_s": 0.001,
       "time_samples": 41,
       "period_metrics": {
         "converged": true,
-        "n_periods_iterated": 11,
+        "n_periods_iterated": 23,
         "periodic_tolerance": 0.0001,
         "closure_tolerance": 1e-05,
-        "last_iteration_max_log_state_change": 9.430861793910018e-05,
-        "final_resolved_max_log_state_change": 2.86462278182015e-05,
-        "nfev_iterations": 10335,
-        "nfev_final_period": 1292,
+        "last_iteration_max_log_state_change": 6.573782508918558e-05,
+        "final_resolved_max_log_state_change": 4.9382551139954566e-05,
+        "nfev_iterations": 21375,
+        "nfev_final_period": 1318,
         "rtol_iteration": 1e-06,
         "rtol_final_period": 1e-07,
-        "electron_particle_closure_relative": 6.425156839652103e-07,
-        "argon_nuclei_closure_relative": 8.909586367485281e-09,
-        "metal_nuclei_closure_relative": 1.1678353999735197e-07,
-        "electron_energy_closure_relative": 1.3718474104073305e-07,
-        "max_closure_relative": 6.425156839652103e-07,
-        "pulse_energy_input_J": 0.07352810161250668,
-        "pulse_energy_loss_J": 0.07352808948384276,
-        "pulse_energy_delta_stored_J": 2.041730341490345e-09,
-        "pulse_energy_imbalance_relative": 1.649527684576555e-07,
-        "pulse_energy_closure_relative": 1.3718474104073305e-07,
+        "electron_particle_closure_relative": 5.504932361923437e-07,
+        "argon_nuclei_closure_relative": 6.748727759014011e-09,
+        "metal_nuclei_closure_relative": 4.487002328090566e-07,
+        "electron_energy_closure_relative": 8.628625583308277e-09,
+        "max_closure_relative": 5.504932361923437e-07,
+        "pulse_energy_input_J": 0.07352809720540412,
+        "pulse_energy_loss_J": 0.07352809502563118,
+        "pulse_energy_delta_stored_J": 1.5453265248379158e-09,
+        "pulse_energy_imbalance_relative": 2.964544205988559e-08,
+        "pulse_energy_closure_relative": 8.628625583308277e-09,
         "final_period_message": "The solver successfully reached the end of the integration interval."
       },
       "summary": {
         "period_s": 0.001,
         "outputs_per_period": 41,
-        "peak_Te_ir_eV": 3.1311122404606295,
-        "min_Te_ir_eV": 0.07079752976221564,
-        "peak_Te_bulk_eV": 3.181697216541014,
-        "min_Te_bulk_eV": 0.4653755071195144,
-        "peak_ne_ir_m3": 8.566999754668341e+18,
-        "peak_ne_bulk_m3": 3.560306321981531e+17,
-        "peak_metal_ion_fraction_ir": 0.4279744206979071,
-        "peak_metal_ion_fraction_bulk": 0.36654001981932205,
-        "min_ir_argon_depletion_fraction": 0.17083895097087987,
-        "max_ir_argon_depletion_fraction": 0.4169661665488802,
-        "peak_self_sputter_fraction": 0.528087797540042,
-        "peak_effective_sputter_yield": 0.9676069829135128,
+        "peak_Te_ir_eV": 3.1311158059837223,
+        "min_Te_ir_eV": 0.07079788368936359,
+        "peak_Te_bulk_eV": 3.181697998259029,
+        "min_Te_bulk_eV": 0.46537476228384395,
+        "peak_ne_ir_m3": 8.567013852223674e+18,
+        "peak_ne_bulk_m3": 3.5603105169058675e+17,
+        "peak_metal_ion_fraction_ir": 0.42797150357483715,
+        "peak_metal_ion_fraction_bulk": 0.36653754098740743,
+        "min_ir_argon_depletion_fraction": 0.17084664332027866,
+        "max_ir_argon_depletion_fraction": 0.41696955771760325,
+        "peak_self_sputter_fraction": 0.5280870708742559,
+        "peak_effective_sputter_yield": 0.9676066687827739,
         "peak_secondary_electron_yield": 0.10500000000000001,
         "peak_electrical_power_W": 6000.0,
         "peak_absorbed_heating_power_W": 942.0814479638009,
         "peak_see_heating_power_W": 399.0950226244344,
         "peak_ion_target_power_W": 5429.864253393665,
         "peak_target_ion_flux_m2_s": 1.1296849003548892e+22,
-        "peak_rarefaction_frequency_per_s": 4527.524980205188,
+        "peak_rarefaction_frequency_per_s": 4527.523510357623,
         "electrical_energy_per_pulse_J": 0.47000299462112893,
         "absorbed_heating_energy_per_pulse_J": 0.07352865559933916,
         "other_heating_energy_per_pulse_J": 0.04257890677257517,
@@ -907,13 +911,13 @@
             "synthetic_example": true
           }
         },
-        "wall_time_s": 3.0546996999983094,
-        "nfev_total": 11627,
+        "wall_time_s": 5.120545700003277,
+        "nfev_total": 22693,
         "within_rates_validity": true,
         "energy_integration_grid_points": 4002,
-        "ode_pulse_energy_input_J": 0.07352810161250668,
-        "ode_pulse_energy_loss_J": 0.07352808948384276,
-        "fine_grid_vs_ode_input_relative_difference": 7.534298403276988e-06
+        "ode_pulse_energy_input_J": 0.07352809720540412,
+        "ode_pulse_energy_loss_J": 0.07352809502563118,
+        "fine_grid_vs_ode_input_relative_difference": 7.5942356144495296e-06
       },
       "message": "The solver successfully reached the end of the integration interval."
     },

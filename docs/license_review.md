@@ -47,3 +47,8 @@
 - 本地摄取的真实数据集（LXCat Puech、NIFS/IEEJ、NIFS ALADDIN）**不进入公开仓库**：Puech 明确 `redistribution_allowed=false`、`commercial_use_allowed=false`；NIFS 数据为免费公开访问但要求引用/致谢，再分发与商业使用需逐项复核。公开仓库仅保存来源、引用、许可状态与 SHA256 元数据及解析/摄取脚本。
 - 公开新增的 `ar_al_cu_literature_targets_v0.1` 拟合参数与通用 SEE 参考来自开放获取综述 J. T. Gudmundsson, *Plasma Sources Sci. Technol.* **29** (2020) 113001（DOI `10.1088/1361-6595/abb7bd`，CC BY 4.0，文中 Table 1 引 Anders 2010；§7.5 引 Phelps/Petrović 拟合）。manifest 已记录 CC BY 4.0 归属、DOI 与来源；使用/转引时需保留引用。若项目未来选择 LICENSE，须同时检查该 CC BY 归属与本地受限数据不得再分发的边界。
 - 2026-12-30 项目所有者确认采用 **MIT License**，已按上述步骤添加 `LICENSE`、`pyproject.toml` license 字段、README 许可声明与 `THIRD_PARTY_DATA.md`；本地受限数据与 CC BY 4.0 归属边界见 `THIRD_PARTY_DATA.md`。
+
+## 6. Phase 8 数据许可新增说明
+
+- OPEN-ADAS ADF04 Al/Cu 数据按 OPEN-ADAS Terms & Conditions 仅本地个人研究使用；原始和完整派生表不入公开仓库、不得再分发，见 `THIRD_PARTY_DATA.md`。
+- Buschhaus 2022 清洁 Cu SEE 锚点为 CC BY 4.0，公开 manifest 保留 DOI/归属/许可；Gudmundsson 2020 文献拟合继续 CC BY 4.0 归属；MIT 不覆盖第三方数据。

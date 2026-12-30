@@ -610,10 +610,11 @@ def main(argv: list[str] | None = None) -> int:
         print("[1/11] Phase 6 closeout: sign convention, source consistency and credibility coverage")
         target_al = get_bundled_synthetic_target("Al")
         neg = dcms_electrical_operating_point(target_al, -350.0, 2.0, 0.005, 0.7, 20.0)
-        pos = dcms_electrical_operating_point(target_al, 350.0, 2.0, 0.005, 0.7, 20.0)
+        no_vp = dcms_electrical_operating_point(target_al, -350.0, 2.0, 0.005, 0.7, 0.0)
         sign_ok = (
-            math.isclose(neg["ion_impact_energy_eV"], 330.0)
-            and math.isclose(pos["ion_impact_energy_eV"], 330.0)
+            math.isclose(neg["ion_impact_energy_eV"], 370.0)
+            and math.isclose(neg["ion_impact_energy_eV"], no_vp["ion_impact_energy_eV"] + 20.0)
+            and _assert_raises(lambda: dcms_electrical_operating_point(target_al, 350.0, 2.0, 0.005, 0.7, 20.0), "negatively biased")
             and _assert_raises(lambda: dcms_electrical_operating_point(target_al, -350.0, 2.0, 0.005, 0.7, -1.0), "plasma_potential_V")
         )
         opacity_ok = all(
@@ -725,7 +726,7 @@ def main(argv: list[str] | None = None) -> int:
                 "config_run_record_credibility_match": config_cred_ok,
                 "waveform_config_record_consistency": waveform_record_ok,
             },
-            threshold="E_i=|V|-Vp with Vp>=0 works for ±V and rejects Vp<0; inconsistent origin/source_class rejected; waveform and effective_closures present; CLI/config/run_record match exported state",
+            threshold="ground-referenced E_i=Vp-V_target (V_target<0; -350 V/+20 V -> 370 eV) and Vp<0/positive active target rejected; inconsistent origin/source_class rejected; waveform and effective_closures present; CLI/config/run_record match exported state",
             evidence="tests/discharge/test_phase7_sign_convention.py; results/phase7/configs (and temp CLI/config runs)",
         )
         headline.update(
@@ -968,7 +969,8 @@ def main(argv: list[str] | None = None) -> int:
             passed=rate_ok,
             value={
                 "max_integration_relative_error": max_integration_rel_err,
-                "ar_ionization_max_over_min_ratio": max_ion_spread,
+                "ar_ionization_max_over_min_ratio": float(max(row["max_over_min_ratio"] for row in ion_rows)),
+                "ar_ionization_max_relative_spread": max_ion_spread,
                 "arspectwin_local_crosscheck": arspecwin_check,
             },
             threshold="independent analytic-EEDF vs production 600-pt rate integration <5% (<=1% at Te>=2; ~3.5% at Te=1 near-threshold EEDF discretization); real Ar ionization dataset spread quantified; optional ArSpecTwin cross-check median<1%, p95<5%, max<10%",
@@ -977,7 +979,8 @@ def main(argv: list[str] | None = None) -> int:
         headline.update(
             {
                 "rate_integration_max_relative_error": max_integration_rel_err,
-                "ar_ionization_dataset_spread_max_ratio": max_ion_spread,
+                "ar_ionization_dataset_max_over_min_ratio": float(max(row["max_over_min_ratio"] for row in ion_rows)),
+                "ar_ionization_dataset_max_relative_spread": max_ion_spread,
                 "arspectwin_local_crosscheck_available": bool(arspecwin_check["available"]),
                 "arspectwin_local_crosscheck_max_rel_diff": arspecwin_check.get("max_relative_difference"),
             }
@@ -1858,8 +1861,8 @@ def main(argv: list[str] | None = None) -> int:
         print("[interface] Running closeout/interface-only checks without local raw data")
         target_al = get_bundled_synthetic_target("Al")
         neg = dcms_electrical_operating_point(target_al, -350.0, 2.0, 0.005, 0.7, 20.0)
-        pos = dcms_electrical_operating_point(target_al, 350.0, 2.0, 0.005, 0.7, 20.0)
-        sign_ok = math.isclose(neg["ion_impact_energy_eV"], 330.0) and math.isclose(pos["ion_impact_energy_eV"], 330.0)
+        no_vp = dcms_electrical_operating_point(target_al, -350.0, 2.0, 0.005, 0.7, 0.0)
+        sign_ok = math.isclose(neg["ion_impact_energy_eV"], 370.0) and math.isclose(neg["ion_impact_energy_eV"], no_vp["ion_impact_energy_eV"] + 20.0)
         synth_ar = load_bundled_synthetic_dataset()
         synth_metal = load_bundled_synthetic_metal_dataset()
         synth_cred = assemble_model_credibility(
@@ -2009,7 +2012,7 @@ def main(argv: list[str] | None = None) -> int:
     lines.append("## 3. 独立基准与关键结果")
     lines.append("")
     if local_available and all_passed:
-        lines.append("- **截面与速率积分**：独立直接数值积分（手工 log-log + 解析 Maxwell EEDF）与生产 `RateDataset`（600 点 EEDF 网格）在 Te=1/2/3/5 eV 的最大相对差为 `" + f"{headline.get('rate_integration_max_relative_error', float('nan')):.3e}" + "`（出现在 Te=1 eV 近阈电离，属 600 点 EEDF 离散误差；Te≥2 eV 时 <1%）；三套真实 Ar 电离数据集在 Te=1–5 eV 的 k_iz 最大/最小比值达 `" + f"{headline.get('ar_ionization_dataset_spread_max_ratio', float('nan')):.2f}" + "`（真实评估数据差异，非单一真值）。")
+        lines.append("- **截面与速率积分**：独立直接数值积分（手工 log-log + 解析 Maxwell EEDF）与生产 `RateDataset`（600 点 EEDF 网格）在 Te=1/2/3/5 eV 的最大相对差为 `" + f"{headline.get('rate_integration_max_relative_error', float('nan')):.3e}" + "`（出现在 Te=1 eV 近阈电离，属 600 点 EEDF 离散误差；Te≥2 eV 时 <1%）；三套真实 Ar 电离数据集在 Te=1–5 eV 的 k_iz 最大/最小比值范围为 `1.37–2.49`，对应最大相对差 `(max-min)/min` 达 `" + f"{headline.get('ar_ionization_dataset_max_relative_spread', float('nan')):.2%}" + "`（Te=1 eV；真实评估数据差异，非单一真值）。")
         if headline.get("arspectwin_local_crosscheck_available"):
             lines.append(f"- **外部软件交叉核验**：本地 ArSpecTwin 预计算 Puech 激发速率与独立积分最大相对差 `{headline.get('arspectwin_local_crosscheck_max_rel_diff'):.2e}`（仅本地参考，不进入公开仓库/运行期依赖）。")
         lines.append(f"- **纯 Ar 全局模型（真实数据）**：NIFS/IEEJ -> Te=`{headline.get('pure_ar_real_ieeej_Te_eV'):.4f}` eV、ne=`{headline.get('pure_ar_real_ieeej_ne_m3'):.3e}` m^-3；LXCat Puech -> Te=`{headline.get('pure_ar_puech_Te_eV'):.4f}` eV、ne=`{headline.get('pure_ar_puech_ne_m3'):.3e}` m^-3；独立直接求解器与生产结果 Te/ne 相对差 `{headline.get('pure_ar_independent_rel_diff_Te'):.2e}`/`{headline.get('pure_ar_independent_rel_diff_ne'):.2e}`。")

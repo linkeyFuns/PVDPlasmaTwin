@@ -1,4 +1,4 @@
 ﻿subset,n_observations,n_parameters,channels,rank,identifiable,condition_number,singular_values,max_abs_correlation,relative_std_eta_abs,relative_std_wall_loss_area_scale,relative_std_sputter_yield_ref_scale
 electrical_only,1,3,electrical_current_A,1,False,inf,[69.78599451248404],1.0000000000000002,,,
-electrical_plus_oes,2,3,electrical_current_A+oes_ar_au,2,False,inf,"[76.22077397177047, 16.572100854003693]",0.9980880253773682,,,
-full_fusion,3,3,electrical_current_A+oes_ar_au+metal_absorption_density_m3,3,True,5.189182597059875,"[80.69209053102047, 25.14330422732017, 15.550058033559964]",0.905699827677772,0.03519457101704951,0.05271492475096935,0.043051705330802235
+electrical_plus_oes,2,3,electrical_current_A+oes_ar_au,2,False,inf,"[76.220773971747, 16.572100854083196]",0.9980880253773883,,,
+full_fusion,3,3,electrical_current_A+oes_ar_au+metal_absorption_density_m3,3,True,5.189182597033259,"[80.69209053099875, 25.143304227324343, 15.550058033635539]",0.9056998276767821,0.03519457101687394,0.05271492475071861,0.043051705330780815

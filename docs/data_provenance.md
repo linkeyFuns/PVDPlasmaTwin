@@ -77,7 +77,7 @@ Phase 3 未新增任何真实 HiPIMS 波形/材料数据：周期梯形脉冲由
 - **便携 provenance**：状态 provenance 的 `manifest_path` 采用 `package://pvdplasmatwin/data/...`（内置）或 `local://<文件名>`（外部本地），并记录 manifest SHA256、data sha256、license/source_class，不再写入本机绝对目录。
 - **数据需求登记**：27 项 `data_requirement_registry_v0.1.json`（available/acquirable/needs_theory/missing）见 `docs/data_requirements.md` 与 `results/phase6/tables/`；内置资产仍全部为合成基准（`origin=synthetic`、`source_class=synthetic`、`redistributable=true`），物理常数（摩尔质量）单独标注。
 - **物理验证阻塞**：`literature_benchmark_registry_v0.1.json` 明确记录独立 Ar–Al/Cu 文献/装置基准 **BLOCKED**（无许可且字段完整的真实数据集入库），`validate_literature_benchmark_case` 拒绝任何 synthetic 组件冒充物理基准；Phase 6 未新增真实实验数据。
-- **许可**：仓库仍无 `LICENSE`；建议与边界见 `docs/license_review.md`（未擅自决定授权条款）。
+- **许可**：项目代码采用 MIT License（`LICENSE`，所有者 2026-12-30 确认），仅覆盖原创代码与自制合成资产；第三方/本地受限数据边界见 `docs/license_review.md` 与 `THIRD_PARTY_DATA.md`。
 
 ## 7. Phase 7 真实物理数据与许可边界
 
@@ -88,3 +88,9 @@ Phase 3 未新增任何真实 HiPIMS 波形/材料数据：周期梯形脉冲由
 ## 8. 项目代码许可（2026-12-30 决定）
 
 项目原创代码与自制合成基准资产采用 MIT License（见根目录 `LICENSE` 与 `THIRD_PARTY_DATA.md`）；该许可不覆盖本地受限真实数据（LXCat Puech、NIFS/IEEJ、NIFS ALADDIN，raw 在 `data_local/` 不入库）及第三方文献/CC BY 4.0 参数归属。详见 `docs/license_review.md`。
+
+## 7. Phase 8 新增数据与边界
+
+- **OPEN-ADAS ADF04**：Al I `ic#al0.dat`、Cu I `ls#cu0.dat` 仅本地 `data_local/sources/open_adas_al_cu_20261231/`（sha256 见 `local_physical_sources_v0.1.json`）；OPEN-ADAS 条款为个人研究使用，禁止再分发或未经书面许可纳入代码/系统；公开仓库只含解析器与元数据，原始/派生完整表不入库。
+- **CC BY 4.0 实验 Cu SEE 锚点**：Buschhaus et al. 2022, PSST 31 025017, DOI `10.1088/1361-6595/ac4c4c`；公开 manifest `ar_cu_buschhaus2022_see_target_v0.1.json` 保留归属/DOI；仅清洁 Cu 文本锚点（0.04<300 eV、0.07@800 eV），氧化/空气暴露 0.2/0.4 仅作敏感性上界。
+- **文献代理基准**：Raadu 2011（DOI `10.1088/0963-0252/20/6/065007`）与 Gudmundsson 2022（DOI `10.1016/j.surfcoat.2022.128189`）仅保存摘要可确认条件与显式代理假设，不复制受限图表；Marcak 2015（DOI `10.1063/1.4932309`）Al SEE 仍阻塞、未编造。

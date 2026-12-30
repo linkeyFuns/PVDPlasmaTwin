@@ -1,8 +1,8 @@
 {
   "parameters": {
-    "eta_abs": 0.6938742057166865,
-    "wall_loss_area_scale": 0.9910630219708497,
-    "sputter_yield_ref_scale": 0.9976564188440533
+    "eta_abs": 0.6938742057166949,
+    "wall_loss_area_scale": 0.9910630219708673,
+    "sputter_yield_ref_scale": 0.9976564188440616
   },
   "lower": [
     0.55,
@@ -20,75 +20,75 @@
     1.0
   ],
   "truth_relative_errors": [
-    -0.00875113469044786,
-    -0.008936978029150278,
-    -0.0023435811559466835
+    -0.008751134690435806,
+    -0.008936978029132736,
+    -0.002343581155938357
   ],
   "truth_z_scores": [
-    -0.2507180757442452,
-    -0.17080094279451907,
-    -0.054560281050454774
+    -0.2507180757142312,
+    -0.17080094277753682,
+    -0.05456028105096201
   ],
   "std_errors": [
-    0.024432998159902748,
-    0.052323938515385415,
-    0.04295397880702723
+    0.024432998162794022,
+    0.052323938520485135,
+    0.04295397880647528
   ],
   "relative_std_errors": [
-    0.035212431819203416,
-    0.052795773180330026,
-    0.04305488141578478
+    0.03521243182336985,
+    0.0527957731854748,
+    0.04305488141523118
   ],
   "correlation": [
     [
       1.0,
-      0.9059021288767177,
-      0.34088648384301456
+      0.9059021288960897,
+      0.34088648380706926
     ],
     [
-      0.9059021288767177,
+      0.9059021288960896,
       1.0,
-      0.2721609368568544
+      0.2721609368279035
     ],
     [
-      0.34088648384301456,
-      0.27216093685685433,
+      0.3408864838070692,
+      0.27216093682790343,
       1.0
     ]
   ],
   "singular_values": [
-    107.78049514608058,
-    25.348694183186375,
-    16.81338971870249
+    107.78049514421517,
+    25.348694182645065,
+    16.81338971737618
   ],
   "rank": 3,
   "identifiable": true,
-  "condition_number": 6.410396532127618,
-  "cost": 1.676637218529619,
-  "chi2": 3.353274437059238,
+  "condition_number": 6.410396532522348,
+  "cost": 1.6766372185296188,
+  "chi2": 3.3532744370592376,
   "dof": 6,
-  "reduced_chi2": 0.5588790728432064,
+  "reduced_chi2": 0.5588790728432063,
   "base_outputs": {
-    "electrical_current_A": 1.9960154393013856,
-    "oes_ar_au": 1.3985269121163604,
-    "metal_absorption_density_m3": 3.931951145126087e+17,
-    "electron_temperature_eV": 2.4819544022032742,
-    "electron_density_m3": 9.724877305840722e+17,
-    "metal_ion_fraction": 0.08584500291981552,
-    "absorbed_power_W": 485.71194400168054,
+    "electrical_current_A": 1.9960154393013851,
+    "oes_ar_au": 1.3985269121163653,
+    "metal_absorption_density_m3": 3.931951145126115e+17,
+    "electron_temperature_eV": 2.481954402203276,
+    "electron_density_m3": 9.724877305840717e+17,
+    "metal_ion_fraction": 0.08584500291981496,
+    "absorbed_power_W": 485.71194400168645,
     "base_ar_density_m3": 1.2071617526733164e+20,
-    "metal_ion_density_m3": 8.348321207147445e+16,
-    "relative_residual": 9.19466014340017e-15,
+    "metal_ion_density_m3": 8.348321207147386e+16,
+    "relative_residual": 4.474734603121398e-15,
     "stable": true,
     "within_rates_validity": true
   },
   "timing": {
-    "surrogate_training_time_s": 3.508579800000007,
-    "surrogate_fit_time_s": 0.00865450000128476,
-    "refinement_time_s": 0.7169815999986895,
-    "physics_jacobian_time_s": 0.9767332000010356,
-    "assisted_fit_only_time_s": 1.7023693000010098,
-    "assisted_including_training_s": 5.210949100001017,
+    "surrogate_training_time_s": 4.233826800002134,
+    "surrogate_fit_time_s": 0.011509900003147777,
+    "refinement_time_s": 0.6563464999999269,
+    "physics_jacobian_time_s": 1.1024886999948649,
+    "assisted_fit_only_time_s": 1.7703450999979395,
+    "assisted_including_training_s": 6.004171900000074,
     "physics_evaluations_refinement": 4,
     "physics_evaluations_jacobian": 6,
     "surrogate_training_nodes": 27
@@ -125,7 +125,7 @@
     "node_count_per_dimension": 3,
     "n_training_nodes": 27,
     "log_outputs": true,
-    "training_time_s": 3.508579800000007,
+    "training_time_s": 4.233826800002134,
     "trained": true,
     "usage_boundary": "bounded-domain physics-generated response surface for search/initialisation only; outside domain raises or falls back to physics; final reported results refined by physics model"
   },
@@ -133,18 +133,18 @@
     {
       "step": 1,
       "alpha": 1.0,
-      "cost_before": 1.6822082949727022,
-      "cost_after": 1.676640996611758,
-      "max_log_step": 0.0015420603835051077,
+      "cost_before": 1.6822082949737311,
+      "cost_after": 1.6766409966117612,
+      "max_log_step": 0.0015420603856344658,
       "accepted": true,
       "physics_evaluations": 2
     },
     {
       "step": 2,
       "alpha": 1.0,
-      "cost_before": 1.676640996611758,
+      "cost_before": 1.6766409966117612,
       "cost_after": 1.6766372212412843,
-      "max_log_step": 3.875127368674574e-05,
+      "max_log_step": 3.875127368685677e-05,
       "accepted": true,
       "physics_evaluations": 3
     },
@@ -152,8 +152,8 @@
       "step": 3,
       "alpha": 1.0,
       "cost_before": 1.6766372212412843,
-      "cost_after": 1.676637218529619,
-      "max_log_step": 1.02287032676687e-06,
+      "cost_after": 1.6766372185296188,
+      "max_log_step": 1.0228703284322063e-06,
       "accepted": true,
       "physics_evaluations": 4
     }
@@ -161,14 +161,14 @@
   "physics_residual_norm": 1.83119481133473,
   "baseline_comparison": {
     "baseline_x": [
-      0.6938742044018303,
-      0.9910629944254842,
-      0.9976564186063894
+      0.6938742044018317,
+      0.9910629944254886,
+      0.9976564186063824
     ],
-    "baseline_time_s": 6.584741499998927,
-    "max_relative_parameter_difference_vs_baseline": 2.7793757746384137e-08,
-    "chi2_relative_difference_vs_baseline": 1.1491341213480646e-12,
-    "assisted_fit_only_time_s": 1.7023693000010098,
-    "baseline_over_assisted_fit_only_speedup": 3.8679865173761185
+    "baseline_time_s": 7.126524899998913,
+    "max_relative_parameter_difference_vs_baseline": 2.779377096515117e-08,
+    "chi2_relative_difference_vs_baseline": 1.1490016868521159e-12,
+    "assisted_fit_only_time_s": 1.7703450999979395,
+    "baseline_over_assisted_fit_only_speedup": 4.025500395378962
   }
 }

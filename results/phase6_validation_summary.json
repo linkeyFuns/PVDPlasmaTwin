@@ -1,6 +1,6 @@
 {
   "phase": "Phase 6",
-  "generated_at": "2026-12-30T14:15:56Z",
+  "generated_at": "2026-12-30T17:26:21Z",
   "gate_status": "PASS_FOR_NUMERICAL_AND_SOFTWARE_SCOPE_PHYSICAL_VALIDATION_BLOCKED",
   "scope": "numerical/software validation and synthetic benchmark scope; physical validation blocked/not performed (no real experimental validation claim)",
   "validation_regimes": {
@@ -78,7 +78,7 @@
         "metal_closure_max_residual": 1.6535295446976985e-16,
         "bohm_to_imposed_current_ratio": 0.9999925264087303,
         "hipims_electrical_max_residual": 1.5158245029548803e-16,
-        "hipims_period_max_closure": 3.639154533251062e-07,
+        "hipims_period_max_closure": 1.464132981188537e-07,
         "below_rates_validity_fraction": 0.8032786885245902,
         "sign_convention_ok": true
       },
@@ -112,7 +112,7 @@
         "polarity_invert_ok": true,
         "converged": true,
         "n_periods": 20,
-        "max_closure_relative": 2.03577945955669e-06,
+        "max_closure_relative": 2.263976330812587e-07,
         "electrical_consistency_passed": true,
         "roundtrip_ok": true
       },
@@ -195,7 +195,7 @@
         "exceptions": 0,
         "errors": 0,
         "download_buttons": 3,
-        "elapsed_s": 4.09
+        "elapsed_s": 6.32
       },
       "threshold": "zero exceptions/errors; DCMS/HiPIMS/Berg states and export artifact present; >=3 download buttons",
       "evidence": "tables/ui_apptest_summary.json"
@@ -235,7 +235,7 @@
     "metal_closure_max_residual": 1.6535295446976985e-16,
     "bohm_to_imposed_current_ratio": 0.9999925264087303,
     "hipims_electrical_max_residual": 1.5158245029548803e-16,
-    "hipims_period_max_closure": 3.639154533251062e-07,
+    "hipims_period_max_closure": 1.464132981188537e-07,
     "hipims_below_rates_validity_fraction": 0.8032786885245902,
     "temperature_outside_validity_flagged": true,
     "sign_convention_ok": true,
@@ -243,7 +243,7 @@
     "waveform_period_s": 0.001,
     "waveform_hiPIMS_converged": true,
     "waveform_hiPIMS_n_periods": 20,
-    "waveform_hiPIMS_max_closure_relative": 2.03577945955669e-06,
+    "waveform_hiPIMS_max_closure_relative": 2.263976330812587e-07,
     "waveform_roundtrip_ok": true,
     "config_runs_count": 7,
     "config_runs_all_valid": true,
@@ -331,5 +331,5 @@
     "Unified workbench uses synthetic benchmark defaults in public CI; real OES/spectral forward calibration, device control/closed-loop, PIC-MCC and detailed N2/metal CR remain future tasks.",
     "Project code license decided by owner on 2026-12-30: MIT (LICENSE added; see THIRD_PARTY_DATA.md for local-only/third-party data boundaries); local-only raw data and CC BY attribution remain separate."
   ],
-  "elapsed_s": 15.15
+  "elapsed_s": 23.59
 }

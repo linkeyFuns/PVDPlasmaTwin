@@ -39,3 +39,28 @@ def absorbed_power_from_electrical(
     if not 0.0 <= eta <= 1.0:
         raise ValueError("power_coupling_efficiency must lie in [0, 1]")
     return float(eta * abs(v) * i)
+
+
+def ion_impact_energy_eV(target_voltage_V: float, plasma_potential_V: float = 0.0) -> float:
+    """Ion impact energy on a negatively biased target referenced to grounded walls.
+
+    Both potentials use the same reference (ground/chamber wall):
+    ``V_target`` is the signed target potential (negative for a sputtering
+    cathode) and ``V_plasma >= 0`` is the positive plasma potential.  A singly
+    charged ion falls through ``V_plasma - V_target``; for ``V_target = -350 V``
+    and ``V_plasma = +20 V`` this is 370 eV, not 330 eV.
+
+    Active sputtering requires a negative target bias and a positive sheath
+    drop.  ``V_target == 0`` with zero current is retained as an off-state
+    boundary and returns ``V_plasma`` (unused because the ion flux is zero).
+    """
+    v_target = float(target_voltage_V)
+    v_plasma = float(plasma_potential_V)
+    if not (math.isfinite(v_target) and math.isfinite(v_plasma)):
+        raise ValueError("target_voltage_V and plasma_potential_V must be finite")
+    if v_plasma < 0.0:
+        raise ValueError("plasma_potential_V must be >= 0 (plasma potential relative to grounded wall)")
+    drop = v_plasma - v_target
+    if drop < 0.0:
+        drop = 0.0
+    return float(drop)

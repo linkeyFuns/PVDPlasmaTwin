@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T14:16:02Z",
+  "written_utc": "2026-12-30T17:26:33Z",
   "state_id": "phase7-pure-ar-lxcat_puech",
   "mode": "A",
   "arrays_file": "pure_ar_lxcat_puech_state.npz",
@@ -119,11 +119,11 @@
             "notes": "Acquired as a local copy from the user's ArSpecTwin local-only data directory for Phase 7 local ingestion; do not commit raw data."
           },
           "manifest_path": "local://ar_lxcat_puech_20260911.manifest.json",
-          "manifest_sha256": "30653a61d8eef0d8c605cc48c396a757ed688bb55a29ac99d6e15418d5742119",
+          "manifest_sha256": "af0681a9cfe310386a0afa9cf4af3393eb39f764716f1e783d8dbe13df0b7c74",
           "files": [
             {
               "path": "ar_lxcat_puech_20260911.data.json",
-              "sha256": "37be0b6f76b7343d7116aee1dc0cf0fe2b2781912fa6bdaf1ac4e8ee2cfb9b4e",
+              "sha256": "d200ed82870d4fde71dbd3aa2bcd81ac49b578c93467d06a35f0a94a3933bb67",
               "redistributable": false
             }
           ],
@@ -254,7 +254,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T14:16:02Z",
+    "created_utc": "2026-12-30T17:26:33Z",
     "model": "pure_ar_0d_global_model",
     "model_kind": "steady",
     "mode": "A",
@@ -299,7 +299,7 @@
       "files": [
         {
           "path": "ar_lxcat_puech_20260911.data.json",
-          "sha256": "37be0b6f76b7343d7116aee1dc0cf0fe2b2781912fa6bdaf1ac4e8ee2cfb9b4e",
+          "sha256": "d200ed82870d4fde71dbd3aa2bcd81ac49b578c93467d06a35f0a94a3933bb67",
           "redistributable": false
         }
       ],
@@ -338,11 +338,11 @@
             "notes": "Acquired as a local copy from the user's ArSpecTwin local-only data directory for Phase 7 local ingestion; do not commit raw data."
           },
           "manifest_path": "local://ar_lxcat_puech_20260911.manifest.json",
-          "manifest_sha256": "30653a61d8eef0d8c605cc48c396a757ed688bb55a29ac99d6e15418d5742119",
+          "manifest_sha256": "af0681a9cfe310386a0afa9cf4af3393eb39f764716f1e783d8dbe13df0b7c74",
           "files": [
             {
               "path": "ar_lxcat_puech_20260911.data.json",
-              "sha256": "37be0b6f76b7343d7116aee1dc0cf0fe2b2781912fa6bdaf1ac4e8ee2cfb9b4e",
+              "sha256": "d200ed82870d4fde71dbd3aa2bcd81ac49b578c93467d06a35f0a94a3933bb67",
               "redistributable": false
             }
           ],

@@ -7,7 +7,7 @@
     "outputs": {
       "state_manifest": "plasma_state.json",
       "state_arrays": "plasma_state.npz",
-      "state_manifest_sha256": "d4f3bf8a96dccdb4322f3a1b4edba0cade862fcd9750cd6c902b0c1df62b7b67",
+      "state_manifest_sha256": "cbd153de88ba57b3cbe91751d0f7ef81a004acbbcbc7d0a2e52b73ea9330654e",
       "state_arrays_sha256": "bfa729031bcd08e7d8c0f0f8d4929054d4fb1d1f51f04480e6ad025a71e0f57f",
       "state_id": "phase6-pure-ar-config",
       "state_summary": {
@@ -211,7 +211,7 @@
     "outputs": {
       "state_manifest": "plasma_state.json",
       "state_arrays": "plasma_state.npz",
-      "state_manifest_sha256": "1be64f746db19a2d964690ec2654f4a8b0aa899e20bbb011a308afd3abec5543",
+      "state_manifest_sha256": "844cf305a72f55f1f82d1f5ed66ac847de09c10defb5c9ff28ad259031043849",
       "state_arrays_sha256": "7b8d544226867768be7e85d6c6320692be8d2f5d8280a6877032e96597ff30a3",
       "state_id": "phase6-ar-al-dcms-config",
       "state_summary": {
@@ -473,7 +473,7 @@
     "outputs": {
       "state_manifest": "plasma_state.json",
       "state_arrays": "plasma_state.npz",
-      "state_manifest_sha256": "fad15ebf8158e2a59744571049bb154b69e5e83369c90ebb0fbb5e45d9c64274",
+      "state_manifest_sha256": "44fd897f72a92fd2d7a05fd48f0d2e19bdb3333684c580076aa52de2eb1afcbb",
       "state_arrays_sha256": "8518e08a1e948519d216873ba927d98c9be401415279da59a7748a6d32a0263b",
       "state_id": "phase6-ar-al-dcms-transient",
       "state_summary": {
@@ -749,8 +749,8 @@
     "outputs": {
       "state_manifest": "plasma_state.json",
       "state_arrays": "plasma_state.npz",
-      "state_manifest_sha256": "86813eb844bc1a89dce1e8bad6a5d3c87e2b92e6b1ea1acf97189628b9397113",
-      "state_arrays_sha256": "95af5986100d58c304368bbe6fca0636e5b7f21e4d6a5c7dd72ae0ee928ea08e",
+      "state_manifest_sha256": "6f8c25a6750ed6990e50d97184f9dab2641f63b9d3047eab24e3e5e20bc86e41",
+      "state_arrays_sha256": "496569bf6997c2738df8236a5a0291c9b2d3d673acc933ca369f01457196b9f9",
       "state_id": "phase6-ar-al-hipims-csv",
       "state_summary": {
         "state_id": "phase6-ar-al-hipims-csv",
@@ -773,12 +773,12 @@
           "Al+"
         ],
         "electron_density_m3_range": [
-          2.423989978222247e+17,
-          1.5806481797890146e+19
+          2.423985478811653e+17,
+          1.5806454865762404e+19
         ],
         "electron_temperature_eV_range": [
-          0.06467402522972303,
-          3.0756499958561054
+          0.06467389861651313,
+          3.0756506521795433
         ],
         "gas_pressure_Pa_range": [
           0.5,
@@ -789,8 +789,8 @@
           300.0
         ],
         "total_argon_density_m3_range": [
-          6.956203421611361e+19,
-          1.2305834408832478e+20
+          6.956202131261816e+19,
+          1.23058349645981e+20
         ],
         "has_eedf": false,
         "eedf_source": null,
@@ -1020,8 +1020,8 @@
             5.0
           ],
           "electron_temperature_eV_range": [
-            0.06467402522972303,
-            3.0756499958561054
+            0.06467389861651313,
+            3.0756506521795433
           ],
           "validated_domain": null,
           "metal_spectra_or_cr_included": false,
@@ -1045,7 +1045,7 @@
     "outputs": {
       "state_manifest": "plasma_state.json",
       "state_arrays": "plasma_state.npz",
-      "state_manifest_sha256": "324252b65ec39e780a9f65775cc8855b0ca8529c0280d869d735e30d9f6bf63b",
+      "state_manifest_sha256": "3669dacc501f7516a8d6a7ee7de071c1409fb53a20cdc0ba656c9b99ef7e3191",
       "state_arrays_sha256": "11705f15f0ecdafb9342840e32e3cce2c48c7cd2eaf81c34f84333edd1ba5fd4",
       "state_id": "phase6-ar-al-berg-coupled",
       "state_summary": {

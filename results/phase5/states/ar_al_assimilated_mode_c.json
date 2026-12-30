@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T09:22:42Z",
+  "written_utc": "2026-12-30T17:30:15Z",
   "state_id": "phase5-ar-al-assimilated-mode-c",
   "mode": "C",
   "arrays_file": "ar_al_assimilated_mode_c.npz",
@@ -10,7 +10,7 @@
       "id": "chamber",
       "volume_m3": 0.01,
       "target_area_m2": 0.005,
-      "wall_loss_area_m2": 0.04955315109854249,
+      "wall_loss_area_m2": 0.049553151098543365,
       "description": "0D Ar-Al global-model zone; wall_loss_area_m2 is the effective loss area (edge_to_center_ratio=0.5); target_area_m2 is the sputtering/ion-loss target area"
     }
   ],
@@ -276,7 +276,7 @@
           },
           "sources": [],
           "parameters": {
-            "power_coupling_efficiency_or_assumed_eta": 0.6938742057166865,
+            "power_coupling_efficiency_or_assumed_eta": 0.6938742057166949,
             "gas_exchange_frequency_per_s": 50.0,
             "metal_loss_frequency_per_s": 200.0,
             "edge_to_center_ratio": 0.5,
@@ -361,8 +361,8 @@
       5.0
     ],
     "electron_temperature_eV_range": [
-      2.4819544022032742,
-      2.4819544022032742
+      2.481954402203276,
+      2.481954402203276
     ],
     "validated_domain": null,
     "metal_spectra_or_cr_included": false,
@@ -408,7 +408,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T09:22:42Z",
+    "created_utc": "2026-12-30T17:30:15Z",
     "model": "ar_metal_0d_global_model",
     "model_kind": "steady",
     "mode": "C",
@@ -422,9 +422,9 @@
     "power_coupling_efficiency": null,
     "parameters": {
       "volume_m3": 0.01,
-      "effective_wall_loss_area_m2": 0.04955315109854249,
+      "effective_wall_loss_area_m2": 0.049553151098543365,
       "target_area_m2": 0.005,
-      "absorbed_power_W": 485.71194400168054,
+      "absorbed_power_W": 485.71194400168645,
       "target_ion_flux_m2_s": 2.2357644445829596e+21,
       "ion_impact_energy_eV": 350.0,
       "gas_pressure_Pa": 0.5,
@@ -450,7 +450,7 @@
       "molar_mass_kg_mol": 0.0269815,
       "sputter_threshold_eV": 25.0,
       "sputter_reference_energy_eV": 300.0,
-      "sputter_yield_ref": 0.598593851306432,
+      "sputter_yield_ref": 0.5985938513064369,
       "sputter_exponent": 1.0,
       "gamma_see_threshold_eV": 0.0,
       "gamma_see_reference_energy_eV": 300.0,
@@ -480,6 +480,10 @@
       "self_sputter_fit_b": null,
       "self_sputter_ion": null,
       "see_fit_note": "",
+      "excitation_process_id": null,
+      "see_model": "linear",
+      "see_table_energy_eV": [],
+      "see_table_yield": [],
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "data_credibility": {
@@ -588,7 +592,7 @@
           },
           "sources": [],
           "parameters": {
-            "power_coupling_efficiency_or_assumed_eta": 0.6938742057166865,
+            "power_coupling_efficiency_or_assumed_eta": 0.6938742057166949,
             "gas_exchange_frequency_per_s": 50.0,
             "metal_loss_frequency_per_s": 200.0,
             "edge_to_center_ratio": 0.5,
@@ -654,12 +658,12 @@
     },
     "electrical_operating_point": {
       "ion_impact_energy_eV": 350.0,
-      "sputter_yield": 0.7074290969985105,
+      "sputter_yield": 0.7074290969985164,
       "secondary_electron_yield": 0.11666666666666668,
       "target_ion_flux_m2_s": 2.2357644445829596e+21,
       "target_current_from_flux_A": 2.0,
-      "target_bohm_current_A": 1.9960154393013856,
-      "target_bohm_to_imposed_current_ratio": 0.9980077196506928,
+      "target_bohm_current_A": 1.9960154393013851,
+      "target_bohm_to_imposed_current_ratio": 0.9980077196506926,
       "input_voltage_V": [
         -350.0
       ],
@@ -745,12 +749,12 @@
     },
     "solution": {
       "solver_kind": "steady",
-      "relative_residual": 9.19466014340017e-15,
+      "relative_residual": 4.474734603121398e-15,
       "residual_tolerance": 1e-08,
       "nfev": 24,
       "stable": true,
-      "max_real_eigenvalue_per_s": -50.026518967374265,
-      "message": "`xtol` termination condition is satisfied.; 5 candidate guess(es) queued"
+      "max_real_eigenvalue_per_s": -50.0265189673865,
+      "message": "`gtol` termination condition is satisfied.; 5 candidate guess(es) queued"
     },
     "assumptions": [
       "0D well-mixed plasma; quasineutrality n_e = n_Ar+ + n_M+ (two singly charged ion species)",
@@ -805,9 +809,9 @@
       },
       "training_seed": 20261230,
       "parameters_fitted": {
-        "eta_abs": 0.6938742057166865,
-        "wall_loss_area_scale": 0.9910630219708497,
-        "sputter_yield_ref_scale": 0.9976564188440533
+        "eta_abs": 0.6938742057166949,
+        "wall_loss_area_scale": 0.9910630219708673,
+        "sputter_yield_ref_scale": 0.9976564188440616
       },
       "parameter_names": [
         "eta_abs",
@@ -820,65 +824,65 @@
         1.0
       ],
       "truth_relative_errors": [
-        -0.00875113469044786,
-        -0.008936978029150278,
-        -0.0023435811559466835
+        -0.008751134690435806,
+        -0.008936978029132736,
+        -0.002343581155938357
       ],
       "std_errors": [
-        0.024432998159902748,
-        0.052323938515385415,
-        0.04295397880702723
+        0.024432998162794022,
+        0.052323938520485135,
+        0.04295397880647528
       ],
       "relative_std_errors": [
-        0.035212431819203416,
-        0.052795773180330026,
-        0.04305488141578478
+        0.03521243182336985,
+        0.0527957731854748,
+        0.04305488141523118
       ],
       "correlation": [
         [
           1.0,
-          0.9059021288767177,
-          0.34088648384301456
+          0.9059021288960897,
+          0.34088648380706926
         ],
         [
-          0.9059021288767177,
+          0.9059021288960896,
           1.0,
-          0.2721609368568544
+          0.2721609368279035
         ],
         [
-          0.34088648384301456,
-          0.27216093685685433,
+          0.3408864838070692,
+          0.27216093682790343,
           1.0
         ]
       ],
       "covariance": [
         [
-          0.0005969713990818111,
-          0.0011581330868315324,
-          0.00035775848485630394
+          0.0005969713992230961,
+          0.0011581330871062222,
+          0.00035775848485631765
         ],
         [
-          0.0011581330868315324,
-          0.0027377945417618333,
-          0.0006116875151576494
+          0.001158133087106222,
+          0.002737794542295508,
+          0.0006116875151443393
         ],
         [
-          0.0003577584848563039,
-          0.0006116875151576493,
-          0.0018450442953545443
+          0.0003577584848563176,
+          0.0006116875151443392,
+          0.0018450442953071272
         ]
       ],
       "singular_values": [
-        107.78049514608058,
-        25.348694183186375,
-        16.81338971870249
+        107.78049514421517,
+        25.348694182645065,
+        16.81338971737618
       ],
       "rank": 3,
       "identifiable": true,
-      "condition_number": 6.410396532127618,
-      "chi2": 3.353274437059238,
+      "condition_number": 6.410396532522348,
+      "chi2": 3.3532744370592376,
       "dof": 6,
-      "reduced_chi2": 0.5588790728432064,
+      "reduced_chi2": 0.5588790728432063,
       "refinement": "surrogate_chebyshev_search_plus_physics_gauss_newton_refinement",
       "surrogate": {
         "kind": "chebyshev_response_surface",
@@ -912,17 +916,17 @@
         "node_count_per_dimension": 3,
         "n_training_nodes": 27,
         "log_outputs": true,
-        "training_time_s": 3.508579800000007,
+        "training_time_s": 4.233826800002134,
         "trained": true,
         "usage_boundary": "bounded-domain physics-generated response surface for search/initialisation only; outside domain raises or falls back to physics; final reported results refined by physics model"
       },
       "timing": {
-        "surrogate_training_time_s": 3.508579800000007,
-        "surrogate_fit_time_s": 0.00865450000128476,
-        "refinement_time_s": 0.7169815999986895,
-        "physics_jacobian_time_s": 0.9767332000010356,
-        "assisted_fit_only_time_s": 1.7023693000010098,
-        "assisted_including_training_s": 5.210949100001017,
+        "surrogate_training_time_s": 4.233826800002134,
+        "surrogate_fit_time_s": 0.011509900003147777,
+        "refinement_time_s": 0.6563464999999269,
+        "physics_jacobian_time_s": 1.1024886999948649,
+        "assisted_fit_only_time_s": 1.7703450999979395,
+        "assisted_including_training_s": 6.004171900000074,
         "physics_evaluations_refinement": 4,
         "physics_evaluations_jacobian": 6,
         "surrogate_training_nodes": 27
@@ -931,18 +935,18 @@
         {
           "step": 1,
           "alpha": 1.0,
-          "cost_before": 1.6822082949727022,
-          "cost_after": 1.676640996611758,
-          "max_log_step": 0.0015420603835051077,
+          "cost_before": 1.6822082949737311,
+          "cost_after": 1.6766409966117612,
+          "max_log_step": 0.0015420603856344658,
           "accepted": true,
           "physics_evaluations": 2
         },
         {
           "step": 2,
           "alpha": 1.0,
-          "cost_before": 1.676640996611758,
+          "cost_before": 1.6766409966117612,
           "cost_after": 1.6766372212412843,
-          "max_log_step": 3.875127368674574e-05,
+          "max_log_step": 3.875127368685677e-05,
           "accepted": true,
           "physics_evaluations": 3
         },
@@ -950,8 +954,8 @@
           "step": 3,
           "alpha": 1.0,
           "cost_before": 1.6766372212412843,
-          "cost_after": 1.676637218529619,
-          "max_log_step": 1.02287032676687e-06,
+          "cost_after": 1.6766372185296188,
+          "max_log_step": 1.0228703284322063e-06,
           "accepted": true,
           "physics_evaluations": 4
         }
@@ -960,112 +964,112 @@
         {
           "parameter": "eta_abs",
           "truth": 0.7,
-          "estimate": 0.6938742057166865,
-          "std_error": 0.024432998159902748,
-          "relative_std_error": 0.035212431819203416,
-          "lower_95_linear": 0.6459864092889437,
-          "upper_95_linear": 0.7417620021444292,
+          "estimate": 0.6938742057166949,
+          "std_error": 0.024432998162794022,
+          "relative_std_error": 0.03521243182336985,
+          "lower_95_linear": 0.6459864092832853,
+          "upper_95_linear": 0.7417620021501045,
           "truth_inside_95_linear": true,
-          "z_score": -0.2507180757442452
+          "z_score": -0.2507180757142312
         },
         {
           "parameter": "wall_loss_area_scale",
           "truth": 1.0,
-          "estimate": 0.9910630219708497,
-          "std_error": 0.052323938515385415,
-          "relative_std_error": 0.052795773180330026,
-          "lower_95_linear": 0.8885099869514061,
-          "upper_95_linear": 1.0936160569902933,
+          "estimate": 0.9910630219708673,
+          "std_error": 0.052323938520485135,
+          "relative_std_error": 0.0527957731854748,
+          "lower_95_linear": 0.8885099869414284,
+          "upper_95_linear": 1.0936160570003062,
           "truth_inside_95_linear": true,
-          "z_score": -0.17080094279451907
+          "z_score": -0.17080094277753682
         },
         {
           "parameter": "sputter_yield_ref_scale",
           "truth": 1.0,
-          "estimate": 0.9976564188440533,
-          "std_error": 0.04295397880702723,
-          "relative_std_error": 0.04305488141578478,
-          "lower_95_linear": 0.9134681673895833,
-          "upper_95_linear": 1.0818446702985234,
+          "estimate": 0.9976564188440616,
+          "std_error": 0.04295397880647528,
+          "relative_std_error": 0.04305488141523118,
+          "lower_95_linear": 0.9134681673906733,
+          "upper_95_linear": 1.08184467029745,
           "truth_inside_95_linear": true,
-          "z_score": -0.054560281050454774
+          "z_score": -0.05456028105096201
         }
       ],
       "output_uq": [
         {
           "output": "electrical_current_A",
-          "baseline": 1.9960154393013856,
-          "relative_sigma_linear": 0.02000804789424606,
-          "relative_sigma_mc_surrogate": 0.01930186012094364,
-          "mc_to_linear_ratio": 0.964704813931123,
-          "mc_mean": 2.002311947136745,
-          "mc_p05": 1.942869168641908,
-          "mc_p95": 2.0730955222622343,
+          "baseline": 1.9960154393013851,
+          "relative_sigma_linear": 0.020008047894246074,
+          "relative_sigma_mc_surrogate": 0.019301860121057855,
+          "mc_to_linear_ratio": 0.9647048139368306,
+          "mc_mean": 2.002311947136503,
+          "mc_p05": 1.942869168645364,
+          "mc_p95": 2.073095522266638,
           "truth": 1.9999850528174605,
           "truth_in_2sigma_linear": true,
           "truth_in_mc_90pct": true
         },
         {
           "output": "oes_ar_au",
-          "baseline": 1.3985269121163604,
-          "relative_sigma_linear": 0.030032001962346743,
-          "relative_sigma_mc_surrogate": 0.029680101326550065,
-          "mc_to_linear_ratio": 0.9882824782630915,
-          "mc_mean": 1.4008150125861658,
-          "mc_p05": 1.3361975940486035,
-          "mc_p95": 1.471261390855651,
+          "baseline": 1.3985269121163653,
+          "relative_sigma_linear": 0.03003200196234663,
+          "relative_sigma_mc_surrogate": 0.029680101329861226,
+          "mc_to_linear_ratio": 0.9882824783733496,
+          "mc_mean": 1.4008150125867926,
+          "mc_p05": 1.3361975940443447,
+          "mc_p95": 1.4712613908622902,
           "truth": 1.4095796532836766,
           "truth_in_2sigma_linear": true,
           "truth_in_mc_90pct": true
         },
         {
           "output": "metal_absorption_density_m3",
-          "baseline": 3.931951145126087e+17,
-          "relative_sigma_linear": 0.040002652169587524,
-          "relative_sigma_mc_surrogate": 0.03986508058048144,
-          "mc_to_linear_ratio": 0.9965609382967193,
-          "mc_mean": 3.945878395716398e+17,
-          "mc_p05": 3.678093679050748e+17,
-          "mc_p95": 4.1802103715805165e+17,
+          "baseline": 3.931951145126115e+17,
+          "relative_sigma_linear": 0.04000265216958723,
+          "relative_sigma_mc_surrogate": 0.039865080580777264,
+          "mc_to_linear_ratio": 0.9965609383041217,
+          "mc_mean": 3.945878395716082e+17,
+          "mc_p05": 3.6780936790753216e+17,
+          "mc_p95": 4.180210371566649e+17,
           "truth": 3.9230873887514726e+17,
           "truth_in_2sigma_linear": true,
           "truth_in_mc_90pct": true
         },
         {
           "output": "electron_temperature_eV",
-          "baseline": 2.4819544022032742,
-          "relative_sigma_linear": 0.007618611485607558,
-          "relative_sigma_mc_surrogate": 0.007634294636060716,
-          "mc_to_linear_ratio": 1.0020585313324857,
-          "mc_mean": 2.481326777153462,
-          "mc_p05": 2.4493996228621677,
-          "mc_p95": 2.5133092802599193,
+          "baseline": 2.481954402203276,
+          "relative_sigma_linear": 0.007618611485566301,
+          "relative_sigma_mc_surrogate": 0.007634294636760074,
+          "mc_to_linear_ratio": 1.0020585314297081,
+          "mc_mean": 2.4813267771537344,
+          "mc_p05": 2.4493996228591532,
+          "mc_p95": 2.5133092802649077,
           "truth": 2.4850217177966827,
           "truth_in_2sigma_linear": true,
           "truth_in_mc_90pct": true
         },
         {
           "output": "electron_density_m3",
-          "baseline": 9.724877305840722e+17,
-          "relative_sigma_linear": 0.022022872115962606,
-          "relative_sigma_mc_surrogate": 0.02143899329416307,
-          "mc_to_linear_ratio": 0.9734876169318383,
-          "mc_mean": 9.756470960189094e+17,
-          "mc_p05": 9.439188202058432e+17,
-          "mc_p95": 1.0145079931403127e+18,
+          "baseline": 9.724877305840717e+17,
+          "relative_sigma_linear": 0.022022872115900823,
+          "relative_sigma_mc_surrogate": 0.021438993294407394,
+          "mc_to_linear_ratio": 0.9734876169456635,
+          "mc_mean": 9.756470960187498e+17,
+          "mc_p05": 9.43918820204269e+17,
+          "mc_p95": 1.0145079931421166e+18,
           "truth": 9.739398700526998e+17,
           "truth_in_2sigma_linear": true,
           "truth_in_mc_90pct": true
         },
         {
           "output": "metal_ion_fraction",
-          "baseline": 0.08584500291981552,
-          "relative_sigma_linear": 0.04577206720004578,
-          "relative_sigma_mc_surrogate": 0.04719616885047846,
-          "mc_to_linear_ratio": 1.031112897833709,
-          "mc_mean": 0.08625697091940683,
-          "mc_p05": 0.07978175117856487,
-          "mc_p95": 0.09240238189858523,
+          "baseline": 0.08584500291981496,
+          "relative_sigma_linear": 0.04577206720395474,
+          "relative_sigma_mc_surrogate": 0.047196168854052235,
+          "mc_to_linear_ratio": 1.031112897823729,
+          "mc_mean": 0.08625697091938075,
+          "mc_p05": 0.07978175117734969,
+          "mc_p95": 0.09240238189973021,
           "truth": 0.08526778014036139,
           "truth_in_2sigma_linear": true,
           "truth_in_mc_90pct": true
@@ -1073,10 +1077,10 @@
       ],
       "heldout_validation": {
         "n": 18,
-        "chi2": 23.285235096130613,
-        "rmse_over_sigma": 1.1373760029151556,
-        "mae_over_sigma": 0.9839079598322802,
-        "max_abs_standardized_residual": 2.0056404841722366
+        "chi2": 23.285235096130155,
+        "rmse_over_sigma": 1.1373760029151445,
+        "mae_over_sigma": 0.983907959832276,
+        "max_abs_standardized_residual": 2.005640484172058
       },
       "profiles": {
         "electrical_only": {

@@ -112,7 +112,9 @@
       "license_action": "future CR/literature task; keep effective_lumped flag",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "No verified Ar* stepwise/quenching dataset acquired; reduced model keeps optional effective lumped Ar* pool (not a spectroscopic level) with synthetic effective closure; no fabricated rates."
+      "phase7_evidence": "No verified Ar* stepwise/quenching dataset acquired; reduced model keeps optional effective lumped Ar* pool (not a spectroscopic level) with synthetic effective closure; no fabricated rates.",
+      "phase8_status": "no_reliable_data",
+      "phase8_evidence": "Phase 8: pure-Ar model already supports optional lumped Ar* pool with stepwise ionization and quench closure, but no traceable stepwise-ionization/quenching rate dataset was acquired; remains an explicit blocker rather than a synthetic value."
     },
     {
       "id": "DATA-AL-IONIZATION",
@@ -178,7 +180,12 @@
       "license_action": "future scope extension; do not fabricate",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "Al excitation/elastic/charge-exchange remain omitted; NIFS ALADDIN queries PR=EXC/ELAST/SPU/ELE for Al on 2026-12-30 returned \"No Record found\"; no verified dataset acquired; not fabricated."
+      "phase7_evidence": "Al excitation/elastic/charge-exchange remain omitted; NIFS ALADDIN queries PR=EXC/ELAST/SPU/ELE for Al on 2026-12-30 returned \"No Record found\"; no verified dataset acquired; not fabricated.",
+      "phase8_status": "partially_acquired_callable",
+      "phase8_assets": [
+        "ar_metal_al_real_20261231:al_excitation_lumped"
+      ],
+      "phase8_evidence": "Phase 8: OPEN-ADAS ADF04 Al I ic#al0.dat (cophps#al/dw, 294 levels, bound ground-term transitions) parsed locally into a direct Maxwellian excitation rate and energy-loss table (threshold ~3.431 eV, effective loss ~4.09 eV at Te=3 eV); enters Al-metal energy balance. Elastic and charge-exchange processes remain missing. OPEN-ADAS personal-use/no-redistribution; raw file local-only under data_local/, not committed."
     },
     {
       "id": "DATA-CU-EXCITATION",
@@ -197,7 +204,12 @@
       "license_action": "future scope extension",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "Cu excitation/elastic/charge-exchange remain omitted; no verified dataset acquired via web/NIFS search; not fabricated."
+      "phase7_evidence": "Cu excitation/elastic/charge-exchange remain omitted; no verified dataset acquired via web/NIFS search; not fabricated.",
+      "phase8_status": "partially_acquired_callable",
+      "phase8_assets": [
+        "ar_metal_cu_real_20261231:cu_excitation_lumped"
+      ],
+      "phase8_evidence": "Phase 8: OPEN-ADAS ADF04 Cu I ls#cu0.dat (copmm#29, 7 low-lying levels) parsed locally into a direct Maxwellian excitation rate and energy-loss table (threshold ~3.450 eV, effective loss ~3.59 eV at Te=3 eV); enters Cu-metal energy balance. Dataset is limited to the 7-level ADF04 set; elastic/charge-exchange remain missing. OPEN-ADAS personal-use/no-redistribution; raw file local-only, not committed."
     },
     {
       "id": "DATA-AL-SPUTTER",
@@ -274,7 +286,9 @@
       "phase7_assets": [
         "ar_al_cu_literature_targets_v0.1"
       ],
-      "phase7_evidence": "Generic clean/contaminated metal Ar+ SEE reference 0.07/0.16 at 400 eV (Phelps/Petrovic fits reported in Gudmundsson 2020 open-access Section 7.5) remains available as sensitivity range. Web search 2026-12-30 found no open Al/Cu ion-induced SEE dataset: Zenodo 10.5281/zenodo.3648704 (ONERA Cu TEEY, CC BY 4.0) is electron-induced rather than ion-induced; HPLPB 2026 DOI 10.11884/HPLPB202739.260248 reports metal-ion SEY for Ti/Gd on alloys, not Al/Cu and not an accessible dataset. Al-specific ion-induced SEE still requires licensed/authorized surface-condition data."
+      "phase7_evidence": "Generic clean/contaminated metal Ar+ SEE reference 0.07/0.16 at 400 eV (Phelps/Petrovic fits reported in Gudmundsson 2020 open-access Section 7.5) remains available as sensitivity range. Web search 2026-12-30 found no open Al/Cu ion-induced SEE dataset: Zenodo 10.5281/zenodo.3648704 (ONERA Cu TEEY, CC BY 4.0) is electron-induced rather than ion-induced; HPLPB 2026 DOI 10.11884/HPLPB202739.260248 reports metal-ion SEY for Ti/Gd on alloys, not Al/Cu and not an accessible dataset. Al-specific ion-induced SEE still requires licensed/authorized surface-condition data.",
+      "phase8_status": "source_found_license_pending",
+      "phase8_evidence": "Phase 8: Marcak et al. 2015 Rev. Sci. Instrum. 86 106102 (DOI 10.1063/1.4932309) identified as Al Ar+ SEE beam experiment up to 2 keV; publisher access closed/no open numeric table, so no values ingested or fabricated; remains blocked."
     },
     {
       "id": "DATA-CU-SEE",
@@ -299,7 +313,12 @@
       "phase7_assets": [
         "ar_al_cu_literature_targets_v0.1"
       ],
-      "phase7_evidence": "Generic clean/contaminated metal Ar+ SEE reference 0.07/0.16 at 400 eV remains available as sensitivity range. Web search 2026-12-30 found no open Cu ion-induced SEE dataset: ONERA Cu TEEY Zenodo 10.5281/zenodo.3648704 is electron-induced; surface-specific Cu ion-induced SEE requires licensed/authorized data."
+      "phase7_evidence": "Generic clean/contaminated metal Ar+ SEE reference 0.07/0.16 at 400 eV remains available as sensitivity range. Web search 2026-12-30 found no open Cu ion-induced SEE dataset: ONERA Cu TEEY Zenodo 10.5281/zenodo.3648704 is electron-induced; surface-specific Cu ion-induced SEE requires licensed/authorized data.",
+      "phase8_status": "partially_acquired_callable",
+      "phase8_assets": [
+        "ar_cu_buschhaus2022_see_target_v0.1"
+      ],
+      "phase8_evidence": "Phase 8: CC BY 4.0 experimental Ar+ SEE anchor points for clean polycrystalline Cu from Buschhaus et al. 2022 PSST 31 025017 (DOI 10.1088/1361-6595/ac4c4c): potential emission gamma~0.04+/-0.01 below 300 eV and clean Cu gamma=0.07 at 800 eV; oxidized 0.2 and air-exposed 0.4 at 800 eV recorded as sensitivity bounds. Coarse anchor interpolation/clamped outside 0-800 eV; not a full digitized curve."
     },
     {
       "id": "DATA-MOLAR-MASSES",
@@ -510,7 +529,7 @@
         "hipims_irm_periodic"
       ],
       "category": "electrical_boundary",
-      "quantity": "Plasma potential correction to ion impact energy E_i = |V_target| - V_plasma",
+      "quantity": "Ground-referenced plasma potential to ion impact energy E_i = V_plasma - V_target (V_target<0)",
       "unit": "V",
       "used_by": [
         "plasma_potential_V"
@@ -522,7 +541,9 @@
       "license_action": "record explicit value/assumption; no claim of measurement",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "Vp default 0 is a reduced assumption; no device probe value supplied; sign/reference convention tested and documented."
+      "phase7_evidence": "Vp default 0 is a reduced assumption; no device probe value supplied; sign/reference convention tested and documented.",
+      "phase8_status": "theoretically_supplemented",
+      "phase8_evidence": "Phase 8: fixed to ground-referenced signed target potential V_target<0 and non-negative plasma potential V_p; E_i=V_p-V_target (e.g. -350 V target/+20 V plasma -> 370 eV), power identity P_ion+P_see=P_elec+V_p I. Vp remains an input effective parameter without device-specific probe data."
     },
     {
       "id": "DATA-BERG-N2-ALN",
@@ -568,7 +589,9 @@
       "license_action": "user-supplied local CSV; record sha256 and import metadata",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "CSV waveform import interface supports real data but no real measured Al/Cu HiPIMS waveform obtained. Web search 2026-12-30 found Zenodo 10.5281/zenodo.15044956 (CC BY 4.0; Farahani et al., PSST 2025, DOI 10.1088/1361-6595/adbdef; 77 MB waveform archive) but target is Ti (100 mm planar, 24.4 L, Ar 1 Pa 40 sccm, 500 W negative + 100 V positive), not Al/Cu, and file download returned HTTP 403/429 unusual-traffic restrictions from this network (not bypassed). No Al/Cu waveform dataset acquired."
+      "phase7_evidence": "CSV waveform import interface supports real data but no real measured Al/Cu HiPIMS waveform obtained. Web search 2026-12-30 found Zenodo 10.5281/zenodo.15044956 (CC BY 4.0; Farahani et al., PSST 2025, DOI 10.1088/1361-6595/adbdef; 77 MB waveform archive) but target is Ti (100 mm planar, 24.4 L, Ar 1 Pa 40 sccm, 500 W negative + 100 V positive), not Al/Cu, and file download returned HTTP 403/429 unusual-traffic restrictions from this network (not bypassed). No Al/Cu waveform dataset acquired.",
+      "phase8_status": "no_reliable_data",
+      "phase8_evidence": "Phase 8: Raadu et al. 2011 and Gudmundsson et al. 2022 literature conditions inspected via accessible abstracts/metadata, but measured V(t)/I(t) waveform samples and figures could not be machine-accessed; HiPIMS proxy benchmarks use synthetic trapezoidal waveforms and are not digitized real waveforms."
     },
     {
       "id": "DATA-EEDF",
@@ -631,7 +654,12 @@
       "license_action": "user supplies/authorizes dataset; ingest locally, verify license and fields; never substitute synthetic data",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "No complete licensed device dataset acquired; module-level independent benchmarks performed in Phase 7. Web search 2026-12-30 found no open complete Ar-Al/Cu DCMS/HiPIMS device dataset with geometry+V/I+measured plasma observables; open-access Gudmundsson 2020 provides narrative ranges only (already used for HiPIMS order-of-magnitude check); Acta Physica Sinica 2026 DOI 10.7498/aps.75.20251748 reports Ti HiPIMS probe/OES/IRM values in abstract but no open dataset/license. Device validation remains blocked."
+      "phase7_evidence": "No complete licensed device dataset acquired; module-level independent benchmarks performed in Phase 7. Web search 2026-12-30 found no open complete Ar-Al/Cu DCMS/HiPIMS device dataset with geometry+V/I+measured plasma observables; open-access Gudmundsson 2020 provides narrative ranges only (already used for HiPIMS order-of-magnitude check); Acta Physica Sinica 2026 DOI 10.7498/aps.75.20251748 reports Ti HiPIMS probe/OES/IRM values in abstract but no open dataset/license. Device validation remains blocked.",
+      "phase8_status": "partially_acquired_callable",
+      "phase8_assets": [
+        "ar_al_cu_literature_hipims_benchmarks_v0.1"
+      ],
+      "phase8_evidence": "Phase 8: literature-condition proxy benchmarks established for Al HiPIMS (Raadu 2011 DOI 10.1088/0963-0252/20/6/065007) and Cu HiPIMS (Gudmundsson 2022 DOI 10.1016/j.surfcoat.2022.128189). Abstract-reported conditions separated from assumed proxy parameters; convergent model comparison only, not full waveform/geometric reproduction or experimental validation."
     }
   ],
   "phase7_status_vocabulary": {

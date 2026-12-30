@@ -4,7 +4,7 @@
   "schema_version": "0.1.0",
   "sign_and_unit_conventions": {
     "target_voltage_V": "Target bias V_target; magnitude |V_target| used for electrical power/sheath energy. Negative target voltage is accepted; sign is preserved in provenance when supplied.",
-    "plasma_potential_V": "Non-negative plasma potential V_p; ion impact energy E_i = max(0, |V_target| - V_p).",
+    "plasma_potential_V": "Ground-referenced potentials: signed target potential V_target<0 for a biased sputtering cathode and non-negative plasma potential V_p; ion impact energy E_i = max(0, V_p - V_target) = |V_target| + V_p for V_target<0.",
     "target_current_A": "Discharge current magnitude >= 0; ion-dominated closure I = e A_t (1 + gamma_see) Gamma_t.",
     "electron_temperature": "eV; gas temperature K; densities m^-3; power W; energy J.",
     "power_absorption": "P_abs = eta_abs |V| I in Mode B; IRM partitions P_elec = |V| I and guarantees P_abs <= P_elec."

@@ -26,6 +26,7 @@ if str(SRC) not in sys.path:
 from pvdplasmatwin.data import (  # noqa: E402
     build_lumped_excitation_process,
     load_rate_dataset,
+    parse_adf04_maxwellian_excitation,
     parse_aladdin_ionization_html,
     parse_ieej_ar_file,
     parse_lxcat_cross_sections,
@@ -332,6 +333,135 @@ def build_assets(source_root: dict[str, dict[str, Any]], output_dir: Path) -> di
         "ar_plus_ionization_nifs_aladdin_20261224": ar2_manifest,
         "ar_metal_nifs_aladdin_20261230": metal_manifest,
     }
+    extension_manifests: dict[str, Path] = {}
+    al_adas = source_root.get("open_adas_al1_ic_dw_20261231")
+    cu_adas = source_root.get("open_adas_cu1_ls_copmm_20261231")
+    if al_adas is not None and cu_adas is not None:
+        al_adas_path = ROOT / al_adas["local_path"]
+        cu_adas_path = ROOT / cu_adas["local_path"]
+        if al_adas_path.is_file() and cu_adas_path.is_file():
+            if _sha256(al_adas_path) != al_adas["sha256"] or _sha256(cu_adas_path) != cu_adas["sha256"]:
+                raise ValueError("OPEN-ADAS raw file sha256 mismatch")
+            report["sources"][al_adas["source_id"]] = {
+                "sha256": al_adas["sha256"],
+                "local_path": al_adas["local_path"],
+                "url": al_adas.get("url"),
+                "reference": al_adas.get("reference"),
+                "redistributable": False,
+            }
+            report["sources"][cu_adas["source_id"]] = {
+                "sha256": cu_adas["sha256"],
+                "local_path": cu_adas["local_path"],
+                "url": cu_adas.get("url"),
+                "reference": cu_adas.get("reference"),
+                "redistributable": False,
+            }
+            al_exc = parse_adf04_maxwellian_excitation(
+                al_adas_path.read_text(encoding="latin-1"),
+                process_id="al_excitation_lumped",
+                reaction="e + Al -> e + Al* (ADF04 ground-term lumped excitation; direct Maxwellian rate table)",
+            )
+            cu_exc = parse_adf04_maxwellian_excitation(
+                cu_adas_path.read_text(encoding="latin-1"),
+                process_id="cu_excitation_lumped",
+                reaction="e + Cu -> e + Cu* (ADF04 ground-term lumped excitation; direct Maxwellian rate table)",
+            )
+            for element, exc, ion_payload, adas_src, adas_path in (
+                ("Al", al_exc, metal_payloads[0], al_adas, al_adas_path),
+                ("Cu", cu_exc, metal_payloads[1], cu_adas, cu_adas_path),
+            ):
+                dataset_id = f"ar_metal_{element.lower()}_real_20261231"
+                combined_license = {
+                    "name": (
+                        f"Local-only combination of NIFS ALADDIN {element} I ionization and OPEN-ADAS "
+                        "ADF04 excitation data (personal research use; no redistribution)"
+                    ),
+                    "redistributable": False,
+                    "sources": [
+                        source_root["nifs_aladdin_al1_ionization_20261230" if element == "Al" else "nifs_aladdin_cu1_ionization_20261230"]["license"],
+                        adas_src["license"],
+                    ],
+                }
+                ext_manifest = write_local_rate_dataset(
+                    output_dir,
+                    dataset_id=dataset_id,
+                    description=(
+                        f"{element} real local-only dataset: NIFS ALADDIN {element} I electron-impact ionization cross section "
+                        f"(BELFAST/LOTZ) plus OPEN-ADAS ADF04 ground-term electron-impact excitation converted to a direct "
+                        f"Maxwellian rate table. Ionization uses energy-resolved EEDF integration; excitation uses the independent "
+                        f"ADF04 effective-collision-strength path. Not redistributable."
+                    ),
+                    origin="external",
+                    source_class="evaluated",
+                    processes=[
+                        ion_payload,
+                        {
+                            "process_id": exc["process_id"],
+                            "kind": exc["kind"],
+                            "reaction": exc["reaction"],
+                            "threshold_eV": exc["threshold_eV"],
+                            "energy_loss_eV": exc["energy_loss_eV"],
+                            "energy_loss_rule": exc["energy_loss_rule"],
+                            "interpolation": exc["interpolation"],
+                            "rate_model": exc["rate_model"],
+                            "energy_eV": exc["energy_eV"],
+                            "cross_section_m2": exc["cross_section_m2"],
+                            "maxwellian_temperature_eV": exc["maxwellian_temperature_eV"],
+                            "maxwellian_rate_m3_s": exc["maxwellian_rate_m3_s"],
+                            "maxwellian_energy_loss_eV": exc["maxwellian_energy_loss_eV"],
+                            "source_metadata": exc["adf04_metadata"],
+                        },
+                    ],
+                    license_info=combined_license,
+                    sources=[
+                        _source_entry(source_root["nifs_aladdin_al1_ionization_20261230" if element == "Al" else "nifs_aladdin_cu1_ionization_20261230"]),
+                        _source_entry(adas_src),
+                    ],
+                    validity={
+                        "electron_temperature_eV": [0.05, 5.0],
+                        "notes": (
+                            "Ionization from ALADDIN cross section (6.0/7.73 eV to 1 MeV, EEDF integration); "
+                            "ADF04 excitation rate table spans 0.05-15 eV (source Upsilon temperature grid 100 K-2e6 K for Al, "
+                            "500 K-5e5 K for Cu). Maxwell EEDF and ground-term lumped excitation are model assumptions."
+                        ),
+                    },
+                    species_ids=[f"{element}", f"{element}+"],
+                    redistributable=False,
+                    metadata={
+                        "source_parser": "parse_adf04_maxwellian_excitation + parse_aladdin_ionization_html",
+                        "ionization_parser": "parse_aladdin_ionization_html",
+                        "excitation_parser": "parse_adf04_maxwellian_excitation",
+                        "excitation_adf04": exc["adf04_metadata"],
+                        "ionization_process_id": ion_payload["process_id"],
+                        "excitation_process_id": exc["process_id"],
+                        "local_only": True,
+                        "raw_source_sha256": {
+                            "aladdin": source_root["nifs_aladdin_al1_ionization_20261230" if element == "Al" else "nifs_aladdin_cu1_ionization_20261230"]["sha256"],
+                            "open_adas": adas_src["sha256"],
+                        },
+                    },
+                )
+                extension_manifests[dataset_id] = ext_manifest
+    if extension_manifests:
+        report["extension_datasets"] = {}
+        for dataset_id, path in extension_manifests.items():
+            dataset = load_rate_dataset(path, allow_restricted_local=True)
+            rates = dataset.maxwellian_rate_coefficients(3.0, n_points=500)
+            report["extension_datasets"][dataset_id] = {
+                "manifest_path": str(path.relative_to(ROOT).as_posix()),
+                "dataset_id": dataset.dataset_id,
+                "origin": dataset.origin,
+                "source_class": dataset.source_class,
+                "redistributable": dataset.redistributable,
+                "license": dict(dataset.license),
+                "process_ids": sorted(dataset.processes),
+                "process_rate_models": {pid: proc.rate_model for pid, proc in dataset.processes.items()},
+                "process_thresholds_eV": {pid: proc.threshold_eV for pid, proc in dataset.processes.items()},
+                "process_energy_loss_eV": {pid: proc.energy_loss_eV for pid, proc in dataset.processes.items()},
+                "rates_at_Te_3eV_m3_s": {pid: float(value) for pid, value in rates.items()},
+                "manifest_sha256": _sha256(path),
+                "validity": dict(dataset.validity),
+            }
     for dataset_id, path in manifests.items():
         dataset = load_rate_dataset(path, allow_restricted_local=True)
         rates = dataset.maxwellian_rate_coefficients(3.0, n_points=500)

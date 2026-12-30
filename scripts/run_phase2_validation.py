@@ -576,7 +576,7 @@ def main() -> int:
             ar_rates,
             metal_rates,
             targets[element],
-            [300.0, 350.0, 400.0, 450.0, 500.0],
+            [-300.0, -350.0, -400.0, -450.0, -500.0],
             current_A=cfg["current_A"],
             target_area_m2=cfg["target_area_m2"],
             volume_m3=cfg["volume_m3"],
@@ -828,7 +828,7 @@ def main() -> int:
             "id": "D5_mode_b_electrical_consistency",
             "kind": "domain",
             "scope": "DC mean electrical mapping to plasma boundary",
-            "condition": "P_abs=eta*abs(V)*I; I=e A_t (1+gamma_see) Gamma_t; E_i=abs(V)-V_plasma",
+            "condition": "P_abs=eta*abs(V)*I; I=e A_t (1+gamma_see) Gamma_t; E_i=V_plasma-V_target (V_target<0)",
             "evidence": "tables/mode_b_operating_points.csv; tables/steady_reference_metal.csv; states/*_mode_b.json",
             "notes": "Ion-dominated DC target current closure; no waveform or separate electron-current decomposition.",
         },
@@ -974,7 +974,7 @@ def main() -> int:
     lines.append("## 1. 实现摘要")
     lines.append("")
     lines.append("- 五态 Ar–金属 0D DCMS 全局模型：`[n_Ar, n_Ar+, n_M, n_M+, w_e]`，代数准中性 `n_e = n_Ar+ + n_M+`，双离子种类 Bohm 壁面损失，靶离子通量/溅射源，金属电离能量损失与金属损失闭合。")
-    lines.append("- 模式 B 电学映射：`E_i = abs(V) - V_plasma`，`gamma_see(E_i)`，`Gamma_t = I / [e A_t (1 + gamma)]`，`P_abs = eta_abs abs(V) I`；导出与一致性检查使用 `P_abs` 与靶电流恒等式。")
+    lines.append("- 模式 B 电学映射：`E_i = V_plasma - V_target`（以地为参考，靶偏压 `V_target<0`，即 `|V_target|+V_plasma`），`gamma_see(E_i)`，`Gamma_t = I / [e A_t (1 + gamma)]`，`P_abs = eta_abs abs(V) I`；导出与一致性检查使用 `P_abs` 与靶电流恒等式。")
     lines.append("- 合成数据资产：`ar_metal_synthetic_rate_benchmark_v0.1`（Al/Cu 电离）与 `ar_metal_synthetic_targets_v0.1`（Al/Cu 溅射产额、二次电子产额闭合参数），全部显式标记 `synthetic`。")
     lines.append("- 推理层：有界非线性最小二乘、SVD 秩/条件数/相关性、轮廓似然、局部敏感性与一阶 UQ；电学单源不可辨识反例。")
     lines.append("- 导出/CLI：`metal_steady_to_plasma_state`、`metal_transient_to_plasma_state`；`metal-steady`、`metal-transient`、`metal-scan`。")

@@ -92,7 +92,7 @@ Y_M(E) = 0,                                                    E <= E_th
 `dcms_electrical_operating_point(target, voltage_V, current_A, target_area_m2, power_coupling_efficiency, plasma_potential_V)`：
 
 ```text
-E_i   = max(0, |V| - V_plasma)                         [eV]
+E_i   = max(0, V_plasma - V_target)                     [eV]   (V_target<0 ground-referenced; |V_target|+V_plasma)
 γ     = γ_se(E_i)
 Γ_t   = I / [e A_t (1 + γ)]                             [m^-2 s^-1]
 Y     = Y_M(E_i)
@@ -120,7 +120,7 @@ P_abs = η_abs |V| I                                     [W]
 - CLI：
   - `pvdplasmatwin.cli metal-steady --target Al --mode B --voltage-V -350 --current-A 2 --efficiency 0.7 --edge-to-center 0.5 --target-edge-to-center 0.92 --gas-exchange-per-s 50 --state-out out/al.json`
   - `pvdplasmatwin.cli metal-transient ... --duration-s 0.01 --n-times 5`
-  - `pvdplasmatwin.cli metal-scan --target Cu --mode B --voltages 300 400 500 --csv-out out/scan.csv`
+  - `pvdplasmatwin.cli metal-scan --target Cu --mode B --voltages -300 -400 -500 --csv-out out/scan.csv`
   - `--ar-manifest` / `--metal-manifest` / `--allow-restricted-local` 可替换为本地数据；自定义真实靶参数通过 Python API 构造 `MetalTarget`（带 `origin`/`notes` 与据来源）传入 `ArMetalGlobalModel`。
 - Streamlit 四标签工作区当前仍为 Phase 1 纯 Ar 案例；Phase 2 通过核心 API/CLI/导出/验证脚本交付（G2 无 UI 要求）。
 
@@ -140,7 +140,7 @@ P_abs = η_abs |V| I                                     [W]
 
 ## Phase 6 补充：模式 B 一致性与外部靶
 
-- 新增 `discharge/consistency.py::operating_point_consistency` 与 `metal_solution_consistency`，独立核验 `E_i=|V|-V_p`（`V_p≥0`、靶电压符号保留）、`Γ_t=I/[eA_t(1+γ)]`、`P_abs=η|V|I`、SEE/溅射闭合与粒子/能量/溅射源残差；验证脚本记录残差 `<1e-9`/`<1e-8`。
+- 新增 `discharge/consistency.py::operating_point_consistency` 与 `metal_solution_consistency`，独立核验 `E_i=V_p-V_target`（对地参考、`V_target<0`、`V_p≥0`）、`Γ_t=I/[eA_t(1+γ)]`、`P_abs=η|V|I`、SEE/溅射闭合与粒子/能量/溅射源残差；验证脚本记录残差 `<1e-9`/`<1e-8`。
 - 明确闭合限制：模式 B 由输入电流与 SEE 施加靶通量；0D 状态反算的 Bohm 靶电流仅作诊断，记录 `target_current_ratio_bohm_to_measured`，不强制与输入电流相等。
 - 靶参数可通过 `load_target_manifest` / CLI `--target-manifest` 显式提供；状态可信度同时纳入 Ar 速率、金属速率与靶参数组件，混合来源标为 `mixed_synthetic_external_sources`。
 

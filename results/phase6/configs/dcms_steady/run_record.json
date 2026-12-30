@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2026-12-30T14:15:46Z",
+  "created_utc": "2026-12-30T17:26:06Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "ar_al_dcms_mode_b_example",
@@ -277,6 +277,10 @@
       "self_sputter_fit_b": null,
       "self_sputter_ion": null,
       "see_fit_note": "",
+      "excitation_process_id": null,
+      "see_model": "linear",
+      "see_table_energy_eV": [],
+      "see_table_yield": [],
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "operating_point": {
@@ -359,7 +363,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "1be64f746db19a2d964690ec2654f4a8b0aa899e20bbb011a308afd3abec5543",
+    "state_manifest_sha256": "844cf305a72f55f1f82d1f5ed66ac847de09c10defb5c9ff28ad259031043849",
     "state_arrays_sha256": "7b8d544226867768be7e85d6c6320692be8d2f5d8280a6877032e96597ff30a3",
     "state_id": "phase6-ar-al-dcms-config",
     "state_summary": {

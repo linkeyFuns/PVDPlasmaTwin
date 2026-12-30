@@ -468,6 +468,235 @@ def build_lumped_excitation_process(
     }
 
 
+_ADF_FLOAT_RE = re.compile(r"[+-]?\d+\.\d+(?:[+-]\d+)?")
+_ADF_LEVEL_RE = re.compile(
+    r"^\s*(\d+)\s+(\S+)\s+\((\d+)\)(\S)\(\s*([-\d.]+)\)\s+([-\d.]+)"
+)
+_ADF_RATE_CONSTANT_M3_S_SQRT_K = 8.629e-12  # 8.629e-6 cm^3/s * 1e-6 m^3/cm^3
+_KELVIN_PER_EV = 11604.51812
+_CM1_PER_EV = 8065.544005
+
+
+def _parse_fortran_float(token: str) -> float:
+    text = token.strip()
+    if not text:
+        raise ExternalDataParseError("empty numeric token")
+    match = re.match(r"^([+-]?\d+\.\d+)([+-]\d+)$", text)
+    if match:
+        return float(f"{match.group(1)}e{match.group(2)}")
+    return float(text)
+
+
+def parse_adf04_maxwellian_excitation(
+    text: str,
+    *,
+    process_id: str,
+    reaction: str,
+    reference_temperature_eV: float = 3.0,
+    temperatures_eV: Sequence[float] | None = None,
+) -> dict[str, Any]:
+    """Parse an OPEN-ADAS ADF04 (cophps/copmm) file into a Maxwellian excitation table.
+
+    ADF04 provides thermally averaged effective collision strengths Upsilon(T)
+    and Einstein A-values, not energy-resolved cross sections.  Ground-term
+    electron-impact excitation rates are therefore built on an independent
+    Maxwellian path:
+
+        q_{l->u}(T) = 8.629e-6 cm^3/s * Upsilon_{l->u}(T)
+                      / (g_l * sqrt(T[K])) * exp(-DeltaE / Te)
+
+    with an effective ground-term average over fine-structure ground levels
+    (levels within 100 cm^-1, weighted by g=2J+1 or LS term weight).  Only
+    bound upper levels below the ionization potential are retained.  The rate
+    table covers a supplied or default Te grid and stores the rate-weighted
+    excitation energy loss at each Te; no cross-section table is fabricated.
+
+    Raw OPEN-ADAS files are personal-use/non-redistributable; callers must keep
+    the parsed local manifest under data_local/ and retain the citation.
+    """
+    raw_lines = [line for line in text.splitlines() if line.strip()]
+    if not raw_lines:
+        raise ExternalDataParseError("ADF04 file is empty")
+    header = raw_lines[0].strip()
+    lines = [raw_lines[0]] + [
+        line for line in raw_lines[1:] if not line.lstrip().startswith(("C", "c", "!"))
+    ]
+    header_numbers = re.findall(r"[+-]?\d+\.\d+", header)
+    if not header_numbers:
+        raise ExternalDataParseError("ADF04 header lacks ionization potential")
+    ionization_cm1 = float(header_numbers[-1])
+    if not math.isfinite(ionization_cm1) or ionization_cm1 <= 0.0:
+        raise ExternalDataParseError("ADF04 header ionization potential must be positive")
+
+    levels: list[dict[str, float | int]] = []
+    index = 1
+    while index < len(lines):
+        line = lines[index]
+        if line.lstrip().startswith("-1"):
+            break
+        match = _ADF_LEVEL_RE.match(line)
+        if match:
+            level_index = int(match.group(1))
+            xj = float(match.group(5))
+            energy_cm1 = float(match.group(6))
+            if not (math.isfinite(xj) and math.isfinite(energy_cm1)):
+                raise ExternalDataParseError(f"non-finite ADF04 level record: {line!r}")
+            levels.append(
+                {
+                    "index": level_index,
+                    "energy_cm1": energy_cm1,
+                    "energy_eV": energy_cm1 / _CM1_PER_EV,
+                    "statistical_weight": 2.0 * xj + 1.0,
+                    "term": f"({match.group(3)}){match.group(4)}({xj})",
+                    "configuration": match.group(2),
+                }
+            )
+        index += 1
+    if index >= len(lines):
+        raise ExternalDataParseError("ADF04 level list terminator (-1) not found")
+    index += 1
+
+    temperature_K: list[float] | None = None
+    while index < len(lines):
+        matches = _ADF_FLOAT_RE.findall(lines[index])
+        if re.match(r"^\s*\d+\.\d+\s+3\s+", lines[index]):
+            values = [_parse_fortran_float(token) for token in matches]
+            candidate = values[1:]
+            if len(candidate) >= 2 and all(math.isfinite(v) and v > 0.0 for v in candidate) and all(
+                b > a for a, b in zip(candidate, candidate[1:])
+            ):
+                temperature_K = candidate
+                index += 1
+                break
+        index += 1
+    if temperature_K is None:
+        raise ExternalDataParseError("ADF04 temperature table line (ITYP=3) not found")
+    n_temps = len(temperature_K)
+
+    ground_levels = [lv for lv in levels if float(lv["energy_cm1"]) <= 100.0]
+    if not ground_levels:
+        raise ExternalDataParseError("ADF04 has no ground level near 0 cm^-1")
+    ground_indices = {int(lv["index"]) for lv in ground_levels}
+    ground_weight_total = float(sum(float(lv["statistical_weight"]) for lv in ground_levels))
+    bound_levels = [lv for lv in levels if float(lv["energy_cm1"]) < ionization_cm1 - 1.0e-6]
+    bound_indices = {int(lv["index"]) for lv in bound_levels}
+
+    transitions: list[dict[str, Any]] = []
+    skipped_rows = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        if line.lstrip().startswith("-1"):
+            break
+        head = re.match(r"^\s*(\d+)\s+(\d+)\b", line)
+        if not head:
+            continue
+        upper = int(head.group(1))
+        lower = int(head.group(2))
+        if lower not in ground_indices or upper not in bound_indices or upper in ground_indices:
+            continue
+        tokens = _ADF_FLOAT_RE.findall(line)
+        if len(tokens) < 1 + n_temps:
+            skipped_rows += 1
+            continue
+        # First numeric field is the A-value/Bethe field; Upsilon values follow.
+        upsilon = np.asarray([_parse_fortran_float(t) for t in tokens[1 : 1 + n_temps]], dtype=float)
+        if not np.all(np.isfinite(upsilon)):
+            skipped_rows += 1
+            continue
+        lower_level = next(lv for lv in ground_levels if int(lv["index"]) == lower)
+        upper_level = next(lv for lv in bound_levels if int(lv["index"]) == upper)
+        delta_eV = (float(upper_level["energy_cm1"]) - float(lower_level["energy_cm1"])) / _CM1_PER_EV
+        if delta_eV <= 0.0:
+            continue
+        transitions.append(
+            {
+                "upper_index": upper,
+                "lower_index": lower,
+                "lower_weight": float(lower_level["statistical_weight"]),
+                "delta_eV": delta_eV,
+                "upsilon": np.maximum(upsilon, 0.0),
+            }
+        )
+    if not transitions:
+        raise ExternalDataParseError("ADF04 contains no ground-term bound excitation transitions")
+
+    if temperatures_eV is None:
+        te_grid = np.geomspace(0.05, 15.0, 80)
+    else:
+        te_grid = np.asarray(temperatures_eV, dtype=float)
+        if te_grid.ndim != 1 or te_grid.size < 2 or np.any(te_grid <= 0.0) or np.any(np.diff(te_grid) <= 0.0):
+            raise ExternalDataParseError("temperatures_eV must be a positive strictly increasing 1-D grid")
+    temps_log_k = np.log(np.asarray(temperature_K, dtype=float))
+    upsilon_log = [np.log(np.maximum(tr["upsilon"], 1.0e-300)) for tr in transitions]
+    te_k = te_grid * _KELVIN_PER_EV
+    log_te_k = np.log(te_k)
+    rate_grid = np.zeros(te_grid.size, dtype=float)
+    loss_weighted = np.zeros(te_grid.size, dtype=float)
+    use = np.ones(te_grid.size, dtype=bool)
+    # Upsilon is tabulated from 100 K to 2e6 K (Al) / 500 K to 5e5 K (Cu).
+    use &= (te_k >= math.exp(temps_log_k[0])) & (te_k <= math.exp(temps_log_k[-1]))
+    log_te_clipped = np.clip(log_te_k, temps_log_k[0], temps_log_k[-1])
+    for tr, log_up in zip(transitions, upsilon_log):
+        up_eval = np.exp(np.interp(log_te_clipped, temps_log_k, log_up))
+        delta = float(tr["delta_eV"])
+        # Effective ground-term rate per atom:
+        # sum_l (g_l/G) * [C * Upsilon_lu / (g_l sqrt(T)) exp(-dE/Te)]
+        # = C * Upsilon_lu / (G sqrt(T)) exp(-dE/Te), so g_l cancels.
+        contribution = (
+            _ADF_RATE_CONSTANT_M3_S_SQRT_K
+            * up_eval
+            / (np.sqrt(te_k) * ground_weight_total)
+            * np.exp(-delta / te_grid)
+        )
+        rate_grid += contribution
+        loss_weighted += contribution * delta
+    loss_grid = np.where(rate_grid > 0.0, loss_weighted / np.maximum(rate_grid, 1.0e-300), 0.0)
+    if not np.any(rate_grid[use] > 0.0):
+        raise ExternalDataParseError("ADF04 excitation rate table is empty inside the source temperature range")
+    ref_te = float(reference_temperature_eV)
+    ref_idx = int(np.argmin(np.abs(te_grid - ref_te)))
+    if rate_grid[ref_idx] <= 0.0:
+        raise ExternalDataParseError("ADF04 excitation rate is zero at the reference temperature")
+    threshold_eV = min(float(tr["delta_eV"]) for tr in transitions)
+    return {
+        "process_id": process_id,
+        "kind": "excitation_lumped",
+        "reaction": reaction,
+        "threshold_eV": threshold_eV,
+        "energy_loss_eV": float(loss_grid[ref_idx]),
+        "energy_loss_rule": "temperature_table",
+        "interpolation": "log_log",
+        "rate_model": "maxwellian_table",
+        "energy_eV": [],
+        "cross_section_m2": [],
+        "maxwellian_temperature_eV": [float(v) for v in te_grid],
+        "maxwellian_rate_m3_s": [float(v) for v in rate_grid],
+        "maxwellian_energy_loss_eV": [float(v) for v in loss_grid],
+        "adf04_metadata": {
+            "format": "ADF04 ITYP=3 effective collision strengths (Upsilon vs T[K])",
+            "header": header,
+            "ionization_potential_cm1": ionization_cm1,
+            "n_levels_total": len(levels),
+            "n_bound_levels": len(bound_levels),
+            "ground_level_indices": sorted(ground_indices),
+            "ground_weight_total": ground_weight_total,
+            "n_transitions_used": len(transitions),
+            "n_transition_rows_skipped": skipped_rows,
+            "n_temperatures_source": n_temps,
+            "source_temperature_range_K": [float(temperature_K[0]), float(temperature_K[-1])],
+            "rate_constant_m3_s_sqrt_K": _ADF_RATE_CONSTANT_M3_S_SQRT_K,
+            "formula": "q_lu=8.629e-6 cm^3/s * Upsilon/(g_l sqrt(T[K])) exp(-DeltaE/Te); ground-term weighted average; effective loss=rate-weighted DeltaE",
+            "reference_temperature_eV": ref_te,
+            "reference_energy_loss_eV": float(loss_grid[ref_idx]),
+            "note": (
+                "ADF04 stores thermally averaged effective collision strengths, not cross sections; "
+                "this process uses a direct Maxwellian rate-table path and must not be treated as an EEDF cross-section integral."
+            ),
+        },
+    }
+
+
 def process_payload_to_rate_process(payload: Mapping[str, Any]) -> RateProcess:
     return RateProcess(
         process_id=str(payload["process_id"]),
@@ -477,8 +706,18 @@ def process_payload_to_rate_process(payload: Mapping[str, Any]) -> RateProcess:
         energy_loss_eV=float(payload["energy_loss_eV"]),
         energy_loss_rule=str(payload["energy_loss_rule"]),
         energy_eV=np.asarray(payload["energy_eV"], dtype=float),
-        cross_section_m2=np.asarray(payload["cross_section_m2"], dtype=float),
+        cross_section_m2=np.asarray(payload.get("cross_section_m2", []), dtype=float),
         interpolation=str(payload.get("interpolation", "log_log")),
+        rate_model=str(payload.get("rate_model", "cross_section")),
+        maxwellian_temperature_eV=(
+            None if payload.get("maxwellian_temperature_eV") is None else np.asarray(payload["maxwellian_temperature_eV"], dtype=float)
+        ),
+        maxwellian_rate_m3_s=(
+            None if payload.get("maxwellian_rate_m3_s") is None else np.asarray(payload["maxwellian_rate_m3_s"], dtype=float)
+        ),
+        maxwellian_energy_loss_eV=(
+            None if payload.get("maxwellian_energy_loss_eV") is None else np.asarray(payload["maxwellian_energy_loss_eV"], dtype=float)
+        ),
     )
 
 
@@ -529,9 +768,13 @@ def write_local_rate_dataset(
             "energy_loss_eV": payload["energy_loss_eV"],
             "energy_loss_rule": payload["energy_loss_rule"],
             "interpolation": payload.get("interpolation", "log_log"),
-            "energy_eV": payload["energy_eV"],
-            "cross_section_m2": payload["cross_section_m2"],
+            "rate_model": payload.get("rate_model", "cross_section"),
+            "energy_eV": payload.get("energy_eV", []),
+            "cross_section_m2": payload.get("cross_section_m2", []),
         }
+        if process_payload["rate_model"] == "maxwellian_table":
+            for key in ("maxwellian_temperature_eV", "maxwellian_rate_m3_s", "maxwellian_energy_loss_eV"):
+                process_payload[key] = payload[key]
         RateProcess(
             process_id=str(process_payload["process_id"]),
             kind=str(process_payload["kind"]),
@@ -542,6 +785,16 @@ def write_local_rate_dataset(
             energy_eV=np.asarray(process_payload["energy_eV"], dtype=float),
             cross_section_m2=np.asarray(process_payload["cross_section_m2"], dtype=float),
             interpolation=str(process_payload["interpolation"]),
+            rate_model=str(process_payload["rate_model"]),
+            maxwellian_temperature_eV=(
+                None if process_payload.get("maxwellian_temperature_eV") is None else np.asarray(process_payload["maxwellian_temperature_eV"], dtype=float)
+            ),
+            maxwellian_rate_m3_s=(
+                None if process_payload.get("maxwellian_rate_m3_s") is None else np.asarray(process_payload["maxwellian_rate_m3_s"], dtype=float)
+            ),
+            maxwellian_energy_loss_eV=(
+                None if process_payload.get("maxwellian_energy_loss_eV") is None else np.asarray(process_payload["maxwellian_energy_loss_eV"], dtype=float)
+            ),
         )
         clean_processes.append(process_payload)
     data_payload = {

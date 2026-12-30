@@ -1,0 +1,70 @@
+{
+  "manifest_version": "0.1.0",
+  "dataset_id": "ar_cu_buschhaus2022_see_target_v0.1",
+  "description": "Cu target closure combining CC BY 4.0 literature sputter fits with experimental Ar+ ion-induced SEE anchor points from Buschhaus et al. (2022) for clean Cu. SEE table is a coarse anchor-point interpolation, not a complete digitized curve.",
+  "origin": "external",
+  "source_class": "experimental",
+  "redistributable": true,
+  "license": {
+    "name": "CC BY 4.0 (attribution required for both literature fit and experimental anchor points)",
+    "redistributable": true,
+    "notes": "Sputter fits: Gudmundsson 2020 PSST 29 113001 DOI 10.1088/1361-6595/abb7bd CC BY 4.0 (Table 1 citing Anders 2010). SEE anchors: Buschhaus, Prenzel, von Keudell 2022 PSST 31 025017 DOI 10.1088/1361-6595/ac4c4c CC BY 4.0."
+  },
+  "sources": [
+    {
+      "source_id": "gudmundsson2020-psst",
+      "doi": "10.1088/1361-6595/abb7bd",
+      "url": "https://doi.org/10.1088/1361-6595/abb7bd",
+      "access_date": "2026-12-30",
+      "license": "CC BY 4.0",
+      "notes": "Sputter and self-sputter power-law fit parameters (Table 1, Anders 2010)."
+    },
+    {
+      "source_id": "buschhaus2022-psst",
+      "doi": "10.1088/1361-6595/ac4c4c",
+      "url": "https://iopscience.iop.org/article/10.1088/1361-6595/ac4c4c/pdf",
+      "access_date": "2026-12-31",
+      "license": "CC BY 4.0",
+      "notes": "Text-reported clean Cu Ar+ SEE anchors: gamma=0.04+/-0.01 below 300 eV; clean Cu 0.07 at 800 eV (oxidized 0.2, air-exposed 0.4 at 800 eV)."
+    }
+  ],
+  "targets": {
+    "Cu": {
+      "neutral_species_id": "Cu",
+      "ion_species_id": "Cu+",
+      "ionization_process_id": "cu_ionization",
+      "molar_mass_kg_mol": 0.063546,
+      "sputter_threshold_eV": 20.0,
+      "sputter_reference_energy_eV": 300.0,
+      "sputter_yield_ref": 2.050627726362688,
+      "sputter_exponent": 0.468,
+      "sputter_model": "power_law_fit",
+      "sputter_fit_a": 0.1421,
+      "sputter_fit_b": 0.468,
+      "sputter_fit_min_energy_eV": 20.0,
+      "sputter_fit_max_energy_eV": 5000.0,
+      "self_sputter_fit_a": 0.0691,
+      "self_sputter_fit_b": 0.556,
+      "self_sputter_ion": "Cu+",
+      "gamma_see_threshold_eV": 0.0,
+      "gamma_see_reference_energy_eV": 800.0,
+      "gamma_see_ref": 0.07,
+      "gamma_see_max": 0.3,
+      "see_fit_note": "Clean polycrystalline Cu Ar+ anchor points digitized from text of R. Buschhaus, M. Prenzel, A. von Keudell, Plasma Sources Sci. Technol. 31 (2022) 025017, DOI 10.1088/1361-6595/ac4c4c, CC BY 4.0: potential emission gamma=0.04 +/- 0.01 below 300 eV; clean Cu gamma=0.07 at 800 eV. Baseline uses clean-surface anchors; oxidized Cu (0.2 at 800 eV) and air-exposed Cu (0.4 at 800 eV) are reported sensitivity upper bounds, not default. Linear interpolation between anchors and endpoint clamping outside 0-800 eV are effective-model approximations.",
+      "source_class": "experimental",
+      "origin": "external",
+      "notes": "Cu sputter/self-sputter fits from Gudmundsson 2020 Table 1 (Anders 2010, CC BY 4.0); experimental Ar+ SEE anchor points from Buschhaus et al. 2022 (CC BY 4.0). Mixed literature fit + experimental surface yield.",
+      "see_model": "table",
+      "see_table_energy_eV": [
+        0.0,
+        300.0,
+        800.0
+      ],
+      "see_table_yield": [
+        0.04,
+        0.04,
+        0.07
+      ]
+    }
+  }
+}

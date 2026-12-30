@@ -40,32 +40,64 @@ def test_origin_source_class_consistency_rules():
         resolve_source_class("literature", origin="published_fit")
 
 
-def test_nonzero_plasma_potential_and_both_voltage_polarities():
+def test_nonzero_plasma_potential_uses_ground_referenced_signed_target_voltage():
     target = get_bundled_synthetic_target("Al")
     neg = dcms_electrical_operating_point(target, -350.0, 2.0, 0.005, 0.7, 20.0)
-    pos = dcms_electrical_operating_point(target, 350.0, 2.0, 0.005, 0.7, 20.0)
-    assert neg["ion_impact_energy_eV"] == pytest.approx(330.0)
-    assert pos["ion_impact_energy_eV"] == pytest.approx(330.0)
-    assert neg["target_ion_flux_m2_s"] == pytest.approx(pos["target_ion_flux_m2_s"])
-    assert neg["absorbed_power_W"] == pytest.approx(pos["absorbed_power_W"])
-    # E_i differs from |V| by Vp and must change SEE/sputter consistently.
+    assert neg["ion_impact_energy_eV"] == pytest.approx(370.0)
+    assert neg["voltage_V"] == pytest.approx(-350.0)
+    # E_i = V_plasma - V_target = |V_target| + V_plasma for a biased cathode.
     no_vp = dcms_electrical_operating_point(target, -350.0, 2.0, 0.005, 0.7, 0.0)
-    assert neg["ion_impact_energy_eV"] == pytest.approx(no_vp["ion_impact_energy_eV"] - 20.0)
+    assert neg["ion_impact_energy_eV"] == pytest.approx(no_vp["ion_impact_energy_eV"] + 20.0)
     assert neg["secondary_electron_yield"] != pytest.approx(no_vp["secondary_electron_yield"])
     with pytest.raises(ValueError, match="plasma_potential_V"):
         dcms_electrical_operating_point(target, -350.0, 2.0, 0.005, 0.7, -5.0)
+    with pytest.raises(ValueError, match="negatively biased"):
+        dcms_electrical_operating_point(target, 350.0, 2.0, 0.005, 0.7, 20.0)
 
 
-def test_mode_b_consistency_with_nonzero_plasma_potential_and_polarity():
+def test_mode_b_consistency_with_nonzero_plasma_potential():
     ar = load_bundled_synthetic_dataset()
     metal = load_bundled_synthetic_metal_dataset()
     target = get_bundled_synthetic_target("Al")
-    for voltage in (-350.0, 350.0):
-        model, _, op = build_mode_b_model(
+    voltage = -350.0
+    model, _, op = build_mode_b_model(
+        ar,
+        metal,
+        target,
+        voltage_V=voltage,
+        current_A=2.0,
+        target_area_m2=0.005,
+        volume_m3=0.01,
+        effective_wall_loss_area_m2=0.05,
+        gas_pressure_Pa=0.5,
+        gas_temperature_K=300.0,
+        gas_exchange_frequency_per_s=50.0,
+        metal_loss_frequency_per_s=200.0,
+        power_coupling_efficiency=0.7,
+        plasma_potential_V=20.0,
+        edge_to_center_ratio=0.5,
+        target_edge_to_center_ratio=0.92,
+    )
+    check = operating_point_consistency(model, op)
+    assert check["passed"] is True
+    assert model.params.ion_impact_energy_eV == pytest.approx(370.0)
+    steady = solve_steady_metal(model)
+    state = metal_steady_to_plasma_state(
+        model,
+        steady,
+        mode="B",
+        voltage_V=voltage,
+        current_A=2.0,
+        power_coupling_efficiency=0.7,
+    )
+    assert state.provenance["electrical_operating_point"]["input_voltage_V"] == [voltage]
+    assert state.applicability["data_credibility"]["status"] == "synthetic_benchmark"
+    with pytest.raises(ValueError, match="negatively biased"):
+        build_mode_b_model(
             ar,
             metal,
             target,
-            voltage_V=voltage,
+            voltage_V=350.0,
             current_A=2.0,
             target_area_m2=0.005,
             volume_m3=0.01,
@@ -76,55 +108,59 @@ def test_mode_b_consistency_with_nonzero_plasma_potential_and_polarity():
             metal_loss_frequency_per_s=200.0,
             power_coupling_efficiency=0.7,
             plasma_potential_V=20.0,
-            edge_to_center_ratio=0.5,
-            target_edge_to_center_ratio=0.92,
         )
-        check = operating_point_consistency(model, op)
-        assert check["passed"] is True
-        assert model.params.ion_impact_energy_eV == pytest.approx(330.0)
-        steady = solve_steady_metal(model)
-        state = metal_steady_to_plasma_state(
-            model,
-            steady,
-            mode="B",
-            voltage_V=voltage,
-            current_A=2.0,
-            power_coupling_efficiency=0.7,
-        )
-        assert state.provenance["electrical_operating_point"]["input_voltage_V"] == [voltage]
-        assert state.applicability["data_credibility"]["status"] == "synthetic_benchmark"
 
 
-def test_irm_electrical_consistency_with_nonzero_plasma_potential_and_polarity():
+def test_irm_electrical_consistency_with_nonzero_plasma_potential():
     ar = load_bundled_synthetic_dataset()
     metal = load_bundled_synthetic_metal_dataset()
     target = get_bundled_synthetic_target("Al")
-    for sign in (-1.0, 1.0):
-        waveform = build_trapezoidal_pulse_waveform(
+    waveform = build_trapezoidal_pulse_waveform(
+        period_s=1.0e-3,
+        on_voltage_V=-600.0,
+        on_current_A=10.0,
+        pulse_duration_s=1.0e-4,
+        rise_s=1.0e-5,
+        fall_s=1.0e-5,
+        current_delay_s=1.0e-5,
+        n_uniform=61,
+    )
+    params = IrmParameters(
+        volume_ir_m3=0.001,
+        volume_bulk_m3=0.009,
+        target_area_m2=0.005,
+        effective_wall_loss_area_bulk_m2=0.05,
+        gas_exchange_frequency_per_s=1000.0,
+        edge_to_center_ratio=0.5,
+        plasma_potential_V=20.0,
+    )
+    model = HipimsIrmModel(ar, metal, target, params, waveform)
+    e = model.electrical_terms(-600.0, 10.0)
+    assert e["ion_impact_energy_eV"] == pytest.approx(620.0)
+    assert e["electrical_power_W"] == pytest.approx(6000.0)
+    assert e["plasma_potential_power_W"] == pytest.approx(200.0)
+    assert e["ion_target_power_W"] + e["see_sheath_power_W"] == pytest.approx(6200.0)
+    assert e["absorbed_heating_power_W"] <= e["electrical_power_W"]
+    assert hipims_electrical_consistency(model, [0.0, 2.0e-5, 6.0e-5, 2.0e-4])["passed"] is True
+    with pytest.raises(ValueError, match="on_voltage_V"):
+        build_trapezoidal_pulse_waveform(
             period_s=1.0e-3,
-            on_voltage_V=sign * 600.0,
+            on_voltage_V=600.0,
             on_current_A=10.0,
             pulse_duration_s=1.0e-4,
             rise_s=1.0e-5,
             fall_s=1.0e-5,
             current_delay_s=1.0e-5,
-            n_uniform=61,
         )
-        params = IrmParameters(
-            volume_ir_m3=0.001,
-            volume_bulk_m3=0.009,
-            target_area_m2=0.005,
-            effective_wall_loss_area_bulk_m2=0.05,
-            gas_exchange_frequency_per_s=1000.0,
-            edge_to_center_ratio=0.5,
-            plasma_potential_V=20.0,
-        )
-        model = HipimsIrmModel(ar, metal, target, params, waveform)
-        e = model.electrical_terms(sign * 600.0, 10.0)
-        assert e["ion_impact_energy_eV"] == pytest.approx(580.0)
-        assert e["electrical_power_W"] == pytest.approx(6000.0)
-        assert e["absorbed_heating_power_W"] <= e["electrical_power_W"]
-        assert hipims_electrical_consistency(model, [0.0, 2.0e-5, 6.0e-5, 2.0e-4])["passed"] is True
+    from pvdplasmatwin.discharge.irm import HipimsWaveform
+
+    positive_waveform = HipimsWaveform(
+        time_s=[0.0, 1.0e-4, 2.0e-4, 3.0e-4],
+        voltage_V=[0.0, 600.0, 0.0, 0.0],
+        current_A=[0.0, 10.0, 0.0, 0.0],
+    )
+    with pytest.raises(ValueError, match="negative target voltage"):
+        HipimsIrmModel(ar, metal, target, params, positive_waveform)
     with pytest.raises(ValueError):
         HipimsIrmModel(
             ar,

@@ -30,8 +30,8 @@
 
 ### 3.2 Ar–Al/Cu DCMS（模式 A/B）
 
-- **方程/量纲**：五态 `[n_Ar, n_Ar+, n_M, n_M+, w_e]`，准中性 `n_e=n_Ar+ + n_M+`；金属电离能量损失、金属中性损失/靶溅射源、两种离子各自 Bohm 壁面损失；模式 B `Γ_t = I/[e A_t (1+γ_see)]`，`P_abs=η_abs|V|I`，`E_i=|V|-V_p`。
-- **符号/参考点**：靶电压允许负偏压/正值幅值输入，均以 `|V|` 进入功率与鞘层能量；`V_p≥0`，负值被拒绝；`E_i=max(0,|V|-V_p)`。电压符号不会被静默丢弃（状态 provenance 保存输入值）。
+- **方程/量纲**：五态 `[n_Ar, n_Ar+, n_M, n_M+, w_e]`，准中性 `n_e=n_Ar+ + n_M+`；金属电离能量损失、金属中性损失/靶溅射源、两种离子各自 Bohm 壁面损失；模式 B `Γ_t = I/[e A_t (1+γ_see)]`，`P_abs=η_abs|V|I`，`E_i=V_p-V_target`（对地参考，溅射靶 `V_target<0`）。
+- **符号/参考点**：靶电压采用对地有符号电势（溅射靶 `V_target<0`，正值活性输入被拒绝）；`V_p≥0` 为对地等离子体势；`E_i=V_p-V_target=|V_target|+V_p`。电压符号保留在 provenance。
 - **一致性核验（Phase 6 新增 `discharge/consistency.py`）**：`operating_point_consistency` 校验 `I=eA_t(1+γ)Γ_t`、`P_abs=η|V|I`、`E_i`、SEE/溅射闭合及模型参数与操作点一致性；`metal_solution_consistency` 校验靶通量拆分 `target_loss_ar+target_loss_metal=target_ion_loss`、溅射源 `R_t Y`、电子/Ar/金属/能量逐点残差。实测：Mode B 操作点恒等式最大残差 `0.0`，金属解闭合最大残差 `1.65e-16`，Bohm/输入电流诊断比 `0.999993`（验证脚本 `P6-AUDIT-01`）。
 - **重要闭合限制**：模式 B 中靶通量由输入电流和 SEE 闭合**施加**，0D 等离子体态反算的 Bohm 靶电流 `eA_t(1+γ)h_t(n_iA u_bA+n_iM u_bM)` 是独立诊断，**不被强制等于输入电流**。`ArMetalDiagnostics.target_current_ratio_bohm_to_measured` 及状态 provenance 记录该比值；本报告不将其误称为电流自洽求解。
 - **假设限制**：线性/幂律溅射与截断线性 SEE 为有效闭合；金属弹性/激发/电荷交换未包含；Maxwell EEDF；无金属 CR/光谱。
@@ -39,7 +39,7 @@
 ### 3.3 双区 HiPIMS IRM 与周期波形
 
 - **方程/量纲**：IR/bulk 各 5 态，10 维状态；逐区准中性 `n_e,z=n_iA,z+n_iM,z`；`T_e,z=2w_e,z/(3n_e,z e)`；IR↔bulk 重粒子交换按 `V_ir/V_bulk` 体积守恒；电子热交换 `p_ex_ir=ν_ee(w_ir-w_b)`、`p_ex_b=(V_ir/V_bulk)p_ex_ir`，全局体积加权和为 0；稀薄化将 IR Ar 以 `ν_rare n_g_ir` 移向 bulk 并保持 Ar 核守恒。
-- **电学与功率分配**：逐样本 `E_i=|V|-V_p`、`Γ_t=I/[eA_t(1+γ)]`；`P_elec=|V|I=P_ion_target+P_see_sheath+P_plasma_pot`；`P_see_e=η_see P_see_sheath`，`P_other_e=η_other(P_elec-P_see_sheath)`，`P_abs=P_see_e+P_other_e≤P_elec`；`P_abs` 按 `other_heating_ir_fraction` 分配到两区。`hipims_electrical_consistency` 对波形采样逐项核验，实测最大残差 `1.52e-16`；当 `η_see=η_other=η_abs, V_p=0` 时退化为 `P_abs=η_abs|V|I`（Phase 3 已验证）。
+- **电学与功率分配**：逐样本 `E_i=V_p-V_target`、`Γ_t=I/[eA_t(1+γ)]`；`P_elec=|V|I`、`P_plasma_pot=V_p I`、`P_ion_target+P_see_sheath=P_elec+P_plasma_pot=I E_i`；`P_see_e=η_see P_see_sheath`，`P_other_e=η_other(P_elec-P_see_sheath)`，`P_abs=P_see_e+P_other_e≤P_elec`；`P_abs` 按 `other_heating_ir_fraction` 分配到两区。`hipims_electrical_consistency` 对波形采样逐项核验，实测最大残差 `1.52e-16`；当 `η_see=η_other=η_abs, V_p=0` 时退化为 `P_abs=η_abs|V|I`（Phase 3 已验证）。
 - **重复能量计数检查**：吸收功率仅由 `P_see_e+P_other_e` 注入电子能量方程，不再叠加 `P_see_sheath` 或 `|V|I`；`P_abs≤P_elec` 在验证中检查（最大溢出 ≤1e-9 W 量级）。
 - **速率适用域与余辉外推**：求解器速率插值表范围 `[0.03, 15] eV`（PCHIP），合成速率数据声明适用域 `[1, 5] eV`；`Te<0.03 eV` 冷端返回 0，`0.03–1 eV` 属于 PCHIP 外推。Phase 6 在 `hipims_solution_consistency`/状态 `applicability.afterglow_extrapolation_flagged`/provenance `rate_validity_and_extrapolation` 中显式记录低于适用域的 time/zone 比例，不将其表述为经评估数据支持。
 - **假设限制**：双区 0D 还原（无空间/PIC）；稀薄化/自溅射/SEE 效率为有效闭合；无逐时/逐区 EEDF（`eedf=None`）；无 N₂ 化学/金属 CR。

@@ -1,0 +1,234 @@
+{
+  "phase": "Phase 8",
+  "date": "2026-12-31",
+  "local_data_mode": "full_local_physical_data",
+  "gate_status": "PASS_FOR_PHASE8_MODULE_DATA_AND_LITERATURE_PROXY_SCOPE_DEVICE_VALIDATION_BLOCKED",
+  "checks": [
+    {
+      "id": "P8-P0-01",
+      "name": "Ground-referenced plasma potential sign convention and sheath power identity",
+      "validation_type": "numerical_physics_consistency",
+      "status": "PASS",
+      "passed": true,
+      "value": {
+        "dcms_E_i_at_minus350V_plus20V_eV": 370.0,
+        "irm_E_i_eV": 620.0,
+        "irm_power_identity_ok": true
+      },
+      "threshold": "E_i=V_plasma-V_target=370 eV for -350/+20 V; P_ion+P_see=P_elec+V_plasma*I; positive active target bias rejected",
+      "evidence": "tests/test_phase8_physics_data.py; tests/discharge/test_phase7_sign_convention.py"
+    },
+    {
+      "id": "P8-STATS-01",
+      "name": "Ionization dataset spread semantics separated (max/min ratio vs relative difference)",
+      "validation_type": "reporting_semantics",
+      "status": "PASS",
+      "passed": true,
+      "value": {
+        "max_over_min_ratio_range": [
+          1.372234704804979,
+          2.4897470479278914
+        ],
+        "max_spread_relative": 1.4897470479278911
+      },
+      "threshold": "max/min ratio in 1.37-2.49 and relative spread (max-min)/min up to 149% reported under distinct fields",
+      "evidence": "results/phase7/tables/benchmark_ionization_dataset_comparison.csv"
+    },
+    {
+      "id": "P8-ADF04-01",
+      "name": "OPEN-ADAS ADF04 Al I / Cu I excitation parsed into direct Maxwellian rate tables (local-only)",
+      "validation_type": "data_physical_ingestion",
+      "status": "PASS",
+      "passed": true,
+      "value": {
+        "raw_sha256_ok": true,
+        "data_local_tracked": "",
+        "al_excitation": {
+          "threshold_eV": 3.4308971078510653,
+          "loss_3eV": 4.0944485325407705,
+          "k_3eV": 2.1121941171079434e-13,
+          "rate_model": "maxwellian_table"
+        },
+        "cu_excitation": {
+          "threshold_eV": 3.450356229257223,
+          "loss_3eV": 3.5859617400647084,
+          "k_3eV": 2.385168552262437e-13,
+          "rate_model": "maxwellian_table"
+        },
+        "reparse_match": true
+      },
+      "threshold": "raw hash verified; no data_local tracked; ADF04 excitation rate_model=maxwellian_table; positive rates; thresholds 3.43/3.45 eV; losses 4.09/3.59 eV at 3 eV; reparse matches manifest",
+      "evidence": "data_local/rates/ar_metal_{al,cu}_real_20261231.manifest.json; data_local/ingest_report_phase7.json"
+    },
+    {
+      "id": "P8-EXC-01",
+      "name": "Al/Cu ADF04 excitation enters DCMS electron energy balance and IRM energy sink",
+      "validation_type": "physics_energy_balance",
+      "status": "PASS",
+      "passed": true,
+      "value": {
+        "dcms": [
+          {
+            "element": "Al",
+            "with_excitation_Te_eV": 2.5177110580304705,
+            "with_excitation_ne_m3": 7.655896530556269e+17,
+            "with_excitation_metal_fraction": 0.09993221708457972,
+            "with_excitation_p_inelastic_metal_W_m3": 3990.8225228240117,
+            "excitation_rate_at_Te_m3_s": 1.8044287922293444e-13,
+            "without_excitation_Te_eV": 2.514509632037916,
+            "without_excitation_ne_m3": 8.293846061053475e+17,
+            "without_excitation_p_inelastic_metal_W_m3": 665.2159024914498,
+            "with_excitation_consistency_passed": true,
+            "without_excitation_consistency_passed": true,
+            "relative_residual": 6.76744652207437e-15
+          },
+          {
+            "element": "Cu",
+            "with_excitation_Te_eV": 2.5001019672597478,
+            "with_excitation_ne_m3": 5.34539902612173e+16,
+            "with_excitation_metal_fraction": 0.7688074566615023,
+            "with_excitation_p_inelastic_metal_W_m3": 45131.21092086074,
+            "excitation_rate_at_Te_m3_s": 1.8850979440119963e-13,
+            "without_excitation_Te_eV": 2.3650873210098697,
+            "without_excitation_ne_m3": 1.1298052428369896e+18,
+            "without_excitation_p_inelastic_metal_W_m3": 3028.571151004422,
+            "with_excitation_consistency_passed": true,
+            "without_excitation_consistency_passed": true,
+            "relative_residual": 4.107384412775505e-14
+          }
+        ],
+        "al_irm_converged_with_excitation": true,
+        "al_irm_peak_Te_ir_eV": 3.135892446191611,
+        "cu_irm_rhs_excitation_cools_energy": true,
+        "cu_irm_periodic_with_excitation_converged": false,
+        "cu_irm_note": "Cu periodic IRM with ADF04 excitation did not converge within tested closure; RHS energy-sink check and DCMS convergence are reported. Treated as a limitation, not silently ignored."
+      },
+      "threshold": "with-excitation p_inelastic_metal > without; DCMS convergence/residual<1e-8/consistency pass for Al and Cu; Al IRM periodic converges with excitation; Cu IRM RHS shows extra electron-energy sink",
+      "evidence": "results/phase8/tables/benchmark_metal_excitation_energy_balance.csv; docs/validation_phase8.md"
+    },
+    {
+      "id": "P8-SEE-01",
+      "name": "Experimental CC BY 4.0 Cu Ar+ SEE anchor table and DCMS integration",
+      "validation_type": "physical_surface_data",
+      "status": "PASS",
+      "passed": true,
+      "value": {
+        "manifest": "src/pvdplasmatwin/data/manifests/ar_cu_buschhaus2022_see_target_v0.1.json",
+        "gamma_clean_Cu_200eV": 0.04,
+        "gamma_clean_Cu_800eV": 0.07,
+        "dcms_Te_eV": 2.5001019672597478,
+        "dcms_ne_m3": 5.34539902612173e+16,
+        "dcms_metal_ion_fraction": 0.7688074566615023,
+        "credibility_status": "mixed_synthetic_external_sources",
+        "metal_target_source_class": "experimental",
+        "al_see_blocker": "Marcak et al. 2015 (DOI 10.1063/1.4932309) identified but closed access/no open numeric table; not fabricated, remains blocked."
+      },
+      "threshold": "Buschhaus 2022 clean Cu anchors 0.04 below 300 eV and 0.07 at 800 eV; DCMS converges with experimental SEE + ADF04 excitation; target credibility source_class=experimental",
+      "evidence": "src/pvdplasmatwin/data/manifests/ar_cu_buschhaus2022_see_target_v0.1.json; THIRD_PARTY_DATA.md"
+    },
+    {
+      "id": "P8-BENCH-01",
+      "name": "Literature-condition proxy HiPIMS benchmarks (Raadu 2011 Al; Gudmundsson 2022 Cu)",
+      "validation_type": "literature_model_comparison_proxy",
+      "status": "PASS",
+      "passed": true,
+      "value": {
+        "scope": "literature_condition_proxy_not_full_waveform_validation",
+        "cases": [
+          {
+            "case_id": "al_raadu2011_proxy",
+            "target_material": "Al",
+            "source_id": "raadu2011-psst",
+            "proxy_only": true,
+            "scope": "literature_condition_proxy_not_full_waveform_validation",
+            "target_area_m2": 0.017671458676442587,
+            "peak_current_A": 10.0,
+            "peak_current_density_A_cm2": 0.056588424210451675,
+            "peak_target_voltage_V": -600.0,
+            "gas_pressure_Pa": 0.5,
+            "pulse_duration_s": 0.0001,
+            "n_periods": 20,
+            "converged": true,
+            "peak_Te_ir_eV": 3.1358937683644625,
+            "peak_Te_bulk_eV": 3.1420513411212596,
+            "peak_ne_ir_m3": 5.195906556719907e+18,
+            "peak_metal_ion_fraction_ir": 0.48992572923530875,
+            "peak_self_sputter_fraction": 0.5299065329198608,
+            "electrical_energy_per_pulse_J": 0.47000299462112893,
+            "absorbed_heating_energy_per_pulse_J": 0.07352865559933916,
+            "periodic_closure_consistency_passed": true,
+            "excitation_process_used": true,
+            "metal_dataset_id": "ar_metal_al_real_20261231",
+            "target_dataset_id": "ar_al_cu_literature_targets_v0.1"
+          },
+          {
+            "case_id": "cu_gudmundsson2022_proxy_j0p9",
+            "target_material": "Cu",
+            "source_id": "gudmundsson2022-sct",
+            "proxy_only": true,
+            "scope": "literature_condition_proxy_not_full_waveform_validation",
+            "target_area_m2": 0.00111,
+            "peak_current_A": 10.0,
+            "peak_current_density_A_cm2": 0.9009009009009008,
+            "peak_target_voltage_V": -600.0,
+            "gas_pressure_Pa": 0.5,
+            "pulse_duration_s": 0.0001,
+            "n_periods": 11,
+            "converged": true,
+            "peak_Te_ir_eV": 2.771322829338903,
+            "peak_Te_bulk_eV": 2.681807333667478,
+            "peak_ne_ir_m3": 1.776100994004716e+19,
+            "peak_metal_ion_fraction_ir": 0.8160661217528815,
+            "peak_self_sputter_fraction": 0.8414224299765632,
+            "electrical_energy_per_pulse_J": 0.47000299462112893,
+            "absorbed_heating_energy_per_pulse_J": 0.07352865559933916,
+            "periodic_closure_consistency_passed": true,
+            "excitation_process_used": false,
+            "metal_dataset_id": "ar_metal_nifs_aladdin_20261230",
+            "target_dataset_id": "ar_al_cu_literature_targets_v0.1"
+          }
+        ],
+        "not_experimental_validation": true
+      },
+      "threshold": "Both proxy cases converge with finite outputs and periodic consistency pass; manifest separates abstract-reported vs assumed parameters; no claim of full waveform/experimental validation",
+      "evidence": "src/pvdplasmatwin/data/manifests/ar_al_cu_literature_hipims_benchmarks_v0.1.json; results/phase8/tables/benchmark_literature_proxy_hipims.csv"
+    }
+  ],
+  "headline": {
+    "p0_sign_and_power_identity_ok": true,
+    "stats_semantics_ok": true,
+    "adf04_local_ingestion_ok": true,
+    "metal_excitation_energy_balance_ok": true,
+    "al_irm_with_excitation_converged": true,
+    "cu_irm_with_excitation_periodic_converged": false,
+    "cu_see_experimental_ok": true,
+    "literature_proxy_cases_converged": true,
+    "literature_proxy_cases": 2
+  },
+  "validation_regimes": {
+    "numerical_physics_consistency": {
+      "status": "PASS"
+    },
+    "independent_real_data_module_benchmark": {
+      "status": "PASS"
+    },
+    "literature_model_comparison_proxy": {
+      "status": "PROXY_ONLY"
+    },
+    "device_level_physical_validation": {
+      "status": "BLOCKED",
+      "performed": false
+    }
+  },
+  "limitations": [
+    "Literature HiPIMS benchmarks are abstract/parameter proxies with explicit assumptions; full waveform digitization and exact geometry were not accessible (publisher paywall / blocked repository full text).",
+    "Cu periodic IRM with OPEN-ADAS ADF04 excitation combined with experimental Cu SEE did not converge under the tested closure; DCMS convergence and IRM RHS energy-sink tests are reported instead.",
+    "Al SEE experimental data (Marcak et al. 2015) found as source but no open numeric table; remains blocked.",
+    "Ar* metastable stepwise ionization/quenching traceable rate dataset not acquired; pure-Ar optional pool contract remains without real data.",
+    "OPEN-ADAS terms restrict redistribution; raw ADF04 and derived full tables remain local-only under data_local/."
+  ],
+  "reproduce": [
+    "python scripts/ingest_local_physical_data.py",
+    "python scripts/run_phase8_validation.py --require-local-data"
+  ]
+}

@@ -70,45 +70,45 @@
   "electrical_plus_te_fit": {
     "x": [
       0.6999999999999998,
-      0.9999999999999988
+      0.9999999999999998
     ],
     "parameter_names": [
       "eta_abs",
       "wall_loss_area_scale"
     ],
-    "cost": 5.546678239835239e-28,
+    "cost": 1.6382485126573187e-28,
     "success": true,
-    "message": "`xtol` termination condition is satisfied.",
+    "message": "`gtol` termination condition is satisfied.",
     "nfev": 8,
     "singular_values": [
-      89.19301068524568,
-      2.5256174829505396
+      89.19301068446985,
+      2.5256174836753345
     ],
     "rank": 2,
-    "condition_number": 35.31532834538602,
+    "condition_number": 35.31532833494414,
     "standard_errors": [
-      0.19301739173383367,
-      0.3458911246146206
+      0.1930173916659367,
+      0.34589112452244136
     ],
     "identifiable": true,
     "parameter_correlation": [
       [
         1.0,
-        0.9977869954928815
+        0.9977869954913753
       ],
       [
-        0.9977869954928817,
+        0.9977869954913753,
         1.0
       ]
     ],
     "pseudo_covariance": [
       [
-        0.0372557135117322,
-        0.06661525587111929
+        0.03725571348552161,
+        0.06661525582983291
       ],
       [
-        0.0666152558711193,
-        0.119640670087167
+        0.06661525582983291,
+        0.11964067002339902
       ]
     ]
   },
@@ -137,19 +137,19 @@
     "n_inside": 13
   },
   "electrical_only_profile_max_delta_cost": 7.888609052210118e-27,
-  "electrical_plus_te_profile_max_delta_cost": 3.6599307619628685,
+  "electrical_plus_te_profile_max_delta_cost": 3.659930761962993,
   "degenerate_pairs": [
     {
       "eta_abs": 0.4,
-      "wall_loss_area_scale": 0.4768907241437908,
-      "electrical_residual_cost": 6.162975822039155e-29,
-      "electrical_residual_norm": 1.1102230246251565e-14,
+      "wall_loss_area_scale": 0.4768907241437901,
+      "electrical_residual_cost": 5.546678239835239e-28,
+      "electrical_residual_norm": 3.3306690738754696e-14,
       "profile_success": true,
       "electron_density_m3": 1.0082609398230611e+18,
-      "electron_temperature_eV": 2.2532044674542595,
+      "electron_temperature_eV": 2.25320446745426,
       "ground_ar_density_m3": 1.2071617526733164e+20,
       "ar_ion_density_m3": 8.539140742569636e+17,
-      "metal_neutral_density_m3": 4.960529806078086e+17,
+      "metal_neutral_density_m3": 4.9605298060780506e+17,
       "metal_ion_density_m3": 1.543468655660975e+17,
       "metal_ion_fraction": 0.1530822622100026,
       "target_bohm_current_A": 2.0000000000000013,
@@ -157,7 +157,7 @@
       "absorbed_power_W": 280.0,
       "sputter_yield": 0.7090909090909091,
       "secondary_electron_yield": 0.11666666666666668,
-      "relative_residual": 8.128581046369305e-15
+      "relative_residual": 5.761033168786004e-15
     },
     {
       "eta_abs": 0.9,

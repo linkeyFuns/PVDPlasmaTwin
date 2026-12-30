@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T09:22:16Z",
+  "generated_at": "2026-12-30T17:29:48Z",
   "phase": "Phase 4",
   "scope": "Ar-N2-Al reduced Berg reactive-sputtering surface migration, legacy O2 regression, steady two-way PlasmaState coupling and N2 chemistry boundaries (synthetic benchmark scope)",
   "gate_status": "PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE",
@@ -146,7 +146,7 @@
           "rarefaction_min": 1.0,
           "rarefaction_max": 1.0,
           "ion_flux_source": "target_closure_from_state_waveform_and_target_provenance",
-          "ion_energy_source": "voltage_minus_plasma_potential",
+          "ion_energy_source": "plasma_potential_minus_target_voltage",
           "rarefaction_source": "unity_single_zone_or_missing_dual_ar"
         },
         "phase3_two_zone": {
@@ -157,34 +157,34 @@
           "aggregation": "flux_weighted_mean",
           "effective_ion_flux_m2_s": 8.345654179108523e+20,
           "effective_ion_impact_energy_eV": 589.8016997167138,
-          "effective_rarefaction_factor": 0.621144719758695,
-          "rarefaction_min": 0.4796602292687318,
-          "rarefaction_max": 0.7998644012783592,
+          "effective_rarefaction_factor": 0.6211445020687142,
+          "rarefaction_min": 0.47966006154759294,
+          "rarefaction_max": 0.7998640946704857,
           "ion_flux_source": "target_closure_from_state_waveform_and_target_provenance",
-          "ion_energy_source": "voltage_minus_plasma_potential",
+          "ion_energy_source": "plasma_potential_minus_target_voltage",
           "rarefaction_source": "ir_ar_density_over_bulk_ar_density_clipped_to_1"
         },
         "coupled_flux_identity_rel_error": 0.0,
         "phase3_flux_peak_ratio": 0.08022727272727274,
         "phase3_surface_response_feedback": {
-          "theta_target": 0.025028884880088996,
-          "theta_collector": 0.06126667231314086,
-          "reactive_partial_pressure_Pa": 0.0008215973843517285,
-          "metal_yield_factor": 0.9777521023288097,
-          "relative_deposition_flux": 0.9777521023288098,
-          "compound_fraction_proxy": 0.0028442661511798575,
-          "see_yield_factor": 0.9924913345359733,
-          "effective_metal_sputter_yield": 1.8073179795171337,
-          "effective_compound_sputter_yield": 0.005140493353559354,
-          "target_compound_metal_sputter_flux_m2_s": 4.2900779838812206e+18,
-          "collector_total_metal_deposition_flux_m2_s": 3.770812712183784e+19,
-          "target_reactive_release_equiv_molecules_s": 1.0725194959703052e+16
+          "theta_target": 0.02502888476437766,
+          "theta_collector": 0.06126667203389831,
+          "reactive_partial_pressure_Pa": 0.0008215976683977668,
+          "metal_yield_factor": 0.9777521024316642,
+          "relative_deposition_flux": 0.9777521024316644,
+          "compound_fraction_proxy": 0.0028442661377312936,
+          "see_yield_factor": 0.9924913345706866,
+          "effective_metal_sputter_yield": 1.8073179797072543,
+          "effective_compound_sputter_yield": 0.005140493329794277,
+          "target_compound_metal_sputter_flux_m2_s": 4.2900779640477097e+18,
+          "collector_total_metal_deposition_flux_m2_s": 3.770812712580455e+19,
+          "target_reactive_release_equiv_molecules_s": 1.0725194910119274e+16
         },
         "phase3_surface_response_conservation": {
-          "reactive_gas_balance_relative": 1.118636171571116e-16,
+          "reactive_gas_balance_relative": 6.711817029426697e-16,
           "target_coverage_balance_relative": 0.0,
-          "collector_coverage_balance_relative": 9.029029858644483e-17,
-          "max_balance_relative": 1.118636171571116e-16
+          "collector_coverage_balance_relative": 4.167244568642588e-17,
+          "max_balance_relative": 6.711817029426697e-16
         }
       },
       "threshold": "ion flux from target closure; energy from voltage; two-zone rarefaction factor IR/bulk in (0.3,0.95); Phase2 rarefaction=1; response balances <1e-12",
@@ -312,7 +312,7 @@
       "aggregation": "flux_weighted_mean",
       "effective_ion_flux_m2_s": 8.345654179108523e+20,
       "effective_ion_impact_energy_eV": 589.8016997167138,
-      "effective_rarefaction_factor": 0.621144719758695,
+      "effective_rarefaction_factor": 0.6211445020687142,
       "effective_gas_pressure_Pa": 0.5,
       "ion_flux_range_m2_s": [
         0.0,
@@ -323,11 +323,11 @@
         600.0
       ],
       "rarefaction_range": [
-        0.4796602292687318,
-        0.7998644012783592
+        0.47966006154759294,
+        0.7998640946704857
       ],
       "ion_flux_source": "target_closure_from_state_waveform_and_target_provenance",
-      "ion_energy_source": "voltage_minus_plasma_potential",
+      "ion_energy_source": "plasma_potential_minus_target_voltage",
       "rarefaction_source": "ir_ar_density_over_bulk_ar_density_clipped_to_1",
       "notes": [
         "target ion flux reconstructed as |I| / (e A_t (1 + gamma_see(E_i))) from PlasmaState current/voltage and target closure in provenance",
@@ -336,24 +336,24 @@
       ]
     },
     "phase3_response_feedback": {
-      "theta_target": 0.025028884880088996,
-      "theta_collector": 0.06126667231314086,
-      "reactive_partial_pressure_Pa": 0.0008215973843517285,
-      "metal_yield_factor": 0.9777521023288097,
-      "relative_deposition_flux": 0.9777521023288098,
-      "compound_fraction_proxy": 0.0028442661511798575,
-      "see_yield_factor": 0.9924913345359733,
-      "effective_metal_sputter_yield": 1.8073179795171337,
-      "effective_compound_sputter_yield": 0.005140493353559354,
-      "target_compound_metal_sputter_flux_m2_s": 4.2900779838812206e+18,
-      "collector_total_metal_deposition_flux_m2_s": 3.770812712183784e+19,
-      "target_reactive_release_equiv_molecules_s": 1.0725194959703052e+16
+      "theta_target": 0.02502888476437766,
+      "theta_collector": 0.06126667203389831,
+      "reactive_partial_pressure_Pa": 0.0008215976683977668,
+      "metal_yield_factor": 0.9777521024316642,
+      "relative_deposition_flux": 0.9777521024316644,
+      "compound_fraction_proxy": 0.0028442661377312936,
+      "see_yield_factor": 0.9924913345706866,
+      "effective_metal_sputter_yield": 1.8073179797072543,
+      "effective_compound_sputter_yield": 0.005140493329794277,
+      "target_compound_metal_sputter_flux_m2_s": 4.2900779640477097e+18,
+      "collector_total_metal_deposition_flux_m2_s": 3.770812712580455e+19,
+      "target_reactive_release_equiv_molecules_s": 1.0725194910119274e+16
     },
     "phase3_response_conservation": {
-      "reactive_gas_balance_relative": 1.118636171571116e-16,
+      "reactive_gas_balance_relative": 6.711817029426697e-16,
       "target_coverage_balance_relative": 0.0,
-      "collector_coverage_balance_relative": 9.029029858644483e-17,
-      "max_balance_relative": 1.118636171571116e-16
+      "collector_coverage_balance_relative": 4.167244568642588e-17,
+      "max_balance_relative": 6.711817029426697e-16
     },
     "inversion_max_rel_error": 0.00480494236135239,
     "inversion_max_rel_diff_vs_legacy": 6.276635552146319e-07,
