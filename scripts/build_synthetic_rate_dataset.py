@@ -28,6 +28,12 @@ MANIFEST_NAME = f"{DATASET_ID}.manifest.json"
 DATA_NAME = f"{DATASET_ID}.data.json"
 
 
+def _write_json_lf(path: Path, payload: dict) -> None:
+    """Write deterministic LF JSON so sha256 matches repository-normalised bytes."""
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+
+
 def _sig(values: np.ndarray, digits: int = 12) -> list[float]:
     return [float(f"{float(v):.{digits}g}") for v in values]
 
@@ -92,7 +98,7 @@ def main() -> int:
 
     data_path = rates_dir / DATA_NAME
     data_payload = build_payload()
-    data_path.write_text(json.dumps(data_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _write_json_lf(data_path, data_payload)
     digest = hashlib.sha256(data_path.read_bytes()).hexdigest()
 
     manifest = {
@@ -132,7 +138,7 @@ def main() -> int:
         ],
     }
     manifest_path = manifests_dir / MANIFEST_NAME
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _write_json_lf(manifest_path, manifest)
     print(f"wrote {data_path.relative_to(ROOT)} sha256={digest}")
     print(f"wrote {manifest_path.relative_to(ROOT)}")
     return 0

@@ -52,6 +52,12 @@ def test_bundled_synthetic_dataset_loads_with_verified_hash_and_metadata():
     assert dataset.files and all(len(entry["sha256"]) == 64 for entry in dataset.files)
     assert dataset.validity["electron_temperature_eV"] == [1.0, 5.0]
     assert dataset.sources and dataset.sources[0]["source_id"] == "pvdplasmatwin-builtin-synthetic"
+    # Hashed data files must be LF-normalised so Windows/Linux checkouts share one sha256.
+    data_path = (Path(dataset.manifest_path).parent / dataset.files[0]["path"]).resolve()
+    assert b"\r\n" not in data_path.read_bytes()
+    from pvdplasmatwin.data import sha256_file
+
+    assert sha256_file(data_path) == dataset.files[0]["sha256"]
     for process in dataset.processes.values():
         assert np.all(np.diff(process.energy_eV) > 0.0)
         assert np.all(process.cross_section_m2 >= 0.0)

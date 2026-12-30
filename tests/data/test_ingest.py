@@ -61,6 +61,8 @@ def test_ingest_redistributable_dataset_roundtrip(tmp_path):
     out_dir = tmp_path / "generated_rates"
     manifest = ingest_rate_dataset(spec, out_dir)
     assert manifest.is_file() and (out_dir / "local_test_rates.data.json").is_file()
+    assert b"\r\n" not in (out_dir / "local_test_rates.data.json").read_bytes()
+    assert b"\r\n" not in manifest.read_bytes()
     manifest_doc = json.loads(manifest.read_text(encoding="utf-8"))
     assert manifest_doc["dataset_id"] == "local_test_rates"
     assert manifest_doc["origin"] == "synthetic"

@@ -28,6 +28,12 @@ INGEST_SPEC_VERSION = "0.1.0"
 _SAFE_DATASET_CHARS = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
 
 
+def _write_json_lf(path: Path, payload: Mapping[str, Any]) -> None:
+    """Write LF-normalised UTF-8 JSON so sha256 is platform-independent."""
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+
+
 def _safe_dataset_id(dataset_id: str) -> str:
     if not dataset_id or any(ch not in _SAFE_DATASET_CHARS for ch in dataset_id):
         raise RateDataError(
@@ -166,9 +172,7 @@ def ingest_rate_dataset(
         "dataset_id": dataset_id,
         "processes": [process.to_dict() for process in processes],
     }
-    data_path.write_text(
-        json.dumps(data_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _write_json_lf(data_path, data_payload)
     data_hash = sha256_file(data_path)
     manifest = {
         "manifest_version": RATE_MANIFEST_VERSION,
@@ -189,7 +193,5 @@ def ingest_rate_dataset(
             }
         ],
     }
-    manifest_path.write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _write_json_lf(manifest_path, manifest)
     return manifest_path

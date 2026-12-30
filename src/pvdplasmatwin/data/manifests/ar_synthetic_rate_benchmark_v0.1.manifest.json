@@ -31,7 +31,7 @@
   "files": [
     {
       "path": "../rates/ar_synthetic_rate_benchmark_v0.1.data.json",
-      "sha256": "d584f1c33b05172deb8ce3b531d146d8e16b84d76ed18f9b222256ddd3e758c2",
+      "sha256": "bbce961b20e9997b9a3adcebaec93ecb592ffe3a80ad1f1d8d8038a784f6c565",
       "kind": "rate_data",
       "redistributable": true
     }
