@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T07:42:55Z",
+  "generated_at": "2026-12-30T09:21:52Z",
   "phase": "Phase 2",
   "scope": "Ar-Al/Cu DCMS 0D global model, Mode B DC electrical constraints, UQ and electrical-only non-identifiability counterexample (synthetic benchmark scope)",
   "gate_status": "PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE",
@@ -365,6 +365,29 @@
                   }
                 ],
                 "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
+              },
+              {
+                "component": "effective_closures",
+                "dataset_id": "ar_metal_0d_global_model_effective_closures",
+                "model_id": "ar_metal_0d_global_model",
+                "origin": "synthetic",
+                "source_class": "synthetic",
+                "license": {
+                  "name": "model_effective_closure_assumption"
+                },
+                "sources": [],
+                "parameters": {
+                  "power_coupling_efficiency_or_assumed_eta": 0.7,
+                  "gas_exchange_frequency_per_s": 50.0,
+                  "metal_loss_frequency_per_s": 200.0,
+                  "edge_to_center_ratio": 0.5,
+                  "target_edge_to_center_ratio": 0.5,
+                  "wall_kinetic_energy_factor": 2.0,
+                  "wall_sheath_energy_eV": 0.0,
+                  "target_ion_flux_m2_s": 2.2357644445829596e+21,
+                  "ion_impact_energy_eV": 350.0
+                },
+                "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
               }
             ],
             "source_classes": [
@@ -427,6 +450,7 @@
           "chemistry": "Ar/Ar+/Al/Al+/e",
           "target_element": "Al",
           "target_closure_origin": "synthetic",
+          "target_source_class": "synthetic",
           "eedf": "maxwellian",
           "ar_rates_origin": "synthetic",
           "ar_rates_dataset_id": "ar_synthetic_rate_benchmark_v0.1",
@@ -593,6 +617,29 @@
                   }
                 ],
                 "notes": "Synthetic Cu target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
+              },
+              {
+                "component": "effective_closures",
+                "dataset_id": "ar_metal_0d_global_model_effective_closures",
+                "model_id": "ar_metal_0d_global_model",
+                "origin": "synthetic",
+                "source_class": "synthetic",
+                "license": {
+                  "name": "model_effective_closure_assumption"
+                },
+                "sources": [],
+                "parameters": {
+                  "power_coupling_efficiency_or_assumed_eta": 0.7,
+                  "gas_exchange_frequency_per_s": 50.0,
+                  "metal_loss_frequency_per_s": 200.0,
+                  "edge_to_center_ratio": 0.5,
+                  "target_edge_to_center_ratio": 0.5,
+                  "wall_kinetic_energy_factor": 2.0,
+                  "wall_sheath_energy_eV": 0.0,
+                  "target_ion_flux_m2_s": 3.228366762652119e+21,
+                  "ion_impact_energy_eV": 400.0
+                },
+                "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
               }
             ],
             "source_classes": [
@@ -655,6 +702,7 @@
           "chemistry": "Ar/Ar+/Cu/Cu+/e",
           "target_element": "Cu",
           "target_closure_origin": "synthetic",
+          "target_source_class": "synthetic",
           "eedf": "maxwellian",
           "ar_rates_origin": "synthetic",
           "ar_rates_dataset_id": "ar_synthetic_rate_benchmark_v0.1",

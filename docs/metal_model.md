@@ -143,3 +143,8 @@ P_abs = η_abs |V| I                                     [W]
 - 新增 `discharge/consistency.py::operating_point_consistency` 与 `metal_solution_consistency`，独立核验 `E_i=|V|-V_p`（`V_p≥0`、靶电压符号保留）、`Γ_t=I/[eA_t(1+γ)]`、`P_abs=η|V|I`、SEE/溅射闭合与粒子/能量/溅射源残差；验证脚本记录残差 `<1e-9`/`<1e-8`。
 - 明确闭合限制：模式 B 由输入电流与 SEE 施加靶通量；0D 状态反算的 Bohm 靶电流仅作诊断，记录 `target_current_ratio_bohm_to_measured`，不强制与输入电流相等。
 - 靶参数可通过 `load_target_manifest` / CLI `--target-manifest` 显式提供；状态可信度同时纳入 Ar 速率、金属速率与靶参数组件，混合来源标为 `mixed_synthetic_external_sources`。
+
+## Phase 7 文献靶闭合与真实金属电离
+
+- `MetalTarget` 新增可选 `sputter_model="power_law_fit"`（`Y=a E^b`，`sputter_fit_a/b`）与自溅射拟合（`self_sputter_fit_a/b`、`self_sputter_yield_ratio(E)`），原 `threshold_power` 合成闭合保持默认兼容。公开 CC BY 4.0 文献资产 `ar_al_cu_literature_targets_v0.1` 提供 Al/Cu Ar⁺ 与自离子拟合参数（Gudmundsson 2020/Anders 2010）及通用清洁/污染金属 SEE 参考；SEE 非材料专属。
+- 真实 Al/Cu 电离截面来自本地受限 NIFS ALADDIN（`ar_metal_nifs_aladdin_20261230`）；与真实 Ar 数据组合时 Module 级基准见 `results/phase7/tables/benchmark_dcms_real_and_synthetic.csv`。有效闭合参数未标定，状态可信度为 `mixed_synthetic_external_sources`。

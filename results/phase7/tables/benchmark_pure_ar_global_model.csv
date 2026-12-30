@@ -1,0 +1,4 @@
+﻿case,Te_eV,ne_m3,ng_m3,relative_residual,stable,credibility_status,rate_dataset_id,source_class,roundtrip_ok,within_rates_validity
+nifs_ieej,2.760750201109656,1.9855950855592982e+17,1.2071617526733334e+20,5.521744464685888e-15,True,mixed_synthetic_external_sources,ar_nifs_ieej_20261224,evaluated,True,True
+lxcat_puech,2.783879764941583,1.909306194977777e+17,1.2071617526733164e+20,9.954371046935649e-15,True,mixed_synthetic_external_sources,ar_lxcat_puech_20260911,literature,True,True
+synthetic,2.7491291709951398,2.2693300920417702e+17,1.2071617526733164e+20,1.2731509235325366e-14,True,synthetic_benchmark,ar_synthetic_rate_benchmark_v0.1,synthetic,True,True

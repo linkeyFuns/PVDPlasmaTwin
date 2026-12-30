@@ -25,6 +25,18 @@ SOURCE_CLASSES = (
     "experimental",
     "calibrated",
 )
+ORIGIN_SOURCE_CLASS_COMPATIBILITY = {
+    "synthetic": ("synthetic",),
+    "published_fit": ("calibrated",),
+    "external": (
+        "evaluated",
+        "literature",
+        "theoretical",
+        "experimental",
+        "calibrated",
+        "unclassified_external",
+    ),
+}
 UNCLASSIFIED_EXTERNAL = "unclassified_external"
 ALL_SOURCE_CLASSES = SOURCE_CLASSES + (UNCLASSIFIED_EXTERNAL,)
 CREDIBILITY_SCHEMA_VERSION = "0.1.0"
@@ -51,10 +63,33 @@ def source_class_from_origin(origin: str) -> str:
     raise ValueError(f"unknown data origin {origin!r}")
 
 
+def validate_origin_source_class(origin: str, source_class: str) -> tuple[str, str]:
+    """Validate that origin and source_class describe a consistent data category.
+
+    Rules: synthetic origin requires synthetic source_class; published_fit
+    requires calibrated; external may use evaluated/literature/theoretical/
+    experimental/calibrated/unclassified_external but never synthetic.
+    """
+    origin_text = str(origin).strip()
+    if origin_text not in ORIGIN_SOURCE_CLASS_COMPATIBILITY:
+        raise ValueError(f"unknown data origin {origin!r}")
+    class_text = validate_source_class(str(source_class))
+    allowed = ORIGIN_SOURCE_CLASS_COMPATIBILITY[origin_text]
+    if class_text not in allowed:
+        raise ValueError(
+            f"inconsistent origin/source_class: origin={origin_text!r} requires source_class in "
+            f"{allowed}, got {class_text!r}"
+        )
+    return origin_text, class_text
+
+
 def resolve_source_class(value: str | None, *, origin: str) -> str:
     if value is None or not str(value).strip():
-        return source_class_from_origin(origin)
-    return validate_source_class(str(value))
+        resolved = source_class_from_origin(origin)
+    else:
+        resolved = validate_source_class(str(value))
+    validate_origin_source_class(origin, resolved)
+    return resolved
 
 
 def portable_manifest_path(path: str | Path | None) -> str | None:
@@ -241,4 +276,109 @@ def combine_credibility(
 def merge_credibility(base: Mapping[str, Any], *, extra_components: Sequence[Mapping[str, Any]] = ()) -> dict[str, Any]:
     components: list[Mapping[str, Any]] = list(base.get("components", []) or [])
     components.extend(extra_components)
+    return combine_credibility(components)
+
+
+def closure_credential(
+    parameters: Mapping[str, Any] | None = None,
+    *,
+    model_id: str = "unspecified_model",
+    source_class: str = "synthetic",
+) -> dict[str, Any]:
+    """Declare effective closure parameters explicitly in credibility combinations.
+
+    Default effective closures (wall loss area, gas exchange, rarefaction, SEE
+    heating split, target yield scaling, eta_abs unless externally calibrated)
+    are model assumptions/effective parameters, not measured physical data.
+    """
+    resolved = validate_source_class(source_class)
+    origin = "synthetic" if resolved == "synthetic" else "external"
+    return {
+        "component": "effective_closures",
+        "dataset_id": f"{model_id}_effective_closures",
+        "model_id": str(model_id),
+        "origin": origin,
+        "source_class": resolved,
+        "license": {"name": "model_effective_closure_assumption"},
+        "sources": [],
+        "parameters": {
+            str(key): value
+            for key, value in dict(parameters or {}).items()
+            if isinstance(value, (int, float, str, bool)) or value is None
+        },
+        "notes": (
+            "Effective closure parameters are assumed/model-effective values, not measured "
+            "physical constants; they remain synthetic unless explicitly calibrated with "
+            "experimental data."
+        ),
+    }
+
+
+def waveform_credential(
+    waveform_or_metadata: Any,
+    *,
+    fallback_source_class: str = "synthetic",
+) -> dict[str, Any]:
+    """Credibility component for a trapezoidal or imported waveform."""
+    if isinstance(waveform_or_metadata, Mapping):
+        metadata = dict(waveform_or_metadata)
+    else:
+        metadata = dict(getattr(waveform_or_metadata, "metadata", {}) or {})
+    source_class = metadata.get("source_class")
+    if not source_class:
+        kind = str(metadata.get("kind", ""))
+        if kind == "trapezoidal" or not metadata:
+            source_class = "synthetic"
+        else:
+            source_class = fallback_source_class
+    source_class = validate_source_class(str(source_class))
+    origin = metadata.get("origin")
+    if origin is None:
+        origin = "synthetic" if source_class == "synthetic" else "external"
+    validate_origin_source_class(str(origin), source_class)
+    kind = str(metadata.get("kind", "unspecified"))
+    return {
+        "component": "waveform",
+        "dataset_id": metadata.get("source_file") or f"waveform_{kind}",
+        "kind": kind,
+        "origin": str(origin),
+        "source_class": source_class,
+        "source_file": metadata.get("source_file"),
+        "source_sha256": metadata.get("source_sha256"),
+        "license": {"name": "synthetic_waveform" if source_class == "synthetic" else "user_supplied_waveform"},
+        "sources": [],
+        "metadata": {
+            key: value
+            for key, value in metadata.items()
+            if key in {"kind", "source_file", "source_sha256", "time_unit", "period_s", "synthetic_example"}
+        },
+        "notes": "Waveform source class is included conservatively in model credibility.",
+    }
+
+
+def assemble_model_credibility(
+    *,
+    ar_rates: Any = None,
+    metal_rates: Any = None,
+    target: Any = None,
+    surface_component: Mapping[str, Any] | None = None,
+    waveform: Any = None,
+    closure_parameters: Mapping[str, Any] | None = None,
+    model_id: str = "unspecified_model",
+    extra_components: Sequence[Mapping[str, Any]] = (),
+) -> dict[str, Any]:
+    """Single source of truth for model credibility used by export/workflows/UI."""
+    components: list[Mapping[str, Any]] = []
+    if ar_rates is not None:
+        components.append(rate_dataset_credential(ar_rates))
+    if metal_rates is not None:
+        components.append(rate_dataset_credential(metal_rates))
+    if target is not None:
+        components.append(target_credential(target))
+    if surface_component is not None:
+        components.append(dict(surface_component))
+    if waveform is not None:
+        components.append(waveform_credential(waveform))
+    components.append(closure_credential(closure_parameters, model_id=model_id))
+    components.extend(dict(item) for item in extra_components)
     return combine_credibility(components)

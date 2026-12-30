@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2026-12-30T07:45:05Z",
+  "created_utc": "2026-12-30T14:15:50Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "ar_al_berg_coupled_example",
@@ -231,6 +231,22 @@
           "secondary_electron_yield": 0.0,
           "surface_rarefaction_factor": 1.0
         }
+      },
+      {
+        "component": "effective_closures",
+        "dataset_id": "plasma_surface_two_way_coupling_effective_closures",
+        "model_id": "plasma_surface_two_way_coupling",
+        "origin": "synthetic",
+        "source_class": "synthetic",
+        "license": {
+          "name": "model_effective_closure_assumption"
+        },
+        "sources": [],
+        "parameters": {
+          "model": "berg_coupled",
+          "task": "coupled"
+        },
+        "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
       }
     ],
     "source_classes": [
@@ -278,6 +294,15 @@
           "notes": "Physically motivated thresholds and synthetic linear yield/SEE coefficients; real target data must be entered explicitly with provenance."
         }
       ],
+      "sputter_model": "threshold_power",
+      "sputter_fit_a": null,
+      "sputter_fit_b": null,
+      "sputter_fit_min_energy_eV": 20.0,
+      "sputter_fit_max_energy_eV": 5000.0,
+      "self_sputter_fit_a": null,
+      "self_sputter_fit_b": null,
+      "self_sputter_ion": null,
+      "see_fit_note": "",
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "surface_case": "al_n2_synthetic"
@@ -366,7 +391,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "9b8b4f9e90d6ff6e0a82ff6ebc09858bf20219cd81906571d5ef069d81aec8d9",
+    "state_manifest_sha256": "324252b65ec39e780a9f65775cc8855b0ca8529c0280d869d735e30d9f6bf63b",
     "state_arrays_sha256": "11705f15f0ecdafb9342840e32e3cce2c48c7cd2eaf81c34f84333edd1ba5fd4",
     "state_id": "phase6-ar-al-berg-coupled",
     "state_summary": {
@@ -510,6 +535,29 @@
               "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
             },
             {
+              "component": "effective_closures",
+              "dataset_id": "ar_metal_0d_global_model_effective_closures",
+              "model_id": "ar_metal_0d_global_model",
+              "origin": "synthetic",
+              "source_class": "synthetic",
+              "license": {
+                "name": "model_effective_closure_assumption"
+              },
+              "sources": [],
+              "parameters": {
+                "power_coupling_efficiency_or_assumed_eta": 0.7,
+                "gas_exchange_frequency_per_s": 50.0,
+                "metal_loss_frequency_per_s": 200.0,
+                "edge_to_center_ratio": 0.5,
+                "target_edge_to_center_ratio": 0.5,
+                "wall_kinetic_energy_factor": 2.0,
+                "wall_sheath_energy_eV": 0.0,
+                "target_ion_flux_m2_s": 2.2548348399410958e+20,
+                "ion_impact_energy_eV": 350.0
+              },
+              "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
+            },
+            {
               "component": "surface_parameters",
               "dataset_id": "合成 Ar-N2-Al / AlN 案例（z=1，全部为合成有效参数）",
               "origin": "synthetic",
@@ -604,6 +652,7 @@
         "chemistry": "Ar/Ar+/Al/Al+/e",
         "target_element": "Al",
         "target_closure_origin": "synthetic",
+        "target_source_class": "synthetic",
         "eedf": "maxwellian",
         "ar_rates_origin": "synthetic",
         "ar_rates_dataset_id": "ar_synthetic_rate_benchmark_v0.1",

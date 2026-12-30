@@ -980,6 +980,8 @@ def main() -> int:
     ci_text = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     ci_matrix_ok = all(token in ci_text for token in ('"3.11"', '"3.12"', '"3.13"', "pip wheel", "compileall"))
     required_docs = [
+        "LICENSE",
+        "THIRD_PARTY_DATA.md",
         "docs/phase6_audit.md",
         "docs/data_requirements.md",
         "docs/validation_phase6.md",
@@ -1043,11 +1045,12 @@ def main() -> int:
             if any(name in {"arspectwin", "pvdstatelab"} for name in names):
                 forbidden_import = True
     license_review = (ROOT / "docs/license_review.md").read_text(encoding="utf-8") if (ROOT / "docs/license_review.md").is_file() else ""
+    license_file_present = (ROOT / "LICENSE").is_file()
     license_review_ok = (
-        "MIT" in license_review
-        and "Apache" in license_review
+        license_file_present
+        and "MIT" in license_review
         and "LICENSE" in license_review
-        and "未擅自" in license_review
+        and (ROOT / "THIRD_PARTY_DATA.md").is_file()
     )
     eng_details = {
         "version": pvdplasmatwin.__version__,
@@ -1064,6 +1067,8 @@ def main() -> int:
         "forbidden_import": forbidden_import,
         "license_review_present": bool(license_review),
         "license_review_ok": license_review_ok,
+        "license_file_present": license_file_present,
+        "license_decision": "MIT" if license_file_present else "undecided",
         "tracked_data_local_empty": tracked_local == "",
     }
     _write_json(TABLES / "engineering_checks.json", eng_details)
@@ -1079,7 +1084,7 @@ def main() -> int:
     )
     add_check(
         "P6-ENG-01",
-        "Engineering closure: version/docs/CI Python 3.11-3.13 matrix/build checks, CLI smoke, compile and import hygiene, license review present (no unilateral license file)",
+        "Engineering closure: version/docs/CI Python 3.11-3.13 matrix/build checks, CLI smoke, compile and import hygiene, license review present and owner-selected MIT LICENSE/THIRD_PARTY_DATA present",
         validation_type="software_engineering",
         passed=engineering_ok,
         value={
@@ -1101,7 +1106,8 @@ def main() -> int:
             "ci_matrix_3_11_3_12_3_13": ci_matrix_ok,
             "cli_smoke_ok": cli_smoke_ok,
             "license_review_present": bool(license_review),
-            "license_file_added": False,
+            "license_file_added": license_file_present,
+            "license_decision": "MIT" if license_file_present else "undecided",
         }
     )
 
@@ -1211,7 +1217,7 @@ def main() -> int:
             "Mode B target current is imposed from I/(e A_t (1+gamma)); the Bohm target current is diagnostic only and not forced equal to input current (closure limitation).",
             "HiPIMS afterglow Te below the synthetic rate validity marker is extrapolated and flagged; non-Maxwellian/time-zone-resolved EEDF is not stored in PlasmaState v0.1.",
             "Unified workbench uses synthetic benchmark defaults in public CI; real OES/spectral forward calibration, device control/closed-loop, PIC-MCC and detailed N2/metal CR remain future tasks.",
-            "License choice remains an owner decision; docs/license_review.md provides options (MIT vs Apache-2.0) and does not unilaterally add a LICENSE file.",
+            "Project code license decided by owner on 2026-12-30: MIT (LICENSE added; see THIRD_PARTY_DATA.md for local-only/third-party data boundaries); local-only raw data and CC BY attribution remain separate.",
         ],
         "elapsed_s": round(elapsed, 2),
     }
@@ -1348,7 +1354,7 @@ def main() -> int:
     lines.append("- **阻塞项 1（物理验证）**：缺少经许可验证、设备字段完整且可公开展示的独立 Ar–Al/Cu DCMS/HiPIMS 文献/实验基准；需用户提供或授权本地数据后通过 `ingest-rates`/靶 manifest/`run-case` 接入并重新评估，严禁用合成占位数据替代。")
     lines.append("- **阻塞项 2（真实材料/表面数据）**：Ar/Al/Cu 真实截面、Al/Cu 溅射产额/SEE 以及 N₂/AlN 表面参数尚未接入；当前全部为合成/有效闭合，需逐项来源、许可与哈希。")
     lines.append("- **阻塞项 3（模型闭合限制）**：Mode B 中 Bohm 靶电流仅为诊断；IRM 无空间/PIC 与逐时/逐区 EEDF；余辉低 Te 外推已标记；后续若要收窄需新模型/数据，不宜通过调参掩盖。")
-    lines.append("- **阻塞项 4（库许可）**：仓库尚无 LICENSE；建议在 MIT（宽松）与 Apache-2.0（含明确专利授权）之间由项目所有者决定，并单列第三方数据许可清单；本轮仅记录建议、未擅自添加 LICENSE 或变更授权条款。")
+    lines.append("- **库许可（已解除）**：项目所有者于 2026-12-30 确认采用 MIT License，根目录已添加 `LICENSE`，`pyproject.toml`/README/`THIRD_PARTY_DATA.md` 已同步；本地受限数据与 CC BY 4.0 归属边界仍独立适用。")
     lines.append("- **Phase 7 建议（需用户确认后另立）**：① 在获得许可数据后完成独立物理基准接入与离线验证；② 真实 HiPIMS 波形库与采样异常处理增强；③ 若需要真实光谱对接，另立 ArSpec 光谱正演/标定与不确定度传播任务（保持文件契约、不强行运行期耦合）；④ 数据/模型配置的跨机可复现归档与实验元数据管理。")
     lines.append("")
     with (RESULTS / "phase6_report.md").open("w", encoding="utf-8", newline="\n") as handle:

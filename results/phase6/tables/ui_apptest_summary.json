@@ -13,6 +13,6 @@
   "berg_state_present": true,
   "export_artifact_present": true,
   "download_buttons": 3,
-  "elapsed_s": 6.19,
+  "elapsed_s": 4.09,
   "scope": "Streamlit AppTest execution of real backend calls; synthetic benchmark data; not real-device control"
 }

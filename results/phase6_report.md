@@ -1,9 +1,9 @@
 # Phase 6 验证报告：物理可信度与软件可用性收敛
 
-生成时间：2026-12-30T07:45:13Z  
+生成时间：2026-12-30T14:15:56Z  
 命令：`python scripts/run_phase6_validation.py`  
 状态：**PASS_FOR_NUMERICAL_AND_SOFTWARE_SCOPE_PHYSICAL_VALIDATION_BLOCKED**  
-运行时间：约 22.6 s
+运行时间：约 15.1 s
 
 > **范围声明**：Phase 6 验证属于**数值/软件与合成基准范围**；物理验证（独立文献/实验装置定量对比）明确为 **BLOCKED**，未执行且未声称完成。全部内置速率/靶/表面参数仍显式标记为合成基准；未使用真实实验数据、未连接真实设备、未做闭环控制、未修改 ArSpecTwin。
 
@@ -29,30 +29,30 @@
 
 ## 3. 数据需求与接入状态清单摘要
 
-登记 **27** 项需求，状态分布：`available`=1，`acquirable`=11，`needs_theory`=8，`missing`=7；其中当前资产为合成的条目 21 项。
+登记 **27** 项需求，状态分布：`available`=1，`acquirable`=11，`needs_theory`=8，`missing`=7；其中当前资产为合成的条目 11 项。
 
 | 需求 ID | 模型范围 | 真实数据状态 | 当前资产/来源类 | 许可/接入动作 |
 |---|---|---|---|---|
-| DATA-AR-MOMENTUM | pure_ar_global, ar_metal_dcms, hipims_irm_periodic | acquirable | ar_synthetic_rate_benchmark_v0.1 / synthetic | local ingest under data_local/; record source, version, sha256; no restricted redistribution |
-| DATA-AR-EXCITATION | pure_ar_global, ar_metal_dcms, hipims_irm_periodic | acquirable | ar_synthetic_rate_benchmark_v0.1 / synthetic | local ingest; license verification per source |
-| DATA-AR-IONIZATION | pure_ar_global, ar_metal_dcms, hipims_irm_periodic | acquirable | ar_synthetic_rate_benchmark_v0.1 / synthetic | local ingest; no raw redistribution |
+| DATA-AR-MOMENTUM | pure_ar_global, ar_metal_dcms, hipims_irm_periodic | acquirable | ar_nifs_ieej_20261224; ar_lxcat_puech_20260911 / evaluated | local-only ingestion under data_local/; NIFS/LXCat citation required; do not redistribute raw data |
+| DATA-AR-EXCITATION | pure_ar_global, ar_metal_dcms, hipims_irm_periodic | acquirable | ar_nifs_ieej_20261224; ar_lxcat_puech_20260911 / evaluated | local-only ingestion under data_local/; NIFS/LXCat citation required; do not redistribute raw data |
+| DATA-AR-IONIZATION | pure_ar_global, ar_metal_dcms, hipims_irm_periodic | acquirable | ar_nifs_ieej_20261224; ar_lxcat_puech_20260911; ar_ionization_nifs_aladdin_20261224 / evaluated | local-only ingestion under data_local/; NIFS/LXCat citation required; do not redistribute raw data |
 | DATA-AR-STEPWISE | pure_ar_global | needs_theory | — / — | future CR/literature task; keep effective_lumped flag |
-| DATA-AL-IONIZATION | ar_metal_dcms, hipims_irm_periodic, berg_coupled | acquirable | ar_metal_synthetic_rate_benchmark_v0.1 / synthetic | local ingest; record DOI/source and sha256 |
-| DATA-CU-IONIZATION | ar_metal_dcms, hipims_irm_periodic | acquirable | ar_metal_synthetic_rate_benchmark_v0.1 / synthetic | local ingest; record source and sha256 |
+| DATA-AL-IONIZATION | ar_metal_dcms, hipims_irm_periodic, berg_coupled | acquirable | ar_metal_nifs_aladdin_20261230 / evaluated | local-only ingestion under data_local/; NIFS/LXCat citation required; do not redistribute raw data |
+| DATA-CU-IONIZATION | ar_metal_dcms, hipims_irm_periodic | acquirable | ar_metal_nifs_aladdin_20261230 / evaluated | local-only ingestion under data_local/; NIFS/LXCat citation required; do not redistribute raw data |
 | DATA-AL-EXCITATION | ar_metal_dcms, hipims_irm_periodic | missing | — / — | future scope extension; do not fabricate |
 | DATA-CU-EXCITATION | ar_metal_dcms, hipims_irm_periodic | missing | — / — | future scope extension |
-| DATA-AL-SPUTTER | ar_metal_dcms, hipims_irm_periodic, berg_coupled | acquirable | ar_metal_synthetic_targets_v0.1 / synthetic | explicit target manifest in data_local/ or user-provided with source; do not invent constants |
-| DATA-CU-SPUTTER | ar_metal_dcms, hipims_irm_periodic | acquirable | ar_metal_synthetic_targets_v0.1 / synthetic | explicit external target manifest with provenance |
-| DATA-AL-SEE | ar_metal_dcms, hipims_irm_periodic, berg_coupled | acquirable | ar_metal_synthetic_targets_v0.1 / synthetic | surface/condition-specific sourced target manifest; otherwise retain synthetic label |
-| DATA-CU-SEE | ar_metal_dcms, hipims_irm_periodic | acquirable | ar_metal_synthetic_targets_v0.1 / synthetic | sourced target manifest |
-| DATA-MOLAR-MASSES | ar_metal_dcms, hipims_irm_periodic, berg_coupled | available | ar_metal_synthetic_targets_v0.1 / synthetic | keep as physical constants separate from synthetic yield closures |
+| DATA-AL-SPUTTER | ar_metal_dcms, hipims_irm_periodic, berg_coupled | acquirable | ar_al_cu_literature_targets_v0.1 / literature | CC BY 4.0 attribution (Gudmundsson 2020 DOI 10.1088/1361-6595/abb7bd); cite Anders 2010 fits |
+| DATA-CU-SPUTTER | ar_metal_dcms, hipims_irm_periodic | acquirable | ar_al_cu_literature_targets_v0.1 / literature | CC BY 4.0 attribution (Gudmundsson 2020 DOI 10.1088/1361-6595/abb7bd); cite Anders 2010 fits |
+| DATA-AL-SEE | ar_metal_dcms, hipims_irm_periodic, berg_coupled | acquirable | ar_al_cu_literature_targets_v0.1 (generic 0.07 clean / 0.16 contaminated sensitivity) / literature | surface/condition-specific sourced target manifest; otherwise retain synthetic label |
+| DATA-CU-SEE | ar_metal_dcms, hipims_irm_periodic | acquirable | ar_al_cu_literature_targets_v0.1 (generic 0.07 clean / 0.16 contaminated sensitivity) / literature | sourced target manifest |
+| DATA-MOLAR-MASSES | ar_metal_dcms, hipims_irm_periodic, berg_coupled | available | builtin_constants; ar_al_cu_literature_targets_v0.1 / synthetic | keep as physical constants separate from synthetic yield closures |
 | CLOSURE-WALL-LOSS | pure_ar_global, ar_metal_dcms, hipims_irm_periodic | needs_theory | synthetic_case_parameters / synthetic | record device geometry/calibration assumptions; keep effective flag |
 | CLOSURE-GAS-EXCHANGE | pure_ar_global, ar_metal_dcms, hipims_irm_periodic | needs_theory | synthetic_case_parameters / synthetic | document closure; calibrate with experimental data if available |
 | CLOSURE-METAL-LOSS | ar_metal_dcms, hipims_irm_periodic | needs_theory | synthetic_case_parameters / synthetic | document; calibrate or replace with transport model |
 | CLOSURE-ETA-ABS | pure_ar_global, ar_metal_dcms | missing | user_or_assimilation_input / calibrated | treat as calibrated/assumed parameter with uncertainty; never report as measured unless calibrated |
 | CLOSURE-IR-EXCHANGE | hipims_irm_periodic | needs_theory | synthetic_case_parameters / synthetic | document effective closure |
 | CLOSURE-RAREFACTION | hipims_irm_periodic | needs_theory | synthetic_case_parameters / synthetic | document; calibrate with rarefaction measurements if available |
-| CLOSURE-SELF-SPUTTER | hipims_irm_periodic | needs_theory | synthetic_case_parameters / synthetic | document effective closure |
+| CLOSURE-SELF-SPUTTER | hipims_irm_periodic | needs_theory | ar_al_cu_literature_targets_v0.1 / literature | CC BY 4.0 attribution (Gudmundsson 2020 DOI 10.1088/1361-6595/abb7bd); cite Anders 2010 fits |
 | CLOSURE-HEATING-SPLIT | hipims_irm_periodic | missing | synthetic_case_parameters / synthetic | treat as effective parameters with explicit assumptions/uncertainty |
 | CLOSURE-PLASMA-POTENTIAL | ar_metal_dcms, hipims_irm_periodic | acquirable | assumption_default_zero / synthetic | record explicit value/assumption; no claim of measurement |
 | DATA-BERG-N2-ALN | berg_branch, berg_coupled | missing | al_n2_synthetic_case / synthetic | requires sourced surface experiments/theory before real use; keep synthetic label |
@@ -72,8 +72,8 @@
 | P6-CONFIG-01 | numerical_workflow_reproducibility | Standardized device/condition configs run pure Ar, DCMS, HiPIMS and Berg examples with hashes, provenance and run records; explicit external target manifest selection contributes conservatively to mixed credibility | **PASS** | all example configs run/export; run_record config+device SHA256 and state hashes present; external target selection yields mixed_synthetic_external_sources；configs/config_runs_summary.json; configs/*/run_record.json; configs/*/plasma_state.json；value=`{"configs_run": ["pure_ar_steady", "dcms_steady", "dcms_transient", "dcms_scan", "hipims_csv", "berg_coupled", "berg_branch"], "all_state_records_valid": true, "dcms_credibility": "synthetic_benchmark", "hipims_credibility": "synthetic_benchmark", "berg_cou...` |
 | P6-LIT-01 | physical_validation_gate | Independent literature/physical benchmark gate: blocked with evidence, synthetic substitution rejected; physical validation not claimed | **PASS** | status=blocked with >=2 blocking reasons; physical_validation_performed=false; synthetic case rejected；tables/literature_benchmark_status.json; tables/literature_benchmark_blockers.csv；value=`{"benchmark_id": "ar_al_dcms_literature_v0.1", "status": "blocked", "physical_validation_performed": false, "n_blocking_reasons": 4, "synthetic_substitution_rejected": true}` |
 | P6-INTEROP-01 | interoperability_contract | Versioned PlasmaState->ArSpec CR request adapter: Ar/Ar+/total mapping, Ar* excluded from spectroscopic levels, time/zone records, EEDF/units/uncertainty, no runtime dependency | **PASS** | file schema/version valid; mapping/total/units correct; Ar* not spectroscopic; time/zone records explicit; EEDF flags correct; no ArSpecTwin import；interop/sample_arspec_cr_request_v0.1.json; interop/interop_summary.json; docs/interop/sample_arspec_cr_request_v0.1.json；value=`{"schema_version": "0.1.0", "dcms_n_records": 1, "dcms_eedf_available": true, "hipims_n_records": 122, "hipims_eedf_available": false, "ar_star_excluded": true, "spectral_forward_included": false, "mapping_ok": true, "hipims_time_zone_ok": true, "forbidden_...` |
-| P6-UI-01 | software_ui_integration | Unified Streamlit workbench actually runs DCMS steady, HiPIMS periodic and Berg branch/coupling via backend APIs and supports export validation/download | **PASS** | zero exceptions/errors; DCMS/HiPIMS/Berg states and export artifact present; >=3 download buttons；tables/ui_apptest_summary.json；value=`{"events": ["btn_unified_dcms_steady", "btn_unified_hipims_run", "btn_unified_berg_branch", "btn_unified_berg_coupled", "btn_unified_validate_export"], "exceptions": 0, "errors": 0, "download_buttons": 3, "elapsed_s": 6.19}` |
-| P6-ENG-01 | software_engineering | Engineering closure: version/docs/CI Python 3.11-3.13 matrix/build checks, CLI smoke, compile and import hygiene, license review present (no unilateral license file) | **PASS** | version=0.2.0 consistent; requires-python>=3.11 and CI matrix 3.11/3.12/3.13 with wheel/compileall; docs present; CLI smoke all rc=0; no forbidden imports; license review present；tables/engineering_checks.json；value=`{"version": "0.2.0", "ci_matrix_and_checks_ok": true, "docs_present": true, "compile_ok": true, "cli_smoke_ok": true, "forbidden_import": false, "license_review_present": true, "tracked_data_local_empty": true}` |
+| P6-UI-01 | software_ui_integration | Unified Streamlit workbench actually runs DCMS steady, HiPIMS periodic and Berg branch/coupling via backend APIs and supports export validation/download | **PASS** | zero exceptions/errors; DCMS/HiPIMS/Berg states and export artifact present; >=3 download buttons；tables/ui_apptest_summary.json；value=`{"events": ["btn_unified_dcms_steady", "btn_unified_hipims_run", "btn_unified_berg_branch", "btn_unified_berg_coupled", "btn_unified_validate_export"], "exceptions": 0, "errors": 0, "download_buttons": 3, "elapsed_s": 4.09}` |
+| P6-ENG-01 | software_engineering | Engineering closure: version/docs/CI Python 3.11-3.13 matrix/build checks, CLI smoke, compile and import hygiene, license review present and owner-selected MIT LICENSE/THIRD_PARTY_DATA present | **PASS** | version=0.2.0 consistent; requires-python>=3.11 and CI matrix 3.11/3.12/3.13 with wheel/compileall; docs present; CLI smoke all rc=0; no forbidden imports; license review present；tables/engineering_checks.json；value=`{"version": "0.2.0", "ci_matrix_and_checks_ok": true, "docs_present": true, "compile_ok": true, "cli_smoke_ok": true, "forbidden_import": false, "license_review_present": true, "tracked_data_local_empty": true}` |
 
 ## 5. 数值验证与物理验证报告
 
@@ -85,7 +85,7 @@
 - CSV 波形导入：单位 `us`，周期 `0.001 s`，样本数 `64`，SHA256 `5d072b4997cb446b…`；重复导入确定性 `True`；极性翻转测试 `True`；周期求解收敛（20 周期，闭合 `2.04e-06`），导出回读 `True`。
 - 配置工作流：7 个标准示例配置（纯 Ar/DCMS 稳态+瞬态+扫描/HiPIMS CSV/Berg 耦合）全部运行并写出含配置/设备 SHA256 与状态哈希的 run record；状态可信度均为 `synthetic_benchmark`；外部靶占位测试得到 `mixed_synthetic_external_sources`。
 - ArSpec 文件适配：`0.1.0`；DCMS 请求 1 条记录、EEDF 可用；HiPIMS 请求 122 条 (time,zone) 记录、EEDF 不可用并显式警告；Ar* 仅作有效池且 `ar_star_is_spectroscopic_level=false`；`spectral_forward.included=false`；无 ArSpecTwin 导入。
-- 统一工作台：AppTest 实际执行 btn_unified_dcms_steady, btn_unified_hipims_run, btn_unified_berg_branch, btn_unified_berg_coupled, btn_unified_validate_export；异常 0、错误 0，下载按钮 3 个，用时 6.19 s。
+- 统一工作台：AppTest 实际执行 btn_unified_dcms_steady, btn_unified_hipims_run, btn_unified_berg_branch, btn_unified_berg_coupled, btn_unified_validate_export；异常 0、错误 0，下载按钮 3 个，用时 4.09 s。
 
 ### 5.2 物理验证（BLOCKED，未执行）
 
@@ -126,6 +126,6 @@ python -m pvdplasmatwin.cli arspec-request --input out/dcms/plasma_state.json --
 - **阻塞项 1（物理验证）**：缺少经许可验证、设备字段完整且可公开展示的独立 Ar–Al/Cu DCMS/HiPIMS 文献/实验基准；需用户提供或授权本地数据后通过 `ingest-rates`/靶 manifest/`run-case` 接入并重新评估，严禁用合成占位数据替代。
 - **阻塞项 2（真实材料/表面数据）**：Ar/Al/Cu 真实截面、Al/Cu 溅射产额/SEE 以及 N₂/AlN 表面参数尚未接入；当前全部为合成/有效闭合，需逐项来源、许可与哈希。
 - **阻塞项 3（模型闭合限制）**：Mode B 中 Bohm 靶电流仅为诊断；IRM 无空间/PIC 与逐时/逐区 EEDF；余辉低 Te 外推已标记；后续若要收窄需新模型/数据，不宜通过调参掩盖。
-- **阻塞项 4（库许可）**：仓库尚无 LICENSE；建议在 MIT（宽松）与 Apache-2.0（含明确专利授权）之间由项目所有者决定，并单列第三方数据许可清单；本轮仅记录建议、未擅自添加 LICENSE 或变更授权条款。
+- **库许可（已解除）**：项目所有者于 2026-12-30 确认采用 MIT License，根目录已添加 `LICENSE`，`pyproject.toml`/README/`THIRD_PARTY_DATA.md` 已同步；本地受限数据与 CC BY 4.0 归属边界仍独立适用。
 - **Phase 7 建议（需用户确认后另立）**：① 在获得许可数据后完成独立物理基准接入与离线验证；② 真实 HiPIMS 波形库与采样异常处理增强；③ 若需要真实光谱对接，另立 ArSpec 光谱正演/标定与不确定度传播任务（保持文件契约、不强行运行期耦合）；④ 数据/模型配置的跨机可复现归档与实验元数据管理。
 

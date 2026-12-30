@@ -45,6 +45,15 @@ class MetalTarget:
     dataset_id: str | None = None
     license: Mapping[str, Any] = field(default_factory=dict)
     sources: tuple[Mapping[str, Any], ...] = ()
+    sputter_model: str = "threshold_power"
+    sputter_fit_a: float | None = None
+    sputter_fit_b: float | None = None
+    sputter_fit_min_energy_eV: float = 20.0
+    sputter_fit_max_energy_eV: float = 5000.0
+    self_sputter_fit_a: float | None = None
+    self_sputter_fit_b: float | None = None
+    self_sputter_ion: str | None = None
+    see_fit_note: str = ""
 
     def __post_init__(self) -> None:
         element = str(self.element).strip()
@@ -103,22 +112,85 @@ class MetalTarget:
         if not isinstance(self.sources, (list, tuple)):
             raise ValueError("sources must be a sequence of mappings")
         object.__setattr__(self, "sources", tuple(dict(item) for item in self.sources))
+        model = str(self.sputter_model).strip()
+        if model not in {"threshold_power", "power_law_fit"}:
+            raise ValueError("sputter_model must be 'threshold_power' or 'power_law_fit'")
+        object.__setattr__(self, "sputter_model", model)
+        if model == "power_law_fit":
+            if self.sputter_fit_a is None or self.sputter_fit_b is None:
+                raise ValueError("power_law_fit requires sputter_fit_a and sputter_fit_b")
+            fit_a = float(self.sputter_fit_a)
+            fit_b = float(self.sputter_fit_b)
+            if not math.isfinite(fit_a) or fit_a <= 0.0 or not math.isfinite(fit_b) or fit_b <= 0.0:
+                raise ValueError("sputter_fit_a and sputter_fit_b must be finite and > 0")
+            object.__setattr__(self, "sputter_fit_a", fit_a)
+            object.__setattr__(self, "sputter_fit_b", fit_b)
+        else:
+            object.__setattr__(self, "sputter_fit_a", None if self.sputter_fit_a is None else float(self.sputter_fit_a))
+            object.__setattr__(self, "sputter_fit_b", None if self.sputter_fit_b is None else float(self.sputter_fit_b))
+        for name in ("sputter_fit_min_energy_eV", "sputter_fit_max_energy_eV"):
+            value = float(getattr(self, name))
+            if not math.isfinite(value) or value <= 0.0:
+                raise ValueError(f"{name} must be finite and > 0")
+            object.__setattr__(self, name, value)
+        if self.sputter_fit_max_energy_eV <= self.sputter_fit_min_energy_eV:
+            raise ValueError("sputter_fit_max_energy_eV must exceed sputter_fit_min_energy_eV")
+        for name in ("self_sputter_fit_a", "self_sputter_fit_b"):
+            value = getattr(self, name)
+            if value is None:
+                continue
+            value_f = float(value)
+            if not math.isfinite(value_f) or value_f <= 0.0:
+                raise ValueError(f"{name} must be finite and > 0 when set")
+            object.__setattr__(self, name, value_f)
+        if (self.self_sputter_fit_a is None) != (self.self_sputter_fit_b is None):
+            raise ValueError("self_sputter_fit_a and self_sputter_fit_b must be provided together")
+        object.__setattr__(self, "self_sputter_ion", None if self.self_sputter_ion is None else str(self.self_sputter_ion))
+        object.__setattr__(self, "see_fit_note", str(self.see_fit_note))
 
     def sputter_yield(self, ion_impact_energy_eV: float) -> float:
-        """Effective metal atoms sputtered per incident ion (piecewise power closure).
+        """Effective metal atoms sputtered per incident ion.
 
-        Y = 0 below threshold; above threshold Y = Y_ref * ((E - E_th)/(E_ref - E_th))^p.
-        Linear extrapolation above E_ref is a model closure, not a validated law.
+        threshold_power: Y = 0 below threshold; above threshold
+        Y = Y_ref * ((E - E_th)/(E_ref - E_th))^p (synthetic/model closure).
+        power_law_fit: literature fit Y = a * E^b for E >= threshold
+        (e.g. Anders 2010 TRIM fits via Gudmundsson 2020 Table 1); zero below threshold.
         """
         energy = float(ion_impact_energy_eV)
         if not math.isfinite(energy) or energy < 0.0:
             raise ValueError("ion_impact_energy_eV must be finite and >= 0")
         if energy <= self.sputter_threshold_eV:
             return 0.0
+        if self.sputter_model == "power_law_fit":
+            assert self.sputter_fit_a is not None and self.sputter_fit_b is not None
+            fit_at_ref = self.sputter_fit_a * self.sputter_reference_energy_eV ** self.sputter_fit_b
+            scale = self.sputter_yield_ref / fit_at_ref if fit_at_ref > 0.0 else 1.0
+            return float(scale * self.sputter_fit_a * energy ** self.sputter_fit_b)
         scaled = (energy - self.sputter_threshold_eV) / (
             self.sputter_reference_energy_eV - self.sputter_threshold_eV
         )
         return float(self.sputter_yield_ref * scaled**self.sputter_exponent)
+
+    def self_sputter_yield(self, ion_impact_energy_eV: float) -> float | None:
+        """Optional literature self-sputter yield (e.g. Al+-Al / Cu+-Cu fit)."""
+        if self.self_sputter_fit_a is None or self.self_sputter_fit_b is None:
+            return None
+        energy = float(ion_impact_energy_eV)
+        if not math.isfinite(energy) or energy < 0.0:
+            raise ValueError("ion_impact_energy_eV must be finite and >= 0")
+        if energy <= self.sputter_threshold_eV:
+            return 0.0
+        return float(self.self_sputter_fit_a * energy ** self.self_sputter_fit_b)
+
+    def self_sputter_yield_ratio(self, ion_impact_energy_eV: float) -> float | None:
+        """Ratio of self-sputter fit to Ar+ sputter fit at the same energy."""
+        self_yield = self.self_sputter_yield(ion_impact_energy_eV)
+        if self_yield is None:
+            return None
+        base = self.sputter_yield(ion_impact_energy_eV)
+        if base <= 0.0:
+            return None
+        return float(self_yield / base)
 
     def secondary_electron_yield(self, ion_impact_energy_eV: float) -> float:
         """Effective secondary-electron yield gamma_see(E) clamped to [0, gamma_see_max]."""
@@ -156,6 +228,15 @@ class MetalTarget:
             "dataset_id": self.dataset_id,
             "license": dict(self.license),
             "sources": [dict(item) for item in self.sources],
+            "sputter_model": self.sputter_model,
+            "sputter_fit_a": self.sputter_fit_a,
+            "sputter_fit_b": self.sputter_fit_b,
+            "sputter_fit_min_energy_eV": self.sputter_fit_min_energy_eV,
+            "sputter_fit_max_energy_eV": self.sputter_fit_max_energy_eV,
+            "self_sputter_fit_a": self.self_sputter_fit_a,
+            "self_sputter_fit_b": self.self_sputter_fit_b,
+            "self_sputter_ion": self.self_sputter_ion,
+            "see_fit_note": self.see_fit_note,
             "notes": self.notes,
         }
 
@@ -220,7 +301,12 @@ def load_target_manifest(
             raise ValueError(f"target entry {key!r} must be a JSON object")
         payload = dict(raw)
         payload.setdefault("element", key)
-        payload.setdefault("origin", origin)
+        raw_origin = str(payload.get("origin", origin)).strip()
+        if raw_origin != origin:
+            raise ValueError(
+                f"target entry {key!r} origin {raw_origin!r} is inconsistent with manifest origin {origin!r}"
+            )
+        payload["origin"] = origin
         payload.setdefault("source_class", top_source_class)
         try:
             validate_source_class(str(payload["source_class"]))
@@ -249,3 +335,19 @@ def get_bundled_synthetic_target(element: str) -> MetalTarget:
     if element not in targets:
         raise KeyError(f"unknown bundled target {element!r}; available: {sorted(targets)}")
     return targets[element]
+
+
+BUNDLED_LITERATURE_TARGETS_MANIFEST = "ar_al_cu_literature_targets_v0.1.json"
+
+
+def bundled_literature_targets_manifest_path() -> Path:
+    resource = importlib.resources.files("pvdplasmatwin.data").joinpath(
+        "manifests", BUNDLED_LITERATURE_TARGETS_MANIFEST
+    )
+    return Path(str(resource))
+
+
+def load_bundled_literature_targets() -> dict[str, MetalTarget]:
+    """Load literature fit target closure parameters (Anders 2010 via Gudmundsson 2020)."""
+    path = bundled_literature_targets_manifest_path()
+    return load_target_manifest(path)

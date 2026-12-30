@@ -1,0 +1,84 @@
+{
+  "baseline_ieej": {
+    "n_periods": 11,
+    "peak_Te_ir_eV": 3.1311122404606295,
+    "peak_ne_ir_m3": 8.566999754668341e+18,
+    "min_Te_ir_eV": 0.07079752976221564,
+    "validity_fraction": 1.0,
+    "max_closure_relative": 6.425156839652103e-07,
+    "elapsed_s": 3.0833822000058717
+  },
+  "baseline_puech": {
+    "n_periods": 15,
+    "peak_Te_ir_eV": 3.1597374550418316,
+    "peak_ne_ir_m3": 8.28982073975864e+18,
+    "min_Te_ir_eV": 0.07028997231955676,
+    "validity_fraction": 1.0,
+    "max_closure_relative": 5.575655960322646e-07,
+    "elapsed_s": 4.142240799999854
+  },
+  "baseline_synthetic": {
+    "n_periods": 20,
+    "peak_Te_ir_eV": 3.1279331848477208,
+    "peak_ne_ir_m3": 1.575275866178266e+19,
+    "min_Te_ir_eV": 0.06467442954481044,
+    "validity_fraction": 0.1951219512195122,
+    "max_closure_relative": 3.639154533251062e-07,
+    "elapsed_s": 4.3508616000035545
+  },
+  "initial_state_sensitivity_max_relative": 0.0001742193670785097,
+  "low_te_rate_behavior": {
+    "0.05": {
+      "nifs_ieej": {
+        "ar_elastic_momentum_transfer": 1.7842213590993336e-15,
+        "ar_excitation_lumped": 0.0,
+        "ar_ionization": 0.0
+      },
+      "lxcat_puech": {
+        "ar_elastic_momentum_transfer": 1.8227774812059925e-15,
+        "ar_excitation_lumped": 0.0,
+        "ar_ionization": 0.0
+      }
+    },
+    "0.1": {
+      "nifs_ieej": {
+        "ar_elastic_momentum_transfer": 1.282980044313236e-15,
+        "ar_excitation_lumped": 0.0,
+        "ar_ionization": 0.0
+      },
+      "lxcat_puech": {
+        "ar_elastic_momentum_transfer": 1.298410314338598e-15,
+        "ar_excitation_lumped": 0.0,
+        "ar_ionization": 0.0
+      }
+    },
+    "0.5": {
+      "nifs_ieej": {
+        "ar_elastic_momentum_transfer": 6.262321658524684e-15,
+        "ar_excitation_lumped": 1.84207551914343e-25,
+        "ar_ionization": 0.0
+      },
+      "lxcat_puech": {
+        "ar_elastic_momentum_transfer": 6.274829905714802e-15,
+        "ar_excitation_lumped": 2.657243498855694e-25,
+        "ar_ionization": 0.0
+      }
+    }
+  },
+  "literature_check": {
+    "reference": "J. T. Gudmundsson, Plasma Sources Sci. Technol. 29 (2020) 113001, DOI 10.1088/1361-6595/abb7bd (open access CC BY 4.0)",
+    "reported_ir_peak_ne_m3_range": [
+      1e+18,
+      1e+19
+    ],
+    "reported_condition": "peak ne 1e18-1e19 m^-3 within IR for discharge current densities 1-4 A/cm^2 at 0.5 and 2 Pa Ar; typical Te ~3 eV",
+    "our_baseline_current_density_A_cm2": 0.2,
+    "our_baseline_peak_ne_ir_m3": 8.566999754668341e+18,
+    "our_baseline_peak_Te_ir_eV": 3.1311122404606295,
+    "within_reported_ne_range": true,
+    "within_expected_Te_2_5_eV": true,
+    "digitalization_error": "not applicable: literature range from narrative/table-free text; no digitized curve",
+    "missing_conditions": "exact published waveform, target geometry and device-specific effective closure parameters not matched; current density 0.2 vs reported 1-4 A/cm^2",
+    "assumption_differences": "reduced two-zone 0D IRM, effective SEE/other heating efficiencies and rarefaction closure; synthetic effective closures remain"
+  }
+}

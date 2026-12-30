@@ -326,7 +326,12 @@ def build_trapezoidal_pulse_waveform(
     # Guarantee exact periodic endpoints against floating-point phase wrap.
     voltage[-1] = voltage[0]
     current[-1] = current[0]
-    return HipimsWaveform(time_s=times, voltage_V=voltage, current_A=current)
+    return HipimsWaveform(
+        time_s=times,
+        voltage_V=voltage,
+        current_A=current,
+        metadata={"kind": "trapezoidal", "source_class": "synthetic", "synthetic_example": True},
+    )
 
 
 @dataclass(frozen=True)
@@ -351,6 +356,7 @@ class IrmParameters:
     self_sputter_yield_ratio: float = 1.2
     plasma_potential_V: float = 0.0
     edge_to_center_ratio: float = 0.5
+    target_edge_to_center_ratio: float = 1.0
     wall_kinetic_energy_factor: float = 2.0
     wall_sheath_energy_eV: float = 0.0
     elastic_process_id: str = "ar_elastic_momentum_transfer"
@@ -406,6 +412,10 @@ class IrmParameters:
         if not math.isfinite(h_l) or not 0.0 < h_l <= 1.0:
             raise ValueError("edge_to_center_ratio must lie in (0, 1]")
         object.__setattr__(self, "edge_to_center_ratio", h_l)
+        h_t = float(self.target_edge_to_center_ratio)
+        if not math.isfinite(h_t) or not 0.0 < h_t <= 1.0:
+            raise ValueError("target_edge_to_center_ratio must lie in (0, 1]")
+        object.__setattr__(self, "target_edge_to_center_ratio", h_t)
         for key in ("elastic_process_id", "ionization_process_id", "excitation_process_id"):
             value = str(getattr(self, key)).strip()
             if not value:
@@ -460,6 +470,8 @@ class IrmDiagnostics:
     sputter_yield_effective: float
     secondary_electron_yield: float
     target_ion_flux_m2_s: float
+    target_bohm_current_A: float
+    target_bohm_to_input_current_ratio: float
     target_ion_loss_per_volume_m3_s: float
     sputtered_metal_source_ir_m3_s: float
     self_sputter_source_ir_m3_s: float
@@ -927,6 +939,17 @@ class HipimsIrmModel:
         )
         energy_in_global = elec["heating_ir_power_W"] + elec["heating_bulk_power_W"]
         energy_loss_global = v_ir * loss_ir + v_b * loss_b
+        i_bohm = (
+            e
+            * p.target_area_m2
+            * (1.0 + elec["secondary_electron_yield"])
+            * p.target_edge_to_center_ratio
+            * (n_iA_ir * u_b_ar_ir + n_iM_ir * u_b_m_ir)
+        )
+        if elec["current_A"] > 0.0:
+            bohm_ratio = float(i_bohm / elec["current_A"])
+        else:
+            bohm_ratio = float("nan")
 
         return {
             "f": np.array([f_g_ir, f_iA_ir, f_m_ir, f_iM_ir, f_w_ir, f_g_b, f_iA_b, f_m_b, f_iM_b, f_w_b], dtype=float),
@@ -941,6 +964,8 @@ class HipimsIrmModel:
             "target_loss_ar": target_loss_ar,
             "target_loss_m": target_loss_m,
             "target_flux": elec["target_ion_flux_m2_s"],
+            "target_bohm_current_A": float(i_bohm),
+            "target_bohm_to_input_current_ratio": bohm_ratio,
             "s_m": s_m,
             "self_sputter_source": self_sputter_source,
             "self_sputter_fraction": self_sputter_fraction,
@@ -1060,6 +1085,8 @@ class HipimsIrmModel:
             sputter_yield_effective=terms["sputter_yield_effective"],
             secondary_electron_yield=elec["secondary_electron_yield"],
             target_ion_flux_m2_s=terms["target_flux"],
+            target_bohm_current_A=terms["target_bohm_current_A"],
+            target_bohm_to_input_current_ratio=terms["target_bohm_to_input_current_ratio"],
             target_ion_loss_per_volume_m3_s=terms["target_ion_loss_per_volume_ir"],
             sputtered_metal_source_ir_m3_s=terms["s_m"],
             self_sputter_source_ir_m3_s=terms["self_sputter_source"],

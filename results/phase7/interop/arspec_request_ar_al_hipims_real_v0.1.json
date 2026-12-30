@@ -1,0 +1,3484 @@
+{
+  "schema": "arspec_cr_request",
+  "schema_version": "0.1.0",
+  "request_id": "phase7-ar-al-hipims-real-ieeej",
+  "created_utc": "2026-12-30T14:17:01Z",
+  "producer": "pvdplasmatwin",
+  "producer_version": "0.2.0",
+  "source_state": {
+    "state_id": "ar-al-hipims-irm-periodic-20261230T141612Z",
+    "schema_version": "0.1.0",
+    "mode": "B",
+    "n_times": 41,
+    "n_zones": 2,
+    "zone_ids": [
+      "IR",
+      "bulk"
+    ],
+    "time_s_range": [
+      0.0,
+      0.001
+    ],
+    "species_ids": [
+      "Ar",
+      "Ar+",
+      "Al",
+      "Al+"
+    ]
+  },
+  "units": {
+    "electron_temperature_eV": "eV",
+    "gas_temperature_K": "K",
+    "electron_density_m3": "m^-3",
+    "heavy_density_m3": "m^-3",
+    "gas_pressure_Pa": "Pa",
+    "voltage_V": "V",
+    "current_A": "A",
+    "absorbed_power_W": "W",
+    "time_s": "s",
+    "uncertainty": "same unit as corresponding quantity (1-sigma)",
+    "eedf_energy": "eV",
+    "eedf_probability": "eV^-1"
+  },
+  "mapping": {
+    "ar_ground_m3": "species_densities_m3['Ar']",
+    "ar_ion_m3": "species_densities_m3['Ar+']",
+    "total_ar_m3": "sum of all Ar-element species in PlasmaState (Ar + Ar+ + Ar* if present)",
+    "ar_star_effective_lumped_m3": "species_densities_m3['Ar*'] if present; effective lumped pool only",
+    "ar_star_is_spectroscopic_level": false,
+    "ar_excited_level_populations_m3": null,
+    "excluded_as_excited_levels": [
+      "Ar*"
+    ]
+  },
+  "handling": {
+    "time_zone_policy": "one_record_per_time_zone_no_silent_aggregation",
+    "n_records": 82,
+    "zone_ids": [
+      "IR",
+      "bulk"
+    ],
+    "time_resolved": true,
+    "multi_zone": true,
+    "eedf_policy": "not_available_choose_explicit_assumption",
+    "ar_star_policy": "not_present"
+  },
+  "eedf": {
+    "available": false,
+    "source": null,
+    "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+  },
+  "records": [
+    {
+      "record_index": 0,
+      "time_s": 0.0,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.07079752976221564,
+      "electron_density_m3": 3.6445806577539405e+18,
+      "total_ar_m3": 1.0218876475910762e+20,
+      "ar_ground_m3": 1.0009315051944413e+20,
+      "ar_ion_m3": 2.0956142396634913e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 1,
+      "time_s": 0.0,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 0.4653755071195144,
+      "electron_density_m3": 1.2542108767754694e+17,
+      "total_ar_m3": 1.1977577906732293e+20,
+      "ar_ground_m3": 1.19696329824367e+20,
+      "ar_ion_m3": 7.944924295592603e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 2,
+      "time_s": 2.5e-05,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 3.1311122404606295,
+      "electron_density_m3": 3.739034635774201e+18,
+      "total_ar_m3": 9.819512551368332e+19,
+      "ar_ground_m3": 9.598053594460352e+19,
+      "ar_ion_m3": 2.2145895690797998e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -600.0,
+      "current_A": 10.0,
+      "absorbed_power_W": 670.5882352941177,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 3,
+      "time_s": 2.5e-05,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 3.181697216541014,
+      "electron_density_m3": 1.5032306638769955e+17,
+      "total_ar_m3": 1.2024270482364254e+20,
+      "ar_ground_m3": 1.2013573732653317e+20,
+      "ar_ion_m3": 1.0696749710936837e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -600.0,
+      "current_A": 10.0,
+      "absorbed_power_W": 271.49321266968326,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 4,
+      "time_s": 5e-05,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 2.947448695257103,
+      "electron_density_m3": 5.544944008523426e+18,
+      "total_ar_m3": 8.868733012918075e+19,
+      "ar_ground_m3": 8.54105067257739e+19,
+      "ar_ion_m3": 3.276823403406856e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -600.0,
+      "current_A": 10.0,
+      "absorbed_power_W": 670.5882352941177,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 5,
+      "time_s": 5e-05,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 2.920535402314938,
+      "electron_density_m3": 2.3627529275408294e+17,
+      "total_ar_m3": 1.2130118717876142e+20,
+      "ar_ground_m3": 1.211042886121691e+20,
+      "ar_ion_m3": 1.968985665923212e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -600.0,
+      "current_A": 10.0,
+      "absorbed_power_W": 271.49321266968326,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 6,
+      "time_s": 7.500000000000001e-05,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 2.8608053502600406,
+      "electron_density_m3": 7.27912463959252e+18,
+      "total_ar_m3": 8.04968392450953e+19,
+      "ar_ground_m3": 7.625128684292166e+19,
+      "ar_ion_m3": 4.245552402173642e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -600.0,
+      "current_A": 10.0,
+      "absorbed_power_W": 670.5882352941177,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 7,
+      "time_s": 7.500000000000001e-05,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 2.782771460407882,
+      "electron_density_m3": 3.10126474177285e+17,
+      "total_ar_m3": 1.221910485267592e+20,
+      "ar_ground_m3": 1.219194554193594e+20,
+      "ar_ion_m3": 2.7159310739980093e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -600.0,
+      "current_A": 10.0,
+      "absorbed_power_W": 271.49321266968326,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 8,
+      "time_s": 0.0001,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 2.0715397811124774,
+      "electron_density_m3": 8.566999754668341e+18,
+      "total_ar_m3": 7.530493520608936e+19,
+      "ar_ground_m3": 7.038161442566983e+19,
+      "ar_ion_m3": 4.923320780419523e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 9,
+      "time_s": 0.0001,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 2.0805757295680904,
+      "electron_density_m3": 3.560306321981531e+17,
+      "total_ar_m3": 1.227297496157131e+20,
+      "ar_ground_m3": 1.2241375040006632e+20,
+      "ar_ion_m3": 3.1599921564677965e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 10,
+      "time_s": 0.000125,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 1.5522692479779454,
+      "electron_density_m3": 8.494350367288635e+18,
+      "total_ar_m3": 7.647373145267013e+19,
+      "ar_ground_m3": 7.1614218824724234e+19,
+      "ar_ion_m3": 4.859512627945897e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 11,
+      "time_s": 0.000125,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.7342027911497182,
+      "electron_density_m3": 3.324374331525582e+17,
+      "total_ar_m3": 1.2255926206664819e+20,
+      "ar_ground_m3": 1.2226970398392035e+20,
+      "ar_ion_m3": 2.895580827278448e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 12,
+      "time_s": 0.00015000000000000001,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 1.355212634388521,
+      "electron_density_m3": 8.307582491486392e+18,
+      "total_ar_m3": 7.760954839507224e+19,
+      "ar_ground_m3": 7.285739870777981e+19,
+      "ar_ion_m3": 4.752149687292428e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 13,
+      "time_s": 0.00015000000000000001,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.6762013247609315,
+      "electron_density_m3": 3.1048856952013114e+17,
+      "total_ar_m3": 1.2239596690891987e+20,
+      "ar_ground_m3": 1.221307861407826e+20,
+      "ar_ion_m3": 2.6518076813728294e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 14,
+      "time_s": 0.000175,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 1.2147165153420376,
+      "electron_density_m3": 8.113828402623996e+18,
+      "total_ar_m3": 7.871337705870959e+19,
+      "ar_ground_m3": 7.407101220071381e+19,
+      "ar_ion_m3": 4.642364857995768e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 15,
+      "time_s": 0.000175,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.6462314907998092,
+      "electron_density_m3": 2.908658418041919e+17,
+      "total_ar_m3": 1.2223964773970969e+20,
+      "ar_ground_m3": 1.2199598458632061e+20,
+      "ar_ion_m3": 2.436631533890843e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 16,
+      "time_s": 0.0002,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 1.0984411872060587,
+      "electron_density_m3": 7.921804837380677e+18,
+      "total_ar_m3": 7.978617686137119e+19,
+      "ar_ground_m3": 7.525235742247689e+19,
+      "ar_ion_m3": 4.5338194388943063e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 17,
+      "time_s": 0.0002,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.6222379256612525,
+      "electron_density_m3": 2.732914285021741e+17,
+      "total_ar_m3": 1.2209009342368544e+20,
+      "ar_ground_m3": 1.2186543095670658e+20,
+      "ar_ion_m3": 2.246624669788534e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 18,
+      "time_s": 0.00022500000000000002,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.9968013849527637,
+      "electron_density_m3": 7.733302020783026e+18,
+      "total_ar_m3": 8.082887830781764e+19,
+      "ar_ground_m3": 7.640159781963e+19,
+      "ar_ion_m3": 4.427280488187634e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 19,
+      "time_s": 0.00022500000000000002,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.5994042358823397,
+      "electron_density_m3": 2.5752748792318144e+17,
+      "total_ar_m3": 1.2194709299027291e+20,
+      "ar_ground_m3": 1.2173922860542591e+20,
+      "ar_ion_m3": 2.0786438484700726e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 20,
+      "time_s": 0.00025,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.9060116509338206,
+      "electron_density_m3": 7.548782579766967e+18,
+      "total_ar_m3": 8.184238375098035e+19,
+      "ar_ground_m3": 7.75194555191357e+19,
+      "ar_ion_m3": 4.3229282318446597e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 21,
+      "time_s": 0.00025,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.5762537414496658,
+      "electron_density_m3": 2.4337076450777466e+17,
+      "total_ar_m3": 1.2181043653176669e+20,
+      "ar_ground_m3": 1.216174403204606e+20,
+      "ar_ion_m3": 1.929962113060896e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 22,
+      "time_s": 0.000275,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.8242183550141955,
+      "electron_density_m3": 7.368358983656016e+18,
+      "total_ar_m3": 8.282756808548227e+19,
+      "ar_ground_m3": 7.860677241846363e+19,
+      "ar_ion_m3": 4.220795667018643e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 23,
+      "time_s": 0.000275,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.552221175288473,
+      "electron_density_m3": 2.3064469412569658e+17,
+      "total_ar_m3": 1.2167991606876737e+20,
+      "ar_ground_m3": 1.21500094426348e+20,
+      "ar_ion_m3": 1.7982164241937264e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 24,
+      "time_s": 0.00030000000000000003,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.7502833032099129,
+      "electron_density_m3": 7.1920328684474e+18,
+      "total_ar_m3": 8.378527951432124e+19,
+      "ar_ground_m3": 7.96644032164393e+19,
+      "ar_ion_m3": 4.120876297881943e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 25,
+      "time_s": 0.00030000000000000003,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.5270369292960593,
+      "electron_density_m3": 2.1919451997082995e+17,
+      "total_ar_m3": 1.2155532624519e+20,
+      "ar_ground_m3": 1.2138719078879938e+20,
+      "ar_ion_m3": 1.6813545639061466e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 26,
+      "time_s": 0.00032500000000000004,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.6833593450437555,
+      "electron_density_m3": 7.019764267435469e+18,
+      "total_ar_m3": 8.471634025973657e+19,
+      "ar_ground_m3": 8.069318858917623e+19,
+      "ar_ion_m3": 4.0231516705603354e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 27,
+      "time_s": 0.00032500000000000004,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.500556615063095,
+      "electron_density_m3": 2.088840071675987e+17,
+      "total_ar_m3": 1.2143646489666552e+20,
+      "ar_ground_m3": 1.2127870581371563e+20,
+      "ar_ion_m3": 1.5775908294988237e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 28,
+      "time_s": 0.00035,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.6227406887599696,
+      "electron_density_m3": 6.851494689455121e+18,
+      "total_ar_m3": 8.562154729007792e+19,
+      "ar_ground_m3": 8.169394904617065e+19,
+      "ar_ion_m3": 3.92759824390728e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 29,
+      "time_s": 0.00035,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.472675454619058,
+      "electron_density_m3": 1.9959317479595763e+17,
+      "total_ar_m3": 1.2132313350447045e+20,
+      "ar_ground_m3": 1.2117459640526586e+20,
+      "ar_ion_m3": 1.4853709920458694e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 30,
+      "time_s": 0.000375,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.5678095648141346,
+      "electron_density_m3": 6.687156409038979e+18,
+      "total_ar_m3": 8.650167294844115e+19,
+      "ar_ground_m3": 8.266748371369896e+19,
+      "ar_ion_m3": 3.834189234742191e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 31,
+      "time_s": 0.000375,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.4432952774802577,
+      "electron_density_m3": 1.912163917430237e+17,
+      "total_ar_m3": 1.2121513755183641e+20,
+      "ar_ground_m3": 1.2107480335702653e+20,
+      "ar_ion_m3": 1.4033419480988262e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 32,
+      "time_s": 0.0004,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.5180150466199693,
+      "electron_density_m3": 6.526677003890124e+18,
+      "total_ar_m3": 8.735746567421387e+19,
+      "ar_ground_m3": 8.361457030712186e+19,
+      "ar_ion_m3": 3.7428953670920095e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 33,
+      "time_s": 0.0004,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.4123192924911363,
+      "electron_density_m3": 1.8366077760970218e+17,
+      "total_ar_m3": 1.2111228681390753e+20,
+      "ar_ground_m3": 1.2097925424104933e+20,
+      "ar_ion_m3": 1.3303257285820058e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 34,
+      "time_s": 0.00042500000000000003,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.4728623060963798,
+      "electron_density_m3": 6.369981809239177e+18,
+      "total_ar_m3": 8.818965027716432e+19,
+      "ar_ground_m3": 8.45359649126952e+19,
+      "ar_ion_m3": 3.6536853644691256e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 35,
+      "time_s": 0.00042500000000000003,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.3796553941483771,
+      "electron_density_m3": 1.7684477563087738e+17,
+      "total_ar_m3": 1.2101439555109138e+20,
+      "ar_ground_m3": 1.2088786586915425e+20,
+      "ar_ion_m3": 1.265296819371209e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 36,
+      "time_s": 0.00045000000000000004,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.43190551478457123,
+      "electron_density_m3": 6.216995297726079e+18,
+      "total_ar_m3": 8.899893089877536e+19,
+      "ar_ground_m3": 8.54324045233333e+19,
+      "ar_ion_m3": 3.566526375442063e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 37,
+      "time_s": 0.00045000000000000004,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.3452190217100066,
+      "electron_density_m3": 1.7069691214606035e+17,
+      "total_ar_m3": 1.2092128285291202e+20,
+      "ar_ground_m3": 1.2080054661003603e+20,
+      "ar_ion_m3": 1.2073624287598237e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 38,
+      "time_s": 0.000475,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.3947423389470564,
+      "electron_density_m3": 6.067641788561875e+18,
+      "total_ar_m3": 8.97859885454349e+19,
+      "ar_ground_m3": 8.630460425725736e+19,
+      "ar_ion_m3": 3.4813842881775375e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 39,
+      "time_s": 0.000475,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.3089403447483279,
+      "electron_density_m3": 1.651545299484904e+17,
+      "total_ar_m3": 1.2083277249018385e+20,
+      "ar_ground_m3": 1.2071719799767921e+20,
+      "ar_ion_m3": 1.1557449250463826e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 40,
+      "time_s": 0.0005,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.36100931940930847,
+      "electron_density_m3": 5.921845899514359e+18,
+      "total_ar_m3": 9.055148388725837e+19,
+      "ar_ground_m3": 8.715325984113808e+19,
+      "ar_ion_m3": 3.398224046120288e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 41,
+      "time_s": 0.0005,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.2707795046178403,
+      "electron_density_m3": 1.6016276064356224e+17,
+      "total_ar_m3": 1.2074869315478294e+20,
+      "ar_ground_m3": 1.2063771650435272e+20,
+      "ar_ion_m3": 1.1097665043022256e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 42,
+      "time_s": 0.0005250000000000001,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.33037794053670966,
+      "electron_density_m3": 5.779532797288232e+18,
+      "total_ar_m3": 9.129605730920853e+19,
+      "ar_ground_m3": 8.797904741488925e+19,
+      "ar_ion_m3": 3.31700989431927e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 43,
+      "time_s": 0.0005250000000000001,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.2307452114956614,
+      "electron_density_m3": 1.5567343927205632e+17,
+      "total_ar_m3": 1.2066887845008989e+20,
+      "ar_ground_m3": 1.2056199493765186e+20,
+      "ar_ion_m3": 1.0688351243803154e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 44,
+      "time_s": 0.00055,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.30255120187816126,
+      "electron_density_m3": 5.640628360671554e+18,
+      "total_ar_m3": 9.202032822327219e+19,
+      "ar_ground_m3": 8.878262263959547e+19,
+      "ar_ion_m3": 3.237705583676726e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 45,
+      "time_s": 0.00055,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.1889096747758925,
+      "electron_density_m3": 1.5164406016205334e+17,
+      "total_ar_m3": 1.2059316683491456e+20,
+      "ar_ground_m3": 1.204899236439388e+20,
+      "ar_ion_m3": 1.0324319097575117e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 46,
+      "time_s": 0.000575,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.2772606326395512,
+      "electron_density_m3": 5.505059306189462e+18,
+      "total_ar_m3": 9.27248965721006e+19,
+      "ar_ground_m3": 8.956462201489965e+19,
+      "ar_ion_m3": 3.1602745572009656e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 47,
+      "time_s": 0.000575,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.1454266613112947,
+      "electron_density_m3": 1.4803678971482128e+17,
+      "total_ar_m3": 1.2052140167315872e+20,
+      "ar_ground_m3": 1.2042139171267417e+20,
+      "ar_ion_m3": 1.0000996048455442e+17,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 48,
+      "time_s": 0.0006000000000000001,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.2542636795688975,
+      "electron_density_m3": 5.37275327621655e+18,
+      "total_ar_m3": 9.341034445813819e+19,
+      "ar_ground_m3": 9.032566435560294e+19,
+      "ar_ion_m3": 3.0846801025352504e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 49,
+      "time_s": 0.0006000000000000001,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.100535926846816,
+      "electron_density_m3": 1.4481756292425632e+17,
+      "total_ar_m3": 1.204534312058206e+20,
+      "ar_ground_m3": 1.2035628794284982e+20,
+      "ar_ion_m3": 9.71432629707673e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 50,
+      "time_s": 0.000625,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.2333413623062561,
+      "electron_density_m3": 5.243638896466807e+18,
+      "total_ar_m3": 9.407723591851416e+19,
+      "ar_ground_m3": 9.106635045112286e+19,
+      "ar_ion_m3": 3.0108854673912873e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 51,
+      "time_s": 0.000625,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.0545626953070941,
+      "electron_density_m3": 1.419552368735756e+17,
+      "total_ar_m3": 1.203891084588714e+20,
+      "ar_ground_m3": 1.2029450162551108e+20,
+      "ar_ion_m3": 9.460683336032214e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 52,
+      "time_s": 0.0006500000000000001,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.2142961716202299,
+      "electron_density_m3": 5.117645814360739e+18,
+      "total_ar_m3": 9.47261173727192e+19,
+      "ar_ground_m3": 9.178726341634197e+19,
+      "ar_ion_m3": 2.938853956377239e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 53,
+      "time_s": 0.0006500000000000001,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 1.0079031355511852,
+      "electron_density_m3": 1.3942087279448006e+17,
+      "total_ar_m3": 1.2032829115714737e+20,
+      "ar_ground_m3": 1.202359231967371e+20,
+      "ar_ion_m3": 9.236796041026862e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 54,
+      "time_s": 0.000675,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.19695013772542358,
+      "electron_density_m3": 4.994704721174122e+18,
+      "total_ar_m3": 9.535751830860898e+19,
+      "ar_ground_m3": 9.248896929836314e+19,
+      "ar_ion_m3": 2.8685490102458435e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 55,
+      "time_s": 0.000675,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 0.9609955619890472,
+      "electron_density_m3": 1.3718720910197504e+17,
+      "total_ar_m3": 1.2027084162239957e+20,
+      "ar_ground_m3": 1.2018044470716532e+20,
+      "ar_ion_m3": 9.03969152342483e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 56,
+      "time_s": 0.0007,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.18114301439074035,
+      "electron_density_m3": 4.874747363415267e+18,
+      "total_ar_m3": 9.597195182585887e+19,
+      "ar_ground_m3": 9.317201755494975e+19,
+      "ar_ion_m3": 2.7999342709091133e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 57,
+      "time_s": 0.0007,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 0.9142874126300652,
+      "electron_density_m3": 1.3522832549421962e+17,
+      "total_ar_m3": 1.2021662667412598e+20,
+      "ar_ground_m3": 1.2012796014483672e+20,
+      "ar_ion_m3": 8.866652928926464e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 58,
+      "time_s": 0.0007250000000000001,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.16673056973235809,
+      "electron_density_m3": 4.757706547630617e+18,
+      "total_ar_m3": 9.65699151094125e+19,
+      "ar_ground_m3": 9.383694147366937e+19,
+      "ar_ion_m3": 2.732973635743134e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 59,
+      "time_s": 0.0007250000000000001,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 0.8682031747224623,
+      "electron_density_m3": 1.3351947310832778e+17,
+      "total_ar_m3": 1.2016551752409951e+20,
+      "ar_ground_m3": 1.2007836562916088e+20,
+      "ar_ion_m3": 8.715189493863363e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 60,
+      "time_s": 0.00075,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.15358298100644863,
+      "electron_density_m3": 4.643516142601952e+18,
+      "total_ar_m3": 9.715188994617156e+19,
+      "ar_ground_m3": 9.448425864164866e+19,
+      "ar_ion_m3": 2.6676313045228846e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 61,
+      "time_s": 0.00075,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 0.8231184358783171,
+      "electron_density_m3": 1.3203703925483862e+17,
+      "total_ar_m3": 1.2011738966711961e+20,
+      "ar_ground_m3": 1.2003155950564999e+20,
+      "ar_ion_m3": 8.583016146961395e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 62,
+      "time_s": 0.0007750000000000001,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.1415833364458049,
+      "electron_density_m3": 4.5321110814533955e+18,
+      "total_ar_m3": 9.771834320499353e+19,
+      "ar_ground_m3": 9.51144713842425e+19,
+      "ar_ion_m3": 2.6038718207510257e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 63,
+      "time_s": 0.0007750000000000001,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 0.7793434690494853,
+      "electron_density_m3": 1.3075861645822726e+17,
+      "total_ar_m3": 1.2007212276764069e+20,
+      "ar_ground_m3": 1.1998744236145623e+20,
+      "ar_ion_m3": 8.468040618446214e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 64,
+      "time_s": 0.0008,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.13062625851542892,
+      "electron_density_m3": 4.423427366327384e+18,
+      "total_ar_m3": 9.826972730544805e+19,
+      "ar_ground_m3": 9.572806719593546e+19,
+      "ar_ion_m3": 2.5416601095125816e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 65,
+      "time_s": 0.0008,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 0.7371178872722711,
+      "electron_density_m3": 1.2966310535891888e+17,
+      "total_ar_m3": 1.2002960055127974e+20,
+      "ar_ground_m3": 1.1994591701288116e+20,
+      "ar_ion_m3": 8.368353839857373e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 66,
+      "time_s": 0.000825,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.1206166628458935,
+      "electron_density_m3": 4.317402075695737e+18,
+      "total_ar_m3": 9.880648067723713e+19,
+      "ar_ground_m3": 9.632551916490187e+19,
+      "ar_ion_m3": 2.4809615123352556e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 67,
+      "time_s": 0.000825,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 0.6966134133126698,
+      "electron_density_m3": 1.2873080313789438e+17,
+      "total_ar_m3": 1.1998971070031993e+20,
+      "ar_ground_m3": 1.1990688849121919e+20,
+      "ar_ion_m3": 8.282220910074531e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 68,
+      "time_s": 0.0008500000000000001,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.11146865152731204,
+      "electron_density_m3": 4.2139733733742387e+18,
+      "total_ar_m3": 9.932902831874541e+19,
+      "ar_ground_m3": 9.69072864993971e+19,
+      "ar_ion_m3": 2.4217418193482977e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 69,
+      "time_s": 0.0008500000000000001,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 0.6579412474828866,
+      "electron_density_m3": 1.2794347193780685e+17,
+      "total_ar_m3": 1.1995234475809725e+20,
+      "ar_ground_m3": 1.1987026403485368e+20,
+      "ar_ion_m3": 8.208072324356203e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 70,
+      "time_s": 0.000875,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.10310453932233062,
+      "electron_density_m3": 4.1130805176899133e+18,
+      "total_ar_m3": 9.983778195025412e+19,
+      "ar_ground_m3": 9.747381465371828e+19,
+      "ar_ion_m3": 2.3639672965358356e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 71,
+      "time_s": 0.000875,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 0.6211619294346733,
+      "electron_density_m3": 1.2728432211551606e+17,
+      "total_ar_m3": 1.199173980068812e+20,
+      "ar_ground_m3": 1.1983595308728282e+20,
+      "ar_ion_m3": 8.144491959837651e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 72,
+      "time_s": 0.0009000000000000001,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.09545399356074925,
+      "electron_density_m3": 4.014663870031167e+18,
+      "total_ar_m3": 1.0033314051340596e+20,
+      "ar_ground_m3": 9.802553580255597e+19,
+      "ar_ion_m3": 2.307604710849988e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 73,
+      "time_s": 0.0009000000000000001,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 0.5862949462427128,
+      "electron_density_m3": 1.2673800557614848e+17,
+      "total_ar_m3": 1.1988476937231709e+20,
+      "ar_ground_m3": 1.1980386730349968e+20,
+      "ar_ion_m3": 8.090206881742002e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 74,
+      "time_s": 0.000925,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.08845327619587988,
+      "electron_density_m3": 3.918664902619036e+18,
+      "total_ar_m3": 1.0081549067429193e+20,
+      "ar_ground_m3": 9.856286932214461e+19,
+      "ar_ion_m3": 2.2526213521473267e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 75,
+      "time_s": 0.000925,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 0.5533277584556611,
+      "electron_density_m3": 1.2629058053384595e+17,
+      "total_ar_m3": 1.1985436133127735e+20,
+      "ar_ground_m3": 1.1977392056334264e+20,
+      "ar_ion_m3": 8.044076793471267e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 76,
+      "time_s": 0.00095,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.08204457527601222,
+      "electron_density_m3": 3.8250262055411287e+18,
+      "total_ar_m3": 1.0128520731953927e+20,
+      "ar_ground_m3": 9.908622226736996e+19,
+      "ar_ion_m3": 2.1989850521693036e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 77,
+      "time_s": 0.00095,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 0.5222238569267551,
+      "electron_density_m3": 1.2592943681342598e+17,
+      "total_ar_m3": 1.198260798137832e+20,
+      "ar_ground_m3": 1.1974602899051199e+20,
+      "ar_ion_m3": 8.005082327122571e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 78,
+      "time_s": 0.0009750000000000001,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.07617541961356256,
+      "electron_density_m3": 3.7336914897310546e+18,
+      "total_ar_m3": 1.0174265364559572e+20,
+      "ar_ground_m3": 9.959598944740049e+19,
+      "ar_ion_m3": 2.1466641981952271e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 79,
+      "time_s": 0.0009750000000000001,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 0.4929291546244827,
+      "electron_density_m3": 1.2564319716922366e+17,
+      "total_ar_m3": 1.1979983409802874e+20,
+      "ar_ground_m3": 1.1972011096433708e+20,
+      "ar_ion_m3": 7.972313369165802e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": 0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 80,
+      "time_s": 0.001,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 0.07079815290340434,
+      "electron_density_m3": 3.644605590187559e+18,
+      "total_ar_m3": 1.0218818187821518e+20,
+      "ar_ground_m3": 1.0009255413143981e+20,
+      "ar_ion_m3": 2.0956277467753713e+18,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 81,
+      "time_s": 0.001,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 0.4653774093816707,
+      "electron_density_m3": 1.2542163971208605e+17,
+      "total_ar_m3": 1.19775536727129e+20,
+      "ar_ground_m3": 1.1969608713772274e+20,
+      "ar_ion_m3": 7.944958940624616e+16,
+      "ar_star_effective_lumped_m3": null,
+      "ar_star_present": false,
+      "ar_star_effective_lumped": false,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": -0.0,
+      "current_A": 0.0,
+      "absorbed_power_W": 0.0,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    }
+  ],
+  "spectral_forward": {
+    "included": false,
+    "status": "unavailable_in_adapter",
+    "source": null,
+    "calibration": null,
+    "reason": "Spectral forward modelling (Ar/Al/Cu line emission, calibration, instrument response and uncertainty transfer) belongs to a separate ArSpecTwin/CR task and is not implemented here.",
+    "required_inputs_for_future_spectral_forward": [
+      "validated level-resolved CR model and atomic data with source/license",
+      "calibrated instrument response and measurement geometry",
+      "line excitation/transport model for time/zone-resolved states",
+      "uncertainty propagation model from Te/ne/densities to spectral radiance"
+    ],
+    "uncertainty_propagation": "not_performed_to_spectra"
+  },
+  "source_provenance": {
+    "model": "ar_metal_hipims_irm_0d_two_zone",
+    "model_capability": {
+      "model_id": "ar_metal_hipims_irm_0d_two_zone",
+      "manifest_version": "0.1.0",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "periodic_waveform_trapezoidal",
+        "periodic_waveform_csv_import",
+        "time_resolved_two_zone_state",
+        "power_partition_diagnostics"
+      ],
+      "operating_envelope": {
+        "electron_temperature_eV_rate_table": [
+          0.03,
+          15
+        ],
+        "electron_temperature_eV_synthetic_rates": [
+          1,
+          5
+        ],
+        "geometry": "reduced two-zone IR/bulk 0D",
+        "eedf": "Maxwellian (not stored for multi-time/zone state; eedf=None)"
+      },
+      "numerical_validation": "Phase 3 8/8 + Phase 6 closure audit + CSV waveform validation",
+      "physical_validation": "not_validated (synthetic waveform/rates/target; no real device)",
+      "known_limitations": [
+        "reduced two-zone closure not spatial/PIC",
+        "afterglow Te below synthetic validity marker [1,5] eV is extrapolated and flagged",
+        "SEE/other heating efficiencies and rarefaction coupling are effective parameters",
+        "no per-time/per-zone EEDF in PlasmaState v0.1",
+        "no metal CR/spectra"
+      ],
+      "excluded_features": [
+        "first-principles gas heating/expansion",
+        "N2 chemistry",
+        "self-sputter ion energy deposition",
+        "arbitrary nonperiodic waveforms"
+      ]
+    },
+    "data_credibility": {
+      "schema_version": "0.1.0",
+      "components": [
+        {
+          "component": "rate_dataset",
+          "dataset_id": "ar_nifs_ieej_20261224",
+          "origin": "external",
+          "source_class": "evaluated",
+          "redistributable": false,
+          "license": {
+            "name": "NIFS/IEEJ public scientific dataset (local research use with citation; redistribution review required)",
+            "redistributable": false,
+            "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
+          },
+          "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
+          "manifest_sha256": "d2f228e3c85256dd6f9a189191806c1a7e3a24a0faa9f70d6adb54bc29cb9c3b",
+          "files": [
+            {
+              "path": "ar_nifs_ieej_20261224.data.json",
+              "sha256": "3625924ddb1aa75627917d8e17e3ae80e16aa030c8430ae2997f93fcac0d7eeb",
+              "redistributable": false
+            }
+          ],
+          "validity": {
+            "electron_temperature_eV": [
+              0.03,
+              5.0
+            ],
+            "notes": "Maxwellian rate integration over IEEJ cross sections tabulated on 0-120 eV (elastic to 100 eV); tail above table is negligible at Te<=5 eV (EEDF grid extends to 30 Te). Low-Te floor 0.03 eV is the solver table floor; Maxwell EEDF and lumped excitation effective loss are model assumptions."
+          },
+          "sources": [
+            {
+              "source_id": "nifs_ieej_ar_20261224",
+              "version": "2026-12-24",
+              "access_date": "2026-12-24",
+              "url": "http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.dat",
+              "reference": "The Institute of Electrical Engineers of Japan, Technical Report #853 (September 2001); NIFS recommended data set.",
+              "sha256": "286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934",
+              "notes": "NIFS/IEEJ recommended electron collision cross-section set for Ar (elastic momentum transfer, 6 excitation groups, ionization)."
+            }
+          ]
+        },
+        {
+          "component": "rate_dataset",
+          "dataset_id": "ar_metal_nifs_aladdin_20261230",
+          "origin": "external",
+          "source_class": "evaluated",
+          "redistributable": false,
+          "license": {
+            "name": "NIFS ALADDIN free public access with citation; redistribution review required",
+            "redistributable": false,
+            "notes": "Raw HTML remains local-only; no explicit redistribution license found on page."
+          },
+          "manifest_path": "local://ar_metal_nifs_aladdin_20261230.manifest.json",
+          "manifest_sha256": "8410b21e85c8456195f464c37e62e290b75c025e5b36b15e1a8a736c886bac97",
+          "files": [
+            {
+              "path": "ar_metal_nifs_aladdin_20261230.data.json",
+              "sha256": "038546af2ed12ccdfb6f57f23bb14bb818da5a453925b3b3790fe65596391fbf",
+              "redistributable": false
+            }
+          ],
+          "validity": {
+            "electron_temperature_eV": [
+              0.03,
+              5.0
+            ],
+            "notes": "Maxwellian rate integration over ALADDIN Al/Cu ionization tables (6.0/7.73 eV to 1 MeV; duplicate threshold rows averaged on parse). Local-only; no redistribution."
+          },
+          "sources": [
+            {
+              "source_id": "nifs_aladdin_al1_ionization_20261230",
+              "version": "2026-12-30",
+              "access_date": "2026-12-30",
+              "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?10582+BELI",
+              "reference": "NIFS ALADDIN database (free access); evaluation BELFAST, JPCRD-17/88 (1988) per page metadata.",
+              "sha256": "1f54fa0d1dc4ff7c5f345ad96ed10fd1008904ce5e773ba68b63c974274a36d7",
+              "notes": "NIFS ALADDIN evaluated electron-impact ionization cross section for Al I ground state (BELFAST evaluation)."
+            },
+            {
+              "source_id": "nifs_aladdin_cu1_ionization_20261230",
+              "version": "2026-12-30",
+              "access_date": "2026-12-30",
+              "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?77189+LOTZ",
+              "reference": "NIFS ALADDIN database (free access); evaluation RIC-NAGOYA/LOTZ (A.P.J.SUPP-14/67, 1990 per page metadata).",
+              "sha256": "8215ebb863f584114ce47b05f9e57d1d17580fb2cac56c8628fc9fc18673be73",
+              "notes": "NIFS ALADDIN evaluated electron-impact ionization cross section for Cu I ground state (LOTZ evaluation)."
+            }
+          ]
+        },
+        {
+          "component": "metal_target",
+          "dataset_id": "ar_al_cu_literature_targets_v0.1",
+          "element": "Al",
+          "origin": "external",
+          "source_class": "literature",
+          "license": {
+            "name": "CC BY 4.0 (derived fit parameters/values with attribution)",
+            "redistributable": true,
+            "notes": "Source review: J. T. Gudmundsson, Plasma Sources Sci. Technol. 29 (2020) 113001, DOI 10.1088/1361-6595/abb7bd, CC BY 4.0; Table 1 attributes fit parameters to Anders (2010); SEE clean/contaminated values cite Phelps & Petrovic fits as reported in Section 7.5."
+          },
+          "sources": [
+            {
+              "source_id": "gudmundsson2020-psst",
+              "version": "29-113001",
+              "doi": "10.1088/1361-6595/abb7bd",
+              "url": "https://doi.org/10.1088/1361-6595/abb7bd",
+              "access_date": "2026-12-30",
+              "license": "CC BY 4.0",
+              "notes": "Open-access topical review; Table 1 sputter fit parameters and Section 7.5 SEE values."
+            }
+          ],
+          "notes": "Ar+->Al sputter yield fit Y=0.0296 E^0.512 (Anders 2010 via Gudmundsson 2020 Table 1); self-sputter Al+->Al fit Y=0.1042 E^0.370."
+        },
+        {
+          "component": "waveform",
+          "dataset_id": "waveform_trapezoidal",
+          "kind": "trapezoidal",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "source_file": null,
+          "source_sha256": null,
+          "license": {
+            "name": "synthetic_waveform"
+          },
+          "sources": [],
+          "metadata": {
+            "kind": "trapezoidal",
+            "synthetic_example": true
+          },
+          "notes": "Waveform source class is included conservatively in model credibility."
+        },
+        {
+          "component": "effective_closures",
+          "dataset_id": "ar_metal_hipims_irm_0d_two_zone_effective_closures",
+          "model_id": "ar_metal_hipims_irm_0d_two_zone",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "license": {
+            "name": "model_effective_closure_assumption"
+          },
+          "sources": [],
+          "parameters": {
+            "gas_exchange_frequency_per_s": 1000.0,
+            "metal_loss_frequency_per_s": 200.0,
+            "ir_bulk_exchange_frequency_per_s": 1000.0,
+            "electron_energy_exchange_frequency_per_s": 5000.0,
+            "rarefaction_coupling": 10.0,
+            "see_heating_efficiency": 0.7,
+            "other_heating_efficiency": 0.1,
+            "other_heating_ir_fraction": 0.5,
+            "self_sputter_yield_ratio": 1.5661191129542242,
+            "plasma_potential_V": 0.0,
+            "edge_to_center_ratio": 0.5,
+            "wall_kinetic_energy_factor": 2.0,
+            "wall_sheath_energy_eV": 0.0
+          },
+          "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
+        }
+      ],
+      "source_classes": [
+        "evaluated",
+        "literature",
+        "synthetic"
+      ],
+      "contains_synthetic": true,
+      "contains_unclassified_external": false,
+      "mixed_sources": true,
+      "all_synthetic": false,
+      "status": "mixed_synthetic_external_sources",
+      "support_level": "not_real_physics_validated_mixed_sources",
+      "validated_domain": null,
+      "notes": [
+        "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation.",
+        "External-source components require local license/source traceability; no real-device validation is implied by their presence."
+      ]
+    },
+    "physical_validation": {
+      "status": "not_validated",
+      "validated_domain": null,
+      "note": "not_validated (synthetic waveform/rates/target; no real device)"
+    },
+    "uncertainty_status": "not_calibrated_no_measurement_uncertainty",
+    "provenance_keys": [
+      "assumptions",
+      "chemistry",
+      "created_utc",
+      "data_credibility",
+      "data_sources",
+      "eedf",
+      "gas_rarefaction_closure",
+      "heating_partition",
+      "mode",
+      "model",
+      "model_capability",
+      "model_kind",
+      "parameters",
+      "power_input",
+      "producer",
+      "producer_version",
+      "rate_validity_and_extrapolation",
+      "rates",
+      "secondary_electron_heating",
+      "self_sputtering_closure",
+      "solution",
+      "target",
+      "target_closure",
+      "target_current_closure",
+      "transport_closure",
+      "wall_loss_closure",
+      "waveform",
+      "zone_ids"
+    ]
+  },
+  "applicability": {
+    "status": "mixed_synthetic_external_sources",
+    "validated_domain": null,
+    "physical_validation": {
+      "status": "not_validated",
+      "validated_domain": null,
+      "note": "not_validated (synthetic waveform/rates/target; no real device)"
+    },
+    "notes": "Phase 3 reduced two-zone HiPIMS IRM periodic steady-state output on synthetic Ar/metal rate and target closures. Not real-device or real-material validation; afterglow Te may fall below the W1 synthetic rate validity marker and is flagged as extrapolation. PlasmaState v0.1 stores no per-time/per-zone EEDF (eedf=None); metal CR/spectra are out of scope."
+  },
+  "warnings": [
+    "No EEDF stored in source state; downstream CR must explicitly choose an EEDF assumption.",
+    "State is time/zone resolved: one CR input record is emitted per (time_s, zone_id) without silent averaging. Downstream must explicitly select or aggregate records."
+  ],
+  "assumptions": [
+    "Records map PlasmaState v0.1 fields directly without changing units or equilibrium assumptions.",
+    "Ar* is an effective lumped pool and is never mapped to a real excited level population.",
+    "Time/zone-resolved states are not averaged; downstream selects or aggregates explicitly.",
+    "EEDF is embedded only when PlasmaState stores one; otherwise downstream must choose an explicit EEDF assumption.",
+    "No ArSpecTwin runtime dependency or import is used by this adapter."
+  ],
+  "limitations": [
+    "No spectral forward model or calibration included.",
+    "No direct uncertainty propagation to line intensities or CR outputs.",
+    "One EEDF per state in PlasmaState v0.1; per-time/per-zone EEDF requires schema evolution.",
+    "Physical validity of the source state follows the source state's own data credibility and model limits."
+  ]
+}

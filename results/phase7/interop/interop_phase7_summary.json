@@ -1,0 +1,72 @@
+{
+  "pure_ar_request": {
+    "path": "results/phase7/interop/arspec_request_pure_ar_real_v0.1.json",
+    "records": 1,
+    "eedf_available": true,
+    "source_state": {
+      "state_id": "phase7-pure-ar-nifs_ieej",
+      "schema_version": "0.1.0",
+      "mode": "A",
+      "n_times": 1,
+      "n_zones": 1,
+      "zone_ids": [
+        "chamber"
+      ],
+      "time_s_range": [
+        0.0,
+        0.0
+      ],
+      "species_ids": [
+        "Ar",
+        "Ar+"
+      ]
+    },
+    "warnings": []
+  },
+  "ar_al_dcms_request": {
+    "path": "results/phase7/interop/arspec_request_ar_al_dcms_real_v0.1.json",
+    "records": 1,
+    "eedf_available": true,
+    "source_state": {
+      "state_id": "phase7-dcms-al_real_ieej_lit_target",
+      "schema_version": "0.1.0",
+      "mode": "B",
+      "n_times": 1,
+      "n_zones": 1,
+      "zone_ids": [
+        "chamber"
+      ],
+      "time_s_range": [
+        0.0,
+        0.0
+      ],
+      "species_ids": [
+        "Ar",
+        "Ar+",
+        "Al",
+        "Al+"
+      ]
+    }
+  },
+  "ar_al_hipims_request": {
+    "path": "results/phase7/interop/arspec_request_ar_al_hipims_real_v0.1.json",
+    "records": 82,
+    "eedf_available": false,
+    "handling": {
+      "time_zone_policy": "one_record_per_time_zone_no_silent_aggregation",
+      "n_records": 82,
+      "zone_ids": [
+        "IR",
+        "bulk"
+      ],
+      "time_resolved": true,
+      "multi_zone": true,
+      "eedf_policy": "not_available_choose_explicit_assumption",
+      "ar_star_policy": "not_present"
+    }
+  },
+  "docs_sample": "docs/interop/sample_arspec_cr_request_real_ar_v0.1.json",
+  "pure_semantics_ok": true,
+  "dcms_semantics_ok": true,
+  "hipims_semantics_ok": true
+}

@@ -1,0 +1,13 @@
+{
+  "production_Te_eV": 2.760750201109656,
+  "production_ne_m3": 1.9855950855592982e+17,
+  "production_ng_m3": 1.2071617526733334e+20,
+  "independent_Te_eV": 2.761585999819001,
+  "independent_ne_m3": 1.9838022342842272e+17,
+  "independent_ng_m3": 1.2071617526727501e+20,
+  "relative_diff_Te": 0.0003027433300590854,
+  "relative_diff_ne": 0.0009029289446322863,
+  "relative_diff_ng": 4.831690603168681e-13,
+  "independent_converged": true,
+  "independent_max_residual": 1.826469546903871e-08
+}

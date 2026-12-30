@@ -1,0 +1,477 @@
+{
+  "kind": "PlasmaState",
+  "schema_version": "0.1.0",
+  "written_utc": "2026-12-30T14:16:02Z",
+  "state_id": "phase7-pure-ar-nifs_ieej",
+  "mode": "A",
+  "arrays_file": "pure_ar_nifs_ieej_state.npz",
+  "zones": [
+    {
+      "id": "chamber",
+      "volume_m3": 0.01,
+      "target_area_m2": null,
+      "wall_loss_area_m2": 0.05,
+      "description": "0D global-model zone; wall_loss_area_m2 is the effective loss area (edge_to_center_ratio=1)"
+    }
+  ],
+  "fields": {
+    "time_s": {
+      "npz_key": "time_s",
+      "shape": [
+        1
+      ],
+      "unit": "s"
+    },
+    "electron_density_m3": {
+      "npz_key": "electron_density_m3",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    },
+    "electron_temperature_eV": {
+      "npz_key": "electron_temperature_eV",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "eV"
+    },
+    "gas_pressure_Pa": {
+      "npz_key": "gas_pressure_Pa",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "Pa"
+    },
+    "gas_temperature_K": {
+      "npz_key": "gas_temperature_K",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "K"
+    },
+    "mean_electron_energy_eV": {
+      "npz_key": "mean_electron_energy_eV",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "eV"
+    },
+    "absorbed_power_W": {
+      "npz_key": "absorbed_power_W",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "W"
+    }
+  },
+  "species": [
+    {
+      "id": "Ar",
+      "npz_key": "species/Ar",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Ar+",
+      "npz_key": "species/Ar+",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    }
+  ],
+  "uncertainty": [],
+  "eedf": {
+    "npz_key_energy_eV": "eedf/energy_eV",
+    "npz_key_probability_per_eV": "eedf/probability_per_eV",
+    "n_points": 600,
+    "source": "maxwellian",
+    "description": "Maxwellian EEDF, Te=2.76075 eV, constructed by pvdplasmatwin",
+    "normalization": "integral probability_per_eV d(energy_eV) = 1"
+  },
+  "applicability": {
+    "status": "mixed_synthetic_external_sources",
+    "model": "pure_ar_0d_global_model",
+    "data_credibility": {
+      "schema_version": "0.1.0",
+      "components": [
+        {
+          "component": "rate_dataset",
+          "dataset_id": "ar_nifs_ieej_20261224",
+          "origin": "external",
+          "source_class": "evaluated",
+          "redistributable": false,
+          "license": {
+            "name": "NIFS/IEEJ public scientific dataset (local research use with citation; redistribution review required)",
+            "redistributable": false,
+            "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
+          },
+          "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
+          "manifest_sha256": "d2f228e3c85256dd6f9a189191806c1a7e3a24a0faa9f70d6adb54bc29cb9c3b",
+          "files": [
+            {
+              "path": "ar_nifs_ieej_20261224.data.json",
+              "sha256": "3625924ddb1aa75627917d8e17e3ae80e16aa030c8430ae2997f93fcac0d7eeb",
+              "redistributable": false
+            }
+          ],
+          "validity": {
+            "electron_temperature_eV": [
+              0.03,
+              5.0
+            ],
+            "notes": "Maxwellian rate integration over IEEJ cross sections tabulated on 0-120 eV (elastic to 100 eV); tail above table is negligible at Te<=5 eV (EEDF grid extends to 30 Te). Low-Te floor 0.03 eV is the solver table floor; Maxwell EEDF and lumped excitation effective loss are model assumptions."
+          },
+          "sources": [
+            {
+              "source_id": "nifs_ieej_ar_20261224",
+              "version": "2026-12-24",
+              "access_date": "2026-12-24",
+              "url": "http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.dat",
+              "reference": "The Institute of Electrical Engineers of Japan, Technical Report #853 (September 2001); NIFS recommended data set.",
+              "sha256": "286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934",
+              "notes": "NIFS/IEEJ recommended electron collision cross-section set for Ar (elastic momentum transfer, 6 excitation groups, ionization)."
+            }
+          ]
+        },
+        {
+          "component": "effective_closures",
+          "dataset_id": "pure_ar_0d_global_model_effective_closures",
+          "model_id": "pure_ar_0d_global_model",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "license": {
+            "name": "model_effective_closure_assumption"
+          },
+          "sources": [],
+          "parameters": {
+            "volume_m3": 0.01,
+            "effective_wall_loss_area_m2": 0.05,
+            "absorbed_power_W": 200.0,
+            "gas_pressure_Pa": 0.5,
+            "gas_temperature_K": 300.0,
+            "gas_exchange_frequency_per_s": 10.0,
+            "edge_to_center_ratio": 1.0,
+            "wall_kinetic_energy_factor": 2.0,
+            "wall_sheath_energy_eV": 0.0,
+            "include_excited_pool": false,
+            "star_quench_frequency_per_s": 0.0,
+            "stepwise_ionization_process_id": null,
+            "elastic_process_id": "ar_elastic_momentum_transfer",
+            "ionization_process_id": "ar_ionization",
+            "excitation_process_id": "ar_excitation_lumped",
+            "neutral_molar_mass_kg_mol": 0.039948,
+            "eedf_n_points": 600,
+            "rate_derivative_rel_step": 0.001
+          },
+          "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
+        }
+      ],
+      "source_classes": [
+        "evaluated",
+        "synthetic"
+      ],
+      "contains_synthetic": true,
+      "contains_unclassified_external": false,
+      "mixed_sources": true,
+      "all_synthetic": false,
+      "status": "mixed_synthetic_external_sources",
+      "support_level": "not_real_physics_validated_mixed_sources",
+      "validated_domain": null,
+      "notes": [
+        "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation.",
+        "External-source components require local license/source traceability; no real-device validation is implied by their presence."
+      ]
+    },
+    "model_capability": {
+      "model_id": "pure_ar_0d_global_model",
+      "manifest_version": "0.1.0",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "steady",
+        "transient",
+        "parameter_scan",
+        "plasma_state_export"
+      ],
+      "operating_envelope": {
+        "electron_temperature_eV_synthetic_rates": [
+          1,
+          5
+        ],
+        "geometry": "0D well-mixed",
+        "eedf": "Maxwellian"
+      },
+      "numerical_validation": "Phase 1 9/9 + Phase 6 closure audit",
+      "physical_validation": "not_validated (no real Ar data/device)",
+      "known_limitations": [
+        "0D no spatial transport",
+        "Maxwellian EEDF only",
+        "effective wall loss closure",
+        "synthetic bundled Ar rates",
+        "Ar* is effective lumped pool not spectroscopic level"
+      ],
+      "excluded_features": [
+        "non-Maxwellian EEDF",
+        "gas heating",
+        "2D/3D/PIC",
+        "Ar III/CR spectra"
+      ]
+    },
+    "physical_validation": {
+      "status": "not_validated",
+      "validated_domain": null,
+      "note": "not_validated (no real Ar data/device)"
+    },
+    "uncertainty_status": "not_calibrated_no_measurement_uncertainty",
+    "chemistry": "Ar/Ar+/e",
+    "eedf": "maxwellian",
+    "rates_origin": "external",
+    "rates_dataset_id": "ar_nifs_ieej_20261224",
+    "within_rates_validity": true,
+    "rates_validity_electron_temperature_eV": [
+      0.03,
+      5.0
+    ],
+    "electron_temperature_eV_range": [
+      2.760750201109656,
+      2.760750201109656
+    ],
+    "validated_domain": null,
+    "notes": "Phase 1 pure-Ar 0D global-model output. No real-device quantitative validation; synthetic/collisional data are not evaluated experimental data."
+  },
+  "provenance": {
+    "producer": "pvdplasmatwin",
+    "producer_version": "0.2.0",
+    "created_utc": "2026-12-30T14:16:02Z",
+    "model": "pure_ar_0d_global_model",
+    "model_kind": "steady",
+    "mode": "A",
+    "chemistry": "Ar/Ar+/e",
+    "eedf": "maxwellian",
+    "wall_loss_closure": "bohm_flux_with_explicit_effective_area_and_edge_to_center_ratio",
+    "neutral_gas_closure": "linear_reservoir_exchange",
+    "power_input": "mode_A_direct_absorbed_power",
+    "power_coupling_efficiency": null,
+    "parameters": {
+      "volume_m3": 0.01,
+      "effective_wall_loss_area_m2": 0.05,
+      "absorbed_power_W": 200.0,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "gas_exchange_frequency_per_s": 10.0,
+      "edge_to_center_ratio": 1.0,
+      "wall_kinetic_energy_factor": 2.0,
+      "wall_sheath_energy_eV": 0.0,
+      "include_excited_pool": false,
+      "star_quench_frequency_per_s": 0.0,
+      "stepwise_ionization_process_id": null,
+      "elastic_process_id": "ar_elastic_momentum_transfer",
+      "ionization_process_id": "ar_ionization",
+      "excitation_process_id": "ar_excitation_lumped",
+      "neutral_molar_mass_kg_mol": 0.039948,
+      "eedf_n_points": 600,
+      "rate_derivative_rel_step": 0.001
+    },
+    "rates": {
+      "dataset_id": "ar_nifs_ieej_20261224",
+      "origin": "external",
+      "source_class": "evaluated",
+      "redistributable": false,
+      "license": {
+        "name": "NIFS/IEEJ public scientific dataset (local research use with citation; redistribution review required)",
+        "redistributable": false,
+        "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
+      },
+      "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
+      "files": [
+        {
+          "path": "ar_nifs_ieej_20261224.data.json",
+          "sha256": "3625924ddb1aa75627917d8e17e3ae80e16aa030c8430ae2997f93fcac0d7eeb",
+          "redistributable": false
+        }
+      ],
+      "validity": {
+        "electron_temperature_eV": [
+          0.03,
+          5.0
+        ],
+        "notes": "Maxwellian rate integration over IEEJ cross sections tabulated on 0-120 eV (elastic to 100 eV); tail above table is negligible at Te<=5 eV (EEDF grid extends to 30 Te). Low-Te floor 0.03 eV is the solver table floor; Maxwell EEDF and lumped excitation effective loss are model assumptions."
+      },
+      "sources": [
+        {
+          "source_id": "nifs_ieej_ar_20261224",
+          "version": "2026-12-24",
+          "access_date": "2026-12-24",
+          "url": "http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.dat",
+          "reference": "The Institute of Electrical Engineers of Japan, Technical Report #853 (September 2001); NIFS recommended data set.",
+          "sha256": "286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934",
+          "notes": "NIFS/IEEJ recommended electron collision cross-section set for Ar (elastic momentum transfer, 6 excitation groups, ionization)."
+        }
+      ]
+    },
+    "data_credibility": {
+      "schema_version": "0.1.0",
+      "components": [
+        {
+          "component": "rate_dataset",
+          "dataset_id": "ar_nifs_ieej_20261224",
+          "origin": "external",
+          "source_class": "evaluated",
+          "redistributable": false,
+          "license": {
+            "name": "NIFS/IEEJ public scientific dataset (local research use with citation; redistribution review required)",
+            "redistributable": false,
+            "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
+          },
+          "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
+          "manifest_sha256": "d2f228e3c85256dd6f9a189191806c1a7e3a24a0faa9f70d6adb54bc29cb9c3b",
+          "files": [
+            {
+              "path": "ar_nifs_ieej_20261224.data.json",
+              "sha256": "3625924ddb1aa75627917d8e17e3ae80e16aa030c8430ae2997f93fcac0d7eeb",
+              "redistributable": false
+            }
+          ],
+          "validity": {
+            "electron_temperature_eV": [
+              0.03,
+              5.0
+            ],
+            "notes": "Maxwellian rate integration over IEEJ cross sections tabulated on 0-120 eV (elastic to 100 eV); tail above table is negligible at Te<=5 eV (EEDF grid extends to 30 Te). Low-Te floor 0.03 eV is the solver table floor; Maxwell EEDF and lumped excitation effective loss are model assumptions."
+          },
+          "sources": [
+            {
+              "source_id": "nifs_ieej_ar_20261224",
+              "version": "2026-12-24",
+              "access_date": "2026-12-24",
+              "url": "http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.dat",
+              "reference": "The Institute of Electrical Engineers of Japan, Technical Report #853 (September 2001); NIFS recommended data set.",
+              "sha256": "286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934",
+              "notes": "NIFS/IEEJ recommended electron collision cross-section set for Ar (elastic momentum transfer, 6 excitation groups, ionization)."
+            }
+          ]
+        },
+        {
+          "component": "effective_closures",
+          "dataset_id": "pure_ar_0d_global_model_effective_closures",
+          "model_id": "pure_ar_0d_global_model",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "license": {
+            "name": "model_effective_closure_assumption"
+          },
+          "sources": [],
+          "parameters": {
+            "volume_m3": 0.01,
+            "effective_wall_loss_area_m2": 0.05,
+            "absorbed_power_W": 200.0,
+            "gas_pressure_Pa": 0.5,
+            "gas_temperature_K": 300.0,
+            "gas_exchange_frequency_per_s": 10.0,
+            "edge_to_center_ratio": 1.0,
+            "wall_kinetic_energy_factor": 2.0,
+            "wall_sheath_energy_eV": 0.0,
+            "include_excited_pool": false,
+            "star_quench_frequency_per_s": 0.0,
+            "stepwise_ionization_process_id": null,
+            "elastic_process_id": "ar_elastic_momentum_transfer",
+            "ionization_process_id": "ar_ionization",
+            "excitation_process_id": "ar_excitation_lumped",
+            "neutral_molar_mass_kg_mol": 0.039948,
+            "eedf_n_points": 600,
+            "rate_derivative_rel_step": 0.001
+          },
+          "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
+        }
+      ],
+      "source_classes": [
+        "evaluated",
+        "synthetic"
+      ],
+      "contains_synthetic": true,
+      "contains_unclassified_external": false,
+      "mixed_sources": true,
+      "all_synthetic": false,
+      "status": "mixed_synthetic_external_sources",
+      "support_level": "not_real_physics_validated_mixed_sources",
+      "validated_domain": null,
+      "notes": [
+        "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation.",
+        "External-source components require local license/source traceability; no real-device validation is implied by their presence."
+      ]
+    },
+    "model_capability": {
+      "model_id": "pure_ar_0d_global_model",
+      "manifest_version": "0.1.0",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "steady",
+        "transient",
+        "parameter_scan",
+        "plasma_state_export"
+      ],
+      "operating_envelope": {
+        "electron_temperature_eV_synthetic_rates": [
+          1,
+          5
+        ],
+        "geometry": "0D well-mixed",
+        "eedf": "Maxwellian"
+      },
+      "numerical_validation": "Phase 1 9/9 + Phase 6 closure audit",
+      "physical_validation": "not_validated (no real Ar data/device)",
+      "known_limitations": [
+        "0D no spatial transport",
+        "Maxwellian EEDF only",
+        "effective wall loss closure",
+        "synthetic bundled Ar rates",
+        "Ar* is effective lumped pool not spectroscopic level"
+      ],
+      "excluded_features": [
+        "non-Maxwellian EEDF",
+        "gas heating",
+        "2D/3D/PIC",
+        "Ar III/CR spectra"
+      ]
+    },
+    "solution": {
+      "solver_kind": "steady",
+      "relative_residual": 5.521744464685888e-15,
+      "residual_tolerance": 1e-08,
+      "nfev": 70,
+      "stable": true,
+      "max_real_eigenvalue_per_s": -10.000563945479522,
+      "message": "`gtol` termination condition is satisfied.; 5 candidate guess(es) queued"
+    },
+    "assumptions": [
+      "0D well-mixed plasma; quasineutrality n_i = n_e (Ar+ density equals electron density)",
+      "Maxwellian EEDF; rate coefficients from the referenced W1 dataset",
+      "Ions lost to walls recombine into ground-state Ar; electrons carry the effective wall energy",
+      "Ground Ar exchanges linearly with a reservoir at gas_pressure_Pa / (kB gas_temperature_K)",
+      "Absorbed power is deposited in the electron system; secondary electron/ohmic heating are not resolved separately",
+      "Ar* (if present) is an effective lumped pool, not a spectroscopic level density"
+    ],
+    "data_sources": [
+      {
+        "source_id": "nifs_ieej_ar_20261224",
+        "version": "2026-12-24",
+        "access_date": "2026-12-24",
+        "url": "http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.dat",
+        "reference": "The Institute of Electrical Engineers of Japan, Technical Report #853 (September 2001); NIFS recommended data set.",
+        "sha256": "286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934",
+        "notes": "NIFS/IEEJ recommended electron collision cross-section set for Ar (elastic momentum transfer, 6 excitation groups, ionization)."
+      }
+    ]
+  }
+}

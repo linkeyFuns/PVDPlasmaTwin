@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2026-12-30T07:45:04Z",
+  "created_utc": "2026-12-30T14:15:50Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "ar_al_hipims_csv_example",
@@ -225,6 +225,41 @@
           }
         ],
         "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
+      },
+      {
+        "component": "waveform",
+        "dataset_id": "hipims_synthetic_waveform_v0.1.csv",
+        "kind": "csv",
+        "origin": "synthetic",
+        "source_class": "synthetic",
+        "source_file": "hipims_synthetic_waveform_v0.1.csv",
+        "source_sha256": "5d072b4997cb446b3b167852c2d850461b9c704d37ab13c1142e26412576883a",
+        "license": {
+          "name": "synthetic_waveform"
+        },
+        "sources": [],
+        "metadata": {
+          "kind": "csv",
+          "source_file": "hipims_synthetic_waveform_v0.1.csv",
+          "source_sha256": "5d072b4997cb446b3b167852c2d850461b9c704d37ab13c1142e26412576883a"
+        },
+        "notes": "Waveform source class is included conservatively in model credibility."
+      },
+      {
+        "component": "effective_closures",
+        "dataset_id": "ar_metal_hipims_irm_0d_two_zone_effective_closures",
+        "model_id": "ar_metal_hipims_irm_0d_two_zone",
+        "origin": "synthetic",
+        "source_class": "synthetic",
+        "license": {
+          "name": "model_effective_closure_assumption"
+        },
+        "sources": [],
+        "parameters": {
+          "model": "hipims_irm_periodic",
+          "task": "periodic"
+        },
+        "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
       }
     ],
     "source_classes": [
@@ -272,6 +307,15 @@
           "notes": "Physically motivated thresholds and synthetic linear yield/SEE coefficients; real target data must be entered explicitly with provenance."
         }
       ],
+      "sputter_model": "threshold_power",
+      "sputter_fit_a": null,
+      "sputter_fit_b": null,
+      "sputter_fit_min_energy_eV": 20.0,
+      "sputter_fit_max_energy_eV": 5000.0,
+      "self_sputter_fit_a": null,
+      "self_sputter_fit_b": null,
+      "self_sputter_ion": null,
+      "see_fit_note": "",
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "waveform": {
@@ -292,6 +336,7 @@
         "current_polarity": "as_recorded",
         "period_s": 0.001,
         "interpolation": "linear",
+        "source_class": "synthetic",
         "endpoint_policy": "require",
         "endpoint_adjusted": false,
         "outlier_policy": "error",
@@ -416,6 +461,7 @@
           "current_polarity": "as_recorded",
           "period_s": 0.001,
           "interpolation": "linear",
+          "source_class": "synthetic",
           "endpoint_policy": "require",
           "endpoint_adjusted": false,
           "outlier_policy": "error",
@@ -454,7 +500,7 @@
           "notes": "Synthetic trapezoid converted to CSV to exercise format/unit/polarity import; not a real experimental waveform."
         }
       },
-      "wall_time_s": 3.6737981000005675,
+      "wall_time_s": 2.418709300000046,
       "nfev_total": 19643,
       "within_rates_validity": false,
       "energy_integration_grid_points": 4002,
@@ -466,7 +512,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "7ba0142cc191b30b490b02dcce8325115e974e5308ede10e7afaf9ac761d3e1a",
+    "state_manifest_sha256": "86813eb844bc1a89dce1e8bad6a5d3c87e2b92e6b1ea1acf97189628b9397113",
     "state_arrays_sha256": "95af5986100d58c304368bbe6fca0636e5b7f21e4d6a5c7dd72ae0ee928ea08e",
     "state_id": "phase6-ar-al-hipims-csv",
     "state_summary": {
@@ -609,6 +655,53 @@
                 }
               ],
               "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
+            },
+            {
+              "component": "waveform",
+              "dataset_id": "hipims_synthetic_waveform_v0.1.csv",
+              "kind": "unspecified",
+              "origin": "synthetic",
+              "source_class": "synthetic",
+              "source_file": "hipims_synthetic_waveform_v0.1.csv",
+              "source_sha256": "5d072b4997cb446b3b167852c2d850461b9c704d37ab13c1142e26412576883a",
+              "license": {
+                "name": "synthetic_waveform"
+              },
+              "sources": [],
+              "metadata": {
+                "source_file": "hipims_synthetic_waveform_v0.1.csv",
+                "source_sha256": "5d072b4997cb446b3b167852c2d850461b9c704d37ab13c1142e26412576883a",
+                "time_unit": "us",
+                "period_s": 0.001
+              },
+              "notes": "Waveform source class is included conservatively in model credibility."
+            },
+            {
+              "component": "effective_closures",
+              "dataset_id": "ar_metal_hipims_irm_0d_two_zone_effective_closures",
+              "model_id": "ar_metal_hipims_irm_0d_two_zone",
+              "origin": "synthetic",
+              "source_class": "synthetic",
+              "license": {
+                "name": "model_effective_closure_assumption"
+              },
+              "sources": [],
+              "parameters": {
+                "gas_exchange_frequency_per_s": 1000.0,
+                "metal_loss_frequency_per_s": 200.0,
+                "ir_bulk_exchange_frequency_per_s": 1000.0,
+                "electron_energy_exchange_frequency_per_s": 5000.0,
+                "rarefaction_coupling": 10.0,
+                "see_heating_efficiency": 0.7,
+                "other_heating_efficiency": 0.1,
+                "other_heating_ir_fraction": 0.5,
+                "self_sputter_yield_ratio": 1.2,
+                "plasma_potential_V": 0.0,
+                "edge_to_center_ratio": 0.5,
+                "wall_kinetic_energy_factor": 2.0,
+                "wall_sheath_energy_eV": 0.0
+              },
+              "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
             }
           ],
           "source_classes": [
@@ -677,6 +770,7 @@
         ],
         "target_element": "Al",
         "target_closure_origin": "synthetic",
+        "target_source_class": "synthetic",
         "eedf": "not_stored_for_time_and_zone_resolved_output",
         "ar_rates_origin": "synthetic",
         "ar_rates_dataset_id": "ar_synthetic_rate_benchmark_v0.1",

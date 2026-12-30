@@ -199,10 +199,26 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 - **Phase 4（Ar–N₂–Al 反应溅射，已完成，合成基准范围）**：见上方交付清单与 [docs/validation_phase4.md](validation_phase4.md)；legacy O₂ 回归与合成 N₂/AlN 边界已交付。
 - **Phase 5（模式 C 与代理/工艺窗口，已完成，合成基准范围）**：见上方交付清单与 [docs/validation_phase5.md](validation_phase5.md)；模式 C 合成多观测同化、UQ/不可辨识报告、受限域 Chebyshev 代理 + 物理精修、Mode C 导出与仿真层工艺优化；未使用真实数据/设备/闭环，无端到端黑箱。
 
+---
+## Phase 7：物理数据与独立基准（已完成，模块级真实数据/模型基准；器件级验证 BLOCKED）
+
+**定位**：在 Phase 6 架构上集中完成真实物理数据接入、独立基准验证与 PVD 工况可信计算闭环；不新增 PIC-MCC/复杂 CR/ML，不修改 ArSpecTwin，不提交受限 raw 数据。
+
+### 交付清单
+
+- [x] **Task 0 收口修复**：`origin/source_class` 一致性校验；波形与有效闭合参数可信度组件；非零 Vp 与 ±V 极性/IRM 电学测试；CLI/config/UI/导出来源一致。
+- [x] **Task 1 物理数据**：本地受限真实数据 5 个（NIFS/IEEJ、LXCat Puech、NIFS ALADDIN Ar I/II、Al/Cu I）；公开 CC BY 4.0 文献靶拟合；27 项处理状态（acquired=9/source_found=2/theory=6/missing=10）。
+- [x] **Task 2 独立基准**：速率积分独立对比（最大 3.47%，Te≥2 <1%）；纯 Ar 独立解 Te/ne 差 <0.1%；Ar–Al/Cu DCMS 真实数据基准；HiPIMS 真实数据+Gudmundsson 2020 开放范围；独立 Berg 求解器（差 3e-11）。
+- [x] **Task 3 HiPIMS**：真实数据有效域占比 1.000（合成 0.195）；多功率/气压/脉宽与 ±15% 闭合敏感性；初始态差 4e-5；DCMS/IRM Bohm 诊断分布。
+- [x] **Task 4 ArSpec 闭环**：真实状态 `arspec_cr_request v0.1` 样例与物理语义核对。
+- [x] **验证**：`scripts/run_phase7_validation.py` 11/11；`docs/phase7_data_and_benchmarks.md`、`docs/validation_phase7.md`、ADR-0009。
+
+**Phase 7 状态**：`PASS_FOR_NUMERICAL_AND_INDEPENDENT_MODULE_BENCHMARK_SCOPE_DEVICE_VALIDATION_BLOCKED`；器件级物理验证/许可表面数据/真实波形仍 BLOCKED。**无下一阶段自动启动。**
+
 ## 明确不做
 
 - 不在任何阶段引入 ArSpecTwin 运行期依赖或修改其代码（跨项目协作另立任务，仅版本化文件）；
 - 不把金属 CR/光谱、N₂ 详细 CR、空间流体/PIC、真实实验/OES 标定/装置验证/闭环、端到端黑箱代理混入当前主线；Phase 0–6 已在数值/软件/合成基准范围交付（物理验证 BLOCKED），后续扩展需用户确认；
 - 不引入数据库、微服务、FastAPI/React 平台；界面保持轻量；
 - 不伪造材料常数、不把合成/文献结果说成真实实验验证；
-- 不在用户未确认时自动启动新阶段、真实数据接入或设备闭环；当前 Phase 0–6 交付已完成，物理验证阻塞与 Phase 7 需另行确认。
+- 不在用户未确认时自动启动新阶段、真实数据接入或设备闭环；当前 Phase 0–7 交付已完成，器件级物理验证与后续扩展需另行确认。

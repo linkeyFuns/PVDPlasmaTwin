@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T07:44:58Z",
+  "written_utc": "2026-12-30T14:15:46Z",
   "state_id": "phase6-ar-al-hipims-csv",
   "mode": "B",
   "arrays_file": "ar_al_hipims_csv_state.npz",
@@ -135,7 +135,7 @@
   "uncertainty": [],
   "eedf": null,
   "applicability": {
-    "status": "synthetic_benchmark",
+    "status": "mixed_synthetic_external_sources",
     "model": "ar_metal_hipims_irm_0d_two_zone",
     "data_credibility": {
       "schema_version": "0.1.0",
@@ -231,20 +231,69 @@
             }
           ],
           "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
+        },
+        {
+          "component": "waveform",
+          "dataset_id": "hipims_synthetic_waveform_v0.1.csv",
+          "kind": "unspecified",
+          "origin": "external",
+          "source_class": "unclassified_external",
+          "source_file": "hipims_synthetic_waveform_v0.1.csv",
+          "source_sha256": "5d072b4997cb446b3b167852c2d850461b9c704d37ab13c1142e26412576883a",
+          "license": {
+            "name": "user_supplied_waveform"
+          },
+          "sources": [],
+          "metadata": {
+            "source_file": "hipims_synthetic_waveform_v0.1.csv",
+            "source_sha256": "5d072b4997cb446b3b167852c2d850461b9c704d37ab13c1142e26412576883a",
+            "time_unit": "us",
+            "period_s": 0.001
+          },
+          "notes": "Waveform source class is included conservatively in model credibility."
+        },
+        {
+          "component": "effective_closures",
+          "dataset_id": "ar_metal_hipims_irm_0d_two_zone_effective_closures",
+          "model_id": "ar_metal_hipims_irm_0d_two_zone",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "license": {
+            "name": "model_effective_closure_assumption"
+          },
+          "sources": [],
+          "parameters": {
+            "gas_exchange_frequency_per_s": 1000.0,
+            "metal_loss_frequency_per_s": 200.0,
+            "ir_bulk_exchange_frequency_per_s": 1000.0,
+            "electron_energy_exchange_frequency_per_s": 5000.0,
+            "rarefaction_coupling": 10.0,
+            "see_heating_efficiency": 0.7,
+            "other_heating_efficiency": 0.1,
+            "other_heating_ir_fraction": 0.5,
+            "self_sputter_yield_ratio": 1.2,
+            "plasma_potential_V": 0.0,
+            "edge_to_center_ratio": 0.5,
+            "wall_kinetic_energy_factor": 2.0,
+            "wall_sheath_energy_eV": 0.0
+          },
+          "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
         }
       ],
       "source_classes": [
-        "synthetic"
+        "synthetic",
+        "unclassified_external"
       ],
       "contains_synthetic": true,
-      "contains_unclassified_external": false,
-      "mixed_sources": false,
-      "all_synthetic": true,
-      "status": "synthetic_benchmark",
-      "support_level": "synthetic_only",
+      "contains_unclassified_external": true,
+      "mixed_sources": true,
+      "all_synthetic": false,
+      "status": "mixed_synthetic_external_sources",
+      "support_level": "not_real_physics_validated_mixed_sources",
       "validated_domain": null,
       "notes": [
-        "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation."
+        "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation.",
+        "External-source components require local license/source traceability; no real-device validation is implied by their presence."
       ]
     },
     "model_capability": {
@@ -299,6 +348,7 @@
     ],
     "target_element": "Al",
     "target_closure_origin": "synthetic",
+    "target_source_class": "synthetic",
     "eedf": "not_stored_for_time_and_zone_resolved_output",
     "ar_rates_origin": "synthetic",
     "ar_rates_dataset_id": "ar_synthetic_rate_benchmark_v0.1",
@@ -322,7 +372,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T07:44:58Z",
+    "created_utc": "2026-12-30T14:15:46Z",
     "model": "ar_metal_hipims_irm_0d_two_zone",
     "model_kind": "periodic",
     "mode": "B",
@@ -381,6 +431,7 @@
       "self_sputter_yield_ratio": 1.2,
       "plasma_potential_V": 0.0,
       "edge_to_center_ratio": 0.5,
+      "target_edge_to_center_ratio": 1.0,
       "wall_kinetic_energy_factor": 2.0,
       "wall_sheath_energy_eV": 0.0,
       "elastic_process_id": "ar_elastic_momentum_transfer",
@@ -421,6 +472,15 @@
           "notes": "Physically motivated thresholds and synthetic linear yield/SEE coefficients; real target data must be entered explicitly with provenance."
         }
       ],
+      "sputter_model": "threshold_power",
+      "sputter_fit_a": null,
+      "sputter_fit_b": null,
+      "sputter_fit_min_energy_eV": 20.0,
+      "sputter_fit_max_energy_eV": 5000.0,
+      "self_sputter_fit_a": null,
+      "self_sputter_fit_b": null,
+      "self_sputter_ion": null,
+      "see_fit_note": "",
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "waveform": {
@@ -444,6 +504,7 @@
         "current_polarity": "as_recorded",
         "period_s": 0.001,
         "interpolation": "linear",
+        "source_class": "unclassified_external",
         "endpoint_policy": "require",
         "endpoint_adjusted": false,
         "outlier_policy": "error",
@@ -576,20 +637,69 @@
             }
           ],
           "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
+        },
+        {
+          "component": "waveform",
+          "dataset_id": "hipims_synthetic_waveform_v0.1.csv",
+          "kind": "unspecified",
+          "origin": "external",
+          "source_class": "unclassified_external",
+          "source_file": "hipims_synthetic_waveform_v0.1.csv",
+          "source_sha256": "5d072b4997cb446b3b167852c2d850461b9c704d37ab13c1142e26412576883a",
+          "license": {
+            "name": "user_supplied_waveform"
+          },
+          "sources": [],
+          "metadata": {
+            "source_file": "hipims_synthetic_waveform_v0.1.csv",
+            "source_sha256": "5d072b4997cb446b3b167852c2d850461b9c704d37ab13c1142e26412576883a",
+            "time_unit": "us",
+            "period_s": 0.001
+          },
+          "notes": "Waveform source class is included conservatively in model credibility."
+        },
+        {
+          "component": "effective_closures",
+          "dataset_id": "ar_metal_hipims_irm_0d_two_zone_effective_closures",
+          "model_id": "ar_metal_hipims_irm_0d_two_zone",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "license": {
+            "name": "model_effective_closure_assumption"
+          },
+          "sources": [],
+          "parameters": {
+            "gas_exchange_frequency_per_s": 1000.0,
+            "metal_loss_frequency_per_s": 200.0,
+            "ir_bulk_exchange_frequency_per_s": 1000.0,
+            "electron_energy_exchange_frequency_per_s": 5000.0,
+            "rarefaction_coupling": 10.0,
+            "see_heating_efficiency": 0.7,
+            "other_heating_efficiency": 0.1,
+            "other_heating_ir_fraction": 0.5,
+            "self_sputter_yield_ratio": 1.2,
+            "plasma_potential_V": 0.0,
+            "edge_to_center_ratio": 0.5,
+            "wall_kinetic_energy_factor": 2.0,
+            "wall_sheath_energy_eV": 0.0
+          },
+          "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
         }
       ],
       "source_classes": [
-        "synthetic"
+        "synthetic",
+        "unclassified_external"
       ],
       "contains_synthetic": true,
-      "contains_unclassified_external": false,
-      "mixed_sources": false,
-      "all_synthetic": true,
-      "status": "synthetic_benchmark",
-      "support_level": "synthetic_only",
+      "contains_unclassified_external": true,
+      "mixed_sources": true,
+      "all_synthetic": false,
+      "status": "mixed_synthetic_external_sources",
+      "support_level": "not_real_physics_validated_mixed_sources",
       "validated_domain": null,
       "notes": [
-        "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation."
+        "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation.",
+        "External-source components require local license/source traceability; no real-device validation is implied by their presence."
       ]
     },
     "model_capability": {
@@ -795,6 +905,7 @@
             "current_polarity": "as_recorded",
             "period_s": 0.001,
             "interpolation": "linear",
+            "source_class": "unclassified_external",
             "endpoint_policy": "require",
             "endpoint_adjusted": false,
             "outlier_policy": "error",
@@ -833,7 +944,7 @@
             "notes": "Synthetic example waveform used to validate CSV import; not experimental data."
           }
         },
-        "wall_time_s": 3.712926600001083,
+        "wall_time_s": 2.240759000000253,
         "nfev_total": 19643,
         "within_rates_validity": false,
         "energy_integration_grid_points": 4002,
@@ -882,6 +993,7 @@
       "current_polarity": "as_recorded",
       "period_s": 0.001,
       "interpolation": "linear",
+      "source_class": "unclassified_external",
       "endpoint_policy": "require",
       "endpoint_adjusted": false,
       "outlier_policy": "error",

@@ -43,6 +43,8 @@ jobs:
           python -m pvdplasmatwin.cli validate-state /tmp/global_state.json
           python -m pvdplasmatwin.cli metal-steady --target Al --mode B --voltage-V -350 --current-A 2 --efficiency 0.7 --edge-to-center 0.5 --target-edge-to-center 0.92 --gas-exchange-per-s 50 --state-out /tmp/metal_state.json
           python -m pvdplasmatwin.cli validate-state /tmp/metal_state.json
+          python -m pvdplasmatwin.cli metal-steady --target Al --mode B --voltage-V -350 --current-A 2 --efficiency 0.7 --target-manifest src/pvdplasmatwin/data/manifests/ar_al_cu_literature_targets_v0.1.json --state-out /tmp/metal_lit_target.json
+          python -m pvdplasmatwin.cli validate-state /tmp/metal_lit_target.json
           python -m pvdplasmatwin.cli hipims-periodic --target Al --outputs-per-period 41 --state-out /tmp/hipims_state.json
           python -m pvdplasmatwin.cli validate-state /tmp/hipims_state.json
           python -m pvdplasmatwin.cli hipims-periodic --target Al --waveform-csv examples/waveforms/hipims_synthetic_waveform_v0.1.csv --waveform-time-column time_us --waveform-voltage-column voltage_V --waveform-current-column current_A --waveform-time-unit us --waveform-period-s 0.001 --outputs-per-period 41 --state-out /tmp/hipims_csv_state.json
@@ -76,3 +78,6 @@ jobs:
       - name: Run Phase 6 validation script
         if: matrix.python-version == '3.13'
         run: python scripts/run_phase6_validation.py
+      - name: Run Phase 7 validation script (interface mode on CI without local-only raw data)
+        if: matrix.python-version == '3.13'
+        run: python scripts/run_phase7_validation.py

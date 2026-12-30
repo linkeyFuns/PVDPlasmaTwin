@@ -1,6 +1,6 @@
 # Phase 3 验证报告：双区 HiPIMS IRM、周期波形与时间分辨导出
 
-生成时间：2026-12-30T07:43:12Z  
+生成时间：2026-12-30T09:22:08Z  
 命令：`python scripts/run_phase3_validation.py`  
 闸门状态：**PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE**（仅限合成基准范围）
 

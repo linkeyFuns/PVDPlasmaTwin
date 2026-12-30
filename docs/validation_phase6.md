@@ -35,7 +35,7 @@
 - **文献/物理验证门**：`ar_al_dcms_literature_v0.1` 状态 `blocked`、`physical_validation_performed=false`、4 条阻塞理由；合成数据组件替代尝试被拒绝（`literature_synthetic_substitution_rejected=true`）。
 - **ArSpec 文件适配**：schema `arspec_cr_request v0.1.0`；DCMS 1 条记录、EEDF 可用；HiPIMS CSV 状态 122 条 `(time, zone)` 记录、EEDF 不可用且警告；Ar* 仅有效池且 `ar_star_is_spectroscopic_level=false`；`spectral_forward.included=false`；无 ArSpecTwin 导入。
 - **统一工作台**：AppTest 实际执行 DCMS 稳态、HiPIMS、Berg 分支/耦合、导出回读校验；异常/错误 0；下载按钮≥3。
-- **工程检查**：软件版本 0.2.0；CI 含 Python 3.11/3.12/3.13 矩阵、ruff、compileall、`pip wheel`；CLI smoke 全部返回 0；无 ArSpecTwin/legacy 导入；许可建议文档存在且未添加 LICENSE。
+- **工程检查**：软件版本 0.2.0；CI 含 Python 3.11/3.12/3.13 矩阵、ruff、compileall、`pip wheel`；CLI smoke 全部返回 0；无 ArSpecTwin/legacy 导入；许可建议文档存在；Phase 6 当时未添加 LICENSE（Phase 7 所有者确认 MIT 后已添加）。
 
 ## 3. 有限域与排除项
 
@@ -65,5 +65,5 @@ CI 在 Python 3.11/3.12/3.13 上运行测试、ruff、compileall、wheel build �
 1. **物理验证阻塞**：缺少许可允许、字段完整的独立 Ar–Al/Cu DCMS/HiPIMS 文献/装置数据集；需用户提供/授权本地接入后重新运行独立基准比较。
 2. **真实材料/表面数据缺失**：Ar/Al/Cu 碰撞截面、Al/Cu 溅射/SEE、N₂/AlN 表面参数与诊断标定均未接入真实许可数据。
 3. **模型闭合限制**：Mode B Bohm 电流非强制自洽；IRM 余辉外推已标记；无逐时/分区 EEDF；后续扩展需数据与模型决策，不应通过调参掩盖。
-4. **许可证**：仓库尚无 LICENSE；建议在 MIT 与 Apache-2.0 间由所有者决定，并单列第三方数据许可清单（`docs/license_review.md`）。
+4. **许可证（已解除）**：Phase 7 所有者已确认 MIT License，`LICENSE` 已添加；当前第三方数据边界见 `THIRD_PARTY_DATA.md`。
 5. **Phase 7 建议（需另行确认）**：许可数据接入与独立物理基准验证；真实 HiPIMS 波形库/异常处理增强；若需要光谱对接，另立 ArSpec 光谱正演/标定与不确定度传播任务（保持文件契约、不强行耦合）；实验元数据与跨机复现归档。

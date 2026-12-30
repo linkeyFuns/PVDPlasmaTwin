@@ -145,3 +145,7 @@ write_arspec_cr_request(request, "out/arspec_request.json")
 ```
 
 测试：`tests/test_interop.py` 覆盖映射、Ar* 排除、时间/分区记录、EEDF 有无、单位/不确定度、校验篡改拒绝与样例文件。
+
+## 6. Phase 7 真实状态闭环样例
+
+Phase 7 额外提供由本地受限真实数据状态生成的样例（不包含原始截面数据）：`docs/interop/sample_arspec_cr_request_real_ar_v0.1.json`（真实 IEEJ Ar 纯 Ar 稳态），以及 `results/phase7/interop/` 下的真实 Ar–Al DCMS 与 Ar–Al HiPIMS（82 条 `(time, zone)` 记录、EEDF 不可用）请求；语义核对见 `docs/validation_phase7.md` 与 `results/phase7/tables/`。文件契约仍为 `0.1.0`，不改变本规范字段；真实数据状态可信度为 `mixed_synthetic_external_sources`（有效闭合参数仍为合成）并随 `source_provenance` 保留。

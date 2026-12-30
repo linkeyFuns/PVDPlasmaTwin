@@ -17,6 +17,7 @@ from typing import Any, Mapping
 
 import numpy as np
 
+from pvdplasmatwin.data.credibility import resolve_source_class
 from pvdplasmatwin.discharge.irm import HipimsWaveform
 
 WAVEFORM_IMPORT_SPEC_VERSION = "0.1.0"
@@ -46,6 +47,7 @@ class WaveformImportSpec:
     max_abs_voltage_V: float | None = None
     max_abs_current_A: float | None = None
     interpolation: str = "linear"
+    source_class: str = "unclassified_external"
     notes: str = ""
 
     def validate(self) -> None:
@@ -77,6 +79,11 @@ class WaveformImportSpec:
             raise WaveformImportError(f"outlier_policy must be one of {OUTLIER_POLICIES}")
         if str(self.interpolation) not in INTERPOLATIONS:
             raise WaveformImportError(f"interpolation must be one of {INTERPOLATIONS}")
+        try:
+            origin = "synthetic" if str(self.source_class) == "synthetic" else "external"
+            resolve_source_class(self.source_class, origin=origin)
+        except ValueError as exc:
+            raise WaveformImportError(str(exc)) from exc
         for name in ("max_abs_voltage_V", "max_abs_current_A"):
             value = getattr(self, name)
             if value is not None:
@@ -112,6 +119,7 @@ class WaveformImportSpec:
             "max_abs_voltage_V": None if self.max_abs_voltage_V is None else float(self.max_abs_voltage_V),
             "max_abs_current_A": None if self.max_abs_current_A is None else float(self.max_abs_current_A),
             "interpolation": self.interpolation,
+            "source_class": self.source_class,
             "notes": self.notes,
         }
 
@@ -283,6 +291,7 @@ def import_waveform_csv(path: str | Path, spec: WaveformImportSpec) -> WaveformI
         "current_polarity": spec.current_polarity,
         "period_s": float(period),
         "interpolation": spec.interpolation,
+        "source_class": spec.source_class,
         "endpoint_policy": spec.endpoint_policy,
         "endpoint_adjusted": endpoint_adjusted,
         "outlier_policy": spec.outlier_policy,

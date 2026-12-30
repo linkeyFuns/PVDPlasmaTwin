@@ -4,7 +4,7 @@
 
 ## 阶段与范围 / Phase & scope
 
-- 所属阶段（Phase 0–6）：
+- 所属阶段（Phase 0–7）：
 - 是否改变 `PlasmaState` 契约：是 / 否
 - 若改变契约：`schema_version` 与 ADR 编号：
 - 涉及的模型/数据/界面范围与明确未做项：
@@ -17,7 +17,8 @@
 - [ ] 新增/修改了对应测试，且本地 `python -m pytest -q` 通过
 - [ ] 已运行 `python -m ruff check src tests scripts`、`python -m compileall -q src scripts` 与 CLI smoke
 - [ ] 更新了相关文档（模型方程、单位、参数来源、验证证据、适用域）
-- [ ] 没有提交 `.venv`、缓存、密钥、受限原始数据、本机绝对路径或未授权外部数据
+- [ ] 没有提交 `.venv`、缓存、密钥、受限原始数据（含 data_local/）、本机绝对路径或未授权外部数据
+- [ ] 明确标注验证层级：数值 / 独立模块级物理数据基准 / 器件级物理验证（未验证不得声称）
 
 ## 验证证据 / Evidence
 

@@ -332,7 +332,11 @@ def test_phase6_validation_summary_records_numerical_scope_and_physical_block():
     assert h["ui_workbench_passed"] is True
     assert h["software_version"] == "0.2.0"
     assert h["ci_matrix_3_11_3_12_3_13"] is True
-    assert h["license_file_added"] is False
+    assert h["license_file_added"] is True
+    assert h["license_decision"] == "MIT"
+    assert (ROOT / "LICENSE").is_file()
+    assert "MIT License" in (ROOT / "LICENSE").read_text(encoding="utf-8")
+    assert (ROOT / "THIRD_PARTY_DATA.md").is_file()
     for relative in (
         "docs/phase6_audit.md",
         "docs/data_requirements.md",

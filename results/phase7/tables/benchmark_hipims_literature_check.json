@@ -1,0 +1,16 @@
+{
+  "reference": "J. T. Gudmundsson, Plasma Sources Sci. Technol. 29 (2020) 113001, DOI 10.1088/1361-6595/abb7bd (open access CC BY 4.0)",
+  "reported_ir_peak_ne_m3_range": [
+    1e+18,
+    1e+19
+  ],
+  "reported_condition": "peak ne 1e18-1e19 m^-3 within IR for discharge current densities 1-4 A/cm^2 at 0.5 and 2 Pa Ar; typical Te ~3 eV",
+  "our_baseline_current_density_A_cm2": 0.2,
+  "our_baseline_peak_ne_ir_m3": 8.566999754668341e+18,
+  "our_baseline_peak_Te_ir_eV": 3.1311122404606295,
+  "within_reported_ne_range": true,
+  "within_expected_Te_2_5_eV": true,
+  "digitalization_error": "not applicable: literature range from narrative/table-free text; no digitized curve",
+  "missing_conditions": "exact published waveform, target geometry and device-specific effective closure parameters not matched; current density 0.2 vs reported 1-4 A/cm^2",
+  "assumption_differences": "reduced two-zone 0D IRM, effective SEE/other heating efficiencies and rarefaction closure; synthetic effective closures remain"
+}

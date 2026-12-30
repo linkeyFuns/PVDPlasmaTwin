@@ -32,10 +32,8 @@ import numpy as np
 from pvdplasmatwin import __version__
 from pvdplasmatwin.capabilities import capability_reference
 from pvdplasmatwin.data.credibility import (
-    combine_credibility,
+    assemble_model_credibility,
     portable_manifest_path,
-    rate_dataset_credential,
-    target_credential,
 )
 from pvdplasmatwin.discharge.global_ar import ArGlobalModel
 from pvdplasmatwin.discharge.global_ar_metal import ArMetalGlobalModel
@@ -200,7 +198,11 @@ def _build_state(
     )
 
     within = _within_validity(model, te_arr[:, 0])
-    credibility = combine_credibility([rate_dataset_credential(model.rates)])
+    credibility = assemble_model_credibility(
+        ar_rates=model.rates,
+        closure_parameters=params_dict,
+        model_id="pure_ar_0d_global_model",
+    )
     capability = capability_reference("pure_ar_0d_global_model")
     base_applicability: dict[str, Any] = {
         "status": credibility["status"],
@@ -520,14 +522,25 @@ def _build_metal_state(
     )
     within = _metal_within_validity(model, te_arr[:, 0])
     chemistry = f"Ar/Ar+/{target.element}/{target.ion_species_id}/e"
-    components = [
-        rate_dataset_credential(model.ar_rates),
-        rate_dataset_credential(model.metal_rates),
-        target_credential(target),
-    ]
-    if additional_credibility_components:
-        components.extend(dict(item) for item in additional_credibility_components)
-    credibility = combine_credibility(components)
+    closure_parameters = {
+        "power_coupling_efficiency_or_assumed_eta": eta,
+        "gas_exchange_frequency_per_s": float(params.gas_exchange_frequency_per_s),
+        "metal_loss_frequency_per_s": float(params.metal_loss_frequency_per_s),
+        "edge_to_center_ratio": float(params.edge_to_center_ratio),
+        "target_edge_to_center_ratio": float(params.target_edge_to_center_ratio),
+        "wall_kinetic_energy_factor": float(params.wall_kinetic_energy_factor),
+        "wall_sheath_energy_eV": float(params.wall_sheath_energy_eV),
+        "target_ion_flux_m2_s": float(params.target_ion_flux_m2_s),
+        "ion_impact_energy_eV": float(params.ion_impact_energy_eV),
+    }
+    credibility = assemble_model_credibility(
+        ar_rates=model.ar_rates,
+        metal_rates=model.metal_rates,
+        target=target,
+        closure_parameters=closure_parameters,
+        model_id="ar_metal_0d_global_model",
+        extra_components=additional_credibility_components or (),
+    )
     capability = capability_reference("ar_metal_0d_global_model")
     base_applicability: dict[str, Any] = {
         "status": credibility["status"],
@@ -547,6 +560,7 @@ def _build_metal_state(
         "chemistry": chemistry,
         "target_element": target.element,
         "target_closure_origin": target.origin,
+        "target_source_class": target.source_class,
         "eedf": "maxwellian",
         "ar_rates_origin": model.ar_rates.origin,
         "ar_rates_dataset_id": model.ar_rates.dataset_id,
@@ -876,12 +890,28 @@ def hipims_periodic_to_plasma_state(
     within = solution.summary.get("within_rates_validity")
     summary = dict(solution.summary)
     period_metrics = dict(solution.period_metrics)
-    credibility = combine_credibility(
-        [
-            rate_dataset_credential(model.ar_rates),
-            rate_dataset_credential(model.metal_rates),
-            target_credential(target),
-        ]
+    closure_parameters = {
+        "gas_exchange_frequency_per_s": float(params.gas_exchange_frequency_per_s),
+        "metal_loss_frequency_per_s": float(params.metal_loss_frequency_per_s),
+        "ir_bulk_exchange_frequency_per_s": float(params.ir_bulk_exchange_frequency_per_s),
+        "electron_energy_exchange_frequency_per_s": float(params.electron_energy_exchange_frequency_per_s),
+        "rarefaction_coupling": float(params.rarefaction_coupling),
+        "see_heating_efficiency": float(params.see_heating_efficiency),
+        "other_heating_efficiency": float(params.other_heating_efficiency),
+        "other_heating_ir_fraction": float(params.other_heating_ir_fraction),
+        "self_sputter_yield_ratio": float(params.self_sputter_yield_ratio),
+        "plasma_potential_V": float(params.plasma_potential_V),
+        "edge_to_center_ratio": float(params.edge_to_center_ratio),
+        "wall_kinetic_energy_factor": float(params.wall_kinetic_energy_factor),
+        "wall_sheath_energy_eV": float(params.wall_sheath_energy_eV),
+    }
+    credibility = assemble_model_credibility(
+        ar_rates=model.ar_rates,
+        metal_rates=model.metal_rates,
+        target=target,
+        waveform=model.waveform,
+        closure_parameters=closure_parameters,
+        model_id="ar_metal_hipims_irm_0d_two_zone",
     )
     capability = capability_reference("ar_metal_hipims_irm_0d_two_zone")
     base_applicability: dict[str, Any] = {
@@ -904,6 +934,7 @@ def hipims_periodic_to_plasma_state(
         "zones": ["IR", "bulk"],
         "target_element": target.element,
         "target_closure_origin": target.origin,
+        "target_source_class": target.source_class,
         "eedf": "not_stored_for_time_and_zone_resolved_output",
         "ar_rates_origin": model.ar_rates.origin,
         "ar_rates_dataset_id": model.ar_rates.dataset_id,

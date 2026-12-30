@@ -1,0 +1,12 @@
+{
+  "protocol": "train_step_up",
+  "independent_success": true,
+  "production_success": true,
+  "max_abs_state_error": 6.7625904875967535e-12,
+  "max_rel_state_error": 3.039815853544157e-11,
+  "collector_compound_flux_relative_error": 0.0,
+  "kappa_used": 2.689192127971118e+22,
+  "final_pressure_Pa": 0.17393002487842252,
+  "final_theta_target": 0.9868315026423663,
+  "final_theta_collector": 0.9999473273934077
+}

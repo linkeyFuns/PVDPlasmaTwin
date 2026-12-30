@@ -143,3 +143,9 @@ CLI：`python -m pvdplasmatwin.cli hipims-periodic --target Al --state-out out/h
 - 余辉 Te 低于 W1 合成速率适用域标记 [1,5] eV 的部分是数值外推并已在有限域中标注；脉冲活跃期峰值 Te 在 [1,5] eV 内。
 - 任意非周期/不规则/AC/RF 波形、非离子主导靶电流分解不在范围内；假定周期波形与逐采样点 `I=e A_t(1+γ)Γ_t` 闭合。
 - 无金属 CR/光谱、无 ArSpecTwin 依赖或调用；反应溅射/N₂/Berg 属 Phase 4（需用户确认），当前未启动。
+
+## Phase 7 真实数据、低 Te 有效域与 Bohm 诊断
+
+- 使用本地受限 NIFS/IEEJ/Puech 真实 Ar 截面数据（有效域 Te=[0.03,5] eV）后，HiPIMS 基线有效域采样占比由合成基准 0.195 提升至 1.000；仍保留 Maxwell EEDF 假设，余辉最低 Te≈0.07 eV 位于真实数据低能覆盖范围内。
+- 新增 `target_edge_to_center_ratio` 与 `IrmDiagnostics.target_bohm_current_A / target_bohm_to_input_current_ratio` 诊断字段（不改变由输入电流施加靶通量的闭合；仅用于与输入电流偏差的工况分布）。多功率/气压/脉宽扫描与 ±15% 闭合参数敏感性、初始态/周期残差见 `results/phase7/tables/benchmark_hipims_*`。
+- Gudmundsson 2020 开放获取综述范围核对（IR ne 1e18–1e19 m⁻³，1–4 A/cm²）与工况差异、无数字化曲线限制见 `benchmark_hipims_literature_check.json`。

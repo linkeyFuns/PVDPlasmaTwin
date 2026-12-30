@@ -1,6 +1,6 @@
 # Phase 4 验证报告：Berg 反应溅射表面迁移与 PlasmaState 双向耦合
 
-生成时间：2026-12-30T07:43:22Z  
+生成时间：2026-12-30T09:22:16Z  
 命令：`python scripts/run_phase4_validation.py`  
 闸门状态：**PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE**（仅限合成基准范围）
 

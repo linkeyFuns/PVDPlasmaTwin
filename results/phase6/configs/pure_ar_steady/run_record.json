@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2026-12-30T07:44:58Z",
+  "created_utc": "2026-12-30T14:15:46Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "pure_ar_steady_example",
@@ -144,6 +144,22 @@
             "notes": "Synthetic analytic shapes; see docs/rate_data.md. No external atomic data are bundled."
           }
         ]
+      },
+      {
+        "component": "effective_closures",
+        "dataset_id": "pure_ar_0d_global_model_effective_closures",
+        "model_id": "pure_ar_0d_global_model",
+        "origin": "synthetic",
+        "source_class": "synthetic",
+        "license": {
+          "name": "model_effective_closure_assumption"
+        },
+        "sources": [],
+        "parameters": {
+          "model": "pure_ar_global",
+          "task": "steady"
+        },
+        "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
       }
     ],
     "source_classes": [
@@ -196,7 +212,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "094cbb22bf40755740a496f761c9ff4980d37dee025e1f335160429adae191bd",
+    "state_manifest_sha256": "d4f3bf8a96dccdb4322f3a1b4edba0cade862fcd9750cd6c902b0c1df62b7b67",
     "state_arrays_sha256": "bfa729031bcd08e7d8c0f0f8d4929054d4fb1d1f51f04480e6ad025a71e0f57f",
     "state_id": "phase6-pure-ar-config",
     "state_summary": {
@@ -280,6 +296,38 @@
                   "notes": "Synthetic analytic shapes; see docs/rate_data.md. No external atomic data are bundled."
                 }
               ]
+            },
+            {
+              "component": "effective_closures",
+              "dataset_id": "pure_ar_0d_global_model_effective_closures",
+              "model_id": "pure_ar_0d_global_model",
+              "origin": "synthetic",
+              "source_class": "synthetic",
+              "license": {
+                "name": "model_effective_closure_assumption"
+              },
+              "sources": [],
+              "parameters": {
+                "volume_m3": 0.01,
+                "effective_wall_loss_area_m2": 0.05,
+                "absorbed_power_W": 200.0,
+                "gas_pressure_Pa": 0.5,
+                "gas_temperature_K": 300.0,
+                "gas_exchange_frequency_per_s": 50.0,
+                "edge_to_center_ratio": 0.5,
+                "wall_kinetic_energy_factor": 2.0,
+                "wall_sheath_energy_eV": 0.0,
+                "include_excited_pool": false,
+                "star_quench_frequency_per_s": 0.0,
+                "stepwise_ionization_process_id": null,
+                "elastic_process_id": "ar_elastic_momentum_transfer",
+                "ionization_process_id": "ar_ionization",
+                "excitation_process_id": "ar_excitation_lumped",
+                "neutral_molar_mass_kg_mol": 0.039948,
+                "eedf_n_points": 600,
+                "rate_derivative_rel_step": 0.001
+              },
+              "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
             }
           ],
           "source_classes": [
