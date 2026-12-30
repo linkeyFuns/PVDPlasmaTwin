@@ -1,0 +1,33 @@
+[1/9] Rate integration analytic check and synthetic rate curves
+  max analytic relative error: 3.636e-05
+[2/9] Steady reference states (reduced, Ar* pool, mode B)
+              label  electron_density_m3  electron_temperature_eV  relative_residual  stable
+       reduced_200W         2.269330e+17                 2.749129       1.273151e-14    True
+   lumped_pool_200W         2.326075e+17                 1.985568       5.146248e-15    True
+reduced_mode_B_240W         2.723196e+17                 2.749129       8.816421e-15    True
+[3/9] Steady parameter scans (power, pressure)
+[4/9] Power-step transient and cumulative closure
+  closure particle=9.05e-12, energy=3.40e-12, final relative deviation=8.84e-11, nfev=1230
+[5/9] Steady-transient hold consistency
+  max relative state error=1.11e-16, Te error=1.78e-15
+[6/9] Jacobian finite-difference checks and solver sensitivity
+                     variant  nfev  max_rel_ne_error  max_rel_Te_error  max_particle_closure
+   Radau rtol=1e-7 (default)  1202      6.148327e-10      2.484199e-09          6.911938e-12
+Radau rtol=1e-8 max_step=0.5  2425      2.084874e-10      1.861767e-10          7.418285e-14
+             LSODA rtol=1e-8  1693      1.272653e-09      8.668087e-09          4.300151e-10
+             LSODA rtol=1e-6   507      2.546843e-08      1.745115e-07          1.264137e-10
+[7/9] PlasmaState export/load verification
+[8/9] Finite-domain registry and figures
+[9/9] Checks, summary and report
+
+=== PHASE 1 VALIDATION CHECKS ===
+[PASS] rate_integration_analytic_check: {'max_abs_relative_error': 3.63562765359283e-05}
+[PASS] steady_power_scan: {'n_points': 5, 'max_relative_residual': 1.6923044846250892e-14, 'ne_min': 2.2693300920417596e+16, 'ne_max': 4.538660184083517e+17, 'Te_range': [2.7491291709951398, 2.7491291709951535]}
+[PASS] steady_pressure_scan: {'n_points': 5, 'max_relative_residual': 2.00461583146626e-14, 'Te_range': [2.214641518625352, 3.27084061405904]}
+[PASS] steady_transient_hold_consistency: {'max_relative_state_error': 1.1102230246251565e-16, 'electron_temperature_error_eV': 1.7763568394002505e-15, 'final_particle_closure_relative': 0.0, 'final_energy_closure_relative': 1.455180420606439e-16}
+[PASS] power_step_transient_closure: {'max_particle_closure_relative': 9.052407654728622e-12, 'max_energy_closure_relative': 3.399495902324042e-12, 'final_relative_deviation_from_400W_steady': 8.844125082953345e-11, 'nfev': 1230, 'Te_final_eV': 2.7491291710351944}
+[PASS] jacobian_vs_finite_difference: {'reduced': 0.00014225509324106107, 'lumped_Ar_star': 4.894585604487511e-05}
+[PASS] solver_tolerance_step_sensitivity: {'max_rel_ne_error': 2.5468431177070142e-08, 'max_rel_Te_error': 1.745114609625003e-07, 'variants': [{'variant': 'Radau rtol=1e-7 (default)', 'method': 'Radau', 'rtol': 1e-07, 'max_step': None, 'nfev': 1202, 'max_rel_ne_error': 6.148326629625149e-10, 'max_rel_Te_error': 2.4841993054551097e-09, 'max_particle_closure': 6.9119377206172635e-12, 'max_energy_closure': 2.601508582167345e-12}, {'variant': 'Radau rtol=1e-8 max_step=0.5', 'method': 'Radau', 'rtol': 1e-08, 'max_step': 0.5, 'nfev': 2425, 'max_rel_ne_error': 2.0848743164841473e-10, 'max_rel_Te_error': 1.8617667479989428e-10, 'max_particle_closure': 7.418285366316929e-14, 'max_energy_closure': 5.603687652788737e-14}, {'variant': 'LSODA rtol=1e-8', 'method': 'LSODA', 'rtol': 1e-08, 'max_step': None, 'nfev': 1693, 'max_rel_ne_error': 1.2726530902705727e-09, 'max_rel_Te_error': 8.668087337949751e-09, 'max_particle_closure': 4.3001512130019713e-10, 'max_energy_closure': 3.263843754292005e-11}, {'variant': 'LSODA rtol=1e-6', 'method': 'LSODA', 'rtol': 1e-06, 'max_step': None, 'nfev': 507, 'max_rel_ne_error': 2.5468431177070142e-08, 'max_rel_Te_error': 1.745114609625003e-07, 'max_particle_closure': 1.2641366023290738e-10, 'max_energy_closure': 3.3079860146251194e-10}]}
+[PASS] plasma_state_export_roundtrip: {'steady_species': ['Ar', 'Ar+'], 'steady_eedf_source': 'maxwellian', 'steady_ne_rel_error': 0.0, 'steady_Te_rel_error': 0.0, 'lumped_species': ['Ar', 'Ar+', 'Ar*'], 'mode_b_power_W': 240.0, 'mode_b_voltage_V': -300.0, 'transient_n_times': 101, 'transient_has_eedf': False, 'transient_max_closure_provenance': 3.399495902324042e-12, 'applicability_status': 'synthetic_benchmark', 'within_rates_validity': True}
+[PASS] finite_domain_registry: {'n_verified_domains': 6, 'domain_ids': ['steady_power_scan_reduced_synthetic', 'steady_pressure_scan_reduced_synthetic', 'lumped_ar_star_single_point_synthetic', 'power_step_transient_100_to_400W_synthetic', 'mode_b_dc_240W_synthetic', 'solver_family_tolerance_envelope'], 'n_exclusions': 5}
+ALL CHECKS PASSED: True

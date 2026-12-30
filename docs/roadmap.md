@@ -1,6 +1,8 @@
 # 开发路线图（Phase 0–5）
 
-更新：2026-12-30。当前状态：**Phase 0 完成；Phase 1 / W1–W4（速率数据/积分器、全局模型核心、稳态/瞬态求解与扫描、PlasmaState 导出/CLI/最小工作区）完成，W5 待做**。
+更新：2026-12-30。当前状态：**Phase 0 与 Phase 1 纯 Ar 0D 全局模型 MVP（W1–W5）已完成（合成/解析基准范围）；Phase 2 尚未启动，需用户明确确认**。
+
+> **Phase 1 边界**：所有验证使用 W1 内置合成速率基准与常数阶跃解析参考；未使用真实 Ar 碰撞数据、未进行真实装置定量验证。Phase 1 闸门 G1 状态：**在合成/解析基准范围内通过**（脚本 9/9 检查、pytest 121 项、AppTest、无头界面健康检查、CI）；开放项：真实 Ar 数据核对、真实装置验证。
 
 ## 已确认决策
 
@@ -15,8 +17,8 @@
 | 阶段 | 目标 | 状态 | 主要交付 |
 |---|---|---|---|
 | Phase 0 | 仓库改名、归档、规范、契约、CI | **已完成** | `pvdplasmatwin` 包、PlasmaState v0.1、契约测试、`AGENTS.md`/`CONTRIBUTING.md`、路线图/ADR、CI |
-| Phase 1 | 纯 Ar 0D 全局模型 MVP | **W1–W4 完成**；W5 待做 | W1：速率数据/哈希/许可/摄取/Maxwell 积分；W2：全局模型核心、壁面闭合、Jacobian、守恒诊断；W3：稳态/瞬态求解、扫描、累计守恒追踪、一致性与容差/步长敏感性；W4：PlasmaState 导出（模式 A/B）、CLI 稳态/瞬态/扫描案例、最小 Streamlit 工作区与 AppTest；W5：完整验证脚本、图表/摘要、有限域登记与 Phase 1 闸门 |
-| Phase 2 | Ar–Al/Cu DCMS 与模式 B | 计划 | 金属溅射/电离、二次电子、电学 V/I 输入、有效功率耦合、UQ 与电学不可辨识反例 |
+| Phase 1 | 纯 Ar 0D 全局模型 MVP | **完成（W1–W5；合成/解析基准范围）** | W1：速率数据/哈希/许可/摄取/Maxwell 积分；W2：模型核心、壁面闭合、Jacobian、守恒诊断；W3：稳态/瞬态求解、扫描、累计守恒追踪、一致性与容差/步长敏感性；W4：PlasmaState 导出（模式 A/B）、CLI 案例、最小 Streamlit 工作区与 AppTest；W5：`scripts/run_validation.py` 9/9 检查、4 图/表/4 导出状态、有限域登记、`validation_summary.json` 与 `results/phase1_report.md` |
+| Phase 2 | Ar–Al/Cu DCMS 与模式 B | 待启动（需用户确认） | 金属溅射/电离、二次电子、电学 V/I 输入、有效功率耦合、UQ 与电学不可辨识反例；金属 CR/光谱另立任务 |
 | Phase 3 | HiPIMS IRM | 计划 | 双区瞬态模型、V/I 波形、二次电子加热、气体稀薄化、自溅射、周期稳态、时间分辨状态导出 |
 | Phase 4 | Ar–N₂–Al 反应溅射 | 计划 | 迁入 Berg 表面模块、双向耦合、迟滞与工艺窗口、legacy 回归 |
 | Phase 5 | 模式 C 数据同化与 AI | 计划 | 电学/OES/其他观测融合、UQ、可辨识性、代理模型、工艺优化（仿真层） |
@@ -57,7 +59,9 @@
 2. **[x] W2 全局模型核心（已完成）**：`src/pvdplasmatwin/discharge/global_ar.py`、`power.py`；约化 Ar/Ar+/e + Maxwell EEDF 与可选有效 Ar* 池；电子/基态/Ar*/能量平衡、Bohm 壁面闭合、线性储气层交换；半解析 Jacobian（仅 dk/dTe 中心差分）；`GlobalModelDiagnostics` 逐点闭合；DC `η|V|I` 功率换算；`docs/global_model.md`；测试 `tests/discharge/*`。W2 不包含生产稳态/瞬态求解器（W3）。
 3. **[x] W3 求解与验证（已完成）**：`src/pvdplasmatwin/discharge/solver.py`；对数状态有界稳态求解（生成初值 + 精修 + 线性稳定性）、稳态参数扫描（续算 + 失败行记录）、瞬态对数/物理坐标积分与 4 个累计守恒状态、`steady_transient_consistency`、求解器容差/步长敏感性测试；`docs/solver.md`；测试 `tests/discharge/test_solver.py`。
 4. **[x] W4 输出与界面（已完成）**：`src/pvdplasmatwin/export.py`（模式 A/B 导出、provenance/applicability/可选 uncertainty、稳态 EEDF/瞬态无 EEDF）；CLI `global-steady`/`global-transient`/`global-scan`/`app`；最小 Streamlit 工作区（`app.py`、`app/streamlit_app.py`）与 Plotly 图；`docs/export_and_ui.md`；测试 `tests/test_export.py`、CLI 扩展、`tests/test_app.py`。
-5. **[ ] W5 验证与闸门**：运行完整验证脚本生成 Phase 1 图表/表格/`validation_summary.json`；速率数据来源/适用域核对；稳态/瞬态/扫描/导出/UI 实测汇总；有限域登记；Phase 1 闸门评审与 README/报告收口。
+5. **[x] W5 验证与闸门（已完成）**：`scripts/run_validation.py`（约 10 s）生成 `results/validation_summary.json`、`results/phase1_report.md`、4 张图、验证表、4 个导出状态；6 个合成/解析有限域 + 5 项排除；G1 在合成/解析基准范围内通过；真实 Ar 数据核对与真实装置验证明确列为开放项。
+
+**Phase 2 尚待用户确认启动**；在此之前不得在 `discharge/` 中加入金属/分子化学或模式 B 扩展代码。Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）应在 Phase 2 前或并行以独立任务推进，并继续仅在有限域内声明可用。
 
 ### 暂定验收阈值（Phase 1 结束时以实测冻结）
 

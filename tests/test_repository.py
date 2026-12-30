@@ -49,6 +49,13 @@ def test_required_governance_documents_and_legacy_archive_exist():
         "legacy/pvdstatelab/README.md",
         ".github/workflows/ci.yml",
         ".github/pull_request_template.md",
+        "scripts/run_validation.py",
+        "results/phase1_report.md",
+        "results/validation_summary.json",
+        "results/figures/fig_rate_validation.png",
+        "results/figures/fig_steady_scans.png",
+        "results/figures/fig_transient_step.png",
+        "results/figures/fig_solver_sensitivity.png",
     ):
         assert (ROOT / relative).is_file(), f"missing {relative}"
 

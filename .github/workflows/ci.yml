@@ -31,3 +31,5 @@ jobs:
           python -m pvdplasmatwin.cli rates --te 2 3
           python -m pvdplasmatwin.cli global-steady --power-W 200 --state-out /tmp/global_state.json
           python -m pvdplasmatwin.cli validate-state /tmp/global_state.json
+      - name: Run Phase 1 validation script
+        run: python scripts/run_validation.py

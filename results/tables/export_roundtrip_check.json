@@ -1,0 +1,21 @@
+{
+  "steady_species": [
+    "Ar",
+    "Ar+"
+  ],
+  "steady_eedf_source": "maxwellian",
+  "steady_ne_rel_error": 0.0,
+  "steady_Te_rel_error": 0.0,
+  "lumped_species": [
+    "Ar",
+    "Ar+",
+    "Ar*"
+  ],
+  "mode_b_power_W": 240.0,
+  "mode_b_voltage_V": -300.0,
+  "transient_n_times": 101,
+  "transient_has_eedf": false,
+  "transient_max_closure_provenance": 3.399495902324042e-12,
+  "applicability_status": "synthetic_benchmark",
+  "within_rates_validity": true
+}

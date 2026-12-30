@@ -2,8 +2,8 @@
 
 面向磁控溅射与 PVD 工艺的**物理约束等离子体状态建模引擎**：从设备/工艺条件（功率、气压、气体、靶材、电压电流波形等）求解等离子体状态，并为后续反应溅射表面模型、数据同化与工艺优化提供统一状态接口。
 
-> **当前状态：Phase 0 与 Phase 1 / W1–W4 已完成：仓库规范 + PlasmaState v0.1 契约；Ar 速率数据 manifest + Maxwell EEDF 积分器；纯 Ar 0D 全局模型核心；稳态/瞬态求解器与参数扫描；`PlasmaState` 导出、CLI 案例与最小 Streamlit 工作区。W5（完整验证脚本、图表/`validation_summary.json`、有限域登记与 Phase 1 闸门评审）待完成。**
-> 内置默认速率数据集是明确标记的合成基准，不是真实 Ar 原子数据；当前结果不构成真实装置定量验证。本工具不连接真实设备、不做自动控制。
+> **当前状态：Phase 1 纯 Ar 0D 全局模型 MVP 已完成（W1–W5，合成/解析基准范围）**：速率数据 manifest/许可/哈希与本地摄取；Maxwell EEDF 速率积分；纯 Ar 0D 全局模型核心（可选有效 Ar* 池）；稳态/瞬态求解器与功率/气压扫描；累计守恒追踪与求解器容差/步长敏感性；`PlasmaState v0.1` 导出（模式 A/B）；CLI 案例；最小 Streamlit 工作区；完整验证脚本、图表、有限域登记与 Phase 1 闸门材料。
+> **边界**：验证仅使用 W1 内置合成速率数据与常数阶跃解析参考，**未使用真实 Ar 碰撞数据、未进行真实装置定量验证**。Phase 2（Ar–Al/Cu DCMS、金属 CR 另立任务）尚未开始，需用户明确启动。本工具不连接真实设备、不做自动控制。
 
 [![ci](https://github.com/linkeyFuns/PVDPlasmaTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/linkeyFuns/PVDPlasmaTwin/actions/workflows/ci.yml)
 
@@ -36,6 +36,7 @@ python -m venv .venv
 
 ```bash
 python -m pytest -q
+python scripts/run_validation.py          # 重新生成 results/ 图表、表、导出状态与 phase1_report.md（约 10 s）
 python -m pvdplasmatwin.cli info
 python -m pvdplasmatwin.cli rates --te 2 3 4
 python -m pvdplasmatwin.cli global-steady --power-W 200 --state-out out/steady_state.json
@@ -79,9 +80,11 @@ PVDPlasmaTwin/
 │   ├── solver.md                 # W3：稳态/瞬态求解器、扫描、守恒追踪、一致性与容差敏感性
 │   ├── export_and_ui.md          # W4：PlasmaState 映射、CLI 案例与最小 Streamlit 工作区
 │   ├── data_provenance.md        # 数据来源、许可与公开仓库红线
-│   ├── validation.md             # 当前验证证据与 Phase 1 验收矩阵
+│   ├── validation.md             # Phase 0–1 实际验证记录、W1–W5 证据与 G1 闸门
 │   └── decisions/                # ADR-0001..0003
-├── .github/                      # CI 与 PR 模板
+├── scripts/run_validation.py     # W5：一键复算 Phase 1 验证、图表、表、状态与摘要
+├── results/                      # W5 产物：validation_summary.json、phase1_report.md、figures/、tables/、states/
+├── .github/                      # CI（pytest + CLI smoke + validation script）与 PR 模板
 └── legacy/pvdstatelab/           # 原 PVDStateLab v0.1.0 归档（只读参考，不参与新主线）
 ```
 
@@ -104,13 +107,21 @@ PVDPlasmaTwin/
 | 阶段 | 目标 | 状态 |
 |---|---|---|
 | Phase 0 | 改名归档、仓库规范、PlasmaState v0.1、CI 与协作规范 | 已完成 |
-| Phase 1 | 纯 Ar 0D 全局模型：W1 速率数据/积分器；W2 全局模型核心；W3 求解器/扫描/一致性；W4 导出/CLI/UI；W5 完整验证/闸门 | **W1–W4 完成；W5 待做** |
-| Phase 2 | Ar–Al/Cu DCMS、溅射与二次电子、模式 B 电学约束 | 计划 |
+| Phase 1 | 纯 Ar 0D 全局模型 MVP：W1 速率数据/积分器；W2 模型核心；W3 求解器/扫描/一致性；W4 导出/CLI/UI；W5 验证/有限域/闸门 | **完成（W1–W5；合成/解析基准范围）** |
+| Phase 2 | Ar–Al/Cu DCMS、金属溅射/电离、模式 B 电学约束、UQ/不可辨识反例（金属 CR/光谱另立任务） | 待启动（需用户确认） |
 | Phase 3 | HiPIMS 瞬态电离区模型（IRM）与波形驱动 | 计划 |
 | Phase 4 | Ar–N₂–Al 反应溅射 + Berg 耦合 | 计划 |
 | Phase 5 | 模式 C 数据同化、UQ、代理模型与工艺优化 | 计划 |
 
 Phase 1 的详细任务、定量验收与闸门见 [docs/roadmap.md](docs/roadmap.md) 与 [docs/validation.md](docs/validation.md)；W1 速率数据与积分器见 [docs/rate_data.md](docs/rate_data.md)，W2 全局模型核心见 [docs/global_model.md](docs/global_model.md)，W3 求解器/扫描见 [docs/solver.md](docs/solver.md)，W4 导出/CLI/工作区见 [docs/export_and_ui.md](docs/export_and_ui.md)。
+
+### Phase 1 实测摘要（合成/解析基准范围）
+
+- `python scripts/run_validation.py`：9/9 脚本检查通过，生成 [results/phase1_report.md](results/phase1_report.md)、[results/validation_summary.json](results/validation_summary.json)、4 张图、验证表与 4 个 `PlasmaState` 导出状态。
+- 速率积分解析校验最大相对误差 `3.64e-5`；约化稳态（200 W，合成速率）`n_e=2.26933e17 m^-3`、`Te=2.749129 eV`，残差 `1.27e-14`；Ar* 池稳态 `Te=1.985568 eV`、`n*=6.43805e15 m^-3`。
+- 功率扫描 20–400 W 与气压扫描 0.2–2.0 Pa 全部成功稳定，残差 `< 2e-14`（约化模式 Te 与功率无关为结构性质）；功率阶跃 100→400 W 累计粒子/能量闭合 `9.05e-12`/`3.40e-12`，2 s 后相对 400 W 稳态偏差 `8.84e-11`。
+- 求解器容差/步长敏感性：4 个变体对 LSODA `1e-10` 参考的最大 Te 相对误差 `1.75e-7`，闭合 `< 1e-8`；Jacobian 对有限差分最大误差：约化 `1.42e-4`、Ar* 池 `4.89e-5`。
+- 6 个已验证有限域（全部 `synthetic` 范围）与 5 项明确排除项记录在 `results/tables/finite_domain_registry.csv` 与 `docs/validation.md`；Phase 1 闸门状态：**在合成/解析基准范围内通过**；真实 Ar 数据与真实装置验证未做。
 
 ---
 

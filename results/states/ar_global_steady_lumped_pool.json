@@ -1,0 +1,197 @@
+{
+  "kind": "PlasmaState",
+  "schema_version": "0.1.0",
+  "written_utc": "2026-12-30T04:01:59Z",
+  "state_id": "phase1_ar_global_steady_lumped_pool_synthetic",
+  "mode": "A",
+  "arrays_file": "ar_global_steady_lumped_pool.npz",
+  "zones": [
+    {
+      "id": "chamber",
+      "volume_m3": 0.01,
+      "target_area_m2": null,
+      "wall_loss_area_m2": 0.05,
+      "description": "0D global-model zone; wall_loss_area_m2 is the effective loss area (edge_to_center_ratio=1)"
+    }
+  ],
+  "fields": {
+    "time_s": {
+      "npz_key": "time_s",
+      "shape": [
+        1
+      ],
+      "unit": "s"
+    },
+    "electron_density_m3": {
+      "npz_key": "electron_density_m3",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    },
+    "electron_temperature_eV": {
+      "npz_key": "electron_temperature_eV",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "eV"
+    },
+    "gas_pressure_Pa": {
+      "npz_key": "gas_pressure_Pa",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "Pa"
+    },
+    "gas_temperature_K": {
+      "npz_key": "gas_temperature_K",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "K"
+    },
+    "mean_electron_energy_eV": {
+      "npz_key": "mean_electron_energy_eV",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "eV"
+    },
+    "absorbed_power_W": {
+      "npz_key": "absorbed_power_W",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "W"
+    }
+  },
+  "species": [
+    {
+      "id": "Ar",
+      "npz_key": "species/Ar",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Ar+",
+      "npz_key": "species/Ar+",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Ar*",
+      "npz_key": "species/Ar*",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    }
+  ],
+  "uncertainty": [],
+  "eedf": {
+    "npz_key_energy_eV": "eedf/energy_eV",
+    "npz_key_probability_per_eV": "eedf/probability_per_eV",
+    "n_points": 600,
+    "source": "maxwellian",
+    "description": "Maxwellian EEDF, Te=1.98557 eV, constructed by pvdplasmatwin",
+    "normalization": "integral probability_per_eV d(energy_eV) = 1"
+  },
+  "applicability": {
+    "status": "synthetic_benchmark",
+    "model": "pure_ar_0d_global_model",
+    "chemistry": "Ar/Ar+/e + effective_lumped_Ar*",
+    "eedf": "maxwellian",
+    "rates_origin": "synthetic",
+    "rates_dataset_id": "phase1_constant_step_test_dataset",
+    "within_rates_validity": true,
+    "rates_validity_electron_temperature_eV": [
+      1.0,
+      5.0
+    ],
+    "electron_temperature_eV_range": [
+      1.9855680111888914,
+      1.9855680111888914
+    ],
+    "validated_domain": null,
+    "notes": "Phase 1 pure-Ar 0D global-model output. No real-device quantitative validation; synthetic/collisional data are not evaluated experimental data."
+  },
+  "provenance": {
+    "producer": "pvdplasmatwin",
+    "producer_version": "0.1.0",
+    "created_utc": "2026-12-30T04:01:59Z",
+    "model": "pure_ar_0d_global_model",
+    "model_kind": "steady",
+    "mode": "A",
+    "chemistry": "Ar/Ar+/e + effective_lumped_Ar*",
+    "eedf": "maxwellian",
+    "wall_loss_closure": "bohm_flux_with_explicit_effective_area_and_edge_to_center_ratio",
+    "neutral_gas_closure": "linear_reservoir_exchange",
+    "power_input": "mode_A_direct_absorbed_power",
+    "power_coupling_efficiency": null,
+    "parameters": {
+      "volume_m3": 0.01,
+      "effective_wall_loss_area_m2": 0.05,
+      "absorbed_power_W": 200.0,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "gas_exchange_frequency_per_s": 10.0,
+      "edge_to_center_ratio": 1.0,
+      "wall_kinetic_energy_factor": 2.0,
+      "wall_sheath_energy_eV": 0.0,
+      "include_excited_pool": true,
+      "star_quench_frequency_per_s": 1000000.0,
+      "stepwise_ionization_process_id": "test_step",
+      "elastic_process_id": "test_elastic",
+      "ionization_process_id": "test_ion",
+      "excitation_process_id": "test_exc",
+      "neutral_molar_mass_kg_mol": 0.039948,
+      "eedf_n_points": 600,
+      "rate_derivative_rel_step": 0.001
+    },
+    "rates": {
+      "dataset_id": "phase1_constant_step_test_dataset",
+      "origin": "synthetic",
+      "redistributable": true,
+      "manifest_path": null,
+      "files": [],
+      "validity": {
+        "electron_temperature_eV": [
+          1.0,
+          5.0
+        ]
+      }
+    },
+    "solution": {
+      "solver_kind": "steady",
+      "relative_residual": 5.1462476381245045e-15,
+      "residual_tolerance": 1e-08,
+      "nfev": 37,
+      "stable": true,
+      "max_real_eigenvalue_per_s": -10.001777044220805,
+      "message": "`gtol` termination condition is satisfied.; 5 candidate guess(es) queued"
+    },
+    "assumptions": [
+      "0D well-mixed plasma; quasineutrality n_i = n_e (Ar+ density equals electron density)",
+      "Maxwellian EEDF; rate coefficients from the referenced W1 dataset",
+      "Ions lost to walls recombine into ground-state Ar; electrons carry the effective wall energy",
+      "Ground Ar exchanges linearly with a reservoir at gas_pressure_Pa / (kB gas_temperature_K)",
+      "Absorbed power is deposited in the electron system; secondary electron/ohmic heating are not resolved separately",
+      "Ar* (if present) is an effective lumped pool, not a spectroscopic level density"
+    ],
+    "data_sources": [],
+    "validation_run": "scripts/run_validation.py"
+  }
+}

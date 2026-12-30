@@ -1,0 +1,5 @@
+﻿state,manifest,mode,n_times,species,eedf,within_rates_validity
+steady_reduced,results\states\ar_global_steady_synthetic.json,A,1,Ar+Ar+,maxwellian,True
+steady_lumped_pool,results\states\ar_global_steady_lumped_pool.json,A,1,Ar+Ar++Ar*,maxwellian,True
+steady_mode_b,results\states\ar_global_steady_mode_b.json,B,1,Ar+Ar+,maxwellian,True
+transient_step,results\states\ar_global_transient_step.json,A,101,Ar+Ar+,,True

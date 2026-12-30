@@ -5,7 +5,7 @@
 ## 1. 项目当前状态与硬边界
 
 - 仓库：`PVDPlasmaTwin`（由 `PVDStateLab` 改名而来；旧快照在 `legacy/pvdstatelab/`，标签 `pvdstatelab-v0.1.0`）。
-- 当前阶段：**Phase 0 与 Phase 1 / W1–W4 已完成，W5 待开始**。`discharge/global_ar.py` + `solver.py` 提供模型核心与稳态/瞬态求解；`export.py`、CLI 与最小 Streamlit 工作区已可用；尚待完整验证脚本、图表/摘要、有限域登记与 Phase 1 闸门（W5）。内置合成速率数据不是真实 Ar 原子数据。
+- 当前阶段：**Phase 0 与 Phase 1 纯 Ar 0D 全局模型 MVP（W1–W5）已完成（合成/解析基准范围）；Phase 2 尚未启动，需用户明确确认**。完整验证脚本 `scripts/run_validation.py`、结果 `results/`、CLI 与最小 Streamlit 工作区均已交付；开放项为真实 Ar 数据核对与真实装置验证。内置合成速率数据不是真实 Ar 原子数据。
 - **Phase 1 独立开发**：不得在依赖、代码、测试、CI 中引入、导入或调用 ArSpecTwin。状态导出仅按 `PlasmaState` 契约文件进行；未来跨项目协作另立任务。
 - **Phase 1 范围**：纯 Ar 0D 全局模型；物种 `Ar / Ar+ / e`，Maxwell EEDF；`Ar*` 仅作为可选的、`effective_lumped=true` 的有效池。不得加入金属、N₂、空间分辨、PIC、HiPIMS IRM，除非用户明确批准进入后续阶段。
 - **金属光谱另立任务**：Al/Cu 金属 CR/光谱不在当前仓库范围。
@@ -81,6 +81,8 @@
 - [x] 任务 2（W2）：纯 Ar 0D 全局模型核心（粒子/能量/中性平衡、壁面损失、功率换算、可选集总 Ar*、半解析 Jacobian、逐点守恒诊断），消费 W1 `RateDataset`。详见 `docs/global_model.md`。
 - [x] 任务 3（W3）：稳态/瞬态求解器（对数状态稳态、累计守恒追踪瞬态、线性稳定性）、功率/气压稳态扫描、稳态–瞬态一致性与求解器容差/步长敏感性测试。详见 `docs/solver.md`。
 - [x] 任务 4（W4）：`PlasmaState` 导出（模式 A/B）、CLI 稳态/瞬态/扫描案例、最小 Streamlit 工作区与 AppTest。详见 `docs/export_and_ui.md`。
-- [ ] 任务 5（W5）：完整验证脚本、Phase 1 图表/表格/`validation_summary.json`、有限域登记、Phase 1 闸门评审与文档收口。
+- [x] 任务 5（W5）：完整验证脚本、Phase 1 图表/表格/`validation_summary.json`、有限域登记、Phase 1 闸门评审与文档收口。结果见 `results/phase1_report.md` 与 `docs/validation.md`。
+
+**G1 状态**：在合成/解析基准范围内通过（`scripts/run_validation.py` 9/9、pytest 121、AppTest、无头健康检查、CI）。开放项（不在 Phase 1 公开验证内）：真实许可 Ar 数据核对、真实装置定量验证。**Phase 2 需用户明确启动**；当前 Phase 1 任务清单已收口。
 
 任务划分时保持接口先定：任务 1/2 可使用合成或占位速率函数测试数值结构，但**不得把占位结果标为物理验证**。

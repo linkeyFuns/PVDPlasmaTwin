@@ -1,0 +1,274 @@
+{
+  "generated_at": "2026-12-30T04:02:07Z",
+  "phase": "Phase 1 pure-Ar 0D global model MVP",
+  "scope": "synthetic/analytical benchmark only; no real Ar rate data or real-device validation",
+  "all_checks_passed": true,
+  "headline": {
+    "max_rate_analytic_relative_error": 3.63562765359283e-05,
+    "reduced_steady_Te_eV": 2.7491291709951398,
+    "reduced_steady_ne_m3": 2.2693300920417702e+17,
+    "lumped_steady_Te_eV": 1.9855680111888914,
+    "lumped_steady_nstar_m3": 6438051737435630.0,
+    "mode_b_power_W": 240.0,
+    "power_step_max_particle_closure": 9.052407654728622e-12,
+    "power_step_max_energy_closure": 3.399495902324042e-12,
+    "power_step_final_rel_deviation": 8.844125082953345e-11,
+    "max_solver_rel_Te_error": 1.745114609625003e-07,
+    "jacobian_error_reduced": 0.00014225509324106107,
+    "jacobian_error_lumped": 4.894585604487511e-05,
+    "all_checks_passed": true
+  },
+  "checks": {
+    "rate_integration_analytic_check": {
+      "passed": true,
+      "value": {
+        "max_abs_relative_error": 3.63562765359283e-05
+      },
+      "criterion": "constant-step cross-section Maxwell rate vs closed form, rel < 2e-3 (n_points=2000, Te=1,2,3,5 eV)"
+    },
+    "steady_power_scan": {
+      "passed": true,
+      "value": {
+        "n_points": 5,
+        "max_relative_residual": 1.6923044846250892e-14,
+        "ne_min": 2.2693300920417596e+16,
+        "ne_max": 4.538660184083517e+17,
+        "Te_range": [
+          2.7491291709951398,
+          2.7491291709951535
+        ]
+      },
+      "criterion": "all 20-400 W points success/stable, residual < 1e-8, Te inside synthetic validity [1,5] eV"
+    },
+    "steady_pressure_scan": {
+      "passed": true,
+      "value": {
+        "n_points": 5,
+        "max_relative_residual": 2.00461583146626e-14,
+        "Te_range": [
+          2.214641518625352,
+          3.27084061405904
+        ]
+      },
+      "criterion": "all 0.2-2.0 Pa points success/stable, residual < 1e-8, Te inside synthetic validity [1,5] eV"
+    },
+    "steady_transient_hold_consistency": {
+      "passed": true,
+      "value": {
+        "max_relative_state_error": 1.1102230246251565e-16,
+        "electron_temperature_error_eV": 1.7763568394002505e-15,
+        "final_particle_closure_relative": 0.0,
+        "final_energy_closure_relative": 1.455180420606439e-16
+      },
+      "criterion": "5 s hold from steady: state/Te deviation <1e-8, closure <1e-8"
+    },
+    "power_step_transient_closure": {
+      "passed": true,
+      "value": {
+        "max_particle_closure_relative": 9.052407654728622e-12,
+        "max_energy_closure_relative": 3.399495902324042e-12,
+        "final_relative_deviation_from_400W_steady": 8.844125082953345e-11,
+        "nfev": 1230,
+        "Te_final_eV": 2.7491291710351944
+      },
+      "criterion": "closure <1e-8 and final deviation from 400 W steady <1e-5 at 2.0 s"
+    },
+    "jacobian_vs_finite_difference": {
+      "passed": true,
+      "value": {
+        "reduced": 0.00014225509324106107,
+        "lumped_Ar_star": 4.894585604487511e-05
+      },
+      "criterion": "max row-normalized relative error <5e-4"
+    },
+    "solver_tolerance_step_sensitivity": {
+      "passed": true,
+      "value": {
+        "max_rel_ne_error": 2.5468431177070142e-08,
+        "max_rel_Te_error": 1.745114609625003e-07,
+        "variants": [
+          {
+            "variant": "Radau rtol=1e-7 (default)",
+            "method": "Radau",
+            "rtol": 1e-07,
+            "max_step": null,
+            "nfev": 1202,
+            "max_rel_ne_error": 6.148326629625149e-10,
+            "max_rel_Te_error": 2.4841993054551097e-09,
+            "max_particle_closure": 6.9119377206172635e-12,
+            "max_energy_closure": 2.601508582167345e-12
+          },
+          {
+            "variant": "Radau rtol=1e-8 max_step=0.5",
+            "method": "Radau",
+            "rtol": 1e-08,
+            "max_step": 0.5,
+            "nfev": 2425,
+            "max_rel_ne_error": 2.0848743164841473e-10,
+            "max_rel_Te_error": 1.8617667479989428e-10,
+            "max_particle_closure": 7.418285366316929e-14,
+            "max_energy_closure": 5.603687652788737e-14
+          },
+          {
+            "variant": "LSODA rtol=1e-8",
+            "method": "LSODA",
+            "rtol": 1e-08,
+            "max_step": null,
+            "nfev": 1693,
+            "max_rel_ne_error": 1.2726530902705727e-09,
+            "max_rel_Te_error": 8.668087337949751e-09,
+            "max_particle_closure": 4.3001512130019713e-10,
+            "max_energy_closure": 3.263843754292005e-11
+          },
+          {
+            "variant": "LSODA rtol=1e-6",
+            "method": "LSODA",
+            "rtol": 1e-06,
+            "max_step": null,
+            "nfev": 507,
+            "max_rel_ne_error": 2.5468431177070142e-08,
+            "max_rel_Te_error": 1.745114609625003e-07,
+            "max_particle_closure": 1.2641366023290738e-10,
+            "max_energy_closure": 3.3079860146251194e-10
+          }
+        ]
+      },
+      "criterion": "all variants max rel n_e/T_e errors <1e-4 and closure <1e-8 vs LSODA rtol=1e-10 reference"
+    },
+    "plasma_state_export_roundtrip": {
+      "passed": true,
+      "value": {
+        "steady_species": [
+          "Ar",
+          "Ar+"
+        ],
+        "steady_eedf_source": "maxwellian",
+        "steady_ne_rel_error": 0.0,
+        "steady_Te_rel_error": 0.0,
+        "lumped_species": [
+          "Ar",
+          "Ar+",
+          "Ar*"
+        ],
+        "mode_b_power_W": 240.0,
+        "mode_b_voltage_V": -300.0,
+        "transient_n_times": 101,
+        "transient_has_eedf": false,
+        "transient_max_closure_provenance": 3.399495902324042e-12,
+        "applicability_status": "synthetic_benchmark",
+        "within_rates_validity": true
+      },
+      "criterion": "steady/transient/mode B/Ar* exports validate and reload; state values match; provenance/applicability present"
+    },
+    "finite_domain_registry": {
+      "passed": true,
+      "value": {
+        "n_verified_domains": 6,
+        "domain_ids": [
+          "steady_power_scan_reduced_synthetic",
+          "steady_pressure_scan_reduced_synthetic",
+          "lumped_ar_star_single_point_synthetic",
+          "power_step_transient_100_to_400W_synthetic",
+          "mode_b_dc_240W_synthetic",
+          "solver_family_tolerance_envelope"
+        ],
+        "n_exclusions": 5
+      },
+      "criterion": ">=5 verified domains with evidence/boundaries and explicit exclusions"
+    }
+  },
+  "finite_domain_registry": [
+    {
+      "domain_id": "steady_power_scan_reduced_synthetic",
+      "model": "Ar/Ar+/e reduced, 0D global, Maxwellian EEDF, synthetic W1 rates",
+      "conditions": "p=0.5 Pa, T_g=300 K, V=0.01 m^3, A_eff=0.05 m^2, h_l=1, nu_g=10 1/s, P_abs=20-400 W",
+      "verified": true,
+      "evidence": "tables/power_scan.csv; all points success/stable/residual<1e-8; Te in [1,5] eV",
+      "boundaries": "synthetic rate benchmark only; reduced mode fixes n_g and makes Te independent of P_abs; no real-device claim"
+    },
+    {
+      "domain_id": "steady_pressure_scan_reduced_synthetic",
+      "model": "Ar/Ar+/e reduced, 0D global, Maxwellian EEDF, synthetic W1 rates",
+      "conditions": "P_abs=200 W, p=0.2-2.0 Pa, other base conditions as above",
+      "verified": true,
+      "evidence": "tables/pressure_scan.csv; all success/stable/residual<1e-8; Te 3.27-2.21 eV within [1,5]",
+      "boundaries": "synthetic rate benchmark; ideal-gas reservoir closure; 0D"
+    },
+    {
+      "domain_id": "lumped_ar_star_single_point_synthetic",
+      "model": "Ar/Ar+/e + effective lumped Ar*, constant-step synthetic test dataset",
+      "conditions": "P_abs=200 W, p=0.5 Pa, nu_q=1e6 1/s, stepwise process enabled",
+      "verified": true,
+      "evidence": "tables/steady_reference.csv; residual~5e-15; n*=6.44e15 m^-3; stepwise power 7.13 W/m^3",
+      "boundaries": "single synthetic point; Ar* is effective lumped pool, not a spectral level; constant-step test rates not real Ar data"
+    },
+    {
+      "domain_id": "power_step_transient_100_to_400W_synthetic",
+      "model": "Ar/Ar+/e reduced, Radau rtol=1e-7, cumulative closure diagnostics",
+      "conditions": "step 100 W steady -> 400 W model, t=0-2 s, base conditions",
+      "verified": true,
+      "evidence": "tables/transient_step_timeseries.csv; energy/particle closure <1e-11; final deviation from 400 W steady <1e-5",
+      "boundaries": "synthetic rates; instantaneous power step; no voltage/current waveform model"
+    },
+    {
+      "domain_id": "mode_b_dc_240W_synthetic",
+      "model": "Ar/Ar+/e reduced, mode B DC eta|V|I",
+      "conditions": "V=-300 V, I=1 A, eta=0.8 -> P_abs=240 W, base conditions",
+      "verified": true,
+      "evidence": "states/ar_global_steady_mode_b.json; power_input=mode_B_dc_eta_abs_V_I; power match within 1e-9",
+      "boundaries": "DC mean values only; eta_abs is an effective closure parameter; no waveform decomposition"
+    },
+    {
+      "domain_id": "solver_family_tolerance_envelope",
+      "model": "W3 transient solver families",
+      "conditions": "power-step transient t in [0,0.5] s; Radau 1e-7/1e-8(+max_step=0.5), LSODA 1e-6/1e-8 vs LSODA 1e-10 reference",
+      "verified": true,
+      "evidence": "tables/solver_sensitivity.csv; max relative ne/Te errors <1e-4 vs reference; closure <1e-8",
+      "boundaries": "tested test case only; other parameter regimes require re-checking"
+    }
+  ],
+  "exclusions": [
+    "No real Ar collision/rate dataset was used in the public validation; W1 bundled dataset is synthetic.",
+    "No real magnetron-sputtering device experiment was performed; no quantitative real-device accuracy is claimed.",
+    "Outside the scanned conditions, Te validity [1,5] eV, or with non-Maxwellian EEDF, results are unverified.",
+    "Spatial/2D/3D transport, gas heating, pulse/AC waveforms, secondary-electron/ohmic power partition, metals, molecular/reactive chemistry and Ar III are outside Phase 1.",
+    "Calibrated parameter uncertainty propagation, data assimilation and closed-loop hardware control are not implemented."
+  ],
+  "gate_g1": {
+    "script_checks_passed": true,
+    "status": "PASS_FOR_SYNTHETIC_ANALYTICAL_BENCHMARK_SCOPE",
+    "open_items": [
+      "Real licensed Ar cross-section/rate data validation has not been performed in the public repository.",
+      "No real-device quantitative validation or hardware connection has been performed."
+    ]
+  },
+  "artifacts": {
+    "report": "phase1_report.md",
+    "figures": [
+      "figures/fig_rate_validation.png",
+      "figures/fig_steady_scans.png",
+      "figures/fig_transient_step.png",
+      "figures/fig_solver_sensitivity.png"
+    ],
+    "tables": [
+      "export_roundtrip_check.json",
+      "export_summary.csv",
+      "finite_domain_registry.csv",
+      "jacobian_check.csv",
+      "power_scan.csv",
+      "pressure_scan.csv",
+      "rate_analytic_check.csv",
+      "rate_coefficients_vs_te.csv",
+      "solver_sensitivity.csv",
+      "steady_reference.csv",
+      "steady_transient_consistency.json",
+      "transient_step_timeseries.csv"
+    ],
+    "states": [
+      "states\\ar_global_steady_lumped_pool.json",
+      "states\\ar_global_steady_mode_b.json",
+      "states\\ar_global_steady_synthetic.json",
+      "states\\ar_global_transient_step.json"
+    ]
+  }
+}

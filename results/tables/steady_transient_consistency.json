@@ -1,0 +1,12 @@
+{
+  "duration_s": 5.0,
+  "max_relative_state_error": 1.1102230246251565e-16,
+  "electron_temperature_eV": 2.7491291709951415,
+  "electron_temperature_error_eV": 1.7763568394002505e-15,
+  "final_particle_closure_relative": 0.0,
+  "final_energy_closure_relative": 1.455180420606439e-16,
+  "nfev": 100,
+  "electron_density_m3_relative_error": 0.0,
+  "ground_ar_density_m3_relative_error": 0.0,
+  "electron_energy_density_J_m3_relative_error": 1.1102230246251565e-16
+}
