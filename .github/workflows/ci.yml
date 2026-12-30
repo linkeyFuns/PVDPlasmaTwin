@@ -35,9 +35,14 @@ jobs:
           python -m pvdplasmatwin.cli validate-state /tmp/metal_state.json
           python -m pvdplasmatwin.cli hipims-periodic --target Al --outputs-per-period 41 --state-out /tmp/hipims_state.json
           python -m pvdplasmatwin.cli validate-state /tmp/hipims_state.json
+          python -m pvdplasmatwin.cli berg-branch --case al_n2_synthetic --flow-sccm 0.8
+          python -m pvdplasmatwin.cli berg-coupled --state-out /tmp/berg_coupled_state.json
+          python -m pvdplasmatwin.cli validate-state /tmp/berg_coupled_state.json
       - name: Run Phase 1 validation script
         run: python scripts/run_validation.py
       - name: Run Phase 2 validation script
         run: python scripts/run_phase2_validation.py
       - name: Run Phase 3 validation script
         run: python scripts/run_phase3_validation.py
+      - name: Run Phase 4 validation script
+        run: python scripts/run_phase4_validation.py

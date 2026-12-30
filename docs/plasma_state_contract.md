@@ -75,6 +75,8 @@
 
 **Phase 3 使用说明（不改变 schema 版本，ADR-0005）**：双区时间分辨 HiPIMS IRM 导出使用 `zones=[IR, bulk]` 与既有 `(n_times, n_zones)` 形状（如 201×2）；`species_densities_m3` 使用 `Ar, Ar+, Al, Al+`（或 Cu/Cu+）；`electron_density_m3` 为逐区两离子之和；`voltage_V/current_A` 为波形采样后两区广播；`absorbed_power_W` 为两区加热功率（两区之和=`P_abs(t)`）；`gas_pressure_Pa/gas_temperature_K` 为两区常值（未解析局部气体温度）；`eedf=None`，因为 v0.1 每状态最多存一个 EEDF，无法表达逐时间×逐区 EEDF（不伪造单一 EEDF）。若未来需要逐时间/逐区 EEDF 或新字段，必须递增 `SCHEMA_VERSION`、更新契约文档/契约测试与 ADR 并给出迁移策略。详见 [irm_model.md](irm_model.md) 与 ADR-0005。
 
+**Phase 4 使用说明（不改变 schema 版本，ADR-0006）**：PlasmaState 仍只承载等离子体放电状态；耦合 Berg 反应溅射时，N₂ 反应气体分压、靶/收集面覆盖率、表面反馈因子（金属产额因子/SEE 因子）、边界输入和迭代收敛信息保存在耦合结果对象与导出状态 `provenance["plasma_surface_coupling"]`、`applicability.surface_coupling` 中；v0.1 无 N/N₂ 物种字段，不伪造字段。如未来需将 N₂/表面覆盖率纳入 PlasmaState，必须递增 `SCHEMA_VERSION`、更新契约文档/测试/ADR 并给出迁移策略。详见 [berg_surface.md](berg_surface.md) 与 ADR-0006。
+
 **别名（仅导入/导出边界可用）**：
 
 - `"Ar I"`, `"ArI"`, `"Ar(0)"` → `Ar`

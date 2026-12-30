@@ -6,11 +6,13 @@ import argparse
 from dataclasses import replace
 from datetime import datetime, timezone
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
 
 import numpy as np
+import pandas as pd
 
 from pvdplasmatwin import __version__
 from pvdplasmatwin.data import (
@@ -53,6 +55,15 @@ from pvdplasmatwin.export import (
     metal_transient_to_plasma_state,
     steady_to_plasma_state,
     transient_to_plasma_state,
+)
+from pvdplasmatwin.surface import (
+    CASE_INFO,
+    CoupledSolveError,
+    al_n2_synthetic_case,
+    compute_steady_branch,
+    find_steady_states,
+    get_case,
+    solve_coupled_plasma_surface,
 )
 from pvdplasmatwin.state import (
     PHASE1_OPTIONAL_SPECIES,
@@ -108,11 +119,12 @@ def cmd_info(args: argparse.Namespace) -> int:
         "plasma_state_schema": SCHEMA_VERSION,
         "rate_manifest_version": RATE_MANIFEST_VERSION,
         "rate_data_version": RATE_DATA_VERSION,
-        "phase": "Phase 1/2 complete (synthetic benchmark); Phase 3 HiPIMS two-zone IRM + periodic waveform solver implemented (synthetic benchmark scope); Phase 4 not started",
+        "phase": "Phase 1-3 complete (synthetic benchmark); Phase 4 Berg reactive-sputtering surface migration + two-way PlasmaState coupling implemented (synthetic benchmark scope); Phase 5 not started",
         "phase1_required_species": list(PHASE1_REQUIRED_SPECIES),
         "phase1_optional_species": list(PHASE1_OPTIONAL_SPECIES),
         "phase2_metal_species": ["Al", "Al+", "Cu", "Cu+"],
         "phase3_models": ["ar_metal_hipims_irm_0d_two_zone_periodic"],
+        "phase4_models": ["berg_reactive_sputtering_surface", "plasma_surface_two_way_coupling"],
         "arspec_dependency": "none (independent development)",
     }
     print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -674,6 +686,105 @@ def cmd_hipims_periodic(args: argparse.Namespace) -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------
+# Phase 4 Berg reactive-sputtering CLI cases
+# ---------------------------------------------------------------------------
+
+
+def cmd_berg_branch(args: argparse.Namespace) -> int:
+    params = get_case(args.case)
+    branch = compute_steady_branch(params)
+    payload: dict = {
+        "model": "berg_reactive_sputtering_surface",
+        "case": args.case,
+        "case_info": CASE_INFO.get(args.case, {}),
+        "parameters": params.to_dict(),
+        "metrics": branch.metrics,
+        "folds": branch.folds,
+        "roots": [],
+        "csv_out": None,
+    }
+    if args.flow_sccm is not None:
+        states = find_steady_states(params, float(args.flow_sccm))
+        payload["flow_sccm"] = float(args.flow_sccm)
+        payload["roots"] = [state.to_row() for state in states]
+    if args.csv_out:
+        path = Path(args.csv_out)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame(
+            {
+                "p_Pa": branch.p_Pa,
+                "q_sccm": branch.q_sccm,
+                "theta_target": branch.theta_target,
+                "theta_collector": branch.theta_collector,
+                "relative_deposition_flux": branch.relative_deposition_flux,
+                "max_real_eigenvalue": branch.max_real_eigenvalue,
+                "stable": branch.stable,
+            }
+        ).to_csv(path, index=False, encoding="utf-8-sig")
+        payload["csv_out"] = str(path)
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_berg_coupled(args: argparse.Namespace) -> int:
+    ar_rates, metal_rates, target = _load_cli_metal_sources(args)
+    gas_params = al_n2_synthetic_case()
+    target_area_m2 = args.target_area_cm2 * 1.0e-4
+    if not math.isclose(target_area_m2, gas_params.target_area_m2, rel_tol=1.0e-9, abs_tol=1.0e-12):
+        gas_params = gas_params.with_updates(target_area_m2=target_area_m2)
+    discharge_config = {
+        "voltage_V": args.voltage_V,
+        "current_A": args.current_A,
+        "target_area_m2": target_area_m2,
+        "volume_m3": args.volume_L * 1.0e-3,
+        "effective_wall_loss_area_m2": args.wall_loss_area_cm2 * 1.0e-4,
+        "gas_pressure_Pa": args.pressure_Pa,
+        "gas_temperature_K": args.gas_temp_K,
+        "gas_exchange_frequency_per_s": args.gas_exchange_per_s,
+        "metal_loss_frequency_per_s": args.metal_loss_per_s,
+        "power_coupling_efficiency": args.efficiency,
+        "edge_to_center_ratio": args.edge_to_center,
+        "target_edge_to_center_ratio": args.target_edge_to_center,
+        "wall_kinetic_energy_factor": args.wall_kinetic_factor,
+        "wall_sheath_energy_eV": args.wall_sheath_eV,
+    }
+    result = solve_coupled_plasma_surface(
+        ar_rates,
+        metal_rates,
+        target,
+        discharge_config,
+        gas_params,
+        args.flow_sccm,
+        branch=args.branch,
+        compound_to_metal_see_ratio=args.compound_see_ratio,
+        reference_ion_energy_eV=args.reference_ion_energy_eV,
+        max_iterations=args.max_iterations,
+        tolerance=args.tolerance,
+        state_id=args.state_id,
+    )
+    payload = {
+        "model": "berg_reactive_sputtering_surface_two_way_coupling",
+        "target": target.to_dict(),
+        "summary": result.summary(),
+        "iterations": result.iterations.to_dict(orient="records"),
+        "state_id": result.plasma_state.state_id,
+        "state_summary": result.plasma_state.summary(),
+        "state_manifest": None,
+        "iterations_csv_out": None,
+    }
+    if args.iterations_csv_out:
+        path = Path(args.iterations_csv_out)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        result.iterations.to_csv(path, index=False, encoding="utf-8-sig")
+        payload["iterations_csv_out"] = str(path)
+    if args.state_out:
+        manifest = save_plasma_state(result.plasma_state, Path(args.state_out))
+        payload["state_manifest"] = str(manifest)
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_app(args: argparse.Namespace) -> int:
     root = Path(__file__).resolve().parents[2]
     return subprocess.call([sys.executable, "-m", "streamlit", "run", str(root / "app.py")])
@@ -788,6 +899,46 @@ def _add_hipims_model_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--state-out", default=None)
 
 
+def _add_berg_branch_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--case",
+        choices=["al_n2_synthetic", "legacy_synthetic_o2", "legacy_literature_o2"],
+        default="al_n2_synthetic",
+    )
+    parser.add_argument("--flow-sccm", type=float, default=None, help="Optional reactive-gas flow for steady roots")
+    parser.add_argument("--csv-out", default=None)
+
+
+def _add_berg_coupled_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--target", choices=["Al", "Cu"], default="Al")
+    parser.add_argument("--ar-manifest", default=None)
+    parser.add_argument("--metal-manifest", default=None)
+    parser.add_argument("--allow-restricted-local", action="store_true")
+    parser.add_argument("--flow-sccm", type=float, default=0.80, help="N2 reactive-gas flow [sccm]")
+    parser.add_argument("--branch", choices=["low_p", "high_p", "auto"], default="low_p")
+    parser.add_argument("--compound-see-ratio", type=float, default=0.7)
+    parser.add_argument("--reference-ion-energy-eV", type=float, default=300.0)
+    parser.add_argument("--max-iterations", type=int, default=25)
+    parser.add_argument("--tolerance", type=float, default=1.0e-5)
+    parser.add_argument("--voltage-V", type=float, default=-350.0)
+    parser.add_argument("--current-A", type=float, default=0.32)
+    parser.add_argument("--efficiency", type=float, default=0.7)
+    parser.add_argument("--pressure-Pa", type=float, default=0.5)
+    parser.add_argument("--volume-L", type=float, default=10.0)
+    parser.add_argument("--wall-loss-area-cm2", type=float, default=500.0)
+    parser.add_argument("--target-area-cm2", type=float, default=80.0)
+    parser.add_argument("--gas-temp-K", type=float, default=300.0)
+    parser.add_argument("--gas-exchange-per-s", type=float, default=50.0)
+    parser.add_argument("--metal-loss-per-s", type=float, default=200.0)
+    parser.add_argument("--edge-to-center", type=float, default=0.5)
+    parser.add_argument("--target-edge-to-center", type=float, default=0.5)
+    parser.add_argument("--wall-kinetic-factor", type=float, default=2.0)
+    parser.add_argument("--wall-sheath-eV", type=float, default=0.0)
+    parser.add_argument("--state-id", default=None)
+    parser.add_argument("--state-out", default=None)
+    parser.add_argument("--iterations-csv-out", default=None)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pvdplasmatwin", description="PVDPlasmaTwin CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -863,6 +1014,14 @@ def build_parser() -> argparse.ArgumentParser:
     _add_hipims_model_args(p_hipims)
     p_hipims.set_defaults(func=cmd_hipims_periodic)
 
+    p_berg_branch = sub.add_parser("berg-branch", help="Compute Berg steady branch, hysteresis folds and optional roots")
+    _add_berg_branch_args(p_berg_branch)
+    p_berg_branch.set_defaults(func=cmd_berg_branch)
+
+    p_berg_coupled = sub.add_parser("berg-coupled", help="Solve two-way PlasmaState <-> Berg reactive-sputtering coupling (Ar-N2-Al synthetic)")
+    _add_berg_coupled_args(p_berg_coupled)
+    p_berg_coupled.set_defaults(func=cmd_berg_coupled)
+
     p_app = sub.add_parser("app", help="Launch the minimal Streamlit interface")
     p_app.set_defaults(func=cmd_app)
     return parser
@@ -881,6 +1040,7 @@ def main(argv: list[str] | None = None) -> int:
         MetalSteadySolveError,
         MetalTransientSolveError,
         HipimsPeriodicSolveError,
+        CoupledSolveError,
     ) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

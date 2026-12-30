@@ -1,0 +1,56 @@
+{
+  "case": "al_n2_synthetic",
+  "case_info": {
+    "label": "合成 Ar-N2-Al / AlN 案例（z=1，全部为合成有效参数）",
+    "status": "synthetic",
+    "gas": "N2",
+    "film": "AlN",
+    "provenance": "全部参数为合成有效设定，仅用于 Phase 4 迁移回归、迟滞/工艺窗口与双向耦合方法验证；不代表真实 Al-N2 表面参数或装置。N2 摩尔质量为标准物理常数 0.0280134 kg/mol，z=1 为 AlN 化学计量。"
+  },
+  "reactive_gas": "N2 (diatomic, standard molar mass 0.0280134 kg/mol)",
+  "target": "Al",
+  "film_compound": "AlN (z = 1 reactive N atom per Al atom)",
+  "site_balance": "each compound site binds z/2 = 0.5 N2 molecules (1 N atom)",
+  "gas_phase_species_resolved": [
+    "N2 reactive gas (partial pressure p)"
+  ],
+  "surface_states": [
+    "theta_target (AlN target coverage)",
+    "theta_collector (AlN collector coverage)"
+  ],
+  "species_not_resolved": [
+    "N atoms",
+    "N2+ ions",
+    "N+ ions",
+    "vibrational/electronic excited N2",
+    "spatial profiles"
+  ],
+  "reaction_mechanism": "effective reactive-gas chemisorption on bare metal sites + ion sputtering of metal/compound; no detailed plasma N2 chemistry or CR",
+  "molar_mass_kg_mol": 0.0280134,
+  "stoichiometry_z": 1.0,
+  "molecules_per_compound_site": 0.5,
+  "state_at_q_0.80_low_branch": {
+    "p_Pa": 0.001238868823246277,
+    "theta_target": 0.29964911520630877,
+    "theta_collector": 0.4878624810344634,
+    "q_sccm": 0.800000000000005,
+    "relative_deposition_flux": 0.7336452309277256,
+    "metal_yield_factor": 0.7336452309277255,
+    "stable": true,
+    "max_real_eigenvalue": -0.475353746766293,
+    "mode": "transition",
+    "mode_zh": "过渡态"
+  },
+  "accounting": {
+    "inlet_molecules_s": 3.261751055723331e+17,
+    "sink_molecules_s": 3.261751055723332e+17,
+    "molecule_balance_relative_error": 1.9621362546261905e-16,
+    "target_chemisorption_molecules_s": 2.9924202747429036e+16,
+    "target_reactive_release_equiv_molecules_s": 2.9924202747429036e+16,
+    "n_atom_target_consumption_s": 5.984840549485807e+16,
+    "n_atom_compound_release_s": 5.984840549485807e+16,
+    "target_n_balance_relative_error": 0.0,
+    "compound_release_identity_relative_error": 0.0
+  },
+  "source": "N2 molar mass standard physical constant; AlN z=1 stoichiometry; all sticking/yield/site parameters are synthetic effective closures (see case_info)."
+}

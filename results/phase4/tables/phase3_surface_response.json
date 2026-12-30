@@ -1,0 +1,146 @@
+{
+  "boundary": {
+    "state_id": "phase3-synthetic-al-hipims-irm-periodic",
+    "zone_id": "IR",
+    "n_times": 201,
+    "time_s_range": [
+      0.0,
+      0.001
+    ],
+    "target_area_m2": 0.005,
+    "aggregation": "flux_weighted_mean",
+    "effective_ion_flux_m2_s": 8.345654179108523e+20,
+    "effective_ion_impact_energy_eV": 589.8016997167138,
+    "effective_rarefaction_factor": 0.621144719758695,
+    "effective_gas_pressure_Pa": 0.5,
+    "ion_flux_range_m2_s": [
+      0.0,
+      1.0402515124101273e+22
+    ],
+    "ion_energy_range_eV": [
+      0.0,
+      600.0
+    ],
+    "rarefaction_range": [
+      0.4796602292687318,
+      0.7998644012783592
+    ],
+    "ion_flux_source": "target_closure_from_state_waveform_and_target_provenance",
+    "ion_energy_source": "voltage_minus_plasma_potential",
+    "rarefaction_source": "ir_ar_density_over_bulk_ar_density_clipped_to_1",
+    "notes": [
+      "target ion flux reconstructed as |I| / (e A_t (1 + gamma_see(E_i))) from PlasmaState current/voltage and target closure in provenance",
+      "effective gas rarefaction factor = n_Ar(IR)/n_Ar(bulk), clipped to (0, 1]; applied to reactive-gas Hertz-Knudsen flux at surfaces",
+      "effective boundary scalars use flux-weighted averages over the state time grid; ion flux is the time average"
+    ]
+  },
+  "response_summary": {
+    "boundary": {
+      "state_id": "phase3-synthetic-al-hipims-irm-periodic",
+      "zone_id": "IR",
+      "n_times": 201,
+      "time_s_range": [
+        0.0,
+        0.001
+      ],
+      "target_area_m2": 0.005,
+      "aggregation": "flux_weighted_mean",
+      "effective_ion_flux_m2_s": 8.345654179108523e+20,
+      "effective_ion_impact_energy_eV": 589.8016997167138,
+      "effective_rarefaction_factor": 0.621144719758695,
+      "effective_gas_pressure_Pa": 0.5,
+      "ion_flux_range_m2_s": [
+        0.0,
+        1.0402515124101273e+22
+      ],
+      "ion_energy_range_eV": [
+        0.0,
+        600.0
+      ],
+      "rarefaction_range": [
+        0.4796602292687318,
+        0.7998644012783592
+      ],
+      "ion_flux_source": "target_closure_from_state_waveform_and_target_provenance",
+      "ion_energy_source": "voltage_minus_plasma_potential",
+      "rarefaction_source": "ir_ar_density_over_bulk_ar_density_clipped_to_1",
+      "notes": [
+        "target ion flux reconstructed as |I| / (e A_t (1 + gamma_see(E_i))) from PlasmaState current/voltage and target closure in provenance",
+        "effective gas rarefaction factor = n_Ar(IR)/n_Ar(bulk), clipped to (0, 1]; applied to reactive-gas Hertz-Knudsen flux at surfaces",
+        "effective boundary scalars use flux-weighted averages over the state time grid; ion flux is the time average"
+      ]
+    },
+    "berg_state": {
+      "p_Pa": 0.0008215973843517285,
+      "theta_target": 0.025028884880088996,
+      "theta_collector": 0.06126667231314086,
+      "q_sccm": 0.5739262024830563,
+      "relative_deposition_flux": 0.9777521023288098,
+      "metal_yield_factor": 0.9777521023288097,
+      "stable": true,
+      "max_real_eigenvalue": -3.7294036814174247,
+      "mode": "metal",
+      "mode_zh": "金属态"
+    },
+    "feedback": {
+      "theta_target": 0.025028884880088996,
+      "theta_collector": 0.06126667231314086,
+      "reactive_partial_pressure_Pa": 0.0008215973843517285,
+      "metal_yield_factor": 0.9777521023288097,
+      "relative_deposition_flux": 0.9777521023288098,
+      "compound_fraction_proxy": 0.0028442661511798575,
+      "see_yield_factor": 0.9924913345359733,
+      "effective_metal_sputter_yield": 1.8073179795171337,
+      "effective_compound_sputter_yield": 0.005140493353559354,
+      "target_compound_metal_sputter_flux_m2_s": 4.2900779838812206e+18,
+      "collector_total_metal_deposition_flux_m2_s": 3.770812712183784e+19,
+      "target_reactive_release_equiv_molecules_s": 1.0725194959703052e+16
+    },
+    "berg_parameters_effective": {
+      "pumping_speed_m3_s": 0.015,
+      "chamber_volume_m3": 0.04,
+      "target_area_m2": 0.005,
+      "collector_area_m2": 0.2,
+      "ion_current_density_A_m2": 133.71212121212125,
+      "gas_temperature_K": 300.0,
+      "reactive_gas_molar_mass_kg_mol": 0.0280134,
+      "stoichiometry_z": 1.0,
+      "alpha_target": 0.15,
+      "alpha_collector": 0.08,
+      "yield_metal": 1.8484419263456087,
+      "yield_compound": 0.2053824362606232,
+      "site_density_target_m2": 1e+19,
+      "site_density_collector_m2": 1e+19,
+      "secondary_electron_yield": 0.0,
+      "surface_rarefaction_factor": 0.621144719758695
+    },
+    "reactive_gas_flow_sccm": 0.5739262024830563,
+    "branch": "low_p",
+    "conservation": {
+      "reactive_gas_balance_relative": 1.118636171571116e-16,
+      "target_coverage_balance_relative": 0.0,
+      "collector_coverage_balance_relative": 9.029029858644483e-17,
+      "max_balance_relative": 1.118636171571116e-16
+    }
+  },
+  "gas_parameters_used": {
+    "pumping_speed_m3_s": 0.015,
+    "chamber_volume_m3": 0.04,
+    "target_area_m2": 0.005,
+    "collector_area_m2": 0.2,
+    "ion_current_density_A_m2": 40.0,
+    "gas_temperature_K": 300.0,
+    "reactive_gas_molar_mass_kg_mol": 0.0280134,
+    "stoichiometry_z": 1.0,
+    "alpha_target": 0.15,
+    "alpha_collector": 0.08,
+    "yield_metal": 0.9,
+    "yield_compound": 0.1,
+    "site_density_target_m2": 1e+19,
+    "site_density_collector_m2": 1e+19,
+    "secondary_electron_yield": 0.0,
+    "surface_rarefaction_factor": 1.0
+  },
+  "flow_sccm": 0.5739262024830563,
+  "branch": "low_p"
+}

@@ -1,0 +1,36 @@
+{
+  "max_fold_relative_error": 0.0,
+  "root_count": 3,
+  "root_theta_max_relative_error": 0.0,
+  "root_stability_match": true,
+  "dynamic_max_error": 0.0,
+  "dynamic_max_closure_relative": 2.1692379820602435e-14,
+  "dynamic_results": {
+    "dynamic_train_step_up": {
+      "final_p_Pa": 0.3002030190899907,
+      "final_theta_target": 0.9797996560186957,
+      "final_theta_collector": 0.9997193889613858,
+      "max_relative_closure_error": 1.8798985356460983e-15,
+      "nfev": 1765
+    },
+    "dynamic_train_step_down": {
+      "final_p_Pa": 0.00046508279524033297,
+      "final_theta_target": 0.06989195185948553,
+      "final_theta_collector": 0.11350580516340222,
+      "max_relative_closure_error": 2.1692379820602435e-14,
+      "nfev": 1708
+    }
+  },
+  "scan_errors": {
+    "forward_jump_sccm_diff": 0.0,
+    "reverse_jump_sccm_diff": 0.0,
+    "forward_lag_sccm_diff": 0.0,
+    "reverse_lag_sccm_diff": 0.0
+  },
+  "scan_analysis": {
+    "forward_jump_flow_sccm": 2.09,
+    "reverse_jump_flow_sccm": 1.145,
+    "static_hysteresis_width_sccm": 0.5504314487089688,
+    "dynamic_hysteresis_width_sccm": 0.9449999999999998
+  }
+}

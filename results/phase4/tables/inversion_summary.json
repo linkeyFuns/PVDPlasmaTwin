@@ -1,0 +1,138 @@
+{
+  "fit": {
+    "success": true,
+    "rank": 3,
+    "identifiable": true,
+    "condition_number": 20.136471316768912,
+    "chi2": 443.60627172962484,
+    "reduced_chi2": 0.9184394859826601,
+    "dof": 483,
+    "n_residuals": 486,
+    "max_rel_error_vs_truth": 0.00480494236135239,
+    "max_rel_difference_vs_legacy": 6.276635552146319e-07,
+    "validation_rmse_over_sigma": 0.9872236521540572,
+    "legacy_validation_rmse_over_sigma": 0.9872244574817006,
+    "parameters": [
+      {
+        "parameter": "alpha_target",
+        "estimate": 0.14927925864579714,
+        "std_error": 0.0004861332165880136,
+        "lower_bound": 0.02,
+        "upper_bound": 0.5,
+        "true_value": 0.15,
+        "abs_error": -0.0007207413542028585,
+        "rel_error": -0.00480494236135239,
+        "z_score": -1.4826005086866336
+      },
+      {
+        "parameter": "alpha_collector",
+        "estimate": 0.07997182641324868,
+        "std_error": 0.0001685352367216851,
+        "lower_bound": 0.01,
+        "upper_bound": 0.4,
+        "true_value": 0.08,
+        "abs_error": -2.8173586751320534e-05,
+        "rel_error": -0.0003521698343915067,
+        "z_score": -0.1671673372248303
+      },
+      {
+        "parameter": "yield_compound",
+        "estimate": 0.0997176144730772,
+        "std_error": 0.0001500115071829847,
+        "lower_bound": 0.02,
+        "upper_bound": 0.3,
+        "true_value": 0.1,
+        "abs_error": -0.00028238552692280705,
+        "rel_error": -0.0028238552692280705,
+        "z_score": -1.882425770033441
+      }
+    ]
+  },
+  "oes_only_benchmark": {
+    "rank": 1,
+    "identifiable": false,
+    "condition_number": null,
+    "correlation": [
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        -1.0000000000000002,
+        1.0
+      ]
+    ],
+    "p_star_true_Pa": 0.006189228365441947,
+    "p_star_fits_Pa": [
+      0.006189228365441947,
+      0.006189228365441947
+    ],
+    "p_star_max_relative_error": 0.0,
+    "fit_starts": [
+      [
+        0.3,
+        0.2
+      ],
+      [
+        0.075,
+        0.05
+      ]
+    ],
+    "legacy_fit_starts": [
+      [
+        0.3,
+        0.2
+      ],
+      [
+        0.075,
+        0.05
+      ]
+    ],
+    "oes_starts_match_legacy": true,
+    "interval_95": {
+      "lower": 0.05,
+      "upper": 0.5,
+      "bounded_lower": false,
+      "bounded_upper": false,
+      "threshold": 3.841458820694124,
+      "n_inside": 21
+    },
+    "profile_max_delta_chi2": 0.011289345939124869,
+    "legacy_interval": [
+      0.05,
+      0.5
+    ],
+    "legacy_practical_rank": 1
+  },
+  "channels": {
+    "p_Pa": {
+      "label": "反应气体分压 p",
+      "unit": "Pa",
+      "virtual_sensor": "质谱/电容薄膜规等效混合腔分压"
+    },
+    "rel_flux": {
+      "label": "相对沉积通量 Φ_rel",
+      "unit": "1",
+      "virtual_sensor": "石英微天平/沉积速率等效归一化金属原子通量"
+    },
+    "oes": {
+      "label": "归一化金属发射强度（OES 代理）",
+      "unit": "1",
+      "virtual_sensor": "与靶面金属分数 (1-theta_t) 成正比的已校准虚拟光发射信号"
+    }
+  },
+  "noise": {
+    "p_Pa": {
+      "relative": 0.02,
+      "absolute": 1e-05
+    },
+    "rel_flux": {
+      "relative": 0.015,
+      "absolute": 0.0001
+    },
+    "oes": {
+      "relative": 0.015,
+      "absolute": 0.0001
+    }
+  }
+}

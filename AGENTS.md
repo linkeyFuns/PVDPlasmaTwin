@@ -5,10 +5,11 @@
 ## 1. 项目当前状态与硬边界
 
 - 仓库：`PVDPlasmaTwin`（由 `PVDStateLab` 改名而来；旧快照在 `legacy/pvdstatelab/`，标签 `pvdstatelab-v0.1.0`）。
-- 当前阶段：**Phase 0、Phase 1（纯 Ar 0D 全局模型 MVP）、Phase 2（Ar–Al/Cu DCMS + 模式 B）与 Phase 3（双区 HiPIMS IRM + 周期波形）均已完成（合成基准范围）；Phase 4 尚未启动，需用户明确确认**。验证脚本 `scripts/run_validation.py`、`scripts/run_phase2_validation.py`、`scripts/run_phase3_validation.py`、结果 `results/`、CLI（含 `hipims-periodic` 与最小 Streamlit Phase 1 工作区）均已交付。开放项：真实 Ar/Al/Cu 数据与真实 HiPIMS 波形核对、真实装置验证；内置速率/靶/波形均为合成基准，不是真实原子/材料/实验数据。
+- 当前阶段：**Phase 0–4 均已完成（合成基准范围）；Phase 5 尚未启动，需用户明确确认**。Phase 4 将 legacy Berg 迁移至 `surface/`（N₂–Al/AlN 合成默认案例）、实现 PlasmaState↔Berg 稳态双向耦合与 N₂ 降阶化学边界，并保留 legacy O₂ 守恒/折叠/扫描/反演回归。验证脚本 `scripts/run_validation.py`、`run_phase2_validation.py`、`run_phase3_validation.py`、`run_phase4_validation.py`、结果 `results/`、CLI（含 `hipims-periodic`、`berg-branch`、`berg-coupled`）均已交付。开放项：真实 Ar/Al/Cu/N₂ 数据、真实 HiPIMS 波形/装置验证、详细 N₂ 化学与 Pulse-resolved 表面耦合；内置速率/靶/波形/表面参数均为合成基准。
 - **Phase 1 独立开发**：不得在依赖、代码、测试、CI 中引入、导入或调用 ArSpecTwin。状态导出仅按 `PlasmaState` 契约文件进行；未来跨项目协作另立任务。
 - **Phase 1 范围**：纯 Ar 0D 全局模型；物种 `Ar / Ar+ / e`，Maxwell EEDF；`Ar*` 仅作为可选的、`effective_lumped=true` 的有效池。
 - **Phase 2 范围（已授权）**：Ar–Al/Cu 0D DCMS 全局模型（`Ar/Ar+/M/M+/e`）、金属电离能量损失、靶通量/溅射/二次电子有效闭合、模式 B DC 平均 `V/I → P_abs=η_abs|V|I` 与 `I=e A_t(1+γ)Γ_t`、UQ/可辨识性工具与电学单源不可辨识反例、PlasmaState 金属导出、CLI 金属命令。
+- **Phase 4 范围（已授权，2026-12-30 用户回复“开始”）**：Berg 反应溅射表面模块从 legacy 迁入 `surface/`（三态 `[p, θ_t, θ_s]`、解析 Jacobian、稳态分支/折叠/根/稳定性、动态/扫描、6 态守恒预算、合成观测/有界 NLS/轮廓似然/留出验证/OES-only 基准）；默认合成 Ar–N₂–Al (AlN, z=1, 0.5 N₂/位点) 案例，legacy O₂ z=2 仅回归；PlasmaState 提供离子通量/能量/IR-bulk 稀薄化，表面反馈 `metal_yield_factor`/`see_yield_factor` 到放电靶产额与 SEE；稳态双向耦合迭代与守恒；`PlasmaState v0.1` schema 不变（N₂/覆盖率/反馈存于耦合 provenance/结果，ADR-0006）。**不得**在 Phase 4 引入真实 Al–N₂ 数据/真实装置验证、N/N₂⁺ 详细等离子体化学/振动激发态、N₂ CR/光谱、空间/亚表面表面动力学、脉冲分辨表面覆盖耦合、Phase 5 数据同化、金属 CR/光谱或 ArSpecTwin 耦合，除非用户明确批准进入后续阶段。
 - **Phase 3 范围（已授权，2026-12-30 用户回复“开始”）**：双区 0D 还原 HiPIMS IRM（IR/bulk，每区 `Ar/Ar+/M/M+/e` 五态）、周期 `V(t)/I(t)` 波形、显式 SEE 鞘层加热拆分、气体稀薄化有效闭合、自溅射有效产额、周期稳态求解与闭合、时间分辨双区 PlasmaState 导出（`eedf=None`，schema v0.1 不变，ADR-0005）、CLI `hipims-periodic`、验证/文献量级趋势核对（定性/量级，合成基准）。**不得**在 Phase 3 引入空间分辨/PIC/磁控几何、第一性原理气体加热/膨胀、反应溅射 Berg/Ar–N₂（Phase 4）、金属 CR/光谱或 ArSpecTwin 耦合，除非用户明确批准进入后续阶段。
 - **金属光谱另立任务**：Al/Cu 金属 CR/光谱不在当前仓库范围。
 - **不修改 `legacy/`**：除非任务明确要求维护归档；新主线不得 import `legacy` 或 `pvdstatelab`。
@@ -37,7 +38,7 @@
 | `src/pvdplasmatwin/discharge/` | Phase 1 纯 Ar、Phase 2 Ar–金属 DCMS、Phase 3 双区 HiPIMS IRM/周期求解器 | 一个任务只动自己声明的子模块；既有阶段接口保持兼容 |
 | `src/pvdplasmatwin/inference/` | Phase 2 有界 NLS、可辨识性、轮廓似然、局部 UQ、电学反例（Phase 5 扩展） | 不伪造可辨识结论；秩亏必须显式报告 |
 | `src/pvdplasmatwin/data/` | 速率/靶参数资产、manifest/哈希/许可、本地摄取 | 合成资产必须显式 `origin=synthetic`；真实数据仅本地/显式来源 |
-| `src/pvdplasmatwin/surface/` | Phase 4 反应溅射 | 当前保持占位，不提前实现 |
+| `src/pvdplasmatwin/surface/` | Phase 4 Berg 反应溅射、稳态/动态/扫描、反演与 PlasmaState 双向耦合 | 共享接口/契约改动需 ADR；legacy 回归用金标准 JSON，不 import legacy |
 | `src/pvdplasmatwin/visualization/`、`app/` | 只读结果/薄编排 | 核心物理模块不得依赖 Streamlit；Phase 2/3 界面非 G2/G3 必需 |
 | `tests/` | 自动测试 | 与代码改动同 PR 提交；不得删除既有有效测试来“通过” |
 | `docs/decisions/` | ADR | 契约/边界/架构决策必须记录 |
@@ -77,8 +78,8 @@
 - **G0 → Phase 1**：仓库结构/CI 通过；PlasmaState v0.1 契约测试通过；无 ArSpecTwin 依赖；受限数据未入库。
 - **G1 → Phase 2**：纯 Ar 全局模型粒子/能量闭合、稳态–瞬态一致性、求解器敏感性、速率系数核对、有限域登记、CLI/最小 UI 与文档完成（阈值见 `docs/validation.md`）。
 - **G2 → Phase 3**：Ar–Al/Cu 粒子/能量闭合、模式 B 电学能量一致性、UQ 与电学单源不可辨识反例、有限域表完成。**状态：在合成基准范围内通过（`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）**；证据 `scripts/run_phase2_validation.py` 8/8、`results/phase2_report.md`、`docs/validation_phase2.md`。真实 Al/Cu 数据、真实装置验证仍开放；**Phase 3 需用户明确启动**。
-- **G3 → Phase 4**：IRM 周期收敛、脉冲能量闭合、已发表工况趋势/量级核对完成；时间分辨 PlasmaState 契约/ADR（ADR-0005 复用 v0.1、`eedf=None` 完成）。**状态：在合成基准范围内通过（`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）**；证据 `scripts/run_phase3_validation.py` 8/8、`results/phase3_report.md`、`docs/validation_phase3.md`。真实 HiPIMS 波形/数据、真实装置验证、有效闭合标定与余辉低 Te 外推仍开放；**Phase 4 需用户明确启动**。
-- **G4 → Phase 5**：反应溅射 Berg 耦合回归通过、Ar–N₂ 降阶化学来源与边界清晰。
+- **G3 → Phase 4**：IRM 周期收敛、脉冲能量闭合、已发表工况趋势/量级核对完成；时间分辨 PlasmaState 契约/ADR（ADR-0005 复用 v0.1、`eedf=None` 完成）。**状态：在合成基准范围内通过（`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）**；证据 `scripts/run_phase3_validation.py` 8/8、`results/phase3_report.md`、`docs/validation_phase3.md`。真实 HiPIMS 波形/数据、真实装置验证、有效闭合标定与余辉低 Te 外推仍开放；Phase 4 已在用户确认后完成（见下方 Phase 4 任务清单与 G4 状态），**Phase 5 需用户明确启动**。
+- **G4 → Phase 5**：反应溅射 Berg 耦合回归通过、Ar–N₂ 降阶化学来源与边界清晰。**状态：在合成基准范围内通过（`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）**；证据 `scripts/run_phase4_validation.py` 8/8、`results/phase4_report.md`、`docs/validation_phase4.md`。真实 Al–N₂ 数据、真实装置验证、脉冲分辨表面耦合、详细 N₂ 化学与 Phase 5 仍开放；**Phase 5 需用户明确启动**。
 
 ## 6. 当前任务清单（供派发）
 
@@ -108,6 +109,16 @@
 - [x] 任务 4：`scripts/run_phase3_validation.py`、`results/phase3_report.md`、`phase3_validation_summary.json`、3 图、表、时间分辨状态、6 域 + 8 排除有限域表；低/基准/高功率趋势与宽泛文献量级/趋势核对（合成模型，非真实装置验证；余辉低 Te 外推显式标注）。
 - [x] 任务 5：`docs/irm_model.md`、`docs/validation_phase3.md`、ADR-0005、治理/架构/契约/导出/来源/验证/README/路线图更新、CI 与仓库治理测试扩展。
 
-**G3 状态**：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（8/8 脚本检查；合成基准范围）。开放项：真实 HiPIMS 波形/材料数据、真实装置验证、有效闭合标定、余辉低 Te 合成外推、逐时间/逐区 EEDF（需升 schema + ADR/迁移）。**Phase 4 需用户明确启动；当前 Phase 3 任务清单已收口。**
+**G3 状态**：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（8/8 脚本检查；合成基准范围）。开放项：真实 HiPIMS 波形/材料数据、真实装置验证、有效闭合标定、余辉低 Te 合成外推、逐时间/逐区 EEDF（需升 schema + ADR/迁移）。
+
+### Phase 4 任务清单（已完成，合成基准范围）
+
+- [x] 任务 1：`surface/parameters.py`、`berg.py`、`protocols.py`、`solver.py`：legacy Berg 三态 ODE/解析 Jacobian/派生通量/6 态守恒预算/模式分类；稳态分支/折叠/根/解析稳定性；动态协议、双向扫描/跃迁、稳态一致性；N₂/AlN 默认合成案例与 legacy O₂ 回归案例。
+- [x] 任务 2：`surface/inference.py`：合成观测、有界 NLS 反演（复用 `inference` 层）、轮廓似然、留出验证、OES-only 基准；legacy 金标准 `results/phase4/tables/legacy_regression_reference.json` 回归（不 import legacy）。
+- [x] 任务 3：`surface/coupling.py`：PlasmaState 边界提取（离子通量/能量/IR-bulk 稀薄化，通量加权有效聚合、显式覆盖、失败报错）；表面反馈描述符；Phase 2 放电↔Berg 稳态双向耦合迭代、守恒与 provenance；Phase 3 状态表面响应。
+- [x] 任务 4：CLI `berg-branch`/`berg-coupled`；`scripts/run_phase4_validation.py`、`results/phase4_report.md`、`phase4_validation_summary.json`、3 图、表、耦合状态、6 域+8 排除有限域登记。
+- [x] 任务 5：`docs/berg_surface.md`、`docs/validation_phase4.md`、ADR-0006、README/路线图/架构/契约/来源/验证文档、CI 与仓库治理测试。
+
+**G4 状态**：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（8/8 脚本检查；合成基准范围）。开放项：真实 Al–N₂/AlN 表面参数与真实装置验证、详细 N/N₂ 化学与 CR/光谱、空间/亚表面表面动力学、脉冲分辨表面耦合、`PlasmaState` 无 N/N₂ 字段（schema 不变，ADR-0006）。**Phase 5 需用户明确启动；当前 Phase 4 任务清单已收口。**
 
 任务划分时保持接口先定：合成/占位数据仅用于数值与流程验证，**不得把占位/合成结果标为真实物理或实验验证**；新阶段启动需用户明确确认。

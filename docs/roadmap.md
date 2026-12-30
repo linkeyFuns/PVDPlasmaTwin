@@ -1,8 +1,8 @@
 # 开发路线图（Phase 0–5）
 
-更新：2026-12-30。当前状态：**Phase 0、Phase 1（纯 Ar 0D 全局模型 MVP）、Phase 2（Ar–Al/Cu DCMS + 模式 B）与 Phase 3（双区 HiPIMS IRM + 周期波形）均已完成（合成基准范围）；Phase 4 尚未启动，需用户明确确认**。
+更新：2026-12-30。当前状态：**Phase 0–4 均已完成（合成基准范围）：Phase 1 纯 Ar 0D 全局模型、Phase 2 Ar–Al/Cu DCMS + 模式 B、Phase 3 双区 HiPIMS IRM + 周期波形、Phase 4 Berg 反应溅射迁移与 PlasmaState 双向耦合；Phase 5 尚未启动，需用户明确确认**。
 
-> **边界**：Phase 1–3 所有验证均使用内置**合成**速率数据、合成 Al/Cu 靶闭合参数与合成波形/解析参考；未使用真实 Ar/Al/Cu 数据、未使用真实 HiPIMS 波形、未进行真实装置定量验证；文献范围仅用于量级/趋势合理性核对。Phase 1 G1：合成/解析基准范围通过；Phase 2 G2：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（[validation_phase2.md](validation_phase2.md)）；Phase 3 G3：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（[validation_phase3.md](validation_phase3.md)）。余辉 Te 低于 W1 合成速率适用域标记 1 eV 的部分为数值外推并已显式标注。开放项：真实 Ar/Al/Cu 数据核对、真实 HiPIMS 波形与真实装置验证、Phase 4（反应溅射，需用户确认）、金属 CR/光谱（另立任务）。
+> **边界**：Phase 1–3 所有验证均使用内置**合成**速率数据、合成 Al/Cu 靶闭合参数与合成波形/解析参考；未使用真实 Ar/Al/Cu 数据、未使用真实 HiPIMS 波形、未进行真实装置定量验证；文献范围仅用于量级/趋势合理性核对。Phase 1 G1：合成/解析基准范围通过；Phase 2 G2：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（[validation_phase2.md](validation_phase2.md)）；Phase 3 G3：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（[validation_phase3.md](validation_phase3.md)）；Phase 4 G4：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（[validation_phase4.md](validation_phase4.md)）。Phase 4 默认 N₂–Al/AlN (z=1) 表面参数全部为合成有效值，legacy O₂ z=2 仅作迁移回归，未使用真实表面数据/真实装置验证；Phase 3 余辉 Te 低于 W1 合成适用域标记 1 eV 的部分为数值外推并已显式标注。开放项：真实 Ar/Al/Cu/N₂ 数据核对、真实 HiPIMS 波形与真实装置验证、详细 N₂ 化学、脉冲分辨表面耦合、Phase 5（需用户确认）、金属 CR/光谱（另立任务）。
 
 ## 已确认决策
 
@@ -10,7 +10,8 @@
 2. Phase 1 独立开发，不依赖、不调用、不导入 ArSpecTwin；未来协作仅走版本化文件契约，另立任务设计。
 3. Phase 1 接受 `Ar / Ar+ / e + Maxwell EEDF`，`Ar*` 作为可选的 `effective_lumped` 有效池（不是光谱能级）。
 4. Al/Cu 金属 CR 与光谱另立任务；Phase 2 完成金属放电状态、模式 B 电学约束、UQ/可辨识性，不包含金属 CR/光谱。
-5. Phase 3 采用双区 0D 还原 IRM + 周期波形 + 显式 SEE 加热/稀薄化/自溅射有效闭合；时间分辨双区导出复用 `PlasmaState v0.1`（`eedf=None`，不升版，ADR-0005）；Phase 4 需用户明确确认。
+5. Phase 3 采用双区 0D 还原 IRM + 周期波形 + 显式 SEE 加热/稀薄化/自溅射有效闭合；时间分辨双区导出复用 `PlasmaState v0.1`（`eedf=None`，不升版，ADR-0005）。
+6. Phase 4 将 legacy Berg 迁入 `surface/`（N₂–Al/AlN z=1 合成默认 + legacy O₂ 回归）；PlasmaState 提供离子通量/能量/IR-bulk 稀薄化并接收表面金属产额/SEE 反馈；稳态双向耦合；`PlasmaState v0.1` 不新增 N/N₂ 字段（N₂/覆盖率/反馈存于耦合 provenance/结果，ADR-0006）；Phase 5 需用户明确确认。
 5. 本项目为多 Agent 协作项目：以 `AGENTS.md`、`PlasmaState` 契约、阶段闸门与 PR 模板约束协作。
 
 ## 阶段状态
@@ -22,7 +23,7 @@
 | Phase 2 | Ar–Al/Cu DCMS 与模式 B | **完成（合成基准范围；G2 `PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）** | 五态 Ar–金属 0D 模型；合成 Al/Cu 电离速率与靶产额/SEE 闭合；模式 B DC V/I 映射；稳态/瞬态/扫描；PlasmaState 金属导出与 CLI；有界 NLS/UQ/可辨识性与电学单源不可辨识反例；验证脚本/报告/有限域表；金属 CR/光谱另立任务 |
 | Phase 3 | HiPIMS IRM | **完成（合成基准范围；G3 `PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）** | 双区 0D IRM（IR/bulk）；周期 V(t)/I(t) 波形；显式二次电子鞘层加热拆分；气体稀薄化有效闭合；自溅射；周期稳态收敛与脉冲能量闭合；低/基准/高功率趋势与文献量级核对；时间分辨双区 PlasmaState v0.1 导出（`eedf=None`）；CLI `hipims-periodic` |
 | Phase 4 | Ar–N₂–Al 反应溅射 | 计划 | 迁入 Berg 表面模块、双向耦合、迟滞与工艺窗口、legacy 回归 |
-| Phase 5 | 模式 C 数据同化与 AI | 计划 | 电学/OES/其他观测融合、UQ、可辨识性、代理模型、工艺优化（仿真层） |
+| Phase 5 | 模式 C 数据同化与 AI | 未开始（需用户确认） | 电学/OES/其他观测融合、UQ、可辨识性、代理模型、工艺优化（仿真层） |
 
 轮次估算（按 6–12 h 集中收口轮）：Phase 1 约 2–3 轮；Phase 2 约 2–3 轮；Phase 3 约 3–4 轮；之后各 2–3 轮。实际以阶段闸门为准。
 
@@ -88,7 +89,7 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 - 电学单源反例：2 参数/1 电学观测 Jacobian 秩 1、轮廓似然平坦、1σ 区间无界且两对简并参数给出不同 Te/金属离子份额；加入 Te 观测后秩 2 且给出有限下界；
 - 有限域登记完成；不宣称真实材料/装置验证。
 
-**G2 状态**：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（2026-12-30，脚本 8/8）；开放项：真实 Al/Cu 数据、真实装置验证、金属 CR/光谱（另立任务）；Phase 3 已在用户确认后完成（见 [validation_phase3.md](validation_phase3.md)），Phase 4 需用户明确启动。
+**G2 状态**：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（2026-12-30，脚本 8/8）；开放项：真实 Al/Cu 数据、真实装置验证、金属 CR/光谱（另立任务）；Phase 3 与 Phase 4 已在用户确认后完成（见 [validation_phase3.md](validation_phase3.md)、[validation_phase4.md](validation_phase4.md)），Phase 5 需用户明确启动。
 
 ### 暂定验收阈值（Phase 1 结束时以实测冻结）
 
@@ -125,19 +126,41 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 - 趋势/文献：低/基准/高功率三工况全部收敛且峰值 ne、IR 耗损、有效产额、脉冲电学/吸收/SEE 能量单调增加；宽泛文献量级/趋势核对无矛盾，不宣称真实装置验证；
 - 有限域登记完成；余辉低 Te 外推、真实数据/波形、空间/PIC、反应溅射、金属 CR、任意波形等显式排除。
 
-**G3 状态**：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（2026-12-30，脚本 8/8）；开放项：真实 HiPIMS 波形/材料数据、真实装置验证、有效闭合标定、余辉低 Te 外推、逐时间/逐区 EEDF 存储（需升 schema + ADR/迁移）。**Phase 4 需用户明确启动。**
+**G3 状态**：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（2026-12-30，脚本 8/8）；开放项：真实 HiPIMS 波形/材料数据、真实装置验证、有效闭合标定、余辉低 Te 外推、逐时间/逐区 EEDF 存储（需升 schema + ADR/迁移）。Phase 4 已在用户确认后完成（见下方 Phase 4 部分），**Phase 5 需用户明确启动**。
+---
+
+## Phase 4：Ar–N₂–Al 反应溅射与 Berg 表面耦合（已完成，合成基准范围）
+
+**定位**：将 legacy PVDStateLab Berg 反应溅射模块迁入 `surface/`，默认合成 Ar–N₂–Al (AlN, z=1)，用 `PlasmaState` 提供靶离子通量/离子能量/气体稀薄化并接收表面反馈；保留 legacy O₂ 守恒/折叠/扫描/反演回归；不解析详细 N/N₂ 等离子体化学、N₂ CR/光谱、空间表面动力学或脉冲分辨表面耦合。
+
+### 交付清单
+
+- [x] **P4-1 迁移核心**：`surface/parameters.py`、`berg.py`、`protocols.py`、`solver.py`：三态 Berg ODE/解析 Jacobian/派生通量/六态累计守恒预算/模式分类；稳态分支、折叠、全部根、解析稳定性；阶梯/斜坡协议、动态积分、双向扫描与跃迁分析、稳态一致性；N₂/AlN 合成案例与 legacy O₂ 回归案例。
+- [x] **P4-2 反演迁移**：`surface/inference.py`：合成观测（与 legacy 同噪声/RNG 次序）、有界 NLS、轮廓似然、留出验证、OES-only 不可辨识基准；`inference.least_squares_identifiability` 增加可选 `relative_rank_tolerance`（默认不变）。
+- [x] **P4-3 双向耦合**：`surface/coupling.py`：PlasmaState 边界提取（通量由电流/电压+靶闭合重建；能量；IR/bulk Ar 稀薄化；通量加权有效聚合/显式覆盖/缺信息报错）；有效 Berg 参数（离子通量、能量产额缩放、稀薄化）；表面反馈（金属产额因子、SEE 因子）；Phase 2 放电 ↔ Berg 稳态迭代耦合、守恒与 provenance；Phase 3 状态表面响应。
+- [x] **P4-4 CLI/验证**：CLI `berg-branch`/`berg-coupled`；`scripts/run_phase4_validation.py`（8/8 PASS，约 9 s）、`results/phase4_report.md`、`phase4_validation_summary.json`、legacy 金标准、3 图、表、耦合状态、6 域 + 8 排除有限域表。
+- [x] **P4-5 文档治理**：`docs/berg_surface.md`、`docs/validation_phase4.md`、ADR-0006、README/AGENTS/路线图/架构/契约/来源/验证文档、CI 与仓库治理测试。
+
+### 暂定验收阈值（Phase 4 冻结）
+
+- Legacy 回归：折叠/根/扫描与金标准一致（折叠 rel `<1e-9`，根 θ `<1e-8`，动态 `<1e-6`，守恒 `<1e-10`，扫描 `<1e-6 sccm`）；反演估计与 legacy 相对差 `<1e-4`；留出验证 RMSE/σ 与 legacy 差 `<1e-3`；OES-only 实用秩 1、不可辨识、轮廓区间无界。
+- N₂/AlN：合成案例存在迟滞窗口；Q=0.80 sccm 三根稳定结构 `[T,F,T]`；气量/靶 N 原子/释放当量平衡 `<1e-12`；抽速增大窗口收窄。
+- 双向耦合：迭代收敛（残余 `<=1e-5`），反馈因子产生非平凡变化；等离子体与 Berg 缩放闭合 `<1e-12`；稳态残差 `<1e-8`；耦合 `PlasmaState` 契约通过、provenance/applicability 完整；Phase 2 单区与 Phase 3 双区边界提取均成功（Phase 3 有效稀薄化 <1、有效能量通量加权）。
+- 有限域登记完成；真实数据/装置、详细 N₂ 化学/CR、空间/亚表面动力学、脉冲分辨表面耦合等显式排除。
+
+**G4 状态**：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（2026-12-30，脚本 8/8）；开放项：真实 Al–N₂/AlN 表面参数与真实装置验证、详细 N/N₂ 化学与 CR/光谱、空间/亚表面表面动力学、脉冲分辨表面耦合、`PlasmaState` 无 N/N₂ 字段（schema 不变，ADR-0006）。**Phase 5 需用户明确启动。**
 
 ## Phase 2–5 摘要
 
 - **Phase 2（Ar–Al/Cu DCMS，模式 B，已完成，合成基准范围）**：见上方交付清单与 [docs/validation_phase2.md](validation_phase2.md)；金属光谱另立任务。
 - **Phase 3（HiPIMS IRM，已完成，合成基准范围）**：见上方交付清单与 [docs/validation_phase3.md](validation_phase3.md)；参考 Raadu et al. 2011 与 Gudmundsson 2020 作为背景/量级核对，不作标定。
-- **Phase 4（Ar–N₂–Al 反应溅射，未开始，需用户确认）**：从 `legacy/pvdstatelab` 迁移 Berg 模块到 `surface/`，用 `PlasmaState` 提供离子通量/能量/气体稀薄化并接收表面反馈；保留旧守恒/折叠/反演回归测试；降阶 N₂ 化学显式标边界。
-- **Phase 5（模式 C 与 AI）**：泛化反演/可辨识性骨架（有界 NLS、轮廓似然、SVD 秩/条件数、UQ）；电学 + OES + 其他观测融合；先基线后代理模型；不训练“工艺→Te/ne”端到端黑箱；不接真实设备闭环。
+- **Phase 4（Ar–N₂–Al 反应溅射，已完成，合成基准范围）**：见上方交付清单与 [docs/validation_phase4.md](validation_phase4.md)；legacy O₂ 回归与合成 N₂/AlN 边界已交付。
+- **Phase 5（模式 C 与 AI，未开始，需用户确认）**：泛化反演/可辨识性骨架（有界 NLS、轮廓似然、SVD 秩/条件数、UQ）；电学 + OES + 其他观测融合；先基线后代理模型；不训练“工艺→Te/ne”端到端黑箱；不接真实设备闭环。
 
 ## 明确不做
 
 - 不在任何阶段引入 ArSpecTwin 运行期依赖或修改其代码（跨项目协作另立任务，仅版本化文件）；
-- 不把金属 CR/光谱、N₂ 详细 CR、空间流体/PIC、反应溅射 Berg 混入当前主干；Phase 3 已完成（合成基准范围），Phase 4 需用户确认；
+- 不把金属 CR/光谱、N₂ 详细 CR、空间流体/PIC、真实表面数据/装置验证混入当前主干；Phase 3/4 已完成（合成基准范围），Phase 5 需用户确认；
 - 不引入数据库、微服务、FastAPI/React 平台；界面保持轻量；
 - 不伪造材料常数、不把合成/文献结果说成真实实验验证；
-- 不在阶段闸门未通过或用户未确认时越级实现后续阶段；Phase 4 尚未启动。
+- 不在阶段闸门未通过或用户未确认时越级实现后续阶段；Phase 5 尚未启动。

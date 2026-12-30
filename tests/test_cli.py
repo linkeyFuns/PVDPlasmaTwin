@@ -490,3 +490,61 @@ def test_cli_hipims_periodic_and_two_zone_state_export(tmp_path, capsys):
     assert main(["hipims-periodic", "--current-delay-us", "95"]) == 2
     captured = capsys.readouterr()
     assert "error:" in captured.err and captured.out == ""
+
+
+def test_cli_berg_branch_and_coupled(tmp_path, capsys):
+    assert main(["berg-branch", "--case", "al_n2_synthetic", "--flow-sccm", "0.8"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["model"] == "berg_reactive_sputtering_surface"
+    assert payload["case"] == "al_n2_synthetic"
+    assert payload["case_info"]["status"] == "synthetic"
+    assert payload["metrics"]["has_hysteresis"] is True
+    assert payload["metrics"]["q_flow_lower_fold_sccm"] < 0.8 < payload["metrics"]["q_flow_upper_fold_sccm"]
+    roots = payload["roots"]
+    assert len(roots) == 3
+    assert [root["stable"] for root in roots] == [True, False, True]
+    assert [root["theta_target"] for root in roots] == sorted(root["theta_target"] for root in roots)
+
+    branch_csv = tmp_path / "n2_branch.csv"
+    assert main(["berg-branch", "--case", "legacy_synthetic_o2", "--csv-out", str(branch_csv)]) == 0
+    legacy_payload = json.loads(capsys.readouterr().out)
+    assert legacy_payload["case"] == "legacy_synthetic_o2"
+    assert legacy_payload["metrics"]["hysteresis_width_sccm"] == pytest.approx(0.5504314487089688, rel=1e-9)
+    assert branch_csv.exists() and "theta_target" in branch_csv.read_text(encoding="utf-8-sig")
+
+    manifest = tmp_path / "coupled" / "ar_al_coupled.json"
+    iterations_csv = tmp_path / "coupled" / "iterations.csv"
+    assert (
+        main(
+            [
+                "berg-coupled",
+                "--state-id",
+                "cli-test-coupled",
+                "--iterations-csv-out",
+                str(iterations_csv),
+                "--state-out",
+                str(manifest),
+            ]
+        )
+        == 0
+    )
+    coupled = json.loads(capsys.readouterr().out)
+    assert coupled["model"] == "berg_reactive_sputtering_surface_two_way_coupling"
+    assert coupled["summary"]["converged"] is True
+    assert coupled["summary"]["n_iterations"] >= 2
+    assert coupled["summary"]["residual"] <= coupled["summary"]["tolerance"]
+    assert coupled["summary"]["surface"]["mode"] == "transition"
+    assert 0.1 < coupled["summary"]["surface"]["theta_target"] < 0.8
+    assert 0.5 < coupled["summary"]["surface"]["metal_yield_factor"] < 0.95
+    assert 0.8 < coupled["summary"]["surface"]["see_yield_factor"] < 1.0
+    assert coupled["state_manifest"] == str(manifest)
+    assert iterations_csv.exists() and "feedback_change" in iterations_csv.read_text(encoding="utf-8-sig")
+    state = load_plasma_state(manifest)
+    state.validate()
+    assert state.state_id == "cli-test-coupled"
+    assert state.provenance["plasma_surface_coupling"]["converged"] is True
+    assert state.applicability["surface_coupling"] == "berg_steady_two_way_coupling"
+    assert state.zones[0].target_area_m2 == pytest.approx(0.008)
+    assert main(["berg-coupled", "--max-iterations", "1"]) == 2
+    captured = capsys.readouterr()
+    assert "error:" in captured.err and captured.out == ""

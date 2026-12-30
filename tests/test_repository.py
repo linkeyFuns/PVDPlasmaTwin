@@ -47,11 +47,14 @@ def test_required_governance_documents_and_legacy_archive_exist():
         "docs/validation_phase2.md",
         "docs/irm_model.md",
         "docs/validation_phase3.md",
+        "docs/berg_surface.md",
+        "docs/validation_phase4.md",
         "docs/decisions/ADR-0001-rename-and-independence.md",
         "docs/decisions/ADR-0002-plasma-state-v0.1.md",
         "docs/decisions/ADR-0003-phase1-scope-and-collaboration.md",
         "docs/decisions/ADR-0004-phase2-metal-and-mode-b.md",
         "docs/decisions/ADR-0005-phase3-irm-waveforms-and-time-resolved-state.md",
+        "docs/decisions/ADR-0006-phase4-berg-surface-coupling-and-n2-boundaries.md",
         "legacy/README.md",
         "legacy/pvdstatelab/README.md",
         ".github/workflows/ci.yml",
@@ -59,6 +62,7 @@ def test_required_governance_documents_and_legacy_archive_exist():
         "scripts/run_validation.py",
         "scripts/run_phase2_validation.py",
         "scripts/run_phase3_validation.py",
+        "scripts/run_phase4_validation.py",
         "results/phase1_report.md",
         "results/validation_summary.json",
         "results/figures/fig_rate_validation.png",
@@ -94,8 +98,25 @@ def test_required_governance_documents_and_legacy_archive_exist():
         "tests/data/test_metal_data.py",
         "tests/discharge/test_global_ar_metal.py",
         "tests/discharge/test_metal_solver.py",
+        "results/phase4_report.md",
+        "results/phase4_validation_summary.json",
+        "results/phase4/figures/phase4_n2_hysteresis.png",
+        "results/phase4/figures/phase4_coupling_convergence.png",
+        "results/phase4/figures/phase4_boundary_inputs.png",
+        "results/phase4/tables/legacy_regression_reference.json",
+        "results/phase4/tables/n2_hysteresis_metrics.json",
+        "results/phase4/tables/n2_chemistry_boundary.json",
+        "results/phase4/tables/coupling_summary.json",
+        "results/phase4/tables/conservation_check_phase4.json",
+        "results/phase4/tables/boundary_inputs_comparison.csv",
+        "results/phase4/tables/inversion_summary.json",
+        "results/phase4/tables/phase4_finite_domain_registry.csv",
+        "results/phase4/states/ar_al_coupled_berg_n2.json",
         "tests/discharge/test_irm.py",
         "tests/discharge/test_irm_solver.py",
+        "tests/surface/test_berg_core.py",
+        "tests/surface/test_berg_solver_inference.py",
+        "tests/surface/test_coupling.py",
         "tests/test_metal_export.py",
     ):
         assert (ROOT / relative).is_file(), f"missing {relative}"
@@ -174,3 +195,40 @@ def test_phase3_validation_summary_records_gate_and_scope():
     assert "synthetic" in summary["scope"].lower()
     assert any("afterglow" in item.lower() for item in summary["open_items"])
     assert any("real" in item.lower() for item in summary["open_items"])
+
+
+def test_phase4_validation_summary_records_gate_and_scope():
+    import json
+
+    summary = json.loads((ROOT / "results" / "phase4_validation_summary.json").read_text(encoding="utf-8"))
+    assert summary["phase"] == "Phase 4"
+    assert summary["gate_status"] == "PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE"
+    checks = summary["checks"]
+    assert len(checks) == 8
+    assert all(check["status"] == "PASS" for check in checks)
+    assert {check["id"] for check in checks} == {
+        "P4-LEGACY-01",
+        "P4-BERG-01",
+        "P4-N2-01",
+        "P4-COUPLING-01",
+        "P4-CONSERVATION-01",
+        "P4-BOUNDARY-01",
+        "P4-INVERSION-01",
+        "P4-FINITE-01",
+    }
+    h = summary["headline"]
+    assert h["legacy_fold_max_rel_error"] < 1.0e-9
+    assert h["n2_hysteresis_width_sccm"] > 0.0
+    assert 2 <= h["coupling_iterations"] <= 25
+    assert h["coupling_residual"] <= 1.0e-5
+    assert 0.0 < h["coupling_theta_target"] < 1.0
+    assert 0.0 < h["coupling_metal_yield_factor"] < 1.0
+    assert h["max_plasma_scaled_closure"] < 1.0e-12
+    assert h["max_berg_balance_relative"] < 1.0e-12
+    assert 0.3 < h["phase3_boundary"]["effective_rarefaction_factor"] < 0.95
+    assert h["oes_rank"] == 1
+    assert h["registry_domains"] == 6
+    assert h["registry_exclusions"] == 8
+    assert "synthetic" in summary["scope"].lower()
+    assert any("real" in item.lower() for item in summary["open_items"])
+    assert any("plasma" in item.lower() or "n2" in item.lower() for item in summary["open_items"])

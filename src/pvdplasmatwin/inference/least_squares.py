@@ -66,6 +66,7 @@ def least_squares_identifiability(
     *,
     parameter_names: Sequence[str] | None = None,
     rank_tolerance: float | None = None,
+    relative_rank_tolerance: float | None = None,
     ftol: float = 1.0e-12,
     xtol: float = 1.0e-12,
     gtol: float = 1.0e-12,
@@ -84,6 +85,12 @@ def least_squares_identifiability(
         raise ValueError("x0, lower and upper must be finite")
     if np.any(lb >= ub):
         raise ValueError("lower bounds must be strictly less than upper bounds")
+    if rank_tolerance is not None and relative_rank_tolerance is not None:
+        raise ValueError("provide at most one of rank_tolerance and relative_rank_tolerance")
+    if relative_rank_tolerance is not None:
+        rel_tol_value = float(relative_rank_tolerance)
+        if not math.isfinite(rel_tol_value) or rel_tol_value <= 0.0:
+            raise ValueError("relative_rank_tolerance must be finite and > 0")
     if parameter_names is None:
         names = _default_names(n)
     else:
@@ -113,7 +120,10 @@ def least_squares_identifiability(
     singular_values = np.linalg.svd(jac, compute_uv=False)
     if rank_tolerance is None:
         smax = float(singular_values[0]) if singular_values.size else 0.0
-        tol = max(jac.shape) * np.finfo(float).eps * smax
+        if relative_rank_tolerance is not None:
+            tol = float(relative_rank_tolerance) * smax
+        else:
+            tol = max(jac.shape) * np.finfo(float).eps * smax
     else:
         tol = float(rank_tolerance)
     rank = int(np.sum(singular_values > tol))

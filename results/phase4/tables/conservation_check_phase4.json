@@ -1,0 +1,22 @@
+{
+  "plasma_scaled_closures": {
+    "electron_particle_scaled_residual": 3.675259024285847e-17,
+    "argon_nuclei_scaled_residual": 6.199571781759475e-17,
+    "metal_nuclei_scaled_residual": 8.425323736291188e-17,
+    "electron_energy_scaled_residual": 0.0
+  },
+  "max_plasma_scaled_closure": 8.425323736291188e-17,
+  "plasma_steady_relative_residual": 2.2969413451418857e-14,
+  "berg_conservation": {
+    "reactive_gas_balance_relative": 3.210073049549976e-16,
+    "target_coverage_balance_relative": 0.0,
+    "collector_coverage_balance_relative": 2.689623774083402e-16,
+    "max_balance_relative": 3.210073049549976e-16
+  },
+  "max_berg_balance_relative": 3.210073049549976e-16,
+  "feedback_metal_factor_vs_relative_flux_relative_error": 0.0,
+  "effective_yield_identity_relative_error": 0.0,
+  "mode_b_power_expected_W": 78.39999999999999,
+  "mode_b_power_relative_error": 0.0,
+  "coupling_residual": 5.432747955946837e-07
+}

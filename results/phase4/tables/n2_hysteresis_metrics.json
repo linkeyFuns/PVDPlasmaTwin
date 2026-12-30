@@ -1,0 +1,38 @@
+{
+  "metrics": {
+    "has_hysteresis": true,
+    "q_flow_upper_fold_sccm": 0.9498560980056039,
+    "q_flow_lower_fold_sccm": 0.6634128841844382,
+    "hysteresis_width_sccm": 0.28644321382116567,
+    "forward_jump_p_Pa": 0.002845014234050856,
+    "forward_jump_theta_target": 0.49560012544679466,
+    "reverse_jump_p_Pa": 0.02166525864420563,
+    "reverse_jump_theta_target": 0.8821076281026329,
+    "q_mid_hysteresis_sccm": 0.8066344910950211
+  },
+  "folds": {
+    "upper_flow_fold": {
+      "kind": "local_max",
+      "q_sccm": 0.9498560980056039,
+      "p_Pa": 0.002845014234050856,
+      "theta_target": 0.49560012544679466,
+      "theta_collector": 0.7496901701868675,
+      "mode": "transition"
+    },
+    "lower_flow_fold": {
+      "kind": "local_min",
+      "q_sccm": 0.6634128841844382,
+      "p_Pa": 0.02166525864420563,
+      "theta_target": 0.8821076281026329,
+      "theta_collector": 0.9895677968327572,
+      "mode": "transition"
+    }
+  },
+  "case_info": {
+    "label": "合成 Ar-N2-Al / AlN 案例（z=1，全部为合成有效参数）",
+    "status": "synthetic",
+    "gas": "N2",
+    "film": "AlN",
+    "provenance": "全部参数为合成有效设定，仅用于 Phase 4 迁移回归、迟滞/工艺窗口与双向耦合方法验证；不代表真实 Al-N2 表面参数或装置。N2 摩尔质量为标准物理常数 0.0280134 kg/mol，z=1 为 AlN 化学计量。"
+  }
+}

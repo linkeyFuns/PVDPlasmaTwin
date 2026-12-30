@@ -1,0 +1,274 @@
+{
+  "synthetic_o2": {
+    "n_points_branch": 1600,
+    "folds": {
+      "upper_flow_fold": {
+        "kind": "local_max",
+        "q_sccm": 1.9031939855432993,
+        "p_Pa": 0.006105204292023703,
+        "theta_target": 0.4965828405523365,
+        "theta_collector": 0.7507789124928652,
+        "mode": "transition"
+      },
+      "lower_flow_fold": {
+        "kind": "local_min",
+        "q_sccm": 1.3527625368343306,
+        "p_Pa": 0.044499419905344444,
+        "theta_target": 0.8778971510074967,
+        "theta_collector": 0.9887682559332758,
+        "mode": "transition"
+      }
+    },
+    "metrics": {
+      "has_hysteresis": 1.0,
+      "q_flow_upper_fold_sccm": 1.9031939855432993,
+      "q_flow_lower_fold_sccm": 1.3527625368343306,
+      "hysteresis_width_sccm": 0.5504314487089688,
+      "forward_jump_p_Pa": 0.006105204292023703,
+      "forward_jump_theta_target": 0.4965828405523365,
+      "reverse_jump_p_Pa": 0.044499419905344444,
+      "reverse_jump_theta_target": 0.8778971510074967,
+      "q_mid_hysteresis_sccm": 1.627978261188815
+    },
+    "q_mid_sccm": 1.627978261188815,
+    "roots_at_q_mid": [
+      {
+        "p_Pa": 0.0027580216936981426,
+        "theta_target": 0.30825356120238057,
+        "theta_collector": 0.5009653974856572,
+        "q_sccm": 1.6279782611888731,
+        "relative_deposition_flux": 0.7259968344867729,
+        "stable": 1.0,
+        "max_real_eigenvalue": -0.4578439808586301,
+        "mode": "transition",
+        "mode_zh": "过渡态"
+      },
+      {
+        "p_Pa": 0.0156918031265844,
+        "theta_target": 0.7171418373170679,
+        "theta_collector": 0.9313217858408411,
+        "q_sccm": 1.6279782611888174,
+        "relative_deposition_flux": 0.3625405890514951,
+        "stable": 0.0,
+        "max_real_eigenvalue": 0.4724209365014692,
+        "mode": "transition",
+        "mode_zh": "过渡态"
+      },
+      {
+        "p_Pa": 0.10339472785568311,
+        "theta_target": 0.9435206705536989,
+        "theta_collector": 0.99773269546084,
+        "q_sccm": 1.627978261188765,
+        "relative_deposition_flux": 0.16131495950782318,
+        "stable": 1.0,
+        "max_real_eigenvalue": -0.2868637827469982,
+        "mode": "compound",
+        "mode_zh": "化合物态"
+      }
+    ],
+    "steady_q_low": {
+      "p_Pa": 0.0005418038994604824,
+      "theta_target": 0.0804934337167876,
+      "theta_collector": 0.13101524650530322,
+      "q_sccm": 0.5411050147337323,
+      "relative_deposition_flux": 0.9284502811406332,
+      "stable": true,
+      "max_real_eigenvalue": -0.8174023343893401,
+      "mode": "metal",
+      "mode_zh": "金属态"
+    },
+    "steady_q_high": {
+      "p_Pa": 0.3222320815437618,
+      "theta_target": 0.9811546078810994,
+      "theta_collector": 0.9997560744275666,
+      "q_sccm": 3.4257491739779513,
+      "relative_deposition_flux": 0.12786257077235605,
+      "stable": true,
+      "max_real_eigenvalue": -0.3652298265043612,
+      "mode": "compound",
+      "mode_zh": "化合物态"
+    },
+    "dynamic_train_step_up": {
+      "final_p_Pa": 0.3002030190899907,
+      "final_theta_target": 0.9797996560186957,
+      "final_theta_collector": 0.9997193889613858,
+      "min_p_Pa": 0.0004650827950954531,
+      "max_theta_target": 0.9797996560186957,
+      "min_theta_target": 0.06989195183020162,
+      "max_relative_closure_error": 1.8798985356460983e-15
+    },
+    "dynamic_train_step_down": {
+      "final_p_Pa": 0.00046508279524033297,
+      "final_theta_target": 0.06989195185948553,
+      "final_theta_collector": 0.11350580516340222,
+      "min_p_Pa": 0.00046508279524033297,
+      "max_theta_target": 0.9798001294071789,
+      "min_theta_target": 0.06989195185948553,
+      "max_relative_closure_error": 2.1692379820602435e-14
+    },
+    "bidirectional_scan_200s": {
+      "forward_jump_flow_sccm": 2.09,
+      "reverse_jump_flow_sccm": 1.145,
+      "forward_finite_rate_lag_sccm": 0.18680601445670053,
+      "reverse_finite_rate_lag_sccm": -0.20776253683433055,
+      "dynamic_hysteresis_width_sccm": 0.9449999999999998,
+      "static_hysteresis_width_sccm": 0.5504314487089688,
+      "forward_theta_before": 0.4104982086902481,
+      "forward_theta_after": 0.9510730700735315,
+      "reverse_theta_before": 0.8610558757411463,
+      "reverse_theta_after": 0.18906796761499875
+    }
+  },
+  "literature_o2": {
+    "n_points_branch": 1600,
+    "folds": {
+      "upper_flow_fold": {
+        "kind": "local_max",
+        "q_sccm": 6.268557892652712,
+        "p_Pa": 0.0016127583565072258,
+        "theta_target": 0.40998311245730945,
+        "theta_collector": 0.8025534493489455,
+        "mode": "transition"
+      },
+      "lower_flow_fold": {
+        "kind": "local_min",
+        "q_sccm": 4.1827334569580215,
+        "p_Pa": 0.018545614944017734,
+        "theta_target": 0.8887713689280395,
+        "theta_collector": 0.9958687852307021,
+        "mode": "transition"
+      }
+    },
+    "metrics": {
+      "has_hysteresis": 1.0,
+      "q_flow_upper_fold_sccm": 6.268557892652712,
+      "q_flow_lower_fold_sccm": 4.1827334569580215,
+      "hysteresis_width_sccm": 2.0858244356946907,
+      "forward_jump_p_Pa": 0.0016127583565072258,
+      "forward_jump_theta_target": 0.40998311245730945,
+      "reverse_jump_p_Pa": 0.018545614944017734,
+      "reverse_jump_theta_target": 0.8887713689280395,
+      "q_mid_hysteresis_sccm": 5.225645674805367
+    },
+    "q_mid_sccm": 5.225645674805367,
+    "roots_at_q_mid": [
+      {
+        "p_Pa": 0.0006280420575495351,
+        "theta_target": 0.21296761061006605,
+        "theta_collector": 0.5454914133062747,
+        "q_sccm": 5.225645674805347,
+        "relative_deposition_flux": 0.8296259115119472,
+        "stable": 1.0,
+        "max_real_eigenvalue": -1.1981393322367657,
+        "mode": "transition",
+        "mode_zh": "过渡态"
+      },
+      {
+        "p_Pa": 0.005011806130008595,
+        "theta_target": 0.6834809137159186,
+        "theta_collector": 0.9586309355291193,
+        "q_sccm": 5.225645674805367,
+        "relative_deposition_flux": 0.45321526902726517,
+        "stable": 0.0,
+        "max_real_eigenvalue": 2.1327781678247604,
+        "mode": "transition",
+        "mode_zh": "过渡态"
+      },
+      {
+        "p_Pa": 0.053857276959642514,
+        "theta_target": 0.9586857698580107,
+        "theta_collector": 0.9994674777613227,
+        "q_sccm": 5.225645674805353,
+        "relative_deposition_flux": 0.23305138411359141,
+        "stable": 1.0,
+        "max_real_eigenvalue": -1.3537108666865674,
+        "mode": "compound",
+        "mode_zh": "化合物态"
+      }
+    ],
+    "steady_q_low": {
+      "p_Pa": 0.00011158368907706443,
+      "theta_target": 0.04587118429004983,
+      "theta_collector": 0.15079707450253868,
+      "q_sccm": 1.673093382783189,
+      "relative_deposition_flux": 0.9633030525679601,
+      "stable": true,
+      "max_real_eigenvalue": -1.781453847915614,
+      "mode": "metal",
+      "mode_zh": "金属态"
+    },
+    "steady_q_high": {
+      "p_Pa": 0.18734274296686862,
+      "theta_target": 0.9877627580135849,
+      "theta_collector": 0.9999545538383693,
+      "q_sccm": 11.283404206774469,
+      "relative_deposition_flux": 0.20978979358913202,
+      "stable": true,
+      "max_real_eigenvalue": -1.5785344993378438,
+      "mode": "compound",
+      "mode_zh": "化合物态"
+    }
+  },
+  "inversion_reference": {
+    "fit_parameters": {
+      "alpha_target": {
+        "estimate": 0.14927916494870574,
+        "std_error": 0.00048613334559176986,
+        "std_error_scaled": 0.0004658871038412831,
+        "true_value": 0.15,
+        "rel_error": -0.004805567008628331
+      },
+      "alpha_collector": {
+        "estimate": 0.07997179820512608,
+        "std_error": 0.0001685235087894538,
+        "std_error_scaled": 0.00016150492483397926,
+        "true_value": 0.08,
+        "rel_error": -0.000352522435924027
+      },
+      "yield_compound": {
+        "estimate": 0.09971758640280019,
+        "std_error": 0.00015000737565208947,
+        "std_error_scaled": 0.00014375994247485858,
+        "true_value": 0.1,
+        "rel_error": -0.0028241359719981263
+      }
+    },
+    "validation_rmse_over_sigma": 0.9872244574817006,
+    "seed": 20261229
+  },
+  "unidentifiable_oes_benchmark": {
+    "p_star_true_Pa": 0.006189228365441947,
+    "true_values": {
+      "alpha_target": 0.15,
+      "yield_compound": 0.1
+    },
+    "fit_a_x": [
+      0.3,
+      0.2
+    ],
+    "fit_b_x": [
+      0.075,
+      0.05
+    ],
+    "fit_a_chi2": 0.0,
+    "relative_singular_values": [
+      1.4244886876058278,
+      3.2058813145309775e-11
+    ],
+    "practical_rank": 1,
+    "ci_alpha": [
+      0.05,
+      0.5
+    ],
+    "ci_bounded": [
+      false,
+      false
+    ]
+  },
+  "provenance": {
+    "source": "legacy/pvdstatelab archive (tag pvdstatelab-v0.1.0; archived snapshot)",
+    "generated_utc": "2026-12-30",
+    "purpose": "Golden regression reference for Phase 4 Berg migration; tests compare new surface/ implementation without importing legacy.",
+    "notes": "Legacy synthetic_lab and literature_berg2005 are O2 z=2 cases; dynamic/scan values recomputed from archived legacy code; fit values read from legacy results/tables/fit_parameters.csv; unidentifiable summary from unidentifiable_summary.json."
+  }
+}
