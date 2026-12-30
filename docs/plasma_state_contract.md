@@ -200,6 +200,7 @@ python -m pvdplasmatwin.cli validate-state out/plasma_state.json
 
 ## 9. 尚未包含 / 后续接口（非当前承诺）
 
+- **W4 已提供有限导出**：`pvdplasmatwin.export.steady_to_plasma_state` / `transient_to_plasma_state` 将纯 Ar 全局模型结果映射为 PlasmaState v0.1（模式 A/B、物种/EEDF/适用域/来源），映射细节见 [export_and_ui.md](export_and_ui.md)。这是本仓库内部导出，不是外部 CR 适配器。
 - **无 ArSpecTwin 适配器**：Phase 1 独立开发，不导入/调用 ArSpecTwin。未来若对接，另立任务定义“状态 → 外部请求”的版本化文件映射（例如 `electron_temperature_eV`、`electron_density_m3`、`total_ar_m3`、压力/气温/几何），且不得反向依赖本包。
 - **无观测/波形容器**：电学 V/I 仅作为 `PlasmaState` 可选字段；波形文件格式与实验观测 schema 在 Phase 2/3 另定。
 - **无逐时间/逐分区 EEDF**：需 schema 升版。

@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+
+import pytest
 
 from pvdplasmatwin.cli import main
+from pvdplasmatwin.state import load_plasma_state
 
 
 def test_cli_info_reports_schema_and_independence(capsys):
@@ -66,3 +70,188 @@ def test_cli_info_includes_rate_manifest_versions(capsys):
     payload = json.loads(capsys.readouterr().out)
     assert payload["rate_manifest_version"] == "0.1.0"
     assert payload["rate_data_version"] == "0.1.0"
+
+
+def test_cli_global_steady_exports_valid_plasma_state(tmp_path, capsys):
+    manifest = tmp_path / "steady" / "plasma_state.json"
+    assert main(["global-steady", "--power-W", "200", "--state-out", str(manifest)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["model"] == "pure_ar_0d_global_model"
+    assert payload["rates_origin"] == "synthetic"
+    steady = payload["steady"]
+    assert steady["success"] is True and steady["stable"] is True
+    assert steady["electron_temperature_eV"] == pytest.approx(2.749129, rel=1.0e-5)
+    assert steady["relative_residual"] < 1.0e-8
+    assert payload["state_manifest"] == str(manifest)
+    assert manifest.exists() and manifest.with_suffix(".npz").exists()
+
+    state = load_plasma_state(manifest)
+    state.validate()
+    assert state.mode == "A"
+    assert set(state.species_ids) == {"Ar", "Ar+"}
+    assert state.n_times == 1
+    assert state.eedf is not None
+    assert state.absorbed_power_W[0, 0] == 200.0
+    assert state.applicability["status"] == "synthetic_benchmark"
+    assert state.provenance["rates"]["dataset_id"] == "ar_synthetic_rate_benchmark_v0.1"
+
+    assert main(["validate-state", str(manifest)]) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["state_id"] == state.state_id
+    assert summary["mode"] == "A"
+
+
+def test_cli_global_steady_mode_b_and_argument_errors(tmp_path, capsys):
+    manifest = tmp_path / "mode_b_state.json"
+    assert (
+        main(
+            [
+                "global-steady",
+                "--mode",
+                "B",
+                "--voltage-V",
+                "-300",
+                "--current-A",
+                "1.0",
+                "--efficiency",
+                "0.8",
+                "--state-out",
+                str(manifest),
+            ]
+        )
+        == 0
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["steady"]["absorbed_power_W"] == pytest.approx(240.0)
+    state = load_plasma_state(manifest)
+    assert state.mode == "B"
+    assert state.voltage_V[0, 0] == -300.0 and state.current_A[0, 0] == 1.0
+    assert state.absorbed_power_W[0, 0] == 240.0
+    assert state.provenance["power_input"] == "mode_B_dc_eta_abs_V_I"
+
+    assert main(["global-steady", "--mode", "B"]) == 2
+    assert "--voltage-V" in capsys.readouterr().err
+    assert main(["global-steady", "--power-W", "200", "--voltage-V", "-300"]) == 2
+    assert "only used with --mode B" in capsys.readouterr().err
+    assert main(["global-steady", "--include-excited-pool"]) == 2
+    assert "--star-quench-per-s" in capsys.readouterr().err
+    assert main(["global-steady", "--power-W", "0"]) == 2
+    captured = capsys.readouterr()
+    assert "error:" in captured.err and captured.out == ""
+
+
+def test_cli_global_transient_hold_and_power_step(tmp_path, capsys):
+    manifest = tmp_path / "transient" / "plasma_state.json"
+    assert (
+        main(
+            [
+                "global-transient",
+                "--power-W",
+                "100",
+                "--step-to-power-W",
+                "400",
+                "--duration-s",
+                "0.5",
+                "--n-times",
+                "11",
+                "--state-out",
+                str(manifest),
+            ]
+        )
+        == 0
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["step_to_power_W"] == 400.0
+    assert payload["n_times"] == 11
+    assert payload["method"] == "Radau"
+    assert abs(payload["final_electron_temperature_eV"] - 2.749129) < 5.0e-3
+    assert payload["max_particle_closure_relative"] < 1.0e-8
+    assert payload["max_energy_closure_relative"] < 1.0e-8
+    state = load_plasma_state(manifest)
+    assert state.n_times == 11
+    assert state.eedf is None
+    assert state.absorbed_power_W[-1, 0] == 400.0
+    assert state.provenance["model_kind"] == "transient"
+
+    # Mode B cannot take a power step; zero duration is invalid.
+    assert (
+        main(
+            [
+                "global-transient",
+                "--mode",
+                "B",
+                "--voltage-V",
+                "-300",
+                "--current-A",
+                "1.0",
+                "--efficiency",
+                "0.8",
+                "--step-to-power-W",
+                "300",
+            ]
+        )
+        == 2
+    )
+    assert "mode A" in capsys.readouterr().err
+    assert main(["global-transient", "--duration-s", "0"]) == 2
+    assert "--duration-s" in capsys.readouterr().err
+
+
+def test_cli_global_scan_parameter_values_and_csv(tmp_path, capsys):
+    csv_path = tmp_path / "scan.csv"
+    assert (
+        main(
+            [
+                "global-scan",
+                "--parameter",
+                "gas_pressure_Pa",
+                "--values",
+                "0.2",
+                "0.5",
+                "1.0",
+                "2.0",
+                "--csv-out",
+                str(csv_path),
+            ]
+        )
+        == 0
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["parameter"] == "gas_pressure_Pa"
+    assert len(payload["rows"]) == 4
+    assert all(row["success"] for row in payload["rows"])
+    temperatures = [row["electron_temperature_eV"] for row in payload["rows"]]
+    assert temperatures == sorted(temperatures, reverse=True)
+    assert temperatures[0] > temperatures[-1]
+    assert all(row["relative_residual"] < 1.0e-8 for row in payload["rows"])
+    assert csv_path.exists() and "electron_temperature_eV" in csv_path.read_text(encoding="utf-8-sig")
+
+    # Power values include a deliberate failure at P=0, recorded rather than raised.
+    assert main(["global-scan", "--parameter", "absorbed_power_W", "--values", "0", "100"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["rows"][0]["success"] is False
+    assert payload["rows"][1]["success"] is True
+
+    # Mode B fixes absorbed power, so scanning absorbed_power_W is rejected.
+    assert (
+        main(
+            [
+                "global-scan",
+                "--mode",
+                "B",
+                "--voltage-V",
+                "-300",
+                "--current-A",
+                "1.0",
+                "--efficiency",
+                "0.8",
+                "--parameter",
+                "absorbed_power_W",
+                "--values",
+                "100",
+                "200",
+            ]
+        )
+        == 2
+    )
+    assert "mode B fixes absorbed power" in capsys.readouterr().err

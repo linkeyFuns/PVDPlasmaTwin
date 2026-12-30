@@ -1,12 +1,16 @@
-"""Command-line entry points for repository and PlasmaState checks."""
+"""Command-line entry points for repository checks and pure-Ar global-model cases."""
 
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import subprocess
 import sys
+
+import numpy as np
 
 from pvdplasmatwin import __version__
 from pvdplasmatwin.data import (
@@ -17,6 +21,17 @@ from pvdplasmatwin.data import (
     load_rate_dataset,
     sha256_file,
 )
+from pvdplasmatwin.discharge import (
+    ArGlobalModel,
+    ArGlobalParameters,
+    SteadySolveError,
+    TransientSolveError,
+    absorbed_power_from_electrical,
+    run_steady_scan,
+    simulate_transient,
+    solve_steady,
+)
+from pvdplasmatwin.export import steady_to_plasma_state, transient_to_plasma_state
 from pvdplasmatwin.state import (
     PHASE1_OPTIONAL_SPECIES,
     PHASE1_REQUIRED_SPECIES,
@@ -27,6 +42,7 @@ from pvdplasmatwin.state import (
     maxwellian_eedf,
     save_plasma_state,
 )
+from pvdplasmatwin.state.io import to_jsonable
 
 
 def make_demo_state() -> PlasmaState:
@@ -70,7 +86,7 @@ def cmd_info(args: argparse.Namespace) -> int:
         "plasma_state_schema": SCHEMA_VERSION,
         "rate_manifest_version": RATE_MANIFEST_VERSION,
         "rate_data_version": RATE_DATA_VERSION,
-        "phase": "Phase 1 W1-W3 complete (rate data, global-model core, steady/transient solvers); W4-W5 export/UI/validation pending",
+        "phase": "Phase 1 W1-W4 complete (rate data, global model, solvers, export/CLI/UI); W5 validation/gate pending",
         "phase1_required_species": list(PHASE1_REQUIRED_SPECIES),
         "phase1_optional_species": list(PHASE1_OPTIONAL_SPECIES),
         "arspec_dependency": "none (Phase 1 develops independently)",
@@ -94,11 +110,7 @@ def cmd_validate_state(args: argparse.Namespace) -> int:
 
 
 def cmd_rates(args: argparse.Namespace) -> int:
-    dataset = (
-        load_rate_dataset(args.manifest, allow_restricted_local=args.allow_restricted_local)
-        if args.manifest
-        else load_bundled_synthetic_dataset()
-    )
+    dataset = _load_cli_rates(args)
     te_values = [float(value) for value in args.te]
     payload = {
         "dataset_id": dataset.dataset_id,
@@ -152,6 +164,222 @@ def cmd_ingest_rates(args: argparse.Namespace) -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------
+# Pure-Ar global-model CLI cases (W4)
+# ---------------------------------------------------------------------------
+
+
+def _load_cli_rates(args: argparse.Namespace):
+    if getattr(args, "manifest", None):
+        return load_rate_dataset(
+            args.manifest,
+            allow_restricted_local=bool(getattr(args, "allow_restricted_local", False)),
+        )
+    return load_bundled_synthetic_dataset()
+
+
+def _global_params_from_args(args: argparse.Namespace) -> ArGlobalParameters:
+    include_pool = bool(args.include_excited_pool)
+    star_quench = args.star_quench_per_s
+    if include_pool and star_quench is None:
+        raise ValueError("--star-quench-per-s is required when --include-excited-pool is set")
+    if not include_pool and star_quench is not None and star_quench > 0.0:
+        raise ValueError("--star-quench-per-s requires --include-excited-pool")
+    if args.mode == "B":
+        if args.voltage_V is None or args.current_A is None:
+            raise ValueError("--mode B requires --voltage-V and --current-A")
+        absorbed_power = absorbed_power_from_electrical(
+            args.voltage_V, args.current_A, args.efficiency
+        )
+    else:
+        if args.voltage_V is not None or args.current_A is not None:
+            raise ValueError("--voltage-V/--current-A/--efficiency are only used with --mode B")
+        absorbed_power = args.power_W
+    return ArGlobalParameters(
+        volume_m3=args.volume_L * 1.0e-3,
+        effective_wall_loss_area_m2=args.wall_loss_area_cm2 * 1.0e-4,
+        absorbed_power_W=absorbed_power,
+        gas_pressure_Pa=args.pressure_Pa,
+        gas_temperature_K=args.gas_temp_K,
+        gas_exchange_frequency_per_s=args.gas_exchange_per_s,
+        edge_to_center_ratio=args.edge_to_center,
+        wall_kinetic_energy_factor=args.wall_kinetic_factor,
+        wall_sheath_energy_eV=args.wall_sheath_eV,
+        include_excited_pool=include_pool,
+        star_quench_frequency_per_s=0.0 if star_quench is None else star_quench,
+        stepwise_ionization_process_id=args.stepwise_process_id,
+        elastic_process_id=args.elastic_process_id,
+        ionization_process_id=args.ionization_process_id,
+        excitation_process_id=args.excitation_process_id,
+    )
+
+
+def _export_kwargs_from_args(args: argparse.Namespace) -> dict:
+    if args.mode == "B":
+        return {
+            "mode": "B",
+            "voltage_V": args.voltage_V,
+            "current_A": args.current_A,
+            "power_coupling_efficiency": args.efficiency,
+        }
+    return {"mode": "A"}
+
+
+def cmd_global_steady(args: argparse.Namespace) -> int:
+    rates = _load_cli_rates(args)
+    params = _global_params_from_args(args)
+    model = ArGlobalModel(rates, params)
+    steady = solve_steady(model, te_guesses=args.te_guesses)
+    state = steady_to_plasma_state(
+        model,
+        steady,
+        state_id=args.state_id,
+        **_export_kwargs_from_args(args),
+    )
+    payload = {
+        "model": "pure_ar_0d_global_model",
+        "rates_dataset_id": rates.dataset_id,
+        "rates_origin": rates.origin,
+        "steady": steady.to_row(),
+        "state_id": state.state_id,
+        "state_summary": state.summary(),
+        "state_manifest": None,
+    }
+    if args.state_out:
+        manifest = save_plasma_state(state, Path(args.state_out))
+        payload["state_manifest"] = str(manifest)
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_global_transient(args: argparse.Namespace) -> int:
+    rates = _load_cli_rates(args)
+    params = _global_params_from_args(args)
+    base_model = ArGlobalModel(rates, params)
+    initial = solve_steady(base_model, te_guesses=args.te_guesses)
+    step_power = args.step_to_power_W
+    if step_power is not None:
+        if args.mode == "B":
+            raise ValueError("--step-to-power-W is only supported in mode A; mode B fixes DC V/I")
+        if step_power <= 0.0:
+            raise ValueError("--step-to-power-W must be > 0")
+        run_params = replace(params, absorbed_power_W=float(step_power))
+        run_model = ArGlobalModel(rates, run_params)
+    else:
+        run_model = base_model
+    if args.duration_s <= 0.0:
+        raise ValueError("--duration-s must be > 0")
+    if args.n_times < 2:
+        raise ValueError("--n-times must be >= 2")
+    times = np.linspace(0.0, float(args.duration_s), int(args.n_times))
+    transient = simulate_transient(
+        run_model,
+        initial.state,
+        times,
+        method=args.method,
+        rtol=args.rtol,
+        track_conservation=not args.no_conservation,
+    )
+    state = transient_to_plasma_state(
+        run_model,
+        transient,
+        state_id=args.state_id,
+        **_export_kwargs_from_args(args),
+    )
+    payload = {
+        "model": "pure_ar_0d_global_model",
+        "rates_dataset_id": rates.dataset_id,
+        "rates_origin": rates.origin,
+        "initial_steady": initial.to_row(),
+        "step_to_power_W": None if step_power is None else float(step_power),
+        "duration_s": float(args.duration_s),
+        "n_times": int(args.n_times),
+        "final_state": transient.final_state.tolist(),
+        "final_electron_temperature_eV": transient.final_electron_temperature_eV,
+        "nfev": transient.nfev,
+        "method": transient.method,
+        "rtol": transient.rtol,
+        "max_particle_closure_relative": (
+            None if transient.particle_closure_relative is None else float(np.max(transient.particle_closure_relative))
+        ),
+        "max_energy_closure_relative": (
+            None if transient.energy_closure_relative is None else float(np.max(transient.energy_closure_relative))
+        ),
+        "state_id": state.state_id,
+        "state_summary": state.summary(),
+        "state_manifest": None,
+    }
+    if args.state_out:
+        manifest = save_plasma_state(state, Path(args.state_out))
+        payload["state_manifest"] = str(manifest)
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_global_scan(args: argparse.Namespace) -> int:
+    rates = _load_cli_rates(args)
+    params = _global_params_from_args(args)
+    if args.mode == "B" and args.parameter == "absorbed_power_W":
+        raise ValueError(
+            "mode B fixes absorbed power from DC V/I; scan another parameter or use mode A for power scans"
+        )
+    scan = run_steady_scan(rates, params, args.parameter, [float(v) for v in args.values])
+    payload = {
+        "model": "pure_ar_0d_global_model",
+        "rates_dataset_id": rates.dataset_id,
+        "parameter": args.parameter,
+        "rows": scan.to_dict(orient="records"),
+        "csv_out": None,
+    }
+    if args.csv_out:
+        path = Path(args.csv_out)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        scan.to_csv(path, index=False, encoding="utf-8-sig")
+        payload["csv_out"] = str(path)
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_app(args: argparse.Namespace) -> int:
+    root = Path(__file__).resolve().parents[2]
+    return subprocess.call([sys.executable, "-m", "streamlit", "run", str(root / "app.py")])
+
+
+def _add_rates_source_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--manifest", default=None, help="Rate manifest JSON (default: built-in synthetic benchmark)")
+    parser.add_argument(
+        "--allow-restricted-local",
+        action="store_true",
+        help="Allow loading a non-redistributable manifest from data_local/",
+    )
+
+
+def _add_global_model_args(parser: argparse.ArgumentParser) -> None:
+    _add_rates_source_args(parser)
+    parser.add_argument("--mode", choices=["A", "B"], default="A", help="A: direct absorbed power; B: DC eta|V|I")
+    parser.add_argument("--power-W", type=float, default=200.0, help="Absorbed power [W] for mode A")
+    parser.add_argument("--voltage-V", type=float, default=None, help="DC target/discharge voltage [V], mode B")
+    parser.add_argument("--current-A", type=float, default=None, help="DC discharge current magnitude [A], mode B")
+    parser.add_argument("--efficiency", type=float, default=1.0, help="Effective power coupling eta_abs for mode B")
+    parser.add_argument("--pressure-Pa", type=float, default=0.5)
+    parser.add_argument("--volume-L", type=float, default=10.0)
+    parser.add_argument("--wall-loss-area-cm2", type=float, default=500.0)
+    parser.add_argument("--gas-temp-K", type=float, default=300.0)
+    parser.add_argument("--gas-exchange-per-s", type=float, default=10.0)
+    parser.add_argument("--edge-to-center", type=float, default=1.0)
+    parser.add_argument("--wall-kinetic-factor", type=float, default=2.0)
+    parser.add_argument("--wall-sheath-eV", type=float, default=0.0)
+    parser.add_argument("--include-excited-pool", action="store_true")
+    parser.add_argument("--star-quench-per-s", type=float, default=None)
+    parser.add_argument("--stepwise-process-id", default=None)
+    parser.add_argument("--elastic-process-id", default="ar_elastic_momentum_transfer")
+    parser.add_argument("--ionization-process-id", default="ar_ionization")
+    parser.add_argument("--excitation-process-id", default="ar_excitation_lumped")
+    parser.add_argument("--te-guesses", nargs="+", type=float, default=None)
+    parser.add_argument("--state-id", default=None)
+    parser.add_argument("--state-out", default=None, help="Write full PlasmaState v0.1 manifest+.npz to this path")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pvdplasmatwin", description="PVDPlasmaTwin CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -168,14 +396,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_validate.set_defaults(func=cmd_validate_state)
 
     p_rates = sub.add_parser("rates", help="Inspect a rate dataset and compute Maxwellian rate coefficients")
-    p_rates.add_argument("--manifest", default=None, help="Rate manifest JSON (default: built-in synthetic benchmark)")
+    _add_rates_source_args(p_rates)
     p_rates.add_argument("--te", nargs="+", type=float, default=[2.0, 3.0, 4.0], help="Electron temperatures in eV")
     p_rates.add_argument("--n-points", type=int, default=600, help="Number of EEDF grid points")
-    p_rates.add_argument(
-        "--allow-restricted-local",
-        action="store_true",
-        help="Allow loading a non-redistributable manifest from data_local/",
-    )
     p_rates.set_defaults(func=cmd_rates)
 
     p_ingest = sub.add_parser("ingest-rates", help="Build a local rate dataset manifest from an ingest spec + CSVs")
@@ -187,6 +410,30 @@ def build_parser() -> argparse.ArgumentParser:
         help="Explicitly allow non-redistributable output outside a data_local/ directory",
     )
     p_ingest.set_defaults(func=cmd_ingest_rates)
+
+    p_steady = sub.add_parser("global-steady", help="Solve steady pure-Ar 0D global model and optionally export PlasmaState")
+    _add_global_model_args(p_steady)
+    p_steady.set_defaults(func=cmd_global_steady)
+
+    p_trans = sub.add_parser("global-transient", help="Run pure-Ar global model transient (hold or power step)")
+    _add_global_model_args(p_trans)
+    p_trans.add_argument("--duration-s", type=float, default=0.5)
+    p_trans.add_argument("--n-times", type=int, default=21)
+    p_trans.add_argument("--step-to-power-W", type=float, default=None, help="Mode A only: optional new absorbed power after t=0")
+    p_trans.add_argument("--method", default="Radau", choices=["Radau", "BDF", "LSODA"])
+    p_trans.add_argument("--rtol", type=float, default=1.0e-7)
+    p_trans.add_argument("--no-conservation", action="store_true", help="Disable cumulative closure diagnostic states")
+    p_trans.set_defaults(func=cmd_global_transient)
+
+    p_scan = sub.add_parser("global-scan", help="Run a steady parameter scan for the pure-Ar global model")
+    _add_global_model_args(p_scan)
+    p_scan.add_argument("--parameter", default="absorbed_power_W", help="ArGlobalParameters numeric field to scan")
+    p_scan.add_argument("--values", nargs="+", type=float, required=True, help="Parameter values")
+    p_scan.add_argument("--csv-out", default=None)
+    p_scan.set_defaults(func=cmd_global_scan)
+
+    p_app = sub.add_parser("app", help="Launch the minimal Streamlit interface")
+    p_app.set_defaults(func=cmd_app)
     return parser
 
 
@@ -195,7 +442,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return int(args.func(args))
-    except (ValueError, FileNotFoundError) as exc:
+    except (ValueError, FileNotFoundError, SteadySolveError, TransientSolveError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 

@@ -48,8 +48,9 @@
 | `pvdplasmatwin.data` | W1 速率数据 manifest/哈希/许可校验、本地摄取、Maxwell 速率积分、数据治理 | numpy、`state.EEDF` | 把受限原始数据放入公开仓库、把合成基准当真实数据 |
 | `pvdplasmatwin.surface`（后续） | 反应溅射表面与气相耦合 | `state`、`discharge` 公共接口 | 反向依赖 `app` |
 | `pvdplasmatwin.inference`（后续） | 参数反演、数据同化、UQ、可辨识性 | 模型 callable、`state` | 把特定实验硬编码进核心 |
-| `pvdplasmatwin.visualization` | 读状态/结果作图 | `state`、绘图库 | 修改物理状态 |
-| `pvdplasmatwin.app`、`cli.py` | 参数输入、调用核心、产物导出 | 所有公共模块 | 重复实现物理公式 |
+| `pvdplasmatwin.export` | W4：W2/W3 结果 → PlasmaState v0.1（模式 A/B、provenance/applicability/可选 uncertainty） | `state`、`discharge` | 新物理闭合、外部 ArSpecTwin 调用 |
+| `pvdplasmatwin.visualization` | W4：瞬态/扫描 Plotly 图 | `discharge` 结果、plotly | 修改物理状态 |
+| `pvdplasmatwin.app`、`cli.py` | W4：参数输入、调用核心、PlasmaState/CSV 导出；CLI 放电案例 | 所有公共模块 | 重复实现物理公式、静默修正非法输入 |
 
 **依赖规则**：
 
@@ -71,12 +72,14 @@ src/pvdplasmatwin/
 │   ├── eedf.py          # EEDF 契约 + Maxwellian 构造
 │   ├── plasma_state.py  # PlasmaState / Zone 与校验
 │   └── io.py            # JSON manifest + NPZ
+├── export.py            # W4：模型结果 → PlasmaState v0.1（模式 A/B）
 ├── discharge/           # W2：global_ar.py / power.py；W3：solver.py（稳态/瞬态/扫描）
 ├── surface/             # Phase 4 占位
 ├── inference/           # Phase 5 占位
 ├── data/                # W1：rates.py、ingest.py、manifests/、rates/（合成基准）
-├── visualization/       # 占位
-└── app/                 # 后续轻量工作区占位
+├── visualization/       # W4：figures.py（Plotly 瞬态/扫描图）
+└── app/                 # W4：streamlit_app.py（最小四标签工作区）
+app.py                   # Streamlit 根入口（W4）
 ```
 
 ## 5. 关键设计取舍

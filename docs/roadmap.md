@@ -1,6 +1,6 @@
 # 开发路线图（Phase 0–5）
 
-更新：2026-12-30。当前状态：**Phase 0 完成；Phase 1 / W1–W3（速率数据/积分器、全局模型核心、稳态/瞬态求解与扫描）完成，W4–W5 待做**。
+更新：2026-12-30。当前状态：**Phase 0 完成；Phase 1 / W1–W4（速率数据/积分器、全局模型核心、稳态/瞬态求解与扫描、PlasmaState 导出/CLI/最小工作区）完成，W5 待做**。
 
 ## 已确认决策
 
@@ -15,7 +15,7 @@
 | 阶段 | 目标 | 状态 | 主要交付 |
 |---|---|---|---|
 | Phase 0 | 仓库改名、归档、规范、契约、CI | **已完成** | `pvdplasmatwin` 包、PlasmaState v0.1、契约测试、`AGENTS.md`/`CONTRIBUTING.md`、路线图/ADR、CI |
-| Phase 1 | 纯 Ar 0D 全局模型 MVP | **W1–W3 完成**；W4–W5 待做 | W1：速率数据/哈希/许可/摄取/Maxwell 积分；W2：全局模型核心、壁面闭合、半解析 Jacobian、守恒诊断；W3：稳态/瞬态求解、稳态参数扫描、累计守恒追踪、稳态–瞬态一致性与求解器容差/步长敏感性；后续 W4：PlasmaState 导出、CLI/UI/AppTest；W5：完整验证、有限域登记、Phase 1 闸门 |
+| Phase 1 | 纯 Ar 0D 全局模型 MVP | **W1–W4 完成**；W5 待做 | W1：速率数据/哈希/许可/摄取/Maxwell 积分；W2：全局模型核心、壁面闭合、Jacobian、守恒诊断；W3：稳态/瞬态求解、扫描、累计守恒追踪、一致性与容差/步长敏感性；W4：PlasmaState 导出（模式 A/B）、CLI 稳态/瞬态/扫描案例、最小 Streamlit 工作区与 AppTest；W5：完整验证脚本、图表/摘要、有限域登记与 Phase 1 闸门 |
 | Phase 2 | Ar–Al/Cu DCMS 与模式 B | 计划 | 金属溅射/电离、二次电子、电学 V/I 输入、有效功率耦合、UQ 与电学不可辨识反例 |
 | Phase 3 | HiPIMS IRM | 计划 | 双区瞬态模型、V/I 波形、二次电子加热、气体稀薄化、自溅射、周期稳态、时间分辨状态导出 |
 | Phase 4 | Ar–N₂–Al 反应溅射 | 计划 | 迁入 Berg 表面模块、双向耦合、迟滞与工艺窗口、legacy 回归 |
@@ -56,8 +56,8 @@
 1. **[x] W1 速率数据与积分器（已完成）**：`src/pvdplasmatwin/data/rates.py`、`ingest.py`；manifest/数据哈希与许可闸门；本地 `data_local/` 摄取（`ingest-rates`）；Maxwell/任意归一化 EEDF 速率积分；内置明确标记的合成 Ar 基准数据集（非真实原子数据）；`rates` CLI；`docs/rate_data.md`；测试 `tests/data/*`。W1 不包含全局模型物理解算。
 2. **[x] W2 全局模型核心（已完成）**：`src/pvdplasmatwin/discharge/global_ar.py`、`power.py`；约化 Ar/Ar+/e + Maxwell EEDF 与可选有效 Ar* 池；电子/基态/Ar*/能量平衡、Bohm 壁面闭合、线性储气层交换；半解析 Jacobian（仅 dk/dTe 中心差分）；`GlobalModelDiagnostics` 逐点闭合；DC `η|V|I` 功率换算；`docs/global_model.md`；测试 `tests/discharge/*`。W2 不包含生产稳态/瞬态求解器（W3）。
 3. **[x] W3 求解与验证（已完成）**：`src/pvdplasmatwin/discharge/solver.py`；对数状态有界稳态求解（生成初值 + 精修 + 线性稳定性）、稳态参数扫描（续算 + 失败行记录）、瞬态对数/物理坐标积分与 4 个累计守恒状态、`steady_transient_consistency`、求解器容差/步长敏感性测试；`docs/solver.md`；测试 `tests/discharge/test_solver.py`。
-4. **[ ] W4 输出与界面**：`PlasmaState` 导出（模式 A/B 最小入口、provenance/applicability/uncertainty）；真实案例 CLI（稳态/瞬态/扫描）；最小 Streamlit 工作区；AppTest。
-5. **[ ] W5 一致性与文档**：速率系数参考核对（需本地摄取有许可真实数据，公开 CI 仍只跑 synthetic/可再分发表）；与公开 Ar 数据/文献工况的有限域对比；`docs/validation.md` 实测记录；Phase 1 闸门评审。
+4. **[x] W4 输出与界面（已完成）**：`src/pvdplasmatwin/export.py`（模式 A/B 导出、provenance/applicability/可选 uncertainty、稳态 EEDF/瞬态无 EEDF）；CLI `global-steady`/`global-transient`/`global-scan`/`app`；最小 Streamlit 工作区（`app.py`、`app/streamlit_app.py`）与 Plotly 图；`docs/export_and_ui.md`；测试 `tests/test_export.py`、CLI 扩展、`tests/test_app.py`。
+5. **[ ] W5 验证与闸门**：运行完整验证脚本生成 Phase 1 图表/表格/`validation_summary.json`；速率数据来源/适用域核对；稳态/瞬态/扫描/导出/UI 实测汇总；有限域登记；Phase 1 闸门评审与 README/报告收口。
 
 ### 暂定验收阈值（Phase 1 结束时以实测冻结）
 

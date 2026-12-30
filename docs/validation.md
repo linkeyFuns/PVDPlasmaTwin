@@ -1,16 +1,16 @@
 # 验证记录与阶段验收矩阵
 
-更新：2026-12-30。当前阶段：**Phase 0 完成；Phase 1 / W1–W3（速率数据与 Maxwell 积分器、全局模型核心、稳态/瞬态求解与扫描）完成；W4–W5 待做**。
+更新：2026-12-30。当前阶段：**Phase 0 完成；Phase 1 / W1–W4（速率数据/积分器、全局模型核心、稳态/瞬态求解与扫描、PlasmaState 导出/CLI/最小工作区）完成；W5 待做**。
 
-> 本文档只记录实际运行过的检查。Phase 0 证据证明仓库规范、PlasmaState v0.1 契约、序列化与 CLI 可用；W1 证据证明速率数据 manifest/哈希/许可/摄取与 Maxwell 积分器实现自洽；W2 证据证明全局模型核心的逐点平衡、半解析 Jacobian 与解析极限自洽；W3 证据证明稳态/瞬态求解、扫描、闭合与一致性工具自洽。它们均**不证明真实磁控溅射实验或真实 Ar 原子数据正确性**；内置速率数据为合成基准。
+> 本文档只记录实际运行过的检查。Phase 0 证据证明仓库规范、PlasmaState v0.1 契约、序列化与 CLI 可用；W1 速率数据/积分器、W2 模型核心、W3 求解器与 W4 导出/CLI/界面均有对应测试与实测记录。它们均**不证明真实磁控溅射实验或真实 Ar 原子数据正确性**；内置速率数据为合成基准。
 
-## 1. Phase 0 + Phase 1 / W1–W3 实际验证结果（2026-12-30）
+## 1. Phase 0 + Phase 1 / W1–W4 实际验证结果（2026-12-30）
 
 环境：Windows，Python 3.13，包以 editable 模式安装于仓库独立 `.venv`。
 
 ```text
 python -m pytest -q
-111 passed
+121 passed
 ```
 
 测试分布：
@@ -26,7 +26,9 @@ python -m pytest -q
 | `tests/discharge/test_global_ar.py` | 15 | 参数/过程校验、状态量、逐点粒子/氩核/能量守恒（约化与 Ar* 两种模式）、Bohm 壁面闭合、零功率/封闭气体/储气极限、速率适用域标记、Jacobian 对中心差分（两模式）、约化与 Ar* 稳态根解析平衡 |
 | `tests/discharge/test_solver.py` | 10 | 约化/Ar* 稳态求解与稳定性、初值回退与非法输入、功率/气压扫描与失败行、稳态保持与功率阶跃瞬态、累计粒子/能量闭合、Ar* 零初值物理坐标回退、无守恒追踪一致性、边界输入、求解器容差/步长敏感性、稳态–瞬态一致性工具 |
 | `tests/discharge/test_power.py` | 7 | DC 功率 `η|V|I` 幅值/效率与非法输入拒绝 |
-| `tests/test_cli.py` | 5 | `info`、`demo-state`→`validate-state` 往返、缺失文件错误码、`rates` 默认合成数据集、版本字段 |
+| `tests/test_export.py` | 5 | 模式 A 稳态导出字段/形状/EEDF/来源/适用域/不确定度/JSON+NPZ 往返、瞬态导出（`eedf=None`、闭合来源）、Ar* 有效池、模式 B DC 电学导出一致性与错误、类型/坏不确定度拒绝 |
+| `tests/test_cli.py` | 9 | `info`、`demo-state`→`validate-state` 往返、缺失文件错误码、`rates` 默认合成数据集、版本字段、`global-steady`（A/B 与导出）、`global-transient` 功率阶跃、`global-scan` 与失败行/CSV/模式 B 限制、错误返回码 |
+| `tests/test_app.py` | 1 | AppTest 全流程：模式 A 稳态→瞬态功率阶跃→扫描→导出、启用 Ar* 池稳态、切换模式 B 稳态/瞬态保持与导出；无异常/错误横幅、下载按钮存在 |
 | `tests/test_repository.py` | 3 | 无 ArSpecTwin/legacy 依赖（pyproject + AST 导入检查）、治理文档与归档存在、Phase 1 物种范围 |
 
 CLI 实测（与 CI 相同的检查）：
@@ -51,7 +53,7 @@ python -m pvdplasmatwin.cli validate-state out/plasma_state.json
 - `AGENTS.md` 明确 Phase 1 不依赖 ArSpecTwin；`pyproject.toml` 中无 ArSpecTwin 依赖。
 - `legacy/pvdstatelab/` 不参与根 `pyproject.toml` 打包与 `tests/` 收集；根测试不 import `pvdstatelab`。
 - 无受限原子数据进入仓库；`data_local/` 已 gitignore；内置速率数据集为 `origin: synthetic`、`redistributable: true`。
-- `.github/workflows/ci.yml` 在 `main` push 与 PR 上执行安装、pytest 与 CLI smoke check（demo-state/validate-state/rates）。Phase 0 提交 `0bd8df3` CI 成功；W1 首个提交 `e365167` 因 Windows CRLF 写出的速率 JSON 哈希与 Git LF 规范化 blob 不一致而在 CI 失败，已由 `5f11c90`（显式 LF 写入 + 阈值分段积分）修复，CI run `52671136541` 成功；W2 提交 `afe684b` CI run `52672798058` 成功。W3 由同一 CI 工作流验证（pytest 111 项 + CLI smoke check；最新运行状态见 GitHub Actions）。
+- `.github/workflows/ci.yml` 在 `main` push 与 PR 上执行安装、pytest 与 CLI smoke check（demo-state/validate-state/rates/global-steady/validate-state）。Phase 0 提交 `0bd8df3` CI 成功；W1 首个提交 `e365167` 因 Windows CRLF 写出的速率 JSON 哈希与 Git LF 规范化 blob 不一致而在 CI 失败，已由 `5f11c90`（显式 LF 写入 + 阈值分段积分）修复，CI run `52671136541` 成功；W2 提交 `afe684b` CI run `52672798058` 成功；W3 提交 `cc97fad` CI run `52673951051` 成功。W4 由同一 CI 工作流验证（pytest 121 项 + 扩展 CLI smoke check；最新运行状态见 GitHub Actions）。
 
 ### 1.1 W1 专项实测（2026-12-30）
 
@@ -128,13 +130,28 @@ python -m pytest tests/discharge/test_solver.py -q
 - 守恒追踪关闭 vs 开启：$n_e$、$T_e$ 相对差 `< 1e-6`。
 - 稳态–瞬态一致性工具：5 s 保持最大状态相对误差、Te 偏差、闭合误差均 `< 1e-8`。
 - 求解器容差/步长敏感性（100→400 W 阶跃，$t\in[0,0.5]$ s，参考 LSODA `rtol=1e-10`）：Radau 默认 1e-7、Radau 1e-8/max_step=0.5、LSODA 1e-8、LSODA 1e-6 的 $n_e,T_e$ 最大相对误差均 `< 1e-4`，默认与紧 Radau 的 $T_e$ 误差 `< 1e-5`，全部变体闭合误差 `< 1e-8`。
-- **未验证**：真实 Ar 速率数据、真实装置定量预测、非 Maxwell EEDF、空间/波形/金属/分子化学；W4–W5 的 `PlasmaState` 导出、CLI/UI、完整有限域登记与 Phase 1 闸门尚待完成。
+- **未验证**：真实 Ar 速率数据、真实装置定量预测、非 Maxwell EEDF、空间/波形/金属/分子化学；W4–W5 的 `PlasmaState` 导出、CLI/UI、完整有限域登记与 Phase 1 闸门尚待完成（W4 见 §1.4）。
+
+### 1.4 W4 专项实测（2026-12-30）
+
+```text
+python -m pytest tests/test_export.py tests/test_cli.py tests/test_app.py -q
+15 passed        # test_export 5 + test_cli 9 + test_app 1
+```
+
+- **导出契约**：约化稳态模式 A → PlasmaState v0.1（`species={"Ar","Ar+"}`，`Ar+=n_e`，`eedf` 为 Te 处 Maxwell 分布，`zones=[chamber]`，`applicability.status="synthetic_benchmark"`、`within_rates_validity=true`，`provenance` 含完整参数/速率哈希/求解残差与假设）；`save_plasma_state`→`load_plasma_state` 往返通过。
+- **瞬态导出**：功率阶跃 100→400 W（0–0.5 s）导出的 `n_times`/数组形状正确，`eedf=None`，`provenance.solution` 记录 `max_particle_closure_relative ~7.0e-12`、`max_energy_closure_relative ~2.7e-12`；无守恒追踪的瞬态也可导出。
+- **Ar* 池**：仅启用时出现 `Ar*`，稳态导出 EEDF 存在，provenance 标明有效集总池非光谱能级。
+- **模式 B**：$P_{\mathrm{abs}}=\eta|V|I=240$ W 导出 `voltage_V=-300`、`current_A=1.0`、`absorbed_power_W=240`；与模型功率不一致（200 W vs 240 W）明确报错；缺 V/I、非法模式/负电流均报错。
+- **CLI**：`global-steady`（A 与 B）输出状态与 manifest，`validate-state` 可读回；`global-transient --step-to-power-W` 输出闭合误差与 11 点瞬态状态；`global-scan` 气压扫描 4 点 Te 递减并写 CSV，$P=0$ 失败行被记录，模式 B 扫描功率被拒绝；非法参数返回码 2 且 stderr 输出 `error:`。
+- **AppTest**：初始加载无异常/错误；点击稳态 → 瞬态功率阶跃 → 扫描，`export_artifact` 依次更新为稳态（n_times=1, EEDF 存在）与瞬态（n_times=21, EEDF 为空）；启用 Ar* 池后稳态为 4 状态且导出物种含 `Ar*`；切换模式 B 后稳态/瞬态保持与导出正常（`power_input=mode_B_dc_eta_abs_V_I`）；Plotly 图与下载按钮存在。
+- **未验证**：本地 manifest 路径界面交互（单元测试/CLI 已覆盖加载逻辑，AppTest 不模拟文件选择器）；真实 Ar 速率数据、真实装置定量预测、非 Maxwell EEDF、空间/波形/金属/分子化学；W5 的完整验证脚本、有限域登记与 Phase 1 闸门。
 
 ---
 
 ## 2. Phase 1（纯 Ar 0D 全局模型）验收矩阵（待执行）
 
-以下为 Phase 1 的进入闸门 G1 的暂定判据；W1–W3 已完成速率数据/契约、核心平衡/Jacobian/逐点诊断、稳态/瞬态求解、扫描、守恒追踪与求解器敏感性；`PlasmaState` 导出、CLI/UI、完整有限域登记与 Phase 1 闸门评审待 W4–W5。首轮实测后冻结具体数值并写入本文档；任何未通过项必须显式列出，未通过前不进入 Phase 2。
+以下为 Phase 1 的进入闸门 G1 的暂定判据；W1–W4 已完成速率数据/契约、核心平衡/Jacobian/逐点诊断、稳态/瞬态求解、扫描、守恒追踪与求解器敏感性、`PlasmaState` 导出、CLI 案例与最小 Streamlit 工作区；完整验证脚本、有限域登记与 Phase 1 闸门评审待 W5。首轮实测后冻结具体数值并写入本文档；任何未通过项必须显式列出，未通过前不进入 Phase 2。
 
 | # | 类别 | 判据（暂定） | 证据要求 |
 |---|---|---|---|
