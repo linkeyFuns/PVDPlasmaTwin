@@ -1,0 +1,674 @@
+{
+  "kind": "PlasmaState",
+  "schema_version": "0.1.0",
+  "written_utc": "2026-12-30T05:53:02Z",
+  "state_id": "phase5-ar-al-assimilated-mode-c",
+  "mode": "C",
+  "arrays_file": "ar_al_assimilated_mode_c.npz",
+  "zones": [
+    {
+      "id": "chamber",
+      "volume_m3": 0.01,
+      "target_area_m2": 0.005,
+      "wall_loss_area_m2": 0.04955315109854249,
+      "description": "0D Ar-Al global-model zone; wall_loss_area_m2 is the effective loss area (edge_to_center_ratio=0.5); target_area_m2 is the sputtering/ion-loss target area"
+    }
+  ],
+  "fields": {
+    "time_s": {
+      "npz_key": "time_s",
+      "shape": [
+        1
+      ],
+      "unit": "s"
+    },
+    "electron_density_m3": {
+      "npz_key": "electron_density_m3",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    },
+    "electron_temperature_eV": {
+      "npz_key": "electron_temperature_eV",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "eV"
+    },
+    "gas_pressure_Pa": {
+      "npz_key": "gas_pressure_Pa",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "Pa"
+    },
+    "gas_temperature_K": {
+      "npz_key": "gas_temperature_K",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "K"
+    },
+    "mean_electron_energy_eV": {
+      "npz_key": "mean_electron_energy_eV",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "eV"
+    },
+    "voltage_V": {
+      "npz_key": "voltage_V",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "V"
+    },
+    "current_A": {
+      "npz_key": "current_A",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "A"
+    },
+    "absorbed_power_W": {
+      "npz_key": "absorbed_power_W",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "W"
+    }
+  },
+  "species": [
+    {
+      "id": "Ar",
+      "npz_key": "species/Ar",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Ar+",
+      "npz_key": "species/Ar+",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Al",
+      "npz_key": "species/Al",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Al+",
+      "npz_key": "species/Al+",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    }
+  ],
+  "uncertainty": [
+    {
+      "name": "electron_density_m3",
+      "npz_key": "uncertainty/electron_density_m3",
+      "shape": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "electron_temperature_eV",
+      "npz_key": "uncertainty/electron_temperature_eV",
+      "shape": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "species/Al",
+      "npz_key": "uncertainty/species/Al",
+      "shape": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "species/Al+",
+      "npz_key": "uncertainty/species/Al+",
+      "shape": [
+        1,
+        1
+      ]
+    }
+  ],
+  "eedf": {
+    "npz_key_energy_eV": "eedf/energy_eV",
+    "npz_key_probability_per_eV": "eedf/probability_per_eV",
+    "n_points": 600,
+    "source": "maxwellian",
+    "description": "Maxwellian EEDF, Te=2.48195 eV, constructed by pvdplasmatwin",
+    "normalization": "integral probability_per_eV d(energy_eV) = 1"
+  },
+  "applicability": {
+    "status": "synthetic_benchmark",
+    "model": "ar_metal_0d_global_model",
+    "chemistry": "Ar/Ar+/Al/Al+/e",
+    "target_element": "Al",
+    "target_closure_origin": "synthetic",
+    "eedf": "maxwellian",
+    "ar_rates_origin": "synthetic",
+    "ar_rates_dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+    "metal_rates_origin": "synthetic",
+    "metal_rates_dataset_id": "ar_metal_synthetic_rate_benchmark_v0.1",
+    "within_rates_validity": true,
+    "rates_validity_electron_temperature_eV": [
+      1.0,
+      5.0
+    ],
+    "electron_temperature_eV_range": [
+      2.4819544022032742,
+      2.4819544022032742
+    ],
+    "validated_domain": null,
+    "metal_spectra_or_cr_included": false,
+    "notes": "Mode C assimilated state from synthetic electrical + Ar OES + metal absorption observables; no real experiment or real device closed-loop control.",
+    "assimilation_mode": "C",
+    "observations_origin": "synthetic",
+    "observation_channels": [
+      "electrical_current_A",
+      "oes_ar_au",
+      "metal_absorption_density_m3"
+    ],
+    "surrogate_used": "bounded_domain_chebyshev_then_physics_refined"
+  },
+  "provenance": {
+    "producer": "pvdplasmatwin",
+    "producer_version": "0.1.0",
+    "created_utc": "2026-12-30T05:53:02Z",
+    "model": "ar_metal_0d_global_model",
+    "model_kind": "steady",
+    "mode": "C",
+    "chemistry": "Ar/Ar+/Al/Al+/e",
+    "eedf": "maxwellian",
+    "wall_loss_closure": "bohm_flux_with_explicit_effective_area_and_edge_to_center_ratio",
+    "target_closure": "imposed_total_target_ion_flux_with_sputter_and_see_yields",
+    "target_current_closure": "I = e * A_t * (1 + gamma_see) * Gamma_t (ion-dominated DC)",
+    "neutral_gas_closure": "linear_reservoir_exchange",
+    "power_input": "mode_C_assimilated_absorbed_power",
+    "power_coupling_efficiency": null,
+    "parameters": {
+      "volume_m3": 0.01,
+      "effective_wall_loss_area_m2": 0.04955315109854249,
+      "target_area_m2": 0.005,
+      "absorbed_power_W": 485.71194400168054,
+      "target_ion_flux_m2_s": 2.2357644445829596e+21,
+      "ion_impact_energy_eV": 350.0,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "gas_exchange_frequency_per_s": 50.0,
+      "metal_loss_frequency_per_s": 200.0,
+      "edge_to_center_ratio": 0.5,
+      "target_edge_to_center_ratio": 0.92,
+      "wall_kinetic_energy_factor": 2.0,
+      "wall_sheath_energy_eV": 0.0,
+      "elastic_process_id": "ar_elastic_momentum_transfer",
+      "ionization_process_id": "ar_ionization",
+      "excitation_process_id": "ar_excitation_lumped",
+      "neutral_molar_mass_kg_mol": 0.039948,
+      "eedf_n_points": 600,
+      "jacobian_rel_step": 1e-06
+    },
+    "target": {
+      "element": "Al",
+      "neutral_species_id": "Al",
+      "ion_species_id": "Al+",
+      "ionization_process_id": "al_ionization",
+      "molar_mass_kg_mol": 0.0269815,
+      "sputter_threshold_eV": 25.0,
+      "sputter_reference_energy_eV": 300.0,
+      "sputter_yield_ref": 0.598593851306432,
+      "sputter_exponent": 1.0,
+      "gamma_see_threshold_eV": 0.0,
+      "gamma_see_reference_energy_eV": 300.0,
+      "gamma_see_ref": 0.1,
+      "gamma_see_max": 0.5,
+      "origin": "synthetic",
+      "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
+    },
+    "electrical_operating_point": {
+      "ion_impact_energy_eV": 350.0,
+      "sputter_yield": 0.7074290969985105,
+      "secondary_electron_yield": 0.11666666666666668,
+      "target_ion_flux_m2_s": 2.2357644445829596e+21,
+      "target_current_from_flux_A": 2.0,
+      "target_bohm_current_A": 1.9960154393013856
+    },
+    "rates": {
+      "ar": {
+        "dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+        "origin": "synthetic",
+        "redistributable": true,
+        "manifest_path": "D:\\Dev\\Projects\\PVDPlasmaTwin\\src\\pvdplasmatwin\\data\\manifests\\ar_synthetic_rate_benchmark_v0.1.manifest.json",
+        "files": [
+          {
+            "path": "..\\rates\\ar_synthetic_rate_benchmark_v0.1.data.json",
+            "sha256": "bbce961b20e9997b9a3adcebaec93ecb592ffe3a80ad1f1d8d8038a784f6c565"
+          }
+        ],
+        "validity": {
+          "electron_temperature_eV": [
+            1.0,
+            5.0
+          ],
+          "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+        }
+      },
+      "metal": {
+        "dataset_id": "ar_metal_synthetic_rate_benchmark_v0.1",
+        "origin": "synthetic",
+        "redistributable": true,
+        "manifest_path": "D:\\Dev\\Projects\\PVDPlasmaTwin\\src\\pvdplasmatwin\\data\\manifests\\ar_metal_synthetic_rate_benchmark_v0.1.manifest.json",
+        "files": [
+          {
+            "path": "..\\rates\\ar_metal_synthetic_rate_benchmark_v0.1.data.json",
+            "sha256": "50de6537032fecf68abbf2835dbdd0b11fb4c05d918e0dab5bd0c19e16dafb37"
+          }
+        ],
+        "validity": {
+          "electron_temperature_eV": [
+            1.0,
+            5.0
+          ],
+          "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+        }
+      }
+    },
+    "solution": {
+      "solver_kind": "steady",
+      "relative_residual": 9.19466014340017e-15,
+      "residual_tolerance": 1e-08,
+      "nfev": 24,
+      "stable": true,
+      "max_real_eigenvalue_per_s": -50.026518967374265,
+      "message": "`xtol` termination condition is satisfied.; 5 candidate guess(es) queued"
+    },
+    "assumptions": [
+      "0D well-mixed plasma; quasineutrality n_e = n_Ar+ + n_M+ (two singly charged ion species)",
+      "Species-specific Bohm wall loss; target ion loss and sputtered metal source set by imposed target ion flux",
+      "DC target current is treated as ion-dominated with secondary-electron multiplication (1 + gamma_see); no waveform decomposition",
+      "Sputter yield and secondary-electron yield are effective energy-dependent closures; bundled values are synthetic",
+      "Metal ionization energy loss is included; metal elastic/excitation and charge-exchange processes are not included in Phase 2",
+      "Ar+ lost to walls/target returns to ground Ar; metal atoms/ions lost leave the plasma (deposited/removed)",
+      "Maxwellian EEDF; rate coefficients from the referenced Ar and metal W1 datasets",
+      "Absorbed power heats electrons; no separate secondary-electron sheath heating term is added",
+      "Metal CR and optical emission spectra are out of scope (separate task)"
+    ],
+    "data_sources": [
+      {
+        "source_id": "pvdplasmatwin-builtin-synthetic",
+        "version": "0.1",
+        "access_date": "2026-12-30",
+        "notes": "Synthetic analytic shapes; see docs/rate_data.md. No external atomic data are bundled."
+      },
+      {
+        "source_id": "pvdplasmatwin-builtin-synthetic-metal",
+        "version": "0.1",
+        "access_date": "2026-12-30",
+        "notes": "Synthetic analytic shapes with physically motivated first-ionization thresholds; no external atomic data are bundled."
+      }
+    ],
+    "mode_c_assimilation": {
+      "observations_origin": "synthetic",
+      "channels": [
+        "electrical_current_A",
+        "oes_ar_au",
+        "metal_absorption_density_m3"
+      ],
+      "relative_sigma": {
+        "electrical_current_A": 0.02,
+        "oes_ar_au": 0.03,
+        "metal_absorption_density_m3": 0.04
+      },
+      "oes_calibration_au": 1e-22,
+      "reference_condition": {
+        "voltage_V": -350.0,
+        "current_A": 2.0,
+        "target_area_m2": 0.005,
+        "volume_m3": 0.01,
+        "effective_wall_loss_area_m2": 0.05,
+        "gas_pressure_Pa": 0.5,
+        "gas_temperature_K": 300.0,
+        "gas_exchange_frequency_per_s": 50.0,
+        "metal_loss_frequency_per_s": 200.0,
+        "edge_to_center_ratio": 0.5,
+        "target_edge_to_center_ratio": 0.92
+      },
+      "training_seed": 20261230,
+      "parameters_fitted": {
+        "eta_abs": 0.6938742057166865,
+        "wall_loss_area_scale": 0.9910630219708497,
+        "sputter_yield_ref_scale": 0.9976564188440533
+      },
+      "parameter_names": [
+        "eta_abs",
+        "wall_loss_area_scale",
+        "sputter_yield_ref_scale"
+      ],
+      "parameter_truth_synthetic": [
+        0.7,
+        1.0,
+        1.0
+      ],
+      "truth_relative_errors": [
+        -0.00875113469044786,
+        -0.008936978029150278,
+        -0.0023435811559466835
+      ],
+      "std_errors": [
+        0.024432998159902748,
+        0.052323938515385415,
+        0.04295397880702723
+      ],
+      "relative_std_errors": [
+        0.035212431819203416,
+        0.052795773180330026,
+        0.04305488141578478
+      ],
+      "correlation": [
+        [
+          1.0,
+          0.9059021288767177,
+          0.34088648384301456
+        ],
+        [
+          0.9059021288767177,
+          1.0,
+          0.2721609368568544
+        ],
+        [
+          0.34088648384301456,
+          0.27216093685685433,
+          1.0
+        ]
+      ],
+      "covariance": [
+        [
+          0.0005969713990818111,
+          0.0011581330868315324,
+          0.00035775848485630394
+        ],
+        [
+          0.0011581330868315324,
+          0.0027377945417618333,
+          0.0006116875151576494
+        ],
+        [
+          0.0003577584848563039,
+          0.0006116875151576493,
+          0.0018450442953545443
+        ]
+      ],
+      "singular_values": [
+        107.78049514608058,
+        25.348694183186375,
+        16.81338971870249
+      ],
+      "rank": 3,
+      "identifiable": true,
+      "condition_number": 6.410396532127618,
+      "chi2": 3.353274437059238,
+      "dof": 6,
+      "reduced_chi2": 0.5588790728432064,
+      "refinement": "surrogate_chebyshev_search_plus_physics_gauss_newton_refinement",
+      "surrogate": {
+        "kind": "chebyshev_response_surface",
+        "parameter_names": [
+          "eta_abs",
+          "wall_loss_area_scale",
+          "sputter_yield_ref_scale"
+        ],
+        "output_names": [
+          "electrical_current_A",
+          "oes_ar_au",
+          "metal_absorption_density_m3",
+          "electron_temperature_eV",
+          "electron_density_m3",
+          "metal_ion_fraction"
+        ],
+        "bounds": [
+          [
+            0.55,
+            0.85
+          ],
+          [
+            0.7,
+            1.4
+          ],
+          [
+            0.8,
+            1.2
+          ]
+        ],
+        "node_count_per_dimension": 3,
+        "n_training_nodes": 27,
+        "log_outputs": true,
+        "training_time_s": 4.278494500000306,
+        "trained": true,
+        "usage_boundary": "bounded-domain physics-generated response surface for search/initialisation only; outside domain raises or falls back to physics; final reported results refined by physics model"
+      },
+      "timing": {
+        "surrogate_training_time_s": 4.278494500000306,
+        "surrogate_fit_time_s": 0.007218200000352226,
+        "refinement_time_s": 0.63009879999845,
+        "physics_jacobian_time_s": 1.063663999999335,
+        "assisted_fit_only_time_s": 1.7009809999981371,
+        "assisted_including_training_s": 5.979475499998443,
+        "physics_evaluations_refinement": 4,
+        "physics_evaluations_jacobian": 6,
+        "surrogate_training_nodes": 27
+      },
+      "refinement_history": [
+        {
+          "step": 1,
+          "alpha": 1.0,
+          "cost_before": 1.6822082949727022,
+          "cost_after": 1.676640996611758,
+          "max_log_step": 0.0015420603835051077,
+          "accepted": true,
+          "physics_evaluations": 2
+        },
+        {
+          "step": 2,
+          "alpha": 1.0,
+          "cost_before": 1.676640996611758,
+          "cost_after": 1.6766372212412843,
+          "max_log_step": 3.875127368674574e-05,
+          "accepted": true,
+          "physics_evaluations": 3
+        },
+        {
+          "step": 3,
+          "alpha": 1.0,
+          "cost_before": 1.6766372212412843,
+          "cost_after": 1.676637218529619,
+          "max_log_step": 1.02287032676687e-06,
+          "accepted": true,
+          "physics_evaluations": 4
+        }
+      ],
+      "parameter_uq": [
+        {
+          "parameter": "eta_abs",
+          "truth": 0.7,
+          "estimate": 0.6938742057166865,
+          "std_error": 0.024432998159902748,
+          "relative_std_error": 0.035212431819203416,
+          "lower_95_linear": 0.6459864092889437,
+          "upper_95_linear": 0.7417620021444292,
+          "truth_inside_95_linear": true,
+          "z_score": -0.2507180757442452
+        },
+        {
+          "parameter": "wall_loss_area_scale",
+          "truth": 1.0,
+          "estimate": 0.9910630219708497,
+          "std_error": 0.052323938515385415,
+          "relative_std_error": 0.052795773180330026,
+          "lower_95_linear": 0.8885099869514061,
+          "upper_95_linear": 1.0936160569902933,
+          "truth_inside_95_linear": true,
+          "z_score": -0.17080094279451907
+        },
+        {
+          "parameter": "sputter_yield_ref_scale",
+          "truth": 1.0,
+          "estimate": 0.9976564188440533,
+          "std_error": 0.04295397880702723,
+          "relative_std_error": 0.04305488141578478,
+          "lower_95_linear": 0.9134681673895833,
+          "upper_95_linear": 1.0818446702985234,
+          "truth_inside_95_linear": true,
+          "z_score": -0.054560281050454774
+        }
+      ],
+      "output_uq": [
+        {
+          "output": "electrical_current_A",
+          "baseline": 1.9960154393013856,
+          "relative_sigma_linear": 0.02000804789424606,
+          "relative_sigma_mc_surrogate": 0.01930186012094364,
+          "mc_to_linear_ratio": 0.964704813931123,
+          "mc_mean": 2.002311947136745,
+          "mc_p05": 1.942869168641908,
+          "mc_p95": 2.0730955222622343,
+          "truth": 1.9999850528174605,
+          "truth_in_2sigma_linear": true,
+          "truth_in_mc_90pct": true
+        },
+        {
+          "output": "oes_ar_au",
+          "baseline": 1.3985269121163604,
+          "relative_sigma_linear": 0.030032001962346743,
+          "relative_sigma_mc_surrogate": 0.029680101326550065,
+          "mc_to_linear_ratio": 0.9882824782630915,
+          "mc_mean": 1.4008150125861658,
+          "mc_p05": 1.3361975940486035,
+          "mc_p95": 1.471261390855651,
+          "truth": 1.4095796532836766,
+          "truth_in_2sigma_linear": true,
+          "truth_in_mc_90pct": true
+        },
+        {
+          "output": "metal_absorption_density_m3",
+          "baseline": 3.931951145126087e+17,
+          "relative_sigma_linear": 0.040002652169587524,
+          "relative_sigma_mc_surrogate": 0.03986508058048144,
+          "mc_to_linear_ratio": 0.9965609382967193,
+          "mc_mean": 3.945878395716398e+17,
+          "mc_p05": 3.678093679050748e+17,
+          "mc_p95": 4.1802103715805165e+17,
+          "truth": 3.9230873887514726e+17,
+          "truth_in_2sigma_linear": true,
+          "truth_in_mc_90pct": true
+        },
+        {
+          "output": "electron_temperature_eV",
+          "baseline": 2.4819544022032742,
+          "relative_sigma_linear": 0.007618611485607558,
+          "relative_sigma_mc_surrogate": 0.007634294636060716,
+          "mc_to_linear_ratio": 1.0020585313324857,
+          "mc_mean": 2.481326777153462,
+          "mc_p05": 2.4493996228621677,
+          "mc_p95": 2.5133092802599193,
+          "truth": 2.4850217177966827,
+          "truth_in_2sigma_linear": true,
+          "truth_in_mc_90pct": true
+        },
+        {
+          "output": "electron_density_m3",
+          "baseline": 9.724877305840722e+17,
+          "relative_sigma_linear": 0.022022872115962606,
+          "relative_sigma_mc_surrogate": 0.02143899329416307,
+          "mc_to_linear_ratio": 0.9734876169318383,
+          "mc_mean": 9.756470960189094e+17,
+          "mc_p05": 9.439188202058432e+17,
+          "mc_p95": 1.0145079931403127e+18,
+          "truth": 9.739398700526998e+17,
+          "truth_in_2sigma_linear": true,
+          "truth_in_mc_90pct": true
+        },
+        {
+          "output": "metal_ion_fraction",
+          "baseline": 0.08584500291981552,
+          "relative_sigma_linear": 0.04577206720004578,
+          "relative_sigma_mc_surrogate": 0.04719616885047846,
+          "mc_to_linear_ratio": 1.031112897833709,
+          "mc_mean": 0.08625697091940683,
+          "mc_p05": 0.07978175117856487,
+          "mc_p95": 0.09240238189858523,
+          "truth": 0.08526778014036139,
+          "truth_in_2sigma_linear": true,
+          "truth_in_mc_90pct": true
+        }
+      ],
+      "heldout_validation": {
+        "n": 18,
+        "chi2": 23.285235096130613,
+        "rmse_over_sigma": 1.1373760029151556,
+        "mae_over_sigma": 0.9839079598322802,
+        "max_abs_standardized_residual": 2.0056404841722366
+      },
+      "profiles": {
+        "electrical_only": {
+          "interval_95": {
+            "lower": 0.55,
+            "upper": 0.85,
+            "bounded_lower": false,
+            "bounded_upper": false,
+            "threshold": 3.841458820694124,
+            "n_inside": 15
+          }
+        },
+        "electrical_plus_oes": {
+          "interval_95": {
+            "lower": 0.6571428571428571,
+            "upper": 0.7214285714285714,
+            "bounded_lower": true,
+            "bounded_upper": true,
+            "threshold": 3.841458820694124,
+            "n_inside": 4
+          }
+        },
+        "full_fusion": {
+          "interval_95": {
+            "lower": 0.6571428571428571,
+            "upper": 0.7214285714285714,
+            "bounded_lower": true,
+            "bounded_upper": true,
+            "threshold": 3.841458820694124,
+            "n_inside": 4
+          }
+        }
+      },
+      "notes": "Synthetic Mode C assimilation demonstration: observations are synthetic instrument proxies; final parameters/state are computed by the physics baseline model; the Chebyshev surrogate is only a bounded-domain search accelerator (not an end-to-end black-box process->state model)."
+    }
+  }
+}

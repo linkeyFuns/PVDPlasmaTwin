@@ -77,6 +77,8 @@
 
 **Phase 4 使用说明（不改变 schema 版本，ADR-0006）**：PlasmaState 仍只承载等离子体放电状态；耦合 Berg 反应溅射时，N₂ 反应气体分压、靶/收集面覆盖率、表面反馈因子（金属产额因子/SEE 因子）、边界输入和迭代收敛信息保存在耦合结果对象与导出状态 `provenance["plasma_surface_coupling"]`、`applicability.surface_coupling` 中；v0.1 无 N/N₂ 物种字段，不伪造字段。如未来需将 N₂/表面覆盖率纳入 PlasmaState，必须递增 `SCHEMA_VERSION`、更新契约文档/测试/ADR 并给出迁移策略。详见 [berg_surface.md](berg_surface.md) 与 ADR-0006。
 
+**Phase 5 使用说明（不改变 schema 版本，ADR-0007）**：模式 C 同化状态使用 `mode="C"`、既有 `PlasmaState v0.1` 字段与 `uncertainty` 映射（ne/Te/Al/Al+ 的 1σ 绝对不确定度）；`power_input` 记为 `mode_C_assimilated_absorbed_power`；观测通道/相对 σ/OES 合成标定/参数估计与协方差/秩与条件数/剖面区间/留出验证/代理元数据/物理精修历史保存在 `provenance["mode_c_assimilation"]`，`applicability` 记录 `assimilation_mode="C"`、`observations_origin="synthetic"`、`surrogate_used` 等。字段/单位/形状/序列化格式未变，`SCHEMA_VERSION` 保持 `0.1.0`；导出模式枚举新增 C（A/B 行为不变）。若未来需要显式观测/代理/表面字段，必须升 schema 版本、更新契约与测试、新增 ADR 并给出迁移策略。详见 [data_assimilation.md](data_assimilation.md) 与 ADR-0007。
+
 **别名（仅导入/导出边界可用）**：
 
 - `"Ar I"`, `"ArI"`, `"Ar(0)"` → `Ar`

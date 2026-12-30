@@ -46,3 +46,5 @@ jobs:
         run: python scripts/run_phase3_validation.py
       - name: Run Phase 4 validation script
         run: python scripts/run_phase4_validation.py
+      - name: Run Phase 5 validation script
+        run: python scripts/run_phase5_validation.py

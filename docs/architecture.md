@@ -4,7 +4,7 @@
 
 **目标**：建立从 PVD 工艺/电学输入到等离子体状态的物理约束计算引擎，以版本化的 `PlasmaState` 作为唯一对外状态接口，使后续表面反应、数据同化、光谱协作与工艺优化都围绕同一状态定义展开。
 
-**当前状态与非目标**：Phase 1（纯 Ar）、Phase 2（Ar–Al/Cu 0D DCMS/模式 B）、Phase 3（双区 0D HiPIMS IRM/周期波形/时间分辨导出）与 Phase 4（Berg 反应溅射迁移、PlasmaState↔Berg 稳态耦合、N₂ 降阶化学边界，合成基准范围）已完成；**非目标**：完整三维等离子体仿真、PIC-MCC、空间/鞘层分辨与磁控几何、第一性原理气体加热、详细 N/N₂ 等离子体化学与 N₂ CR/光谱、空间/亚表面表面动力学、脉冲分辨表面覆盖耦合、Phase 5 数据同化（需用户确认）、金属 CR/光谱（另立任务）、真实设备闭环控制、ArSpecTwin 运行期耦合。
+**当前状态与非目标**：Phase 0–5 主线规划均已完成（合成基准范围）：Pure Ar、Ar–Al/Cu DCMS/模式 B、双区 HiPIMS IRM、Berg 反应溅射迁移与双向耦合、模式 C 合成多观测同化/UQ/受限域代理/工艺窗口优化；**非目标/后续独立任务**：真实实验/OES 标定/装置验证/闭环控制、端到端黑箱代理、完整三维等离子体仿真、PIC-MCC、空间/鞘层分辨与磁控几何、第一性原理气体加热、详细 N/N₂ 等离子体化学与 N₂ CR/光谱、空间/亚表面表面动力学、脉冲分辨表面耦合、脉冲/反应溅射模式 C 同化、金属 CR/光谱（另立任务）、ArSpecTwin 运行期耦合。
 
 ## 2. 分层与数据流
 
@@ -48,8 +48,8 @@
 | `pvdplasmatwin.discharge` | Phase 1 纯 Ar 全局模型；Phase 2 Ar–金属 DCMS/模式 B；Phase 3 双区 HiPIMS IRM、周期波形与周期求解器 | `state`、`data`、numpy/scipy/pandas | 直接写 UI、跨项目 import、在核心内静默裁剪越界状态 |
 | `pvdplasmatwin.data` | 速率数据 manifest/哈希/许可校验、本地摄取、Maxwell 速率积分、合成 Ar/Al/Cu 速率与靶参数、数据治理 | numpy、`state` | 把受限原始数据放入公开仓库、把合成基准/合成靶参数当真实数据 |
 | `pvdplasmatwin.surface` | Phase 4 Berg 反应溅射表面模型（参数/ODE/稳态折叠/动态扫描/反演）与 PlasmaState 双向耦合 | `state`、`discharge`、`inference`、numpy/scipy/pandas | 反向依赖 `app`、导入 legacy 或 ArSpecTwin |
-| `pvdplasmatwin.inference` | Phase 2 有界 NLS、轮廓似然、SVD 可辨识性、局部 UQ、电学反例；Phase 5 扩展数据同化 | 模型 callable、`discharge` 公共接口、`state` | 把特定实验硬编码进核心、秩亏时输出伪唯一解 |
-| `pvdplasmatwin.export` | W4：W2/W3 结果 → PlasmaState v0.1（模式 A/B、provenance/applicability/可选 uncertainty） | `state`、`discharge` | 新物理闭合、外部 ArSpecTwin 调用 |
+| `pvdplasmatwin.inference` | Phase 2 有界 NLS/轮廓似然/SVD 可辨识性/局部 UQ/电学反例；Phase 5 模式 C 同化、Chebyshev 代理、工艺窗口优化 | 模型 callable、`discharge`/`surface` 公共接口、`state` | 把特定实验硬编码进核心、秩亏时输出伪唯一解、端到端黑箱替代物理 |
+| `pvdplasmatwin.export` | W4/Phase 2/3/5：结果 → PlasmaState v0.1（模式 A/B/C、provenance/applicability/uncertainty） | `state`、`discharge` | 新物理闭合、外部 ArSpecTwin 调用 |
 | `pvdplasmatwin.visualization` | W4：Plotly 图；Phase 1/2 matplotlib 报告图 | `discharge` 结果、plotly/matplotlib | 修改物理状态 |
 | `pvdplasmatwin.app`、`cli.py` | W4：参数输入、调用核心、PlasmaState/CSV 导出；CLI 放电案例 | 所有公共模块 | 重复实现物理公式、静默修正非法输入 |
 
@@ -76,9 +76,9 @@ src/pvdplasmatwin/
 ├── export.py            # W4：模型结果 → PlasmaState v0.1（模式 A/B）
 ├── discharge/           # Phase 1：global_ar.py/solver.py/power.py；Phase 2：global_ar_metal.py/metal_solver.py；Phase 3：irm.py/irm_solver.py
 ├── surface/             # Phase 4：parameters.py/berg.py/protocols.py/solver.py/inference.py/coupling.py
-├── inference/           # Phase 2：least_squares.py、uq.py、electrical_identifiability.py
+├── inference/           # Phase 2：least_squares.py/uq.py/electrical_identifiability.py；Phase 5：assimilation.py/surrogate.py/process_optimization.py
 ├── data/                # rates.py、ingest.py、metal_targets.py、manifests/、rates/（合成 Ar/Al/Cu 基准）
-├── visualization/       # figures.py（Plotly）；report_figs.py/phase2_figs.py/phase3_figs.py/phase4_figs.py（matplotlib 报告图）
+├── visualization/       # figures.py（Plotly）；report_figs.py/phase2_figs.py/phase3_figs.py/phase4_figs.py/phase5_figs.py（matplotlib 报告图）
 └── app/                 # W4：streamlit_app.py（最小四标签工作区）
 app.py                   # Streamlit 根入口（Phase 1 四标签）
 ```

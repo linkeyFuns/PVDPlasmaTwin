@@ -49,12 +49,15 @@ def test_required_governance_documents_and_legacy_archive_exist():
         "docs/validation_phase3.md",
         "docs/berg_surface.md",
         "docs/validation_phase4.md",
+        "docs/data_assimilation.md",
+        "docs/validation_phase5.md",
         "docs/decisions/ADR-0001-rename-and-independence.md",
         "docs/decisions/ADR-0002-plasma-state-v0.1.md",
         "docs/decisions/ADR-0003-phase1-scope-and-collaboration.md",
         "docs/decisions/ADR-0004-phase2-metal-and-mode-b.md",
         "docs/decisions/ADR-0005-phase3-irm-waveforms-and-time-resolved-state.md",
         "docs/decisions/ADR-0006-phase4-berg-surface-coupling-and-n2-boundaries.md",
+        "docs/decisions/ADR-0007-phase5-mode-c-assimilation-surrogate-and-scope.md",
         "legacy/README.md",
         "legacy/pvdstatelab/README.md",
         ".github/workflows/ci.yml",
@@ -63,6 +66,7 @@ def test_required_governance_documents_and_legacy_archive_exist():
         "scripts/run_phase2_validation.py",
         "scripts/run_phase3_validation.py",
         "scripts/run_phase4_validation.py",
+        "scripts/run_phase5_validation.py",
         "results/phase1_report.md",
         "results/validation_summary.json",
         "results/figures/fig_rate_validation.png",
@@ -112,8 +116,23 @@ def test_required_governance_documents_and_legacy_archive_exist():
         "results/phase4/tables/inversion_summary.json",
         "results/phase4/tables/phase4_finite_domain_registry.csv",
         "results/phase4/states/ar_al_coupled_berg_n2.json",
+        "results/phase5_report.md",
+        "results/phase5_validation_summary.json",
+        "results/phase5/figures/phase5_fusion_identifiability.png",
+        "results/phase5/figures/phase5_profile_likelihood.png",
+        "results/phase5/figures/phase5_surrogate_uq.png",
+        "results/phase5/tables/fusion_identifiability.csv",
+        "results/phase5/tables/assimilation_summary.json",
+        "results/phase5/tables/surrogate_speed.json",
+        "results/phase5/tables/uq_outputs.csv",
+        "results/phase5/tables/heldout_validation_predictions.csv",
+        "results/phase5/tables/process_optimization_summary.json",
+        "results/phase5/tables/phase5_finite_domain_registry.csv",
+        "results/phase5/states/ar_al_assimilated_mode_c.json",
         "tests/discharge/test_irm.py",
         "tests/discharge/test_irm_solver.py",
+        "tests/inference/test_surrogate.py",
+        "tests/inference/test_mode_c_assimilation.py",
         "tests/surface/test_berg_core.py",
         "tests/surface/test_berg_solver_inference.py",
         "tests/surface/test_coupling.py",
@@ -232,3 +251,43 @@ def test_phase4_validation_summary_records_gate_and_scope():
     assert "synthetic" in summary["scope"].lower()
     assert any("real" in item.lower() for item in summary["open_items"])
     assert any("plasma" in item.lower() or "n2" in item.lower() for item in summary["open_items"])
+
+
+def test_phase5_validation_summary_records_gate_and_scope():
+    import json
+
+    summary = json.loads((ROOT / "results" / "phase5_validation_summary.json").read_text(encoding="utf-8"))
+    assert summary["phase"] == "Phase 5"
+    assert summary["gate_status"] == "PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE"
+    checks = summary["checks"]
+    assert len(checks) == 9
+    assert all(check["status"] == "PASS" for check in checks)
+    assert {check["id"] for check in checks} == {
+        "P5-OBS-01",
+        "P5-FUSION-01",
+        "P5-ASSIM-01",
+        "P5-VALID-01",
+        "P5-UQ-01",
+        "P5-SURROGATE-01",
+        "P5-EXPORT-01",
+        "P5-OPT-01",
+        "P5-FINITE-01",
+    }
+    h = summary["headline"]
+    assert h["rank"] == 3
+    assert h["fusion_ranks"] == {"electrical_only": 1, "electrical_plus_oes": 2, "full_fusion": 3}
+    assert h["fusion_conditions"]["electrical_only"] == "inf"
+    assert 0.5 <= h["heldout_rmse_over_sigma"] <= 1.5
+    assert h["surrogate_max_relative_error"] < 0.01
+    assert h["surrogate_forward_speedup"] > 100.0
+    assert h["assisted_fit_only_speedup"] > 2.0
+    assert h["profile_full_fusion_95"]["bounded_lower"] is True
+    assert h["profile_electrical_only_95"]["bounded_lower"] is False
+    assert 0.75 <= h["uq_mc_to_linear_ratio_range"][0] <= h["uq_mc_to_linear_ratio_range"][1] <= 1.25
+    assert h["mode_c_state_manifest"].endswith("ar_al_assimilated_mode_c.json")
+    assert h["process_optimization"]["improvement_fraction"] > 0.2
+    assert h["registry_domains"] == 6
+    assert h["registry_exclusions"] == 8
+    assert "synthetic" in summary["scope"].lower()
+    assert any("real" in item.lower() for item in summary["open_items"])
+    assert any("black-box" in item.lower() or "surrogate" in item.lower() for item in summary["open_items"])

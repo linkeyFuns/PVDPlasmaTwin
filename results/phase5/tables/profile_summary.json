@@ -1,0 +1,52 @@
+{
+  "threshold_95": 3.841458820694124,
+  "grid_eta_abs": [
+    0.55,
+    0.5714285714285715,
+    0.5928571428571429,
+    0.6142857142857143,
+    0.6357142857142858,
+    0.6571428571428571,
+    0.6785714285714286,
+    0.7,
+    0.7214285714285714,
+    0.7428571428571429,
+    0.7642857142857142,
+    0.7857142857142857,
+    0.8071428571428572,
+    0.8285714285714285,
+    0.85
+  ],
+  "intervals_95": {
+    "electrical_only": {
+      "lower": 0.55,
+      "upper": 0.85,
+      "bounded_lower": false,
+      "bounded_upper": false,
+      "threshold": 3.841458820694124,
+      "n_inside": 15
+    },
+    "electrical_plus_oes": {
+      "lower": 0.6571428571428571,
+      "upper": 0.7214285714285714,
+      "bounded_lower": true,
+      "bounded_upper": true,
+      "threshold": 3.841458820694124,
+      "n_inside": 4
+    },
+    "full_fusion": {
+      "lower": 0.6571428571428571,
+      "upper": 0.7214285714285714,
+      "bounded_lower": true,
+      "bounded_upper": true,
+      "threshold": 3.841458820694124,
+      "n_inside": 4
+    }
+  },
+  "max_delta_chi2": {
+    "electrical_only": 1.1102230246251565e-16,
+    "electrical_plus_oes": 56.31907655939702,
+    "full_fusion": 58.073487029910964
+  },
+  "method": "surrogate response surface for fast profile sweep; final parameters/covariance/state are physics-based"
+}

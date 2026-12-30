@@ -250,7 +250,7 @@ def test_mode_b_dc_electrical_export_and_consistency_errors():
     with pytest.raises(ValueError, match="must be provided together"):
         steady_to_plasma_state(model, steady, mode="A", voltage_V=voltage)
     with pytest.raises(ValueError):
-        steady_to_plasma_state(model, steady, mode="C")
+        steady_to_plasma_state(model, steady, mode="D")
     with pytest.raises(ValueError, match="non-negative"):
         steady_to_plasma_state(model, steady, mode="B", voltage_V=voltage, current_A=-1.0, power_coupling_efficiency=efficiency)
 

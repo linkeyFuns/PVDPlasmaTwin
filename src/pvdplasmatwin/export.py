@@ -12,6 +12,9 @@ Mapping summary
   future schema version).
 - Mode A: direct absorbed power.  Mode B: minimal DC electrical input
   ``P_abs = eta_abs * |V| * I`` which must match the model's absorbed power.
+- Mode C: assimilated/model-constrained state from Phase 5 multi-observation
+  inference; power input is the assimilated absorbed power and uncertainty may
+  be propagated from parameter covariance (provenance records the assimilation).
 - ``uncertainty`` is an optional caller-supplied mapping; no calibrated
   uncertainty model exists yet in Phase 1 (solver residual is stored in
   provenance, not disguised as an uncertainty).
@@ -39,7 +42,7 @@ from pvdplasmatwin.discharge.power import absorbed_power_from_electrical
 from pvdplasmatwin.discharge.solver import SteadySolution, TransientSolution
 from pvdplasmatwin.state import PlasmaState, Zone, maxwellian_eedf
 
-EXPORT_MODES = ("A", "B")
+EXPORT_MODES = ("A", "B", "C")
 
 
 def _utc_now() -> str:
@@ -220,7 +223,11 @@ def _build_state(
         "eedf": "maxwellian" if eedf_source else "not_stored_for_transient",
         "wall_loss_closure": "bohm_flux_with_explicit_effective_area_and_edge_to_center_ratio",
         "neutral_gas_closure": "linear_reservoir_exchange",
-        "power_input": "mode_B_dc_eta_abs_V_I" if mode_norm == "B" else "mode_A_direct_absorbed_power",
+        "power_input": (
+            "mode_B_dc_eta_abs_V_I"
+            if mode_norm == "B"
+            else ("mode_C_assimilated_absorbed_power" if mode_norm == "C" else "mode_A_direct_absorbed_power")
+        ),
         "power_coupling_efficiency": eta if mode_norm == "B" else None,
         "parameters": params_dict,
         "rates": _rates_provenance(model),
@@ -531,7 +538,11 @@ def _build_metal_state(
         "target_closure": "imposed_total_target_ion_flux_with_sputter_and_see_yields",
         "target_current_closure": "I = e * A_t * (1 + gamma_see) * Gamma_t (ion-dominated DC)",
         "neutral_gas_closure": "linear_reservoir_exchange",
-        "power_input": "mode_B_dc_eta_abs_V_I" if mode_norm == "B" else "mode_A_direct_absorbed_power",
+        "power_input": (
+            "mode_B_dc_eta_abs_V_I"
+            if mode_norm == "B"
+            else ("mode_C_assimilated_absorbed_power" if mode_norm == "C" else "mode_A_direct_absorbed_power")
+        ),
         "power_coupling_efficiency": eta if mode_norm == "B" else None,
         "parameters": asdict(params),
         "target": target.to_dict(),

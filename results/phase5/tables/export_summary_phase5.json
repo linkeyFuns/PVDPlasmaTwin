@@ -1,0 +1,103 @@
+{
+  "state_manifest": "phase5/states/ar_al_assimilated_mode_c.json",
+  "summary": {
+    "state_id": "phase5-ar-al-assimilated-mode-c",
+    "schema_version": "0.1.0",
+    "mode": "C",
+    "n_times": 1,
+    "n_zones": 1,
+    "zone_ids": [
+      "chamber"
+    ],
+    "time_s_range": [
+      0.0,
+      0.0
+    ],
+    "species_ids": [
+      "Ar",
+      "Ar+",
+      "Al",
+      "Al+"
+    ],
+    "electron_density_m3_range": [
+      9.724877305840722e+17,
+      9.724877305840722e+17
+    ],
+    "electron_temperature_eV_range": [
+      2.4819544022032742,
+      2.4819544022032742
+    ],
+    "gas_pressure_Pa_range": [
+      0.5,
+      0.5
+    ],
+    "gas_temperature_K_range": [
+      300.0,
+      300.0
+    ],
+    "total_argon_density_m3_range": [
+      1.2160517978584423e+20,
+      1.2160517978584423e+20
+    ],
+    "has_eedf": true,
+    "eedf_source": "maxwellian",
+    "uncertainty_keys": [
+      "electron_density_m3",
+      "electron_temperature_eV",
+      "species/Al",
+      "species/Al+"
+    ],
+    "applicability": {
+      "status": "synthetic_benchmark",
+      "model": "ar_metal_0d_global_model",
+      "chemistry": "Ar/Ar+/Al/Al+/e",
+      "target_element": "Al",
+      "target_closure_origin": "synthetic",
+      "eedf": "maxwellian",
+      "ar_rates_origin": "synthetic",
+      "ar_rates_dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+      "metal_rates_origin": "synthetic",
+      "metal_rates_dataset_id": "ar_metal_synthetic_rate_benchmark_v0.1",
+      "within_rates_validity": true,
+      "rates_validity_electron_temperature_eV": [
+        1.0,
+        5.0
+      ],
+      "electron_temperature_eV_range": [
+        2.4819544022032742,
+        2.4819544022032742
+      ],
+      "validated_domain": null,
+      "metal_spectra_or_cr_included": false,
+      "notes": "Mode C assimilated state from synthetic electrical + Ar OES + metal absorption observables; no real experiment or real device closed-loop control.",
+      "assimilation_mode": "C",
+      "observations_origin": "synthetic",
+      "observation_channels": [
+        "electrical_current_A",
+        "oes_ar_au",
+        "metal_absorption_density_m3"
+      ],
+      "surrogate_used": "bounded_domain_chebyshev_then_physics_refined"
+    }
+  },
+  "mode": "C",
+  "uncertainty_keys": [
+    "electron_density_m3",
+    "electron_temperature_eV",
+    "species/Al",
+    "species/Al+"
+  ],
+  "uncertainty": {
+    "electron_density_m3": 2.141697292499572e+16,
+    "electron_temperature_eV": 0.018909046315380106,
+    "species/Al": 1.5728847400629022e+16,
+    "species/Al+": 4815743975459271.0
+  },
+  "provenance_model": "ar_metal_0d_global_model",
+  "power_input": "mode_C_assimilated_absorbed_power",
+  "mode_c_present": true,
+  "heldout_rmse_over_sigma": 1.1373760029151556,
+  "roundtrip_electron_density_error": 0.0,
+  "physics_prediction_Te_eV": 2.4819544022032742,
+  "physics_prediction_ne_m3": 9.724877305840722e+17
+}

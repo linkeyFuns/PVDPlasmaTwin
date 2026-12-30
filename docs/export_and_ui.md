@@ -12,6 +12,8 @@
 
 > **Phase 3 扩展（2026-12-30）**：新增 `hipims_periodic_to_plasma_state` 导出双区时间分辨 HiPIMS IRM 周期解（`zones=[IR, bulk]`、`Ar/Ar+/M/M+`、`n_times=201`、`eedf=None`、`voltage_V/current_A` 两区广播、`absorbed_power_W` 两区加热功率之和=`P_abs(t)`，mode B；provenance 记录波形/SEE 加热拆分/稀薄化/自溅射/周期收敛与闭合，schema v0.1 不变，ADR-0005）；CLI 新增 `hipims-periodic`（`--target`、`--period-us`、`--pulse-us`、`--on-voltage-V`、`--on-current-A`、闭合/求解参数、`--periods-csv-out`、`--state-out`）。Streamlit 工作区仍为 Phase 1；Phase 3 不要求 UI；详见 [irm_model.md](irm_model.md)。
 
+> **Phase 5 扩展（2026-12-30）**：`EXPORT_MODES` 扩展为 `("A","B","C")`；Mode C 用于同化/模型约束状态，`power_input="mode_C_assimilated_absorbed_power"`。`export_mode_c_state`（`inference/assimilation.py`）在拟合参数处构建物理稳态并以 `mode="C"` 导出：`uncertainty` 含 ne/Te/Al/Al+ 的 1σ 绝对不确定度；`provenance["mode_c_assimilation"]` 记录观测/参数/协方差/秩/条件数/剖面/留出验证/代理与精修；`applicability` 标记 synthetic Mode C；schema 仍为 `0.1.0`（ADR-0007）。无新增 UI 标签；Phase 5 通过 API/验证脚本交付；详见 [data_assimilation.md](data_assimilation.md)。
+
 > 内置默认速率数据为 W1 **合成基准**；以下结果均属 Phase 1 方法/实现验证，不是真实装置定量验证。界面与 CLI 不连接真实设备、不做控制。
 
 ---

@@ -121,7 +121,7 @@ def test_metal_export_mode_b_consistency_checks():
             power_coupling_efficiency=0.7,
         )
     with pytest.raises(ValueError):
-        metal_steady_to_plasma_state(model, steady, mode="C")
+        metal_steady_to_plasma_state(model, steady, mode="D")
 
 
 def test_metal_export_mode_a_and_type_errors():

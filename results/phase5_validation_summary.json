@@ -1,0 +1,522 @@
+{
+  "generated_at": "2026-12-30T05:53:04Z",
+  "phase": "Phase 5",
+  "scope": "Synthetic Mode C multi-observation data assimilation (electrical + Ar OES + metal absorption), UQ/identifiability, bounded-domain Chebyshev surrogate with physics refinement, held-out operating-condition validation, Mode C PlasmaState export and simulation-layer process-window optimization",
+  "gate_status": "PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE",
+  "gate_definition": "Phase 5 acceptance: synthetic truth recovery, held-out validation, UQ and identifiability/unidentifiability report, surrogate error-speedup evidence; baseline-first no end-to-end black box, no real device closed-loop",
+  "checks": [
+    {
+      "id": "P5-OBS-01",
+      "description": "Synthetic Mode C observation model: electrical current + Ar OES proxy + metal absorption density, deterministic replicates, disjoint held-out conditions",
+      "status": "PASS",
+      "value": {
+        "channels": [
+          "electrical_current_A",
+          "oes_ar_au",
+          "metal_absorption_density_m3"
+        ],
+        "relative_sigma": {
+          "electrical_current_A": 0.02,
+          "oes_ar_au": 0.03,
+          "metal_absorption_density_m3": 0.04
+        },
+        "training_rows": 9,
+        "training_replicates": 3,
+        "heldout_rows": 18,
+        "heldout_conditions": [
+          "ho_v300_i2",
+          "ho_v400_i2",
+          "ho_v350_i160",
+          "ho_v350_i240",
+          "ho_v320_i230",
+          "ho_v380_i170"
+        ],
+        "deterministic_training_replicate": true,
+        "train_vs_holdout_conditions_disjoint": true
+      },
+      "threshold": "3 channels; 3 replicates x3 =9 training rows; 6 heldout conditions x3 =18 rows; disjoint; deterministic; positive values/sigmas",
+      "evidence": "tables/training_observations.csv; tables/heldout_observations.csv"
+    },
+    {
+      "id": "P5-FUSION-01",
+      "description": "Single-point fusion progression: electrical-only rank 1/3, +Ar OES rank 2/3, +metal absorption rank 3/3 with finite condition number and covariance",
+      "status": "PASS",
+      "value": {
+        "electrical_only": {
+          "rank": 1,
+          "identifiable": false,
+          "condition_number": null,
+          "singular_values": [
+            69.78599451248404
+          ]
+        },
+        "electrical_plus_oes": {
+          "rank": 2,
+          "identifiable": false,
+          "condition_number": null,
+          "singular_values": [
+            76.22077397177047,
+            16.572100854003693
+          ]
+        },
+        "full_fusion": {
+          "rank": 3,
+          "identifiable": true,
+          "condition_number": 5.189182597059875,
+          "relative_std_errors": {
+            "eta_abs": 0.03519457101704951,
+            "wall_loss_area_scale": 0.05271492475096935,
+            "sputter_yield_ref_scale": 0.043051705330802235
+          }
+        }
+      },
+      "threshold": "ranks 1,2,3; electrical/+OES non-identifiable condition inf; full rank 3 finite condition <10; finite covariance/std only full",
+      "evidence": "tables/fusion_identifiability.csv; tables/fusion_identifiability_details.json; figures/phase5_fusion_identifiability.png"
+    },
+    {
+      "id": "P5-ASSIM-01",
+      "description": "Mode C multi-observation assimilation recovers synthetic truth and matches physics-only baseline fit",
+      "status": "PASS",
+      "value": {
+        "rank": 3,
+        "identifiable": true,
+        "condition_number": 6.410396532127618,
+        "reduced_chi2": 0.5588790728432064,
+        "chi2": 3.353274437059238,
+        "dof": 6,
+        "estimates": {
+          "eta_abs": 0.6938742057166865,
+          "wall_loss_area_scale": 0.9910630219708497,
+          "sputter_yield_ref_scale": 0.9976564188440533
+        },
+        "truth_relative_errors": [
+          -0.00875113469044786,
+          -0.008936978029150278,
+          -0.0023435811559466835
+        ],
+        "truth_z_scores": [
+          -0.2507180757442452,
+          -0.17080094279451907,
+          -0.054560281050454774
+        ],
+        "baseline_max_relative_parameter_difference": 2.7793757746384137e-08,
+        "baseline_chi2_relative_difference": 1.1491341213480646e-12
+      },
+      "threshold": "rank 3 identifiable; reduced chi2 in [0.3,1.8]; truth rel err <5%; |z|<3; baseline params agree <1e-4 and chi2 <1e-4",
+      "evidence": "tables/fit_parameters.csv; tables/assimilation_summary.json; tables/baseline_physics_fit.json"
+    },
+    {
+      "id": "P5-VALID-01",
+      "description": "Assimilated parameters predict held-out DC operating conditions at noise-limited standardized residuals",
+      "status": "PASS",
+      "value": {
+        "n_heldout_residuals": 18,
+        "rmse_over_sigma": 1.1373760029151556,
+        "mae_over_sigma": 0.9839079598322802,
+        "max_abs_standardized_residual": 2.0056404841722366,
+        "per_condition_rmse_max": 1.3887466620136988,
+        "heldout_conditions": [
+          "ho_v300_i2",
+          "ho_v400_i2",
+          "ho_v350_i160",
+          "ho_v350_i240",
+          "ho_v320_i230",
+          "ho_v380_i170"
+        ]
+      },
+      "threshold": "n=18; overall RMSE/sigma in [0.5,1.5]; per-condition max <2; heldout conditions disjoint from fit",
+      "evidence": "tables/heldout_validation_predictions.csv; tables/heldout_validation_metrics.csv; tables/heldout_validation_overall.json"
+    },
+    {
+      "id": "P5-UQ-01",
+      "description": "Parameter/output UQ: covariance intervals contain truth, Monte Carlo agrees with linear propagation, full-fusion profile bounded while electrical-only profile is flat/unbounded",
+      "status": "PASS",
+      "value": {
+        "parameter_table": [
+          {
+            "parameter": "eta_abs",
+            "truth": 0.7,
+            "estimate": 0.6938742057166865,
+            "std_error": 0.024432998159902748,
+            "relative_std_error": 0.035212431819203416,
+            "lower_95_linear": 0.6459864092889437,
+            "upper_95_linear": 0.7417620021444292,
+            "truth_inside_95_linear": true,
+            "z_score": -0.2507180757442452
+          },
+          {
+            "parameter": "wall_loss_area_scale",
+            "truth": 1.0,
+            "estimate": 0.9910630219708497,
+            "std_error": 0.052323938515385415,
+            "relative_std_error": 0.052795773180330026,
+            "lower_95_linear": 0.8885099869514061,
+            "upper_95_linear": 1.0936160569902933,
+            "truth_inside_95_linear": true,
+            "z_score": -0.17080094279451907
+          },
+          {
+            "parameter": "sputter_yield_ref_scale",
+            "truth": 1.0,
+            "estimate": 0.9976564188440533,
+            "std_error": 0.04295397880702723,
+            "relative_std_error": 0.04305488141578478,
+            "lower_95_linear": 0.9134681673895833,
+            "upper_95_linear": 1.0818446702985234,
+            "truth_inside_95_linear": true,
+            "z_score": -0.054560281050454774
+          }
+        ],
+        "output_relative_sigma": [
+          {
+            "output": "electrical_current_A",
+            "relative_sigma_linear": 0.02000804789424606,
+            "relative_sigma_mc_surrogate": 0.01930186012094364,
+            "mc_to_linear_ratio": 0.964704813931123
+          },
+          {
+            "output": "oes_ar_au",
+            "relative_sigma_linear": 0.030032001962346743,
+            "relative_sigma_mc_surrogate": 0.029680101326550065,
+            "mc_to_linear_ratio": 0.9882824782630915
+          },
+          {
+            "output": "metal_absorption_density_m3",
+            "relative_sigma_linear": 0.040002652169587524,
+            "relative_sigma_mc_surrogate": 0.03986508058048144,
+            "mc_to_linear_ratio": 0.9965609382967193
+          },
+          {
+            "output": "electron_temperature_eV",
+            "relative_sigma_linear": 0.007618611485607558,
+            "relative_sigma_mc_surrogate": 0.007634294636060716,
+            "mc_to_linear_ratio": 1.0020585313324857
+          },
+          {
+            "output": "electron_density_m3",
+            "relative_sigma_linear": 0.022022872115962606,
+            "relative_sigma_mc_surrogate": 0.02143899329416307,
+            "mc_to_linear_ratio": 0.9734876169318383
+          },
+          {
+            "output": "metal_ion_fraction",
+            "relative_sigma_linear": 0.04577206720004578,
+            "relative_sigma_mc_surrogate": 0.04719616885047846,
+            "mc_to_linear_ratio": 1.031112897833709
+          }
+        ],
+        "metal_ion_density_relative_sigma_linear": 0.05768517832467029,
+        "mc_in_domain_fraction": 1.0,
+        "full_fusion_profile_interval_95": {
+          "lower": 0.6571428571428571,
+          "upper": 0.7214285714285714,
+          "bounded_lower": true,
+          "bounded_upper": true,
+          "threshold": 3.841458820694124,
+          "n_inside": 4
+        },
+        "electrical_only_profile_interval_95": {
+          "lower": 0.55,
+          "upper": 0.85,
+          "bounded_lower": false,
+          "bounded_upper": false,
+          "threshold": 3.841458820694124,
+          "n_inside": 15
+        },
+        "electrical_only_profile_max_delta_cost": 1.1102230246251565e-16,
+        "full_fusion_profile_max_delta_cost": 58.073487029910964
+      },
+      "threshold": "truth inside 95% linear intervals; MC/linear ratio in [0.75,1.25]; truth in 2σ linear and MC 90%; full profile bounded containing truth; electrical-only flat delta<1e-6 and unbounded",
+      "evidence": "tables/uq_parameters.csv; tables/uq_outputs.csv; tables/profile_summary.json; tables/profile_*.csv; figures/phase5_profile_likelihood.png"
+    },
+    {
+      "id": "P5-SURROGATE-01",
+      "description": "Bounded-domain Chebyshev surrogate meets error/speed evidence and is used only to accelerate physics-refined inference",
+      "status": "PASS",
+      "value": {
+        "max_relative_error": 0.004232048202066798,
+        "max_mean_relative_error": 0.0018844206913921472,
+        "error_by_output": [
+          {
+            "output": "electrical_current_A",
+            "max_relative_error": 0.003978304233331935,
+            "mean_relative_error": 0.001764726686135655
+          },
+          {
+            "output": "oes_ar_au",
+            "max_relative_error": 0.0011873437077179515,
+            "mean_relative_error": 0.0006324284438691675
+          },
+          {
+            "output": "metal_absorption_density_m3",
+            "max_relative_error": 0.002589186602843836,
+            "mean_relative_error": 0.0008444871539860171
+          },
+          {
+            "output": "electron_temperature_eV",
+            "max_relative_error": 0.0004928914771621226,
+            "mean_relative_error": 0.00024688822635004354
+          },
+          {
+            "output": "electron_density_m3",
+            "max_relative_error": 0.004232048202066798,
+            "mean_relative_error": 0.0018844206913921472
+          },
+          {
+            "output": "metal_ion_fraction",
+            "max_relative_error": 0.0014316588587956985,
+            "mean_relative_error": 0.0006011654678884584
+          }
+        ],
+        "forward_eval_speedup": 1378.909155195982,
+        "surrogate_per_eval_us": 107.43050000201038,
+        "physics_per_eval_ms": 148.13690000005408,
+        "fit_only_speedup": 4.1356660068561855,
+        "fit_including_training_speedup": 1.1764726354347246,
+        "amortized_break_even_fits": 0.8021613217952661,
+        "n_training_nodes": 27
+      },
+      "threshold": "max surrogate rel error <1%; mean <0.5%; forward speedup >100x; fit-only speedup >2x; final parameters physics-refined matching baseline <1e-4",
+      "evidence": "tables/surrogate_error_summary.csv; tables/surrogate_test_points.csv; tables/surrogate_speed.json; figures/phase5_surrogate_uq.png"
+    },
+    {
+      "id": "P5-EXPORT-01",
+      "description": "Mode C PlasmaState v0.1 export validates/roundtrips with parameter-propagated uncertainties and full assimilation provenance",
+      "status": "PASS",
+      "value": {
+        "mode": "C",
+        "n_times": 1,
+        "species": [
+          "Ar",
+          "Ar+",
+          "Al",
+          "Al+"
+        ],
+        "uncertainty": {
+          "electron_density_m3": 2.141697292499572e+16,
+          "electron_temperature_eV": 0.018909046315380106,
+          "species/Al": 1.5728847400629022e+16,
+          "species/Al+": 4815743975459271.0
+        },
+        "power_input": "mode_C_assimilated_absorbed_power",
+        "heldout_rmse_over_sigma": 1.1373760029151556,
+        "physics_prediction_Te_eV": 2.4819544022032742,
+        "physics_prediction_ne_m3": 9.724877305840722e+17
+      },
+      "threshold": "mode C; uncertainty 4 positive keys; provenance assimilation rank3/heldout; applicability synthetic Mode C; schema 0.1.0; roundtrip exact",
+      "evidence": "tables/export_summary_phase5.json; states/ar_al_assimilated_mode_c.json"
+    },
+    {
+      "id": "P5-OPT-01",
+      "description": "Simulation-layer N2 process-window optimization increases compound deposition flux under target-coverage constraint (no real device/closed loop)",
+      "status": "PASS",
+      "value": {
+        "best": {
+          "flow_sccm": 0.94625,
+          "theta_target": 0.46407241292419593,
+          "compound_deposition_flux_m2_s": 4.634419482357234e+17,
+          "film_compound_fraction_proxy": 0.08776914861759468,
+          "branch": "low_p",
+          "mode": "transition",
+          "feasible": true
+        },
+        "baseline_flow_sccm": 0.8,
+        "baseline_compound_deposition_flux_m2_s": 2.9924202747429037e+17,
+        "objective_improvement_fraction": 0.5487194500964288,
+        "n_feasible_rows": 103
+      },
+      "threshold": "stable feasible optimum; theta_target <=0.5; improvement >20%; flow differs from baseline; scope states simulation-only/no closed-loop",
+      "evidence": "tables/process_optimization_scan.csv; tables/process_optimization_summary.json"
+    },
+    {
+      "id": "P5-FINITE-01",
+      "description": "Phase 5 finite-domain registry covers fusion/assimilation/UQ/surrogate/optimization domains and explicit exclusions (real data, black-box surrogate, global optimization, pulsed/N2 chemistry, spectra)",
+      "status": "PASS",
+      "value": {
+        "domains": 6,
+        "exclusions": 8
+      },
+      "threshold": ">=5 domains and >=7 exclusions with evidence/notes",
+      "evidence": "tables/phase5_finite_domain_registry.csv"
+    }
+  ],
+  "headline": {
+    "assisted_parameters": {
+      "eta_abs": 0.6938742057166865,
+      "wall_loss_area_scale": 0.9910630219708497,
+      "sputter_yield_ref_scale": 0.9976564188440533
+    },
+    "truth_parameters": {
+      "eta_abs": 0.7,
+      "wall_loss_area_scale": 1.0,
+      "sputter_yield_ref_scale": 1.0
+    },
+    "assisted_std_errors": {
+      "eta_abs": 0.024432998159902748,
+      "wall_loss_area_scale": 0.052323938515385415,
+      "sputter_yield_ref_scale": 0.04295397880702723
+    },
+    "truth_relative_errors": {
+      "eta_abs": -0.00875113469044786,
+      "wall_loss_area_scale": -0.008936978029150278,
+      "sputter_yield_ref_scale": -0.0023435811559466835
+    },
+    "truth_z_scores": {
+      "eta_abs": -0.2507180757442452,
+      "wall_loss_area_scale": -0.17080094279451907,
+      "sputter_yield_ref_scale": -0.054560281050454774
+    },
+    "reduced_chi2": 0.5588790728432064,
+    "dof": 6,
+    "rank": 3,
+    "condition_number": 6.410396532127618,
+    "fusion_ranks": {
+      "electrical_only": 1,
+      "electrical_plus_oes": 2,
+      "full_fusion": 3
+    },
+    "fusion_conditions": {
+      "electrical_only": "inf",
+      "electrical_plus_oes": "inf",
+      "full_fusion": 5.189182597059875
+    },
+    "heldout_rmse_over_sigma": 1.1373760029151556,
+    "heldout_n": 18,
+    "heldout_per_condition_rmse_max": 1.3887466620136988,
+    "surrogate_max_relative_error": 0.004232048202066798,
+    "surrogate_forward_speedup": 1378.909155195982,
+    "assisted_fit_only_time_s": 1.7009809999981371,
+    "assisted_including_training_time_s": 5.979475499998443,
+    "baseline_physics_fit_time_s": 7.034689300000537,
+    "assisted_fit_only_speedup": 4.1356660068561855,
+    "assisted_including_training_speedup": 1.1764726354347246,
+    "profile_full_fusion_95": {
+      "lower": 0.6571428571428571,
+      "upper": 0.7214285714285714,
+      "bounded_lower": true,
+      "bounded_upper": true,
+      "threshold": 3.841458820694124,
+      "n_inside": 4
+    },
+    "profile_electrical_only_95": {
+      "lower": 0.55,
+      "upper": 0.85,
+      "bounded_lower": false,
+      "bounded_upper": false,
+      "threshold": 3.841458820694124,
+      "n_inside": 15
+    },
+    "profile_electrical_only_max_delta_cost": 1.1102230246251565e-16,
+    "uq_mc_to_linear_ratio_range": [
+      0.964704813931123,
+      1.031112897833709
+    ],
+    "uq_outputs": [
+      {
+        "output": "electrical_current_A",
+        "baseline": 1.9960154393013856,
+        "relative_sigma_linear": 0.02000804789424606,
+        "relative_sigma_mc_surrogate": 0.01930186012094364,
+        "mc_to_linear_ratio": 0.964704813931123
+      },
+      {
+        "output": "oes_ar_au",
+        "baseline": 1.3985269121163604,
+        "relative_sigma_linear": 0.030032001962346743,
+        "relative_sigma_mc_surrogate": 0.029680101326550065,
+        "mc_to_linear_ratio": 0.9882824782630915
+      },
+      {
+        "output": "metal_absorption_density_m3",
+        "baseline": 3.931951145126087e+17,
+        "relative_sigma_linear": 0.040002652169587524,
+        "relative_sigma_mc_surrogate": 0.03986508058048144,
+        "mc_to_linear_ratio": 0.9965609382967193
+      },
+      {
+        "output": "electron_temperature_eV",
+        "baseline": 2.4819544022032742,
+        "relative_sigma_linear": 0.007618611485607558,
+        "relative_sigma_mc_surrogate": 0.007634294636060716,
+        "mc_to_linear_ratio": 1.0020585313324857
+      },
+      {
+        "output": "electron_density_m3",
+        "baseline": 9.724877305840722e+17,
+        "relative_sigma_linear": 0.022022872115962606,
+        "relative_sigma_mc_surrogate": 0.02143899329416307,
+        "mc_to_linear_ratio": 0.9734876169318383
+      },
+      {
+        "output": "metal_ion_fraction",
+        "baseline": 0.08584500291981552,
+        "relative_sigma_linear": 0.04577206720004578,
+        "relative_sigma_mc_surrogate": 0.04719616885047846,
+        "mc_to_linear_ratio": 1.031112897833709
+      }
+    ],
+    "metal_ion_density_relative_sigma_linear": 0.05768517832467029,
+    "mode_c_state_manifest": "phase5/states/ar_al_assimilated_mode_c.json",
+    "mode_c_state_uncertainty": {
+      "electron_density_m3": 2.141697292499572e+16,
+      "electron_temperature_eV": 0.018909046315380106,
+      "species/Al": 1.5728847400629022e+16,
+      "species/Al+": 4815743975459271.0
+    },
+    "process_optimization": {
+      "best_flow_sccm": 0.94625,
+      "best_theta_target": 0.46407241292419593,
+      "best_compound_flux_m2_s": 4.634419482357234e+17,
+      "baseline_flow_sccm": 0.8,
+      "baseline_compound_flux_m2_s": 2.9924202747429037e+17,
+      "improvement_fraction": 0.5487194500964288
+    },
+    "registry_domains": 6,
+    "registry_exclusions": 8
+  },
+  "artifacts": {
+    "figures": [
+      "figures\\phase5_fusion_identifiability.png",
+      "figures\\phase5_profile_likelihood.png",
+      "figures\\phase5_surrogate_uq.png"
+    ],
+    "tables": [
+      "tables\\assimilation_summary.json",
+      "tables\\baseline_physics_fit.json",
+      "tables\\export_summary_phase5.json",
+      "tables\\fit_parameters.csv",
+      "tables\\fusion_identifiability.csv",
+      "tables\\fusion_identifiability_details.json",
+      "tables\\heldout_observations.csv",
+      "tables\\heldout_validation_metrics.csv",
+      "tables\\heldout_validation_overall.json",
+      "tables\\heldout_validation_predictions.csv",
+      "tables\\phase5_finite_domain_registry.csv",
+      "tables\\process_optimization_scan.csv",
+      "tables\\process_optimization_summary.json",
+      "tables\\profile_electrical_only.csv",
+      "tables\\profile_electrical_plus_oes.csv",
+      "tables\\profile_full_fusion.csv",
+      "tables\\profile_summary.json",
+      "tables\\surrogate_error_summary.csv",
+      "tables\\surrogate_speed.json",
+      "tables\\surrogate_test_points.csv",
+      "tables\\training_observations.csv",
+      "tables\\uq_outputs.csv",
+      "tables\\uq_parameters.csv"
+    ],
+    "states": [
+      "phase5\\states\\ar_al_assimilated_mode_c.json"
+    ],
+    "report": "phase5_report.md",
+    "run_script": "scripts/run_phase5_validation.py"
+  },
+  "open_items": [
+    "All observations, instrument calibrations (including the OES proxy scale), noise and parameters are synthetic; no real OES calibration, experimental data or real-device validation is claimed.",
+    "Mode C assimilation is demonstrated at a steady single DC operating point plus held-out DC conditions; time-resolved/pulsed Mode C assimilation and reactive-gas assimilation are not solved.",
+    "The surrogate is a bounded-domain Chebyshev response surface for search/profile acceleration only; it is not an end-to-end black-box process->Te/ne model and is always physics-refined/verified for reported parameters and states; outside-domain use raises or falls back to physics.",
+    "Process optimization is a 1D simulation-layer Berg demonstration; no multi-objective optimization, hardware actuation or closed-loop control.",
+    "PlasmaState v0.1 schema is unchanged; observation/UQ/surrogate metadata are stored in provenance/applicability/uncertainty; any new fields require schema bump + ADR.",
+    "No ArSpecTwin coupling, metal CR/spectra or detailed N2 plasma chemistry; real data acquisition/calibration remains future work."
+  ]
+}

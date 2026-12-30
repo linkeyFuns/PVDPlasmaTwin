@@ -61,6 +61,8 @@ Phase 1 实现速率数据模块时必须给出实际 manifest，并在公开 CI
 
 详见 [rate_data.md](rate_data.md)、[metal_model.md](metal_model.md)。`demo-state` 数值只是 `demo_only` 契约演示。Phase 2 UQ 中的所有 sigma（2%/5%/10–20%）均为示例性合成不确定度，不是实验误差。
 
+Phase 5 未新增真实实验数据或真实 OES 标定：模式 C 观测（电学电流诊断、Ar OES 激发发射代理、金属吸收/密度）、`K_OES=1e-22` 的 OES 任意单位标定、所有噪声/重复/留出工况与真值均为**合成基准**（`scripts/run_phase5_validation.py`、`inference/assimilation.py`），不得表述为真实测量或真实不确定度；Phase 5 的 6 个验证域 + 8 项排除已登记在 `results/phase5/tables/phase5_finite_domain_registry.csv`。
+
 Phase 4 新增的 Ar–N₂–Al (AlN, z=1) 表面参数为显式标记的**合成有效值**（`surface/parameters.py::al_n2_synthetic_case` 与 `CASE_INFO`），仅 N₂ 标准摩尔质量 0.0280134 kg/mol（物理常数）与 AlN z=1 化学计量；legacy O₂ z=2 的 synthetic_lab / literature_berg2005 案例仅作迁移回归（金标准 `results/phase4/tables/legacy_regression_reference.json`，来源写入其 provenance）；未引入真实 Al–N₂/AlN 表面数据或真实反应溅射装置数据。
 
 Phase 3 未新增任何真实 HiPIMS 波形/材料数据：周期梯形脉冲由 `build_trapezoidal_pulse_waveform` 合成；速率/靶闭合沿用上述 `synthetic` 资产；文献（Raadu et al. 2011；Gudmundsson 2020 等）仅作为宽泛量级/趋势核对背景，不复制受限数据、不作参数标定。所有 Phase 3 产物的 `applicability.status` 为 `synthetic_benchmark`，真实波形/实验数据须由用户显式提供并标注来源/许可/适用域。

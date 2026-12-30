@@ -1,0 +1,41 @@
+{
+  "best": {
+    "flow_sccm": 0.94625,
+    "root_index": 1,
+    "n_roots": 3,
+    "branch": "low_p",
+    "p_Pa": 0.0025073077613171294,
+    "theta_target": 0.46407241292419593,
+    "theta_collector": 0.7134599822381468,
+    "relative_deposition_flux": 0.5874911885118258,
+    "collector_total_metal_deposition_flux_m2_s": 5.280237481337712e+18,
+    "compound_deposition_flux_m2_s": 4.634419482357234e+17,
+    "metal_deposition_flux_m2_s": 4.816795533101988e+18,
+    "film_compound_fraction_proxy": 0.08776914861759468,
+    "feasible": true,
+    "mode": "transition"
+  },
+  "baseline": {
+    "flow_sccm": 0.8,
+    "p_Pa": 0.001238868823246277,
+    "theta_target": 0.29964911520630877,
+    "theta_collector": 0.4878624810344634,
+    "collector_total_metal_deposition_flux_m2_s": 6.593836847429176e+18,
+    "compound_deposition_flux_m2_s": 2.9924202747429037e+17,
+    "film_compound_fraction_proxy": 0.045382079417230305,
+    "feasible": true,
+    "mode": "transition"
+  },
+  "objective_improvement_fraction_vs_baseline": 0.5487194500964288,
+  "constraints": {
+    "flow_bounds_sccm": [
+      0.5,
+      1.2
+    ],
+    "max_target_coverage": 0.5,
+    "stable_states_only": true,
+    "objective": "maximize collector_compound_deposition_flux_m2_s"
+  },
+  "scope": "simulation-only optimization on synthetic Berg steady states; no real device or closed-loop control",
+  "n_feasible_rows": 103
+}
