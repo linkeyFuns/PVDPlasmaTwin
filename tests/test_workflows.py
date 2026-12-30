@@ -144,8 +144,8 @@ def test_explicit_external_target_manifest_selection_and_mixed_credibility(tmp_p
     doc["description"] = "TEST-ONLY placeholder copied from synthetic manifest; not real physical data."
     doc["license"] = {"name": "test-only"}
     doc["sources"] = [{"source_id": "unit-test-only", "notes": "placeholder for loader/credibility test"}]
-    al = doc["targets"]["Al"]
-    al["source_class"] = "theoretical"
+    for item in doc["targets"].values():
+        item["source_class"] = "theoretical"
     target_path = tmp_path / "external_targets.json"
     target_path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     condition = ConditionConfig(

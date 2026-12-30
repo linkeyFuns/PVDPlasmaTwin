@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T07:44:58Z",
+  "written_utc": "2026-12-30T09:22:54Z",
   "state_id": "phase6-pure-ar-config",
   "mode": "A",
   "arrays_file": "plasma_state.npz",
@@ -141,6 +141,38 @@
               "notes": "Synthetic analytic shapes; see docs/rate_data.md. No external atomic data are bundled."
             }
           ]
+        },
+        {
+          "component": "effective_closures",
+          "dataset_id": "pure_ar_0d_global_model_effective_closures",
+          "model_id": "pure_ar_0d_global_model",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "license": {
+            "name": "model_effective_closure_assumption"
+          },
+          "sources": [],
+          "parameters": {
+            "volume_m3": 0.01,
+            "effective_wall_loss_area_m2": 0.05,
+            "absorbed_power_W": 200.0,
+            "gas_pressure_Pa": 0.5,
+            "gas_temperature_K": 300.0,
+            "gas_exchange_frequency_per_s": 50.0,
+            "edge_to_center_ratio": 0.5,
+            "wall_kinetic_energy_factor": 2.0,
+            "wall_sheath_energy_eV": 0.0,
+            "include_excited_pool": false,
+            "star_quench_frequency_per_s": 0.0,
+            "stepwise_ionization_process_id": null,
+            "elastic_process_id": "ar_elastic_momentum_transfer",
+            "ionization_process_id": "ar_ionization",
+            "excitation_process_id": "ar_excitation_lumped",
+            "neutral_molar_mass_kg_mol": 0.039948,
+            "eedf_n_points": 600,
+            "rate_derivative_rel_step": 0.001
+          },
+          "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
         }
       ],
       "source_classes": [
@@ -216,7 +248,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T07:44:58Z",
+    "created_utc": "2026-12-30T09:22:54Z",
     "model": "pure_ar_0d_global_model",
     "model_kind": "steady",
     "mode": "A",
@@ -318,6 +350,38 @@
               "notes": "Synthetic analytic shapes; see docs/rate_data.md. No external atomic data are bundled."
             }
           ]
+        },
+        {
+          "component": "effective_closures",
+          "dataset_id": "pure_ar_0d_global_model_effective_closures",
+          "model_id": "pure_ar_0d_global_model",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "license": {
+            "name": "model_effective_closure_assumption"
+          },
+          "sources": [],
+          "parameters": {
+            "volume_m3": 0.01,
+            "effective_wall_loss_area_m2": 0.05,
+            "absorbed_power_W": 200.0,
+            "gas_pressure_Pa": 0.5,
+            "gas_temperature_K": 300.0,
+            "gas_exchange_frequency_per_s": 50.0,
+            "edge_to_center_ratio": 0.5,
+            "wall_kinetic_energy_factor": 2.0,
+            "wall_sheath_energy_eV": 0.0,
+            "include_excited_pool": false,
+            "star_quench_frequency_per_s": 0.0,
+            "stepwise_ionization_process_id": null,
+            "elastic_process_id": "ar_elastic_momentum_transfer",
+            "ionization_process_id": "ar_ionization",
+            "excitation_process_id": "ar_excitation_lumped",
+            "neutral_molar_mass_kg_mol": 0.039948,
+            "eedf_n_points": 600,
+            "rate_derivative_rel_step": 0.001
+          },
+          "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
         }
       ],
       "source_classes": [

@@ -1,11 +1,11 @@
 {
   "n_surrogate_evaluations": 200,
   "n_physics_evaluations": 8,
-  "surrogate_time_s": 0.013417699999990873,
-  "physics_time_s": 1.3150176999988616,
-  "surrogate_per_eval_s": 6.708849999995437e-05,
-  "physics_per_eval_s": 0.1643772124998577,
-  "speedup": 2450.1548327950322,
+  "surrogate_time_s": 0.02099649999945541,
+  "physics_time_s": 1.1666218999998819,
+  "surrogate_per_eval_s": 0.00010498249999727704,
+  "physics_per_eval_s": 0.14582773749998523,
+  "speedup": 1389.067106458387,
   "surrogate_metadata": {
     "kind": "chebyshev_response_surface",
     "parameter_names": [
@@ -38,14 +38,14 @@
     "node_count_per_dimension": 3,
     "n_training_nodes": 27,
     "log_outputs": true,
-    "training_time_s": 4.370874799999001,
+    "training_time_s": 3.508579800000007,
     "trained": true,
     "usage_boundary": "bounded-domain physics-generated response surface for search/initialisation only; outside domain raises or falls back to physics; final reported results refined by physics model"
   },
-  "assisted_fit_only_time_s": 1.714537100004236,
-  "assisted_including_training_time_s": 6.085411900003237,
-  "baseline_physics_fit_time_s": 6.988405800002511,
-  "speedup_fit_only": 4.075972342613785,
-  "speedup_including_training": 1.1483866523478539,
-  "amortized_break_even_fits": 0.8287796015855364
+  "assisted_fit_only_time_s": 1.7023693000010098,
+  "assisted_including_training_time_s": 5.210949100001017,
+  "baseline_physics_fit_time_s": 6.584741499998927,
+  "speedup_fit_only": 3.8679865173761185,
+  "speedup_including_training": 1.2636357357621555,
+  "amortized_break_even_fits": 0.7186219436530267
 }

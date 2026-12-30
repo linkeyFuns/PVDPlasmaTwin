@@ -1,0 +1,46 @@
+{
+  "max_independent_integration_relative_error": 0.03468430592208293,
+  "ar_ionization_max_over_min_ratio_by_Te": [
+    {
+      "electron_temperature_eV": 1.0,
+      "k_ar_ion_ieej_m3_s": 2.001447598313258e-21,
+      "k_ar_ion_puech_m3_s": 2.0578804556451404e-21,
+      "k_ar_ion_aladdin_m3_s": 4.983098249482802e-21,
+      "max_over_min_ratio": 2.4897470479278914,
+      "spread_relative": 1.4897470479278911
+    },
+    {
+      "electron_temperature_eV": 2.0,
+      "k_ar_ion_ieej_m3_s": 9.471329621412411e-18,
+      "k_ar_ion_puech_m3_s": 9.1041927916121e-18,
+      "k_ar_ion_aladdin_m3_s": 1.748065769218453e-17,
+      "max_over_min_ratio": 1.920066731043949,
+      "spread_relative": 0.920066731043949
+    },
+    {
+      "electron_temperature_eV": 3.0,
+      "k_ar_ion_ieej_m3_s": 1.796027065560587e-16,
+      "k_ar_ion_puech_m3_s": 1.7082509151015896e-16,
+      "k_ar_ion_aladdin_m3_s": 2.8155243558344706e-16,
+      "max_over_min_ratio": 1.6481913347413788,
+      "spread_relative": 0.6481913347413788
+    },
+    {
+      "electron_temperature_eV": 5.0,
+      "k_ar_ion_ieej_m3_s": 2.1212174084950252e-15,
+      "k_ar_ion_puech_m3_s": 2.037669284503149e-15,
+      "k_ar_ion_aladdin_m3_s": 2.7961605091103514e-15,
+      "max_over_min_ratio": 1.372234704804979,
+      "spread_relative": 0.37223470480497906
+    }
+  ],
+  "arspectwin_local_crosscheck": {
+    "available": true,
+    "source_file": "ArSpecTwin/reports/p1-ar-i-lxcat-rates-20261223/ar_i_candidate_rates.csv (local, not committed)",
+    "matched_processes": 14,
+    "compared_points": 322,
+    "max_relative_difference": 0.05477494360338208,
+    "p95_relative_difference": 0.0089318660296125,
+    "median_relative_difference": 0.0007371863733365617
+  }
+}

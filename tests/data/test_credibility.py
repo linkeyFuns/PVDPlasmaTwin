@@ -134,7 +134,7 @@ def test_mixed_export_includes_target_and_records_credibility(tmp_path):
 
 def test_external_target_manifest_loading_and_license_gate(tmp_path):
     base = get_bundled_synthetic_target("Al").to_dict()
-    for key in ("source_class", "dataset_id", "license", "sources", "notes"):
+    for key in ("source_class", "origin", "dataset_id", "license", "sources", "notes"):
         base.pop(key, None)
     payload = {
         "manifest_version": "0.1.0",

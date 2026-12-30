@@ -15,7 +15,7 @@ from pvdplasmatwin import __version__
 from pvdplasmatwin.analysis import analyze_state_species_evolution
 from pvdplasmatwin.capabilities import get_model_capability, load_model_capabilities
 from pvdplasmatwin.data import (
-    combine_credibility,
+    assemble_model_credibility,
     get_bundled_synthetic_target,
     load_bundled_synthetic_dataset,
     load_bundled_synthetic_metal_dataset,
@@ -162,7 +162,21 @@ def _load_sidebar_assets() -> dict[str, Any] | None:
         st.error(f"数据资产或设备配置加载失败：{exc}")
         return None
     components = [rate_dataset_credential(ar_rates), rate_dataset_credential(metal_rates), target_credential(target)]
-    credibility = combine_credibility(components)
+    credibility = assemble_model_credibility(
+        ar_rates=ar_rates,
+        metal_rates=metal_rates,
+        target=target,
+        closure_parameters={
+            "gas_exchange_frequency_per_s": float(gas_exchange),
+            "metal_loss_frequency_per_s": float(metal_loss),
+            "edge_to_center_ratio": float(edge),
+            "target_edge_to_center_ratio": float(t_edge),
+            "pressure_Pa": float(pressure),
+            "gas_temperature_K": float(gas_temp),
+        },
+        model_id="workbench_preview",
+    )
+    st.session_state["unified_asset_credibility"] = credibility["status"]
     st.sidebar.caption(
         f"Ar: `{ar_rates.dataset_id}` ({ar_rates.source_class}) · "
         f"metal: `{metal_rates.dataset_id}` ({metal_rates.source_class}) · "
@@ -499,13 +513,19 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
         v_pol = t[1].selectbox("电压极性", ["as_recorded", "invert"], key="unified_waveform_v_pol")
         i_pol = t[2].selectbox("电流极性", ["as_recorded", "invert"], key="unified_waveform_i_pol")
         endpoint = t[3].selectbox("端点策略", ["require", "average"], key="unified_waveform_endpoint")
-        t2 = st.columns(4)
+        t2 = st.columns(5)
+        csv_source_class = t2[4].selectbox(
+            "CSV 来源类",
+            ["unclassified_external", "synthetic", "evaluated", "literature", "experimental", "theoretical", "calibrated"],
+            key="unified_waveform_source_class",
+        )
         resample_n = t2[0].number_input("重采样点数（0=不重采样）", min_value=0, value=0, step=10, key="unified_waveform_resample")
         outlier_policy = t2[1].selectbox("异常值策略", ["error", "clip"], key="unified_waveform_outlier")
         max_v = t2[2].number_input("电压上限 (V, 0=不限制)", min_value=0.0, value=0.0, step=100.0, key="unified_waveform_max_v")
         max_i = t2[3].number_input("电流上限 (A, 0=不限制)", min_value=0.0, value=0.0, step=10.0, key="unified_waveform_max_i")
         waveform_kwargs = {
             "csv_path": csv_path,
+            "source_class": csv_source_class,
             "time_unit": time_unit,
             "voltage_polarity": v_pol,
             "current_polarity": i_pol,
@@ -533,6 +553,7 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
                 if not waveform_kwargs["csv_path"].strip():
                     raise ValueError("请填写波形 CSV 路径")
                 spec = WaveformImportSpec(
+                    source_class=waveform_kwargs["source_class"],
                     time_unit=waveform_kwargs["time_unit"],
                     voltage_polarity=waveform_kwargs["voltage_polarity"],
                     current_polarity=waveform_kwargs["current_polarity"],
@@ -570,6 +591,7 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
                 self_sputter_yield_ratio=device.self_sputter_yield_ratio,
                 plasma_potential_V=device.plasma_potential_V,
                 edge_to_center_ratio=device.edge_to_center_ratio,
+                target_edge_to_center_ratio=device.target_edge_to_center_ratio,
                 wall_kinetic_energy_factor=device.wall_kinetic_energy_factor,
                 wall_sheath_energy_eV=device.wall_sheath_energy_eV,
             )
@@ -817,9 +839,11 @@ def _render_export_tab(assets: dict[str, Any]) -> None:
         st.info("先运行任一模型任务生成 PlasmaState；此处提供 JSON/NPZ 下载、回读校验和 ArSpec 请求 JSON。")
         return
     summary = artifact["summary"]
+    state_cred = summary.get("applicability", {}).get("data_credibility", {}) if isinstance(summary.get("applicability"), dict) else {}
     st.caption(
         f"state_id=`{artifact['state_id']}` · schema={summary['schema_version']} · mode={summary['mode']} · "
-        f"n_times={summary['n_times']} · zones={summary['zone_ids']} · species={summary['species_ids']}"
+        f"n_times={summary['n_times']} · zones={summary['zone_ids']} · species={summary['species_ids']} · "
+        f"来源可信度=`{state_cred.get('status')}`"
     )
     m = st.columns(2)
     m[0].download_button(

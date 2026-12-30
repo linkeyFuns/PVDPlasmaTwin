@@ -36,3 +36,9 @@
 ## 4. 第三方数据许可边界（摘要）
 
 详见 `docs/data_provenance.md`：LXCat 等集合通常不可再分发且限制商业使用；NIST ASD 需引用并遵守条款；文献数据需逐项确认；本轮未新增任何真实外部数据，不存在新的第三方数据再分发。真实数据接入时须把许可元数据写入 manifest（`license`、`redistributable`、`source_class`、`sources`）并经过本地闸门。
+
+## 5. Phase 7 新增数据许可说明
+
+- 本地摄取的真实数据集（LXCat Puech、NIFS/IEEJ、NIFS ALADDIN）**不进入公开仓库**：Puech 明确 `redistribution_allowed=false`、`commercial_use_allowed=false`；NIFS 数据为免费公开访问但要求引用/致谢，再分发与商业使用需逐项复核。公开仓库仅保存来源、引用、许可状态与 SHA256 元数据及解析/摄取脚本。
+- 公开新增的 `ar_al_cu_literature_targets_v0.1` 拟合参数与通用 SEE 参考来自开放获取综述 J. T. Gudmundsson, *Plasma Sources Sci. Technol.* **29** (2020) 113001（DOI `10.1088/1361-6595/abb7bd`，CC BY 4.0，文中 Table 1 引 Anders 2010；§7.5 引 Phelps/Petrović 拟合）。manifest 已记录 CC BY 4.0 归属、DOI 与来源；使用/转引时需保留引用。若项目未来选择 LICENSE，须同时检查该 CC BY 归属与本地受限数据不得再分发的边界。
+- 项目代码许可证仍未决定；本轮未添加 `LICENSE` 文件。

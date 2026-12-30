@@ -23,7 +23,7 @@ from pvdplasmatwin.data import (
     load_target_manifest,
 )
 from pvdplasmatwin.data.credibility import (
-    combine_credibility,
+    assemble_model_credibility,
     rate_dataset_credential,
     surface_credential,
     target_credential,
@@ -399,18 +399,31 @@ def _load_condition_assets(
         components.append(rate_dataset_credential(metal_rates))
     if target is not None:
         components.append(target_credential(target))
+    surface_component = None
     if config.model in {"berg_branch", "berg_coupled"}:
         info = CASE_INFO.get(config.surface_case)
         if info is None:
             raise ConfigError(f"unknown surface_case {config.surface_case!r}; available: {sorted(CASE_INFO)}")
-        components.append(surface_credential(get_case(config.surface_case), case_info={**info, "case_id": config.surface_case}))
-    credibility = combine_credibility(components)
+        surface_component = surface_credential(
+            get_case(config.surface_case),
+            case_info={**info, "case_id": config.surface_case},
+        )
+        components.append(surface_component)
+    credibility = assemble_model_credibility(
+        ar_rates=ar_rates,
+        metal_rates=metal_rates,
+        target=target,
+        surface_component=surface_component,
+        closure_parameters={"model": config.model, "task": config.task},
+        model_id=MODEL_CAPABILITY_IDS[config.model],
+    )
     return {
         "ar_rates": ar_rates,
         "metal_rates": metal_rates,
         "target": target,
         "target_element": target_element,
         "components": components,
+        "surface_component": surface_component,
         "credibility": credibility,
         "selection": {
             "ar_rate_manifest": None if ar_ref is None else str(ar_ref),
@@ -489,6 +502,7 @@ def _device_irm_parameters(device: DeviceConfig, parameters: Mapping[str, Any]) 
             self_sputter_yield_ratio=device.self_sputter_yield_ratio,
             plasma_potential_V=device.plasma_potential_V,
             edge_to_center_ratio=device.edge_to_center_ratio,
+            target_edge_to_center_ratio=device.target_edge_to_center_ratio,
             wall_kinetic_energy_factor=device.wall_kinetic_energy_factor,
             wall_sheath_energy_eV=device.wall_sheath_energy_eV,
             elastic_process_id=str(parameters.get("elastic_process_id", "ar_elastic_momentum_transfer")),
@@ -538,14 +552,22 @@ def _build_waveform(parameters: Mapping[str, Any], base_dir: Path) -> tuple[Any,
         import_cfg = waveform_cfg.get("import", {})
         if not isinstance(import_cfg, Mapping):
             raise ConfigError("parameters.waveform.import must be a mapping")
+        resolved_source_class = str(
+            waveform_cfg.get(
+                "source_class",
+                "synthetic" if waveform_cfg.get("synthetic_example") else "unclassified_external",
+            )
+        )
         try:
-            spec = WaveformImportSpec.from_dict(import_cfg)
+            import_payload = dict(import_cfg)
+            import_payload.setdefault("source_class", resolved_source_class)
+            spec = WaveformImportSpec.from_dict(import_payload)
             result = import_waveform_csv(csv_ref, spec)
         except (TypeError, ValueError, FileNotFoundError) as exc:
             raise ConfigError(f"invalid CSV waveform import: {exc}") from exc
         metadata = {
             "kind": "csv",
-            "source_class": str(waveform_cfg.get("source_class", "synthetic" if waveform_cfg.get("synthetic_example") else "unclassified_external")),
+            "source_class": resolved_source_class,
             "source_file": Path(str(csv_ref)).name,
             "source_sha256": result.source_sha256,
             "import_metadata": result.metadata,
@@ -991,12 +1013,24 @@ def run_condition_config(
             "scope": "numerical/workflow reproducibility; not real-device validation",
         },
     }
+    final_credibility = assets["credibility"]
+    if waveform_info is not None:
+        final_credibility = assemble_model_credibility(
+            ar_rates=assets["ar_rates"],
+            metal_rates=assets["metal_rates"],
+            target=assets["target"],
+            surface_component=assets.get("surface_component"),
+            waveform=waveform_info,
+            closure_parameters={"model": condition.model, "task": condition.task},
+            model_id=MODEL_CAPABILITY_IDS[condition.model],
+        )
+        record["data_credibility"] = final_credibility
     result_payload = {
         "model": condition.model,
         "task": condition.task,
         "condition_id": condition.condition_id,
         "data_selection": assets["selection"],
-        "data_credibility": assets["credibility"],
+        "data_credibility": final_credibility,
         "solver_summary": solver_summary,
         "outputs": outputs,
         "run_record": record,

@@ -301,6 +301,7 @@ def cmd_global_steady(args: argparse.Namespace) -> int:
         "rates_dataset_id": rates.dataset_id,
         "rates_origin": rates.origin,
         "steady": steady.to_row(),
+        "data_credibility": state.applicability.get("data_credibility"),
         "state_id": state.state_id,
         "state_summary": state.summary(),
         "state_manifest": None,
@@ -365,6 +366,7 @@ def cmd_global_transient(args: argparse.Namespace) -> int:
         "max_energy_closure_relative": (
             None if transient.energy_closure_relative is None else float(np.max(transient.energy_closure_relative))
         ),
+        "data_credibility": state.applicability.get("data_credibility"),
         "state_id": state.state_id,
         "state_summary": state.summary(),
         "state_manifest": None,
@@ -508,6 +510,7 @@ def cmd_metal_steady(args: argparse.Namespace) -> int:
         "mode": args.mode,
         "operating_point": operating_point,
         "steady": steady.to_row(),
+        "data_credibility": state.applicability.get("data_credibility"),
         "state_id": state.state_id,
         "state_summary": state.summary(),
         "state_manifest": None,
@@ -574,6 +577,7 @@ def cmd_metal_transient(args: argparse.Namespace) -> int:
             if transient.energy_closure_relative is None
             else float(np.max(transient.energy_closure_relative))
         ),
+        "data_credibility": state.applicability.get("data_credibility"),
         "state_id": state.state_id,
         "state_summary": state.summary(),
         "state_manifest": None,
@@ -682,6 +686,7 @@ def _hipims_model_from_args(args: argparse.Namespace):
         self_sputter_yield_ratio=args.self_sputter_ratio,
         plasma_potential_V=args.plasma_potential_V,
         edge_to_center_ratio=args.edge_to_center,
+        target_edge_to_center_ratio=args.target_edge_to_center,
         wall_kinetic_energy_factor=args.wall_kinetic_factor,
         wall_sheath_energy_eV=args.wall_sheath_eV,
     )
@@ -725,6 +730,7 @@ def cmd_hipims_periodic(args: argparse.Namespace) -> int:
             "summary": solution.summary,
             "message": solution.message,
         },
+        "data_credibility": state.applicability.get("data_credibility"),
         "state_id": state.state_id,
         "state_summary": state.summary(),
         "state_manifest": None,
@@ -824,6 +830,7 @@ def cmd_berg_coupled(args: argparse.Namespace) -> int:
         "target": target.to_dict(),
         "summary": result.summary(),
         "iterations": result.iterations.to_dict(orient="records"),
+        "data_credibility": result.plasma_state.applicability.get("data_credibility"),
         "state_id": result.plasma_state.state_id,
         "state_summary": result.plasma_state.summary(),
         "state_manifest": None,
@@ -1052,6 +1059,7 @@ def _add_hipims_model_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--self-sputter-ratio", type=float, default=1.2)
     parser.add_argument("--plasma-potential-V", type=float, default=0.0)
     parser.add_argument("--edge-to-center", type=float, default=0.5)
+    parser.add_argument("--target-edge-to-center", type=float, default=1.0, help="Diagnostic target edge-to-center ratio h_t for Bohm target-current comparison")
     parser.add_argument("--wall-kinetic-factor", type=float, default=2.0)
     parser.add_argument("--wall-sheath-eV", type=float, default=0.0)
     parser.add_argument("--periodic-tolerance", type=float, default=1.0e-4)

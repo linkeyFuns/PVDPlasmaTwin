@@ -42,9 +42,14 @@
     "peak_current_A": 10.0,
     "peak_electrical_power_W": 6000.0,
     "time_averaged_electrical_power_W": 480.0,
-    "on_time_fraction_current": 0.07999999999999999
+    "on_time_fraction_current": 0.07999999999999999,
+    "import_metadata": {
+      "kind": "trapezoidal",
+      "source_class": "synthetic",
+      "synthetic_example": true
+    }
   },
-  "wall_time_s": 4.040668999998161,
+  "wall_time_s": 3.6721408999983396,
   "nfev_total": 19711,
   "within_rates_validity": false,
   "energy_integration_grid_points": 4002,

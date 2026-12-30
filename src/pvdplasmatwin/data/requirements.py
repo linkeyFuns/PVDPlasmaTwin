@@ -12,6 +12,12 @@ from pvdplasmatwin.data.credibility import ALL_SOURCE_CLASSES
 REQUIREMENT_REGISTRY_VERSION = "0.1.0"
 REQUIREMENT_REGISTRY_MANIFEST = "data_requirement_registry_v0.1.json"
 REQUIRED_STATUSES = ("available", "acquirable", "needs_theory", "missing")
+PHASE7_STATUSES = (
+    "acquired_callable",
+    "source_found_license_pending",
+    "theoretically_supplemented",
+    "no_reliable_data",
+)
 
 
 class RequirementRegistryError(ValueError):
@@ -84,6 +90,10 @@ def validate_requirement_registry(payload: Mapping[str, Any]) -> None:
             raise RequirementRegistryError(f"requirement {req_id}: evidence must not be empty")
         if not isinstance(item["used_by"], list):
             raise RequirementRegistryError(f"requirement {req_id}: used_by must be a list")
+        if "phase7_status" in item and str(item["phase7_status"]) not in PHASE7_STATUSES:
+            raise RequirementRegistryError(
+                f"requirement {req_id}: invalid phase7_status {item['phase7_status']!r}"
+            )
 
 
 def find_requirement(requirement_id: str, registry: Mapping[str, Any] | None = None) -> dict[str, Any]:
@@ -97,14 +107,19 @@ def find_requirement(requirement_id: str, registry: Mapping[str, Any] | None = N
 def requirement_summary(registry: Mapping[str, Any] | None = None) -> dict[str, Any]:
     data = load_data_requirement_registry() if registry is None else registry
     counts = {status: 0 for status in REQUIRED_STATUSES}
+    phase7_counts = {status: 0 for status in PHASE7_STATUSES}
     categories: dict[str, int] = {}
     for item in data["requirements"]:
         counts[item["real_data_status"]] += 1
         categories[item["category"]] = categories.get(item["category"], 0) + 1
+        phase7_status = item.get("phase7_status")
+        if phase7_status in phase7_counts:
+            phase7_counts[phase7_status] += 1
     return {
         "registry_version": data["registry_version"],
         "n_requirements": len(data["requirements"]),
         "status_counts": counts,
+        "phase7_status_counts": phase7_counts,
         "category_counts": categories,
         "synthetic_or_assumed_current_assets": sum(
             1

@@ -1,6 +1,6 @@
 # Phase 2 验证报告：Ar–Al/Cu DCMS 与模式 B
 
-生成时间：2026-12-30T07:42:55Z  
+生成时间：2026-12-30T09:21:52Z  
 命令：`python scripts/run_phase2_validation.py`  
 闸门状态：**PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE**（仅限合成基准范围）
 

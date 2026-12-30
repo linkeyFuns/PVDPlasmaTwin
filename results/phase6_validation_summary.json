@@ -1,6 +1,6 @@
 {
   "phase": "Phase 6",
-  "generated_at": "2026-12-30T07:45:13Z",
+  "generated_at": "2026-12-30T09:23:11Z",
   "gate_status": "PASS_FOR_NUMERICAL_AND_SOFTWARE_SCOPE_PHYSICAL_VALIDATION_BLOCKED",
   "scope": "numerical/software validation and synthetic benchmark scope; physical validation blocked/not performed (no real experimental validation claim)",
   "validation_regimes": {
@@ -195,7 +195,7 @@
         "exceptions": 0,
         "errors": 0,
         "download_buttons": 3,
-        "elapsed_s": 6.19
+        "elapsed_s": 7.13
       },
       "threshold": "zero exceptions/errors; DCMS/HiPIMS/Berg states and export artifact present; >=3 download buttons",
       "evidence": "tables/ui_apptest_summary.json"
@@ -330,5 +330,5 @@
     "Unified workbench uses synthetic benchmark defaults in public CI; real OES/spectral forward calibration, device control/closed-loop, PIC-MCC and detailed N2/metal CR remain future tasks.",
     "License choice remains an owner decision; docs/license_review.md provides options (MIT vs Apache-2.0) and does not unilaterally add a LICENSE file."
   ],
-  "elapsed_s": 22.62
+  "elapsed_s": 24.87
 }

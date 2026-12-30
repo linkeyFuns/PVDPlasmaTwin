@@ -1,0 +1,23 @@
+{
+  "condition_config_version": "0.1.0",
+  "condition_id": "pure_ar_real_nifs_ieej_local",
+  "description": "Pure Ar real-data steady case using NIFS/IEEJ evaluated cross sections (local-only).",
+  "notes": "LOCAL-ONLY real-data case: requires prior run of scripts/ingest_local_physical_data.py with licensed raw files under data_local/sources/ (raw data are not committed). Do not redistribute raw data.",
+  "model": "pure_ar_global",
+  "task": "steady",
+  "device_config": "../device_standard_dcms_v0.1.json",
+  "surface_case": "al_n2_synthetic",
+  "data": {
+    "target_element": "Al",
+    "ar_rate_manifest": "../../../data_local/rates/ar_nifs_ieej_20261224.manifest.json",
+    "metal_rate_manifest": null,
+    "target_manifest": null,
+    "allow_restricted_local": true
+  },
+  "parameters": {
+    "mode": "A",
+    "power_W": 200.0,
+    "state_id": "phase7-pure-ar-real-ieeej"
+  },
+  "export": {}
+}

@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2026-12-30T07:45:05Z",
+  "created_utc": "2026-12-30T09:23:01Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "berg_branch_example",
@@ -171,6 +171,22 @@
           "secondary_electron_yield": 0.0,
           "surface_rarefaction_factor": 1.0
         }
+      },
+      {
+        "component": "effective_closures",
+        "dataset_id": "berg_reactive_sputtering_surface_effective_closures",
+        "model_id": "berg_reactive_sputtering_surface",
+        "origin": "synthetic",
+        "source_class": "synthetic",
+        "license": {
+          "name": "model_effective_closure_assumption"
+        },
+        "sources": [],
+        "parameters": {
+          "model": "berg_branch",
+          "task": "branch"
+        },
+        "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
       }
     ],
     "source_classes": [
