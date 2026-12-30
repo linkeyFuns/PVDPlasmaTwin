@@ -2,8 +2,8 @@
 
 面向磁控溅射与 PVD 工艺的**物理约束等离子体状态建模引擎**：从设备/工艺条件（功率、气压、气体、靶材、电压电流波形等）求解等离子体状态，并为后续反应溅射表面模型、数据同化与工艺优化提供统一状态接口。
 
-> **当前状态：Phase 0（仓库规范 + PlasmaState v0.1 契约）已完成；Phase 1（纯 Ar 0D 全局模型）尚未实现。**
-> 当前代码只包含 `PlasmaState v0.1` 的状态对象、校验、JSON+NPZ 读写与 SQLite-free CLI 演示，不包含放电求解器；`demo-state` 生成的是明确标记的合成占位状态。
+> **当前状态：Phase 0（仓库规范 + PlasmaState v0.1 契约）与 Phase 1 / W1（Ar 速率数据 manifest + Maxwell EEDF 积分器）已完成；W2–W5（全局模型核心、求解/验证、CLI/UI、Phase 1 闸门评审）待实现。**
+> 当前代码不包含放电求解器；`demo-state` 生成的是明确标记的合成占位状态，内置速率数据集是明确标记的合成基准，不是真实 Ar 原子数据。
 
 [![ci](https://github.com/linkeyFuns/PVDPlasmaTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/linkeyFuns/PVDPlasmaTwin/actions/workflows/ci.yml)
 
@@ -39,9 +39,10 @@ python -m pytest -q
 python -m pvdplasmatwin.cli info
 python -m pvdplasmatwin.cli demo-state --output out/plasma_state.json
 python -m pvdplasmatwin.cli validate-state out/plasma_state.json
+python -m pvdplasmatwin.cli rates --te 2 3 4
 ```
 
-`demo-state` 同时写出 `plasma_state.json`（元数据 manifest）与 `plasma_state.npz`（数组）；`validate-state` 会重新校验 schema、形状、单位范围并打印摘要。
+`demo-state` 同时写出 `plasma_state.json`（元数据 manifest）与 `plasma_state.npz`（数组）；`validate-state` 会重新校验 schema、形状、单位范围并打印摘要。`rates` 默认使用内置**合成** Ar 基准数据集，输出各电子温度下的 Maxwell 速率系数；真实/受限数据请按 [docs/rate_data.md](docs/rate_data.md) 在本地 `data_local/` 摄取。
 
 ---
 
@@ -54,18 +55,19 @@ PVDPlasmaTwin/
 ├── pyproject.toml / requirements.txt
 ├── src/pvdplasmatwin/
 │   ├── state/                    # PlasmaState v0.1：species、EEDF、状态校验、JSON+NPZ I/O
-│   ├── discharge/                # Phase 1：纯 Ar 0D 全局模型（待实现）
+│   ├── discharge/                # Phase 1 W2–W4：纯 Ar 0D 全局模型（待实现）
 │   ├── surface/                  # Phase 4：反应溅射 Berg 模块（占位）
 │   ├── inference/                # Phase 5：反演、数据同化、可辨识性（占位）
-│   ├── data/                     # manifest 与本地数据摄取（占位）
+│   ├── data/                     # W1：速率 manifest/哈希/许可、本地摄取、Maxwell 积分器
 │   ├── visualization/            # 图表（占位）
 │   ├── app/                      # 轻量交互界面（待 Phase 1）
-│   └── cli.py                    # 当前可用：info / demo-state / validate-state
-├── tests/                        # 当前仅测试契约与 CLI；物理测试随 Phase 1 增加
+│   └── cli.py                    # info / demo-state / validate-state / rates / ingest-rates
+├── tests/                        # 契约、速率数据/摄取、CLI 与仓库治理测试
 ├── docs/
 │   ├── architecture.md           # 分层、依赖方向、接口边界
 │   ├── roadmap.md                # Phase 0–5、闸门与当前状态
 │   ├── plasma_state_contract.md  # PlasmaState v0.1 契约（实现与文档一致）
+│   ├── rate_data.md              # W1：速率 manifest、积分公式、本地摄取与合成基准警告
 │   ├── data_provenance.md        # 数据来源、许可与公开仓库红线
 │   ├── validation.md             # 当前验证证据与 Phase 1 验收矩阵
 │   └── decisions/                # ADR-0001..0003
@@ -91,14 +93,14 @@ PVDPlasmaTwin/
 
 | 阶段 | 目标 | 状态 |
 |---|---|---|
-| Phase 0 | 改名归档、仓库规范、PlasmaState v0.1、CI 与协作规范 | 已完成（本次） |
-| Phase 1 | 纯 Ar 0D 全局模型（粒子/电子能量平衡、稳态/瞬态、功率/气压扫描） | 下一步 |
+| Phase 0 | 改名归档、仓库规范、PlasmaState v0.1、CI 与协作规范 | 已完成 |
+| Phase 1 | 纯 Ar 0D 全局模型：W1 速率数据/积分器；W2 核心；W3 求解/验证；W4 CLI/UI；W5 文档/闸门 | **W1 完成；W2–W5 待做** |
 | Phase 2 | Ar–Al/Cu DCMS、溅射与二次电子、模式 B 电学约束 | 计划 |
 | Phase 3 | HiPIMS 瞬态电离区模型（IRM）与波形驱动 | 计划 |
 | Phase 4 | Ar–N₂–Al 反应溅射 + Berg 耦合 | 计划 |
 | Phase 5 | 模式 C 数据同化、UQ、代理模型与工艺优化 | 计划 |
 
-Phase 1 的详细任务、定量验收与闸门见 [docs/roadmap.md](docs/roadmap.md) 与 [docs/validation.md](docs/validation.md)。
+Phase 1 的详细任务、定量验收与闸门见 [docs/roadmap.md](docs/roadmap.md) 与 [docs/validation.md](docs/validation.md)；W1 速率数据与积分器说明见 [docs/rate_data.md](docs/rate_data.md)。
 
 ---
 

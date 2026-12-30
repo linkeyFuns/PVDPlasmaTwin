@@ -1,6 +1,6 @@
 # 开发路线图（Phase 0–5）
 
-更新：2026-12-30。当前状态：**Phase 0 完成，Phase 1 待开始**。
+更新：2026-12-30。当前状态：**Phase 0 完成；Phase 1 / W1（Ar 速率数据 manifest + Maxwell 速率积分器）完成，W2–W5 待做**。
 
 ## 已确认决策
 
@@ -15,7 +15,7 @@
 | 阶段 | 目标 | 状态 | 主要交付 |
 |---|---|---|---|
 | Phase 0 | 仓库改名、归档、规范、契约、CI | **已完成** | `pvdplasmatwin` 包、PlasmaState v0.1、契约测试、`AGENTS.md`/`CONTRIBUTING.md`、路线图/ADR、CI |
-| Phase 1 | 纯 Ar 0D 全局模型 MVP | 下一步 | 速率数据 manifest、全局模型、稳态/瞬态求解、功率/气压扫描、`PlasmaState` 导出、最小 CLI/UI、验证报告 |
+| Phase 1 | 纯 Ar 0D 全局模型 MVP | **W1 完成**；W2–W5 待做 | W1：速率数据 manifest/哈希/许可、本地摄取、Maxwell 积分器、内置合成基准、CLI `rates/ingest-rates`；后续：全局模型、稳态/瞬态求解、功率/气压扫描、`PlasmaState` 导出、最小 CLI/UI、验证报告 |
 | Phase 2 | Ar–Al/Cu DCMS 与模式 B | 计划 | 金属溅射/电离、二次电子、电学 V/I 输入、有效功率耦合、UQ 与电学不可辨识反例 |
 | Phase 3 | HiPIMS IRM | 计划 | 双区瞬态模型、V/I 波形、二次电子加热、气体稀薄化、自溅射、周期稳态、时间分辨状态导出 |
 | Phase 4 | Ar–N₂–Al 反应溅射 | 计划 | 迁入 Berg 表面模块、双向耦合、迟滞与工艺窗口、legacy 回归 |
@@ -53,11 +53,11 @@
 
 ### 工作包（可并行派发给不同 Agent）
 
-1. **W1 速率数据与积分器**：Ar 截面/速率表 manifest；来源/许可/哈希；Maxwell EEDF 速率积分；公开 CI 仅用 synthetic 或可再分发小表；受限数据本地摄取。
-2. **W2 全局模型核心**：粒子/能量/中性平衡与壁面闭合；解析或自动微分/有限差分 Jacobian；物理解析极限与守恒诊断。
-3. **W3 求解与验证**：稳态/瞬态求解器；功率/气压扫描；粒子/能量闭合；稳态–瞬态一致性；求解器容差/步长敏感性；有限域登记。
-4. **W4 输出与界面**：`PlasmaState` 导出（模式 A/B 最小入口）；`demo-state` 之外的真实案例 CLI；最小 Streamlit 工作区；AppTest。
-5. **W5 一致性与文档**：速率系数参考核对；与公开 Ar 数据/文献工况的有限域对比；`docs/validation.md` 实测记录；Phase 1 闸门评审。
+1. **[x] W1 速率数据与积分器（已完成）**：`src/pvdplasmatwin/data/rates.py`、`ingest.py`；manifest/数据哈希与许可闸门；本地 `data_local/` 摄取（`ingest-rates`）；Maxwell/任意归一化 EEDF 速率积分；内置明确标记的合成 Ar 基准数据集（非真实原子数据）；`rates` CLI；`docs/rate_data.md`；测试 `tests/data/*`。W1 不包含全局模型物理解算。
+2. **[ ] W2 全局模型核心**：粒子/能量/中性平衡与壁面闭合；解析或有限差分 Jacobian；物理解析极限与守恒诊断；消费 W1 的 `RateDataset`（本地真实数据或合成基准）。
+3. **[ ] W3 求解与验证**：稳态/瞬态求解器；功率/气压扫描；粒子/能量闭合；稳态–瞬态一致性；求解器容差/步长敏感性；有限域登记。
+4. **[ ] W4 输出与界面**：`PlasmaState` 导出（模式 A/B 最小入口）；真实案例 CLI；最小 Streamlit 工作区；AppTest。
+5. **[ ] W5 一致性与文档**：速率系数参考核对（需本地摄取有许可真实数据，公开 CI 仍只跑 synthetic/可再分发表）；与公开 Ar 数据/文献工况的有限域对比；`docs/validation.md` 实测记录；Phase 1 闸门评审。
 
 ### 暂定验收阈值（Phase 1 结束时以实测冻结）
 

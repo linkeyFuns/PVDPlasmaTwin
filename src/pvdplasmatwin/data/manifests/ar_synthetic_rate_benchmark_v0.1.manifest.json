@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.1.0",
+  "dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+  "description": "Synthetic Ar electron-impact benchmark dataset with simple analytic cross-section shapes. For contract/numerical tests only; not evaluated Ar collision data.",
+  "origin": "synthetic",
+  "redistributable": true,
+  "license": {
+    "name": "synthetic-internal",
+    "redistributable": true,
+    "notes": "Generated in-repository by scripts/build_synthetic_rate_dataset.py; not physical data."
+  },
+  "species_ids": [
+    "Ar",
+    "Ar+"
+  ],
+  "validity": {
+    "electron_temperature_eV": [
+      1.0,
+      5.0
+    ],
+    "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+  },
+  "sources": [
+    {
+      "source_id": "pvdplasmatwin-builtin-synthetic",
+      "version": "0.1",
+      "access_date": "2026-12-30",
+      "notes": "Synthetic analytic shapes; see docs/rate_data.md. No external atomic data are bundled."
+    }
+  ],
+  "files": [
+    {
+      "path": "../rates/ar_synthetic_rate_benchmark_v0.1.data.json",
+      "sha256": "d584f1c33b05172deb8ce3b531d146d8e16b84d76ed18f9b222256ddd3e758c2",
+      "kind": "rate_data",
+      "redistributable": true
+    }
+  ]
+}

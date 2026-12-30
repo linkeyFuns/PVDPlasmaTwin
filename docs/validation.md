@@ -1,16 +1,16 @@
 # 验证记录与阶段验收矩阵
 
-更新：2026-12-30。当前阶段：**Phase 0 完成；Phase 1 物理求解器尚未实现**。
+更新：2026-12-30。当前阶段：**Phase 0 完成；Phase 1 / W1（Ar 速率数据与 Maxwell 积分器）完成；W2–W5 待做**。
 
-> 本文档只记录实际运行过的检查。Phase 0 的证据仅证明仓库规范、PlasmaState v0.1 契约、序列化与 CLI 可用，**不证明任何放电物理模型正确性**。
+> 本文档只记录实际运行过的检查。Phase 0 证据证明仓库规范、PlasmaState v0.1 契约、序列化与 CLI 可用；W1 证据证明速率数据 manifest/哈希/许可/摄取与 Maxwell 积分器实现自洽。二者均**不证明任何放电物理模型正确性**，内置速率数据为合成基准而非真实 Ar 原子数据。
 
-## 1. Phase 0 实际验证结果（2026-12-30）
+## 1. Phase 0 + Phase 1 / W1 实际验证结果（2026-12-30）
 
 环境：Windows，Python 3.13，包以 editable 模式安装于仓库独立 `.venv`。
 
 ```text
 python -m pytest -q
-50 passed
+79 passed
 ```
 
 测试分布：
@@ -21,7 +21,9 @@ python -m pytest -q
 | `tests/state/test_eedf.py` | 6 | Maxwell EEDF 归一化与平均能量、非法温度、未归一化/非递增/负值/长度不等/非有限数组拒绝 |
 | `tests/state/test_plasma_state.py` | 20 | 标量/一维/二维形状规则、规范物种与氩总密度、非法数值/形状/重复 Zone/mode/schema 拒绝、可选电场字段、EEDF 与 uncertainty |
 | `tests/state/test_io.py` | 4 | 瞬态多分区往返（含 EEDF、uncertainty、电学字段）、`allow_pickle=False`、目录/文件路径、错误 kind/schema/缺失 NPZ/非法后缀拒绝 |
-| `tests/test_cli.py` | 3 | `info`、`demo-state`→`validate-state` 往返、缺失文件错误码 |
+| `tests/data/test_rates.py` | 19 | 内置合成数据哈希/许可/元数据、Maxwell 积分解析阶跃校验、任意 EEDF 与 log-log/线性插值、表覆盖不足警告、非法过程定义、哈希篡改/许可闸门/结构校验 |
+| `tests/data/test_ingest.py` | 8 | 可再分发与受限数据本地摄取、`data_local` 位置闸门、CLI、坏 CSV/坏 spec/路径穿越与重复过程拒绝 |
+| `tests/test_cli.py` | 5 | `info`、`demo-state`→`validate-state` 往返、缺失文件错误码、`rates` 默认合成数据集、版本字段 |
 | `tests/test_repository.py` | 3 | 无 ArSpecTwin/legacy 依赖（pyproject + AST 导入检查）、治理文档与归档存在、Phase 1 物种范围 |
 
 CLI 实测（与 CI 相同的检查）：
@@ -45,16 +47,38 @@ python -m pvdplasmatwin.cli validate-state out/plasma_state.json
 - `docs/plasma_state_contract.md` 与实际 `SCHEMA_VERSION=0.1.0`、字段、形状与 NPZ 键一致。
 - `AGENTS.md` 明确 Phase 1 不依赖 ArSpecTwin；`pyproject.toml` 中无 ArSpecTwin 依赖。
 - `legacy/pvdstatelab/` 不参与根 `pyproject.toml` 打包与 `tests/` 收集；根测试不 import `pvdstatelab`。
-- 无受限原子数据进入仓库；`data_local/` 已 gitignore。
-- `.github/workflows/ci.yml` 在 `main` push 与 PR 上执行安装、pytest 与 CLI smoke check（首次推送后由 GitHub Actions 实际运行确认）。
+- 无受限原子数据进入仓库；`data_local/` 已 gitignore；内置速率数据集为 `origin: synthetic`、`redistributable: true`。
+- `.github/workflows/ci.yml` 在 `main` push 与 PR 上执行安装、pytest 与 CLI smoke check（demo-state/validate-state/rates）；Phase 0 与 W1 提交的 GitHub Actions 运行均为成功。
 
-**Phase 0 未验证/未包含**：任何放电物理（粒子/能量平衡、速率系数、功率耦合、稳态/瞬态放电解）；不得据此宣称已能计算等离子体状态。
+### 1.1 W1 专项实测（2026-12-30）
+
+```text
+python -m pytest tests/data -q
+27 passed        # test_rates.py 19 + test_ingest.py 8
+
+python -m pvdplasmatwin.cli rates --te 2 3 4 --n-points 600
+```
+
+实际速率系数（内置**合成**基准，m³/s；不是真实 Ar 数据）：
+
+| Te (eV) | 弹性动量转移 | 集总激发 | 电离 |
+|---:|---:|---:|---:|
+| 2 | 6.9980e-14 | 3.4731e-17 | 1.0589e-17 |
+| 3 | 7.6814e-14 | 2.9325e-16 | 1.8025e-16 |
+| 4 | 8.0700e-14 | 8.8918e-16 | 7.7610e-16 |
+
+- **解析校验**：常数阶跃截面（阈值 15.76 eV，$\sigma_0=3\times10^{-20}$ m²）的数值 Maxwell 积分与闭式解在 Te=1,2,3,5 eV 一致；判据相对误差 `< 2e-3`（`n_points=2000`），实测最大约 `3.7e-5`（Te=1 eV）。
+- **哈希与许可**：修改内置 data 文件后加载立即触发 `RateDataHashError`；`redistributable=false` manifest 默认触发 `RateDataLicenseError`，仅 `allow_restricted_local=True` 可本地加载；受限摄取输出到非 `data_local` 目录被拒绝。
+- **打包**：`pip wheel . --no-deps` 生成的 wheel 已检查包含 `pvdplasmatwin/data/manifests/*.manifest.json` 与 `pvdplasmatwin/data/rates/*.data.json`。
+- **未验证**：真实 Ar 截面/速率数值正确性、真实数据源许可适用性、全局模型物理行为（W2/W3 待做）。
+
+**Phase 0 / W1 未包含**：任何放电物理（粒子/能量平衡、功率耦合、稳态/瞬态放电解）；不得据此宣称已能计算等离子体状态。
 
 ---
 
 ## 2. Phase 1（纯 Ar 0D 全局模型）验收矩阵（待执行）
 
-以下为 Phase 1 的进入闸门 G1 的暂定判据；首轮实测后冻结具体数值并写入本文档。任何未通过项必须显式列出，未通过前不进入 Phase 2。
+以下为 Phase 1 的进入闸门 G1 的暂定判据；W1 已提供速率数据/契约部分，其余项待 W2–W5。首轮实测后冻结具体数值并写入本文档；任何未通过项必须显式列出，未通过前不进入 Phase 2。
 
 | # | 类别 | 判据（暂定） | 证据要求 |
 |---|---|---|---|

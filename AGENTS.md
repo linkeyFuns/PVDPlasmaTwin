@@ -5,7 +5,7 @@
 ## 1. 项目当前状态与硬边界
 
 - 仓库：`PVDPlasmaTwin`（由 `PVDStateLab` 改名而来；旧快照在 `legacy/pvdstatelab/`，标签 `pvdstatelab-v0.1.0`）。
-- 当前阶段：**Phase 0 已完成，Phase 1 待开始**。`src/pvdplasmatwin/discharge/` 目前只有占位，不得声称已有放电模型。
+- 当前阶段：**Phase 0 与 Phase 1 / W1 已完成，W2–W5 待开始**。`discharge/` 仍是占位，不得声称已有放电模型；`data/rates.py` 与内置合成基准已可用（合成数据，不是真实 Ar 原子数据）。
 - **Phase 1 独立开发**：不得在依赖、代码、测试、CI 中引入、导入或调用 ArSpecTwin。状态导出仅按 `PlasmaState` 契约文件进行；未来跨项目协作另立任务。
 - **Phase 1 范围**：纯 Ar 0D 全局模型；物种 `Ar / Ar+ / e`，Maxwell EEDF；`Ar*` 仅作为可选的、`effective_lumped=true` 的有效池。不得加入金属、N₂、空间分辨、PIC、HiPIMS IRM，除非用户明确批准进入后续阶段。
 - **金属光谱另立任务**：Al/Cu 金属 CR/光谱不在当前仓库范围。
@@ -77,8 +77,8 @@
 
 ## 6. 当前 Phase 1 任务清单（供派发）
 
-- [ ] 任务 1：Ar 截面/速率数据 manifest 与 Maxwellian 速率积分器（来源/许可/哈希齐全；公开 CI 使用 synthetic 或可再分发小表）。
-- [ ] 任务 2：纯 Ar 0D 全局模型核心（粒子平衡、电子能量平衡、壁面损失、功率耦合、可选集总 Ar*）。
+- [x] 任务 1（W1）：速率数据 manifest/哈希/许可、本地 `data_local/` 摄取、Maxwell EEDF 积分器、内置合成 Ar 基准与 CLI `rates/ingest-rates`。详见 `docs/rate_data.md`。
+- [ ] 任务 2（W2）：纯 Ar 0D 全局模型核心（粒子平衡、电子能量平衡、壁面损失、功率耦合、可选集总 Ar*），消费 W1 `RateDataset`。
 - [ ] 任务 3：稳态/瞬态求解器、功率与气压扫描、守恒诊断与稳态–瞬态一致性验证。
 - [ ] 任务 4：`PlasmaState` 导出（`mode=A/B` 最小入口）、CLI 案例、最小 Streamlit 工作区。
 - [ ] 任务 5：验证报告 `docs/validation.md` 更新（实际数值、有限域登记、未闭合项）与 Phase 1 闸门评审。

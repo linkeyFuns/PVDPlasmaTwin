@@ -45,6 +45,7 @@
 |---|---|---|---|
 | `pvdplasmatwin.state` | `PlasmaState`、`Zone`、`EEDF`、规范物种、校验、JSON+NPZ I/O | numpy | scipy、Streamlit、ArSpecTwin、legacy |
 | `pvdplasmatwin.discharge` | 放电化学、速率系数、EEDF、功率/电学耦合、全局/IRM 求解 | `state`、numpy/scipy | 直接写 UI、跨项目 import |
+| `pvdplasmatwin.data` | W1 速率数据 manifest/哈希/许可校验、本地摄取、Maxwell 速率积分、数据治理 | numpy、`state.EEDF` | 把受限原始数据放入公开仓库、把合成基准当真实数据 |
 | `pvdplasmatwin.surface`（后续） | 反应溅射表面与气相耦合 | `state`、`discharge` 公共接口 | 反向依赖 `app` |
 | `pvdplasmatwin.inference`（后续） | 参数反演、数据同化、UQ、可辨识性 | 模型 callable、`state` | 把特定实验硬编码进核心 |
 | `pvdplasmatwin.visualization` | 读状态/结果作图 | `state`、绘图库 | 修改物理状态 |
@@ -70,10 +71,10 @@ src/pvdplasmatwin/
 │   ├── eedf.py          # EEDF 契约 + Maxwellian 构造
 │   ├── plasma_state.py  # PlasmaState / Zone 与校验
 │   └── io.py            # JSON manifest + NPZ
-├── discharge/           # Phase 1 占位
+├── discharge/           # Phase 1 W2–W4 占位
 ├── surface/             # Phase 4 占位
 ├── inference/           # Phase 5 占位
-├── data/                # manifest/本地数据摄取占位
+├── data/                # W1：rates.py、ingest.py、manifests/、rates/（合成基准）
 ├── visualization/       # 占位
 └── app/                 # 后续轻量工作区占位
 ```

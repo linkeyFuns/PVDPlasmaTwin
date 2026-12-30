@@ -53,4 +53,6 @@ Phase 1 实现速率数据模块时必须给出实际 manifest，并在公开 CI
 
 ## 5. 当前仓库状态
 
-截至 Phase 0，本仓库**不包含任何外部原子/碰撞数据**；`demo-state` 使用的只是 `PlasmaState` 契约演示数值（明确 `demo_only`），不是物理速率数据。
+截至 Phase 1 / W1，本仓库仍**不包含任何外部原子/碰撞数据**。内置 `ar_synthetic_rate_benchmark_v0.1` 数据集为解析合成截面（`origin: synthetic`、`redistributable: true`、`license.name: synthetic-internal`），仅用于 W1 契约与数值积分测试，**不是经过评估的 Ar 碰撞数据**；详见 [rate_data.md](rate_data.md)。`demo-state` 的数值同样只是 `demo_only` 契约演示。
+
+非再分发真实数据的本地摄取流程：`python -m pvdplasmatwin.cli ingest-rates --spec ... --output-dir data_local/rates`；加载时必须显式 `allow_restricted_local=True`。`data_local/` 已 gitignore，任何情况下不得强制加入版本库。

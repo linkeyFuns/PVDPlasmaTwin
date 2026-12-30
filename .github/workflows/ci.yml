@@ -28,3 +28,4 @@ jobs:
           python -m pvdplasmatwin.cli info
           python -m pvdplasmatwin.cli demo-state --output /tmp/plasma_state.json
           python -m pvdplasmatwin.cli validate-state /tmp/plasma_state.json
+          python -m pvdplasmatwin.cli rates --te 2 3
