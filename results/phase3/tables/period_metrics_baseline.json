@@ -1,0 +1,23 @@
+{
+  "converged": true,
+  "n_periods_iterated": 20,
+  "periodic_tolerance": 0.0001,
+  "closure_tolerance": 1e-05,
+  "last_iteration_max_log_state_change": 8.11664710483688e-05,
+  "final_resolved_max_log_state_change": 5.32413571363895e-05,
+  "nfev_iterations": 18462,
+  "nfev_final_period": 1249,
+  "rtol_iteration": 1e-06,
+  "rtol_final_period": 1e-07,
+  "electron_particle_closure_relative": 7.753073174362744e-08,
+  "argon_nuclei_closure_relative": 7.2227832562569074e-09,
+  "metal_nuclei_closure_relative": 3.0753420666862966e-07,
+  "electron_energy_closure_relative": 1.2247230200026342e-07,
+  "max_closure_relative": 3.0753420666862966e-07,
+  "pulse_energy_input_J": 0.09355297355344007,
+  "pulse_energy_loss_J": 0.09355298509897526,
+  "pulse_energy_delta_stored_J": -8.788575048919098e-11,
+  "pulse_energy_imbalance_relative": 1.2341172419396692e-07,
+  "pulse_energy_closure_relative": 1.2247230200026342e-07,
+  "final_period_message": "The solver successfully reached the end of the integration interval."
+}

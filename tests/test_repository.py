@@ -45,16 +45,20 @@ def test_required_governance_documents_and_legacy_archive_exist():
         "docs/metal_model.md",
         "docs/inference_uq.md",
         "docs/validation_phase2.md",
+        "docs/irm_model.md",
+        "docs/validation_phase3.md",
         "docs/decisions/ADR-0001-rename-and-independence.md",
         "docs/decisions/ADR-0002-plasma-state-v0.1.md",
         "docs/decisions/ADR-0003-phase1-scope-and-collaboration.md",
         "docs/decisions/ADR-0004-phase2-metal-and-mode-b.md",
+        "docs/decisions/ADR-0005-phase3-irm-waveforms-and-time-resolved-state.md",
         "legacy/README.md",
         "legacy/pvdstatelab/README.md",
         ".github/workflows/ci.yml",
         ".github/pull_request_template.md",
         "scripts/run_validation.py",
         "scripts/run_phase2_validation.py",
+        "scripts/run_phase3_validation.py",
         "results/phase1_report.md",
         "results/validation_summary.json",
         "results/figures/fig_rate_validation.png",
@@ -75,10 +79,23 @@ def test_required_governance_documents_and_legacy_archive_exist():
         "results/phase2/states/ar_al_steady_mode_b.json",
         "results/phase2/states/ar_cu_steady_mode_b.json",
         "results/phase2/states/ar_al_transient_relaxation.json",
+        "results/phase3_report.md",
+        "results/phase3_validation_summary.json",
+        "results/phase3/figures/phase3_waveform_timeseries.png",
+        "results/phase3/figures/phase3_convergence_energy.png",
+        "results/phase3/figures/phase3_trends.png",
+        "results/phase3/tables/phase3_finite_domain_registry.csv",
+        "results/phase3/tables/period_metrics_baseline.json",
+        "results/phase3/tables/trend_cases.csv",
+        "results/phase3/tables/literature_order_of_magnitude_check.csv",
+        "results/phase3/tables/export_summary_phase3.json",
+        "results/phase3/states/ar_al_hipims_irm_periodic.json",
         "tests/inference/test_inference.py",
         "tests/data/test_metal_data.py",
         "tests/discharge/test_global_ar_metal.py",
         "tests/discharge/test_metal_solver.py",
+        "tests/discharge/test_irm.py",
+        "tests/discharge/test_irm_solver.py",
         "tests/test_metal_export.py",
     ):
         assert (ROOT / relative).is_file(), f"missing {relative}"
@@ -119,4 +136,41 @@ def test_phase2_validation_summary_records_gate_and_synthetic_scope():
     assert headline["registry_domains"] == 6
     assert headline["registry_exclusions"] == 7
     assert "synthetic" in summary["scope"].lower()
+    assert any("real" in item.lower() for item in summary["open_items"])
+
+
+def test_phase3_validation_summary_records_gate_and_scope():
+    import json
+
+    summary = json.loads((ROOT / "results" / "phase3_validation_summary.json").read_text(encoding="utf-8"))
+    assert summary["phase"] == "Phase 3"
+    assert summary["gate_status"] == "PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE"
+    checks = summary["checks"]
+    assert len(checks) == 8
+    assert all(check["status"] == "PASS" for check in checks)
+    assert {check["id"] for check in checks} == {
+        "P3-WAVEFORM-01",
+        "P3-PERIODIC-01",
+        "P3-ENERGY-01",
+        "P3-PHYSICS-01",
+        "P3-EXPORT-01",
+        "P3-TREND-01",
+        "P3-LIT-01",
+        "P3-FINITE-01",
+    }
+    headline = summary["headline"]
+    baseline = headline["baseline"]
+    assert baseline["n_periods"] <= 50
+    assert baseline["max_closure_relative"] <= 1.0e-5
+    assert baseline["pulse_energy_imbalance_relative"] <= 1.0e-5
+    assert 0.0 < baseline["see_heating_fraction_of_absorbed_energy"] < 1.0
+    assert baseline["peak_metal_ion_fraction_ir"] > baseline["dcms_metal_ion_fraction_reference"]
+    assert 0.05 < baseline["max_ir_argon_depletion_fraction"] < 0.9
+    assert len(headline["trend_cases"]) == 3
+    assert headline["registry_domains"] == 6
+    assert headline["registry_exclusions"] == 8
+    assert summary["export_summary"]["roundtrip_ok"] is True
+    assert summary["export_summary"]["eedf"] is None
+    assert "synthetic" in summary["scope"].lower()
+    assert any("afterglow" in item.lower() for item in summary["open_items"])
     assert any("real" in item.lower() for item in summary["open_items"])

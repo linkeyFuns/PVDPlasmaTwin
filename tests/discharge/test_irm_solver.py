@@ -1,0 +1,203 @@
+"""Tests for the Phase 3 periodic IRM solver and time-resolved export."""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+import pytest
+
+from pvdplasmatwin.data import (
+    get_bundled_synthetic_target,
+    load_bundled_synthetic_dataset,
+    load_bundled_synthetic_metal_dataset,
+)
+from pvdplasmatwin.discharge import (
+    HipimsIrmModel,
+    HipimsPeriodicSolveError,
+    IrmParameters,
+    build_trapezoidal_pulse_waveform,
+    solve_periodic_hipims,
+)
+from pvdplasmatwin.export import hipims_periodic_to_plasma_state
+from pvdplasmatwin.state import load_plasma_state, save_plasma_state
+
+
+@pytest.fixture(scope="module")
+def baseline_case():
+    ar = load_bundled_synthetic_dataset()
+    metal = load_bundled_synthetic_metal_dataset()
+    target = get_bundled_synthetic_target("Al")
+    waveform = build_trapezoidal_pulse_waveform(
+        period_s=1.0e-3,
+        on_voltage_V=-600.0,
+        on_current_A=10.0,
+        pulse_duration_s=1.0e-4,
+        rise_s=1.0e-5,
+        fall_s=1.0e-5,
+        current_delay_s=1.0e-5,
+    )
+    params = IrmParameters(
+        volume_ir_m3=0.001,
+        volume_bulk_m3=0.009,
+        target_area_m2=0.005,
+        effective_wall_loss_area_bulk_m2=0.05,
+    )
+    model = HipimsIrmModel(ar, metal, target, params, waveform)
+    solution = solve_periodic_hipims(model, max_periods=50)
+    return model, solution
+
+
+def test_periodic_solution_converges_and_closes(baseline_case):
+    model, solution = baseline_case
+    assert solution.converged
+    assert solution.n_periods <= 50
+    assert solution.period_s == 1.0e-3
+    assert solution.n_times == 201
+    assert solution.time_s[0] == 0.0 and solution.time_s[-1] == pytest.approx(1.0e-3)
+    assert np.all(np.diff(solution.time_s) > 0.0)
+    assert solution.states.shape == (201, 10)
+    assert np.all(np.isfinite(solution.states)) and np.all(solution.states > 0.0)
+    assert solution.states.shape[1] == len(solution.state_names)
+    assert solution.zone_ids == ("IR", "bulk")
+    assert solution.electron_density_m3.shape == (201, 2)
+    assert solution.electron_temperature_eV.shape == (201, 2)
+    assert np.all(solution.electron_temperature_eV > 0.0)
+    assert np.all(solution.electron_density_m3 > 0.0)
+
+    pm = solution.period_metrics
+    assert pm["converged"] is True
+    assert pm["final_resolved_max_log_state_change"] <= solution.periodic_tolerance
+    assert pm["max_closure_relative"] <= solution.closure_tolerance
+    assert pm["pulse_energy_imbalance_relative"] <= solution.closure_tolerance
+    assert pm["electron_particle_closure_relative"] < 1.0e-5
+    assert pm["argon_nuclei_closure_relative"] < 1.0e-5
+    assert pm["metal_nuclei_closure_relative"] < 1.0e-5
+    assert pm["electron_energy_closure_relative"] < 1.0e-5
+    assert pm["pulse_energy_input_J"] > 0.0
+    assert pm["pulse_energy_input_J"] == pytest.approx(pm["pulse_energy_loss_J"], rel=1.0e-5)
+    assert len(solution.period_summaries) == solution.n_periods
+    assert bool(solution.period_summaries.iloc[-1]["converged"]) is True
+    assert solution.period_summaries["period_index"].tolist() == list(range(1, solution.n_periods + 1))
+
+    s = solution.summary
+    assert s["peak_Te_ir_eV"] > 1.0 and s["peak_Te_ir_eV"] < 5.0
+    assert s["peak_Te_bulk_eV"] > 1.0 and s["peak_Te_bulk_eV"] < 5.0
+    assert s["peak_ne_ir_m3"] > s["peak_ne_bulk_m3"] > 0.0
+    assert 0.05 < s["min_ir_argon_depletion_fraction"] < s["max_ir_argon_depletion_fraction"] < 0.9
+    assert 0.1 < s["peak_self_sputter_fraction"] < 1.0
+    assert s["peak_effective_sputter_yield"] > model.target.sputter_yield(600.0)
+    assert 0.0 < s["see_heating_fraction_of_absorbed_energy"] < 1.0
+    assert s["absorbed_heating_energy_per_pulse_J"] <= s["electrical_energy_per_pulse_J"]
+    assert s["fine_grid_vs_ode_input_relative_difference"] < 1.0e-5
+    assert s["absorbed_heating_energy_per_pulse_J"] == pytest.approx(pm["pulse_energy_input_J"], rel=1.0e-5)
+    assert (
+        s["ion_target_energy_per_pulse_J"]
+        + s["see_sheath_energy_per_pulse_J"]
+        + s["plasma_potential_energy_per_pulse_J"]
+    ) == pytest.approx(s["electrical_energy_per_pulse_J"], rel=1.0e-12)
+    assert (
+        s["see_heating_energy_per_pulse_J"] + s["other_heating_energy_per_pulse_J"]
+    ) == pytest.approx(s["absorbed_heating_energy_per_pulse_J"], rel=1.0e-12)
+    assert s["electrical_energy_per_pulse_J"] == pytest.approx(0.470, rel=0.02)
+    assert s["see_heating_fraction_of_absorbed_energy"] == pytest.approx(0.58, abs=0.02)
+
+    frame = solution.to_frame()
+    assert len(frame) == 201
+    assert "Te_ir_eV" in solution.diagnostics.columns
+    assert "metal_ion_fraction_ir" in solution.diagnostics.columns
+    assert "ir_argon_depletion_fraction" in solution.diagnostics.columns
+    assert "electrical_power_W" in solution.diagnostics.columns
+    assert solution.cumulative_time_series.shape == (201, 7)
+    assert len(solution.cumulative_names) == 7
+
+
+def test_periodic_export_roundtrip(baseline_case, tmp_path):
+    model, solution = baseline_case
+    state = hipims_periodic_to_plasma_state(
+        model, solution, mode="B", state_id="test-hipims-irm-periodic"
+    )
+    state.validate()
+    assert state.mode == "B"
+    assert state.zone_ids == ("IR", "bulk")
+    assert state.n_times == solution.n_times == 201
+    assert state.eedf is None
+    assert set(state.species_ids) == {"Ar", "Ar+", "Al", "Al+"}
+    assert state.zones[0].volume_m3 == pytest.approx(0.001)
+    assert state.zones[0].target_area_m2 == pytest.approx(0.005)
+    assert state.zones[0].wall_loss_area_m2 is None
+    assert state.zones[1].volume_m3 == pytest.approx(0.009)
+    assert state.zones[1].target_area_m2 is None
+    assert state.zones[1].wall_loss_area_m2 == pytest.approx(0.05)
+    assert state.electron_density_m3.shape == (201, 2)
+    assert state.electron_temperature_eV.shape == (201, 2)
+    assert state.species_densities_m3["Al+"].shape == (201, 2)
+    np.testing.assert_allclose(
+        state.electron_density_m3,
+        state.species_densities_m3["Ar+"] + state.species_densities_m3["Al+"],
+        rtol=1e-13,
+        atol=1e-6,
+    )
+    np.testing.assert_allclose(state.voltage_V[:, 0], state.voltage_V[:, 1])
+    np.testing.assert_allclose(state.current_A[:, 0], state.current_A[:, 1])
+    assert np.max(state.absorbed_power_W.sum(axis=1)) == pytest.approx(
+        solution.summary["peak_absorbed_heating_power_W"]
+    )
+    assert np.all(state.absorbed_power_W >= 0.0)
+    assert state.gas_pressure_Pa.shape == (201, 2)
+    prov = state.provenance
+    assert prov["model"] == "ar_metal_hipims_irm_0d_two_zone"
+    assert prov["mode"] == "B"
+    assert prov["power_input"] == "mode_B_periodic_waveform_eta_see_eta_other"
+    assert prov["target"]["origin"] == "synthetic"
+    assert prov["rates"]["metal"]["dataset_id"] == "ar_metal_synthetic_rate_benchmark_v0.1"
+    assert prov["solution"]["converged"] is True
+    assert prov["solution"]["period_metrics"]["max_closure_relative"] < 1.0e-5
+    assert prov["gas_rarefaction_closure"]["effective_closure"] is True
+    assert prov["self_sputtering_closure"]["self_sputter_yield_ratio"] == pytest.approx(1.2)
+    assert prov["secondary_electron_heating"]["see_heating_efficiency"] == pytest.approx(0.7)
+    assert any("eedf=None" in note for note in prov["assumptions"])
+    assert state.applicability["status"] == "synthetic_benchmark"
+    assert state.applicability["time_resolved_periodic"] is True
+    assert state.applicability["metal_spectra_or_cr_included"] is False
+    assert state.applicability["within_rates_validity"] is False
+
+    manifest = save_plasma_state(state, tmp_path / "hipims_state.json")
+    loaded = load_plasma_state(manifest)
+    loaded.validate()
+    assert loaded.state_id == "test-hipims-irm-periodic"
+    assert loaded.zone_ids == ("IR", "bulk")
+    assert loaded.n_times == 201
+    assert loaded.eedf is None
+    assert np.allclose(loaded.electron_density_m3, state.electron_density_m3)
+    assert np.allclose(loaded.species_densities_m3["Al+"], state.species_densities_m3["Al+"])
+    with pytest.raises(ValueError):
+        hipims_periodic_to_plasma_state(model, solution, mode="A")
+    with pytest.raises(TypeError):
+        hipims_periodic_to_plasma_state("model", solution)
+    with pytest.raises(TypeError):
+        hipims_periodic_to_plasma_state(model, "solution")
+
+
+def test_periodic_solver_input_validation_and_nonconvergence(baseline_case):
+    model, _ = baseline_case
+    with pytest.raises(TypeError):
+        solve_periodic_hipims("model")
+    with pytest.raises(ValueError):
+        solve_periodic_hipims(model, periodic_tolerance=0.0)
+    with pytest.raises(ValueError):
+        solve_periodic_hipims(model, closure_tolerance=0.0)
+    with pytest.raises(ValueError):
+        solve_periodic_hipims(model, max_periods=1)
+    with pytest.raises(ValueError):
+        solve_periodic_hipims(model, outputs_per_period=2)
+    with pytest.raises(ValueError):
+        solve_periodic_hipims(model, rtol=0.0)
+    with pytest.raises(ValueError):
+        solve_periodic_hipims(model, final_rtol=-1.0)
+    with pytest.raises(ValueError):
+        solve_periodic_hipims(model, method="Euler")
+    with pytest.raises(ValueError):
+        solve_periodic_hipims(model, initial_state=np.ones(5))
+    with pytest.raises(HipimsPeriodicSolveError):
+        solve_periodic_hipims(model, max_periods=2, periodic_tolerance=1.0e-14)

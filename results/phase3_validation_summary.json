@@ -1,0 +1,358 @@
+{
+  "generated_at": "2026-12-30T05:03:42Z",
+  "phase": "Phase 3",
+  "scope": "Two-zone HiPIMS IRM, periodic V(t)/I(t) waveform, SEE heating partition, gas rarefaction, self-sputtering, periodic steady convergence and time-resolved two-zone PlasmaState export (synthetic benchmark scope)",
+  "gate_status": "PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE",
+  "gate_definition": "G3 -> Phase 4: IRM periodic convergence, pulse energy closure, published-condition trend/order-of-magnitude check, time-resolved PlasmaState contract/ADR",
+  "checks": [
+    {
+      "id": "P3-WAVEFORM-01",
+      "description": "Periodic waveform and electrical partition satisfy P_elec=P_ion+P_see_sheath+P_plasma_pot, P_abs=P_see_heat+P_other_heat<=P_elec, and I=e A_t (1+gamma) Gamma_t",
+      "status": "PASS",
+      "value": {
+        "max_power_identity_rel_error": 0.0,
+        "max_absorbed_identity_rel_error": 0.0,
+        "max_zone_heating_split_rel_error": 0.0,
+        "max_current_identity_rel_error": 0.0,
+        "max_absorbed_fraction_excess": 0.0
+      },
+      "threshold": "all rel errors < 1e-12; periodic endpoints; current >= 0",
+      "evidence": "tables/waveform_power_partition_baseline.csv"
+    },
+    {
+      "id": "P3-PERIODIC-01",
+      "description": "Periodic iteration converges and closed pulse identities hold",
+      "status": "PASS",
+      "value": {
+        "n_periods": 20,
+        "final_log_state_change": 5.32413571363895e-05,
+        "max_closure_relative": 3.0753420666862966e-07,
+        "electron_particle": 7.753073174362744e-08,
+        "argon_nuclei": 7.2227832562569074e-09,
+        "metal_nuclei": 3.0753420666862966e-07,
+        "electron_energy": 1.2247230200026342e-07
+      },
+      "threshold": "converged; log state change <= 1e-4; closures <= 1e-5; pulse energy imbalance <= 1e-5",
+      "evidence": "tables/period_convergence_baseline.csv; tables/period_metrics_baseline.json"
+    },
+    {
+      "id": "P3-ENERGY-01",
+      "description": "Pulse energy input equals losses with closed electric/SEE/heating partition",
+      "status": "PASS",
+      "value": {
+        "pulse_energy_input_J": 0.09355297355344007,
+        "pulse_energy_loss_J": 0.09355298509897526,
+        "pulse_energy_closure_relative": 1.2247230200026342e-07,
+        "pulse_energy_imbalance_relative": 1.2341172419396692e-07,
+        "absorbed_fraction_of_electrical": 0.19904921785308702,
+        "see_fraction_of_absorbed": 0.5805469726281032,
+        "energy_identity_rel_error": 0.0,
+        "fine_grid_vs_ode_input_relative_difference": 8.069314998705436e-06
+      },
+      "threshold": "pulse energy closure/imbalance <= 1e-5; partition identity < 1e-12; fine-grid vs ODE energy < 1e-5; SEE fraction in (0,1)",
+      "evidence": "tables/energy_partition_baseline.csv; tables/period_metrics_baseline.json"
+    },
+    {
+      "id": "P3-PHYSICS-01",
+      "description": "HiPIMS signatures present in synthetic benchmark: IR gas rarefaction, self-sputtering, SEE heating and metal-ion enrichment vs DCMS",
+      "status": "PASS",
+      "value": {
+        "dcms_metal_ion_fraction_reference": 0.08526778014036139,
+        "peak_metal_ion_fraction_ir": 0.3407725251660943,
+        "max_ir_argon_depletion_fraction": 0.5125759859418699,
+        "min_ir_argon_depletion_fraction": 0.20786651979538195,
+        "peak_self_sputter_fraction": 0.38148738444088753,
+        "peak_effective_sputter_yield": 1.339728875097698,
+        "sputter_yield_ar_at_600V": 1.2545454545454544,
+        "see_heating_fraction_of_absorbed": 0.5805469726281032,
+        "peak_Te_ir_eV": 3.1279312487012687,
+        "peak_ne_ir_m3": 1.5819247939261526e+19
+      },
+      "threshold": "depletion in [0.05,0.90]; self-sputter fraction in (0.1,1); effective yield > Y_Ar; SEE in (0,1); IR metal fraction > 1.5x DCMS; peaks in [1,5] eV",
+      "evidence": "tables/summary_baseline.json; tables/dcms_reference_al.json"
+    },
+    {
+      "id": "P3-EXPORT-01",
+      "description": "Time-resolved two-zone PlasmaState export validates, roundtrips and records IRM closures/provenance",
+      "status": "PASS",
+      "value": {
+        "zones": [
+          "IR",
+          "bulk"
+        ],
+        "n_times": 201,
+        "species": [
+          "Ar",
+          "Ar+",
+          "Al",
+          "Al+"
+        ],
+        "eedf": null,
+        "quasineutrality_max_rel_error": 0.0,
+        "zone_absorbed_sum_error_W": 0.0
+      },
+      "threshold": "zones IR/bulk; shapes (n_times,2); eedf=None; quasineutrality <1e-12; provenance complete",
+      "evidence": "tables/export_summary_phase3.json; states/ar_al_hipims_irm_periodic.json"
+    },
+    {
+      "id": "P3-TREND-01",
+      "description": "Low/baseline/high power synthetic pulses converge and increase peak density, rarefaction, sputter yield and pulse heating energy",
+      "status": "PASS",
+      "value": {
+        "cases": [
+          "low_power",
+          "baseline",
+          "high_power"
+        ],
+        "peak_ne_ir_m3": [
+          4.654689885874007e+18,
+          1.5819247939261526e+19,
+          2.6323341563076043e+19
+        ],
+        "max_ir_depletion": [
+          0.26034117044988103,
+          0.5125759859418699,
+          0.6389319952939418
+        ],
+        "peak_effective_sputter_yield": [
+          1.095464961815424,
+          1.339728875097698,
+          1.5684802326747056
+        ],
+        "absorbed_energy_per_pulse_J": [
+          0.036206840621343564,
+          0.09355372846794438,
+          0.13979479672905723
+        ],
+        "peak_metal_ion_fraction_ir": [
+          0.286332092127677,
+          0.3407725251660943,
+          0.326300578948257
+        ],
+        "peak_self_sputter_fraction": [
+          0.3237045268885687,
+          0.38148738444088753,
+          0.36628125043264853
+        ]
+      },
+      "threshold": "all converge/closures <=1e-5; six metrics strictly increase low->baseline->high; metal fraction >1.5x DCMS; self-sputter >0.1",
+      "evidence": "tables/trend_cases.csv; figures/phase3_trends.png"
+    },
+    {
+      "id": "P3-LIT-01",
+      "description": "Synthetic HiPIMS benchmark ranges/trends are order-of-magnitude consistent with broad published HiPIMS regime context",
+      "status": "PASS",
+      "value": {
+        "pulse_duration_s": 0.0001,
+        "peak_current_density_A_cm2": [
+          0.1,
+          0.24
+        ],
+        "peak_IR_Te_eV": [
+          3.1279312487012687,
+          3.185831148875109
+        ],
+        "peak_IR_ne_m3": [
+          4.654689885874007e+18,
+          2.6323341563076043e+19
+        ],
+        "IR_depletion_max": [
+          0.26034117044988103,
+          0.6389319952939418
+        ],
+        "metal_ion_fraction_vs_dcms": [
+          0.3407725251660943,
+          0.08526778014036139
+        ]
+      },
+      "threshold": "order/trend consistency; no inconsistent rows; synthetic model not calibrated; not real validation",
+      "evidence": "tables/literature_order_of_magnitude_check.csv; tables/literature_order_of_magnitude_meta.json"
+    },
+    {
+      "id": "P3-FINITE-01",
+      "description": "Phase 3 finite-domain registry includes benchmark domains and explicit exclusions (real data/device, spatial, reactive, spectra, afterglow extrapolation)",
+      "status": "PASS",
+      "value": {
+        "domains": 6,
+        "exclusions": 8
+      },
+      "threshold": ">=5 domains and >=7 exclusions with evidence/notes",
+      "evidence": "tables/phase3_finite_domain_registry.csv"
+    }
+  ],
+  "headline": {
+    "baseline": {
+      "n_periods": 20,
+      "peak_Te_ir_eV": 3.1279312487012687,
+      "peak_Te_bulk_eV": 2.9077742232831576,
+      "peak_ne_ir_m3": 1.5819247939261526e+19,
+      "peak_metal_ion_fraction_ir": 0.3407725251660943,
+      "max_ir_argon_depletion_fraction": 0.5125759859418699,
+      "peak_self_sputter_fraction": 0.38148738444088753,
+      "peak_effective_sputter_yield": 1.339728875097698,
+      "pulse_energy_input_J": 0.09355297355344007,
+      "pulse_energy_loss_J": 0.09355298509897526,
+      "pulse_energy_imbalance_relative": 1.2341172419396692e-07,
+      "max_closure_relative": 3.0753420666862966e-07,
+      "final_resolved_max_log_state_change": 5.32413571363895e-05,
+      "absorbed_fraction_of_electrical_energy": 0.19904921785308702,
+      "see_heating_fraction_of_absorbed_energy": 0.5805469726281032,
+      "electrical_energy_per_pulse_J": 0.47000299462112893,
+      "absorbed_heating_energy_per_pulse_J": 0.09355372846794438,
+      "see_heating_energy_per_pulse_J": 0.05431233384013671,
+      "within_rates_validity_fraction_all_zones": 0.19402985074626866,
+      "dcms_metal_ion_fraction_reference": 0.08526778014036139
+    },
+    "trend_cases": [
+      {
+        "case": "low_power",
+        "on_voltage_V": -500.0,
+        "on_current_A": 5.0,
+        "peak_ne_ir_m3": 4.654689885874007e+18,
+        "max_ir_argon_depletion_fraction": 0.26034117044988103,
+        "peak_metal_ion_fraction_ir": 0.286332092127677,
+        "peak_self_sputter_fraction": 0.3237045268885687,
+        "absorbed_heating_energy_per_pulse_J": 0.036206840621343564,
+        "see_heating_energy_per_pulse_J": 0.019393946264151495
+      },
+      {
+        "case": "baseline",
+        "on_voltage_V": -600.0,
+        "on_current_A": 10.0,
+        "peak_ne_ir_m3": 1.5819247939261526e+19,
+        "max_ir_argon_depletion_fraction": 0.5125759859418699,
+        "peak_metal_ion_fraction_ir": 0.3407725251660943,
+        "peak_self_sputter_fraction": 0.38148738444088753,
+        "absorbed_heating_energy_per_pulse_J": 0.09355372846794438,
+        "see_heating_energy_per_pulse_J": 0.05431233384013671
+      },
+      {
+        "case": "high_power",
+        "on_voltage_V": -700.0,
+        "on_current_A": 12.0,
+        "peak_ne_ir_m3": 2.6323341563076043e+19,
+        "max_ir_argon_depletion_fraction": 0.6389319952939418,
+        "peak_metal_ion_fraction_ir": 0.326300578948257,
+        "peak_self_sputter_fraction": 0.36628125043264853,
+        "absorbed_heating_energy_per_pulse_J": 0.13979479672905723,
+        "see_heating_energy_per_pulse_J": 0.08632677372911568
+      }
+    ],
+    "registry_domains": 6,
+    "registry_exclusions": 8
+  },
+  "artifacts": {
+    "figures": [
+      "figures\\phase3_convergence_energy.png",
+      "figures\\phase3_trends.png",
+      "figures\\phase3_waveform_timeseries.png"
+    ],
+    "tables": [
+      "tables\\dcms_reference_al.json",
+      "tables\\energy_partition_baseline.csv",
+      "tables\\export_summary_phase3.json",
+      "tables\\literature_order_of_magnitude_check.csv",
+      "tables\\literature_order_of_magnitude_meta.json",
+      "tables\\period_convergence_baseline.csv",
+      "tables\\period_metrics_baseline.json",
+      "tables\\phase3_finite_domain_registry.csv",
+      "tables\\summary_baseline.json",
+      "tables\\timeseries_baseline.csv",
+      "tables\\trend_cases.csv",
+      "tables\\waveform_power_partition_baseline.csv"
+    ],
+    "states": [
+      "phase3\\states\\ar_al_hipims_irm_periodic.json"
+    ],
+    "report": "phase3_report.md",
+    "run_script": "scripts/run_phase3_validation.py"
+  },
+  "export_summary": {
+    "state_manifest": "phase3\\states\\ar_al_hipims_irm_periodic.json",
+    "summary": {
+      "state_id": "phase3-synthetic-al-hipims-irm-periodic",
+      "schema_version": "0.1.0",
+      "mode": "B",
+      "n_times": 201,
+      "n_zones": 2,
+      "zone_ids": [
+        "IR",
+        "bulk"
+      ],
+      "time_s_range": [
+        0.0,
+        0.001
+      ],
+      "species_ids": [
+        "Ar",
+        "Ar+",
+        "Al",
+        "Al+"
+      ],
+      "electron_density_m3_range": [
+        2.417910467494389e+17,
+        1.5819247939261526e+19
+      ],
+      "electron_temperature_eV_range": [
+        0.06283033412046213,
+        3.1279312487012687
+      ],
+      "gas_pressure_Pa_range": [
+        0.5,
+        0.5
+      ],
+      "gas_temperature_K_range": [
+        300.0,
+        300.0
+      ],
+      "total_argon_density_m3_range": [
+        6.94375043047359e+19,
+        1.2308191887659352e+20
+      ],
+      "has_eedf": false,
+      "eedf_source": null,
+      "uncertainty_keys": [],
+      "applicability": {
+        "status": "synthetic_benchmark",
+        "model": "ar_metal_hipims_irm_0d_two_zone",
+        "chemistry": "Ar/Ar+/Al/Al+/e",
+        "zones": [
+          "IR",
+          "bulk"
+        ],
+        "target_element": "Al",
+        "target_closure_origin": "synthetic",
+        "eedf": "not_stored_for_time_and_zone_resolved_output",
+        "ar_rates_origin": "synthetic",
+        "ar_rates_dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+        "metal_rates_origin": "synthetic",
+        "metal_rates_dataset_id": "ar_metal_synthetic_rate_benchmark_v0.1",
+        "within_rates_validity": false,
+        "within_rates_validity_fraction_all_zones": 0.19402985074626866,
+        "rates_validity_electron_temperature_eV": [
+          1.0,
+          5.0
+        ],
+        "electron_temperature_eV_range": [
+          0.06283033412046213,
+          3.1279312487012687
+        ],
+        "validated_domain": null,
+        "metal_spectra_or_cr_included": false,
+        "time_resolved_periodic": true,
+        "notes": "Phase 3 reduced two-zone HiPIMS IRM periodic steady-state output on synthetic Ar/metal rate and target closures. Not real-device or real-material validation; afterglow Te may fall below the W1 synthetic rate validity marker and is flagged as extrapolation. PlasmaState v0.1 stores no per-time/per-zone EEDF (eedf=None); metal CR/spectra are out of scope."
+      }
+    },
+    "quasineutrality_max_relative_error": 0.0,
+    "absorbed_power_zone_sum_max_abs_error_W": 0.0,
+    "roundtrip_ok": true,
+    "eedf": null
+  },
+  "open_items": [
+    "All rate/target data and pulse waveforms are synthetic benchmark values; no real Al/Cu material data or real-device validation is claimed.",
+    "Afterglow electron temperature falls below the W1 synthetic rate validity marker (1 eV) and is flagged as numerical extrapolation.",
+    "Reduced 0D two-zone closures (gas rarefaction, SEE thermalization, transport, self-sputtering yield ratio) are effective models, not first-principles kinetic/sheath/gas-dynamics models.",
+    "PlasmaState v0.1 has no per-time/per-zone EEDF; time-resolved export uses eedf=None (schema unchanged, ADR-0005).",
+    "Phase 4 (reactive sputtering/N2/Berg) and metal CR/spectra remain separate future tasks."
+  ]
+}

@@ -28,8 +28,12 @@ from pvdplasmatwin.discharge import (
     ArGlobalParameters,
     ArMetalGlobalModel,
     ArMetalParameters,
+    HipimsIrmModel,
+    HipimsPeriodicSolveError,
+    IrmParameters,
     MetalSteadySolveError,
     MetalTransientSolveError,
+    build_trapezoidal_pulse_waveform,
     SteadySolveError,
     TransientSolveError,
     absorbed_power_from_electrical,
@@ -39,10 +43,12 @@ from pvdplasmatwin.discharge import (
     run_steady_scan,
     simulate_metal_transient,
     simulate_transient,
+    solve_periodic_hipims,
     solve_steady,
     solve_steady_metal,
 )
 from pvdplasmatwin.export import (
+    hipims_periodic_to_plasma_state,
     metal_steady_to_plasma_state,
     metal_transient_to_plasma_state,
     steady_to_plasma_state,
@@ -102,10 +108,11 @@ def cmd_info(args: argparse.Namespace) -> int:
         "plasma_state_schema": SCHEMA_VERSION,
         "rate_manifest_version": RATE_MANIFEST_VERSION,
         "rate_data_version": RATE_DATA_VERSION,
-        "phase": "Phase 1 complete (synthetic/analytical benchmark); Phase 2 Ar-Al/Cu DCMS + Mode B implemented (synthetic benchmark scope)",
+        "phase": "Phase 1/2 complete (synthetic benchmark); Phase 3 HiPIMS two-zone IRM + periodic waveform solver implemented (synthetic benchmark scope); Phase 4 not started",
         "phase1_required_species": list(PHASE1_REQUIRED_SPECIES),
         "phase1_optional_species": list(PHASE1_OPTIONAL_SPECIES),
         "phase2_metal_species": ["Al", "Al+", "Cu", "Cu+"],
+        "phase3_models": ["ar_metal_hipims_irm_0d_two_zone_periodic"],
         "arspec_dependency": "none (independent development)",
     }
     print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -574,6 +581,99 @@ def cmd_metal_scan(args: argparse.Namespace) -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------
+# Phase 3 HiPIMS IRM CLI case
+# ---------------------------------------------------------------------------
+
+
+def _hipims_model_from_args(args: argparse.Namespace):
+    ar_rates, metal_rates, target = _load_cli_metal_sources(args)
+    waveform = build_trapezoidal_pulse_waveform(
+        period_s=args.period_us * 1.0e-6,
+        on_voltage_V=args.on_voltage_V,
+        on_current_A=args.on_current_A,
+        pulse_duration_s=args.pulse_us * 1.0e-6,
+        rise_s=args.rise_us * 1.0e-6,
+        fall_s=args.fall_us * 1.0e-6,
+        current_delay_s=args.current_delay_us * 1.0e-6,
+        n_uniform=args.n_uniform,
+    )
+    params = IrmParameters(
+        volume_ir_m3=args.volume_ir_L * 1.0e-3,
+        volume_bulk_m3=args.volume_bulk_L * 1.0e-3,
+        target_area_m2=args.target_area_cm2 * 1.0e-4,
+        effective_wall_loss_area_bulk_m2=args.wall_loss_area_bulk_cm2 * 1.0e-4,
+        effective_wall_loss_area_ir_m2=args.wall_loss_area_ir_cm2 * 1.0e-4,
+        gas_pressure_Pa=args.pressure_Pa,
+        gas_temperature_K=args.gas_temp_K,
+        gas_exchange_frequency_per_s=args.gas_exchange_per_s,
+        metal_loss_frequency_per_s=args.metal_loss_per_s,
+        ir_bulk_exchange_frequency_per_s=args.ir_bulk_exchange_per_s,
+        electron_energy_exchange_frequency_per_s=args.electron_energy_exchange_per_s,
+        rarefaction_coupling=args.rarefaction_coupling,
+        see_heating_efficiency=args.see_efficiency,
+        other_heating_efficiency=args.other_efficiency,
+        other_heating_ir_fraction=args.other_ir_fraction,
+        self_sputter_yield_ratio=args.self_sputter_ratio,
+        plasma_potential_V=args.plasma_potential_V,
+        edge_to_center_ratio=args.edge_to_center,
+        wall_kinetic_energy_factor=args.wall_kinetic_factor,
+        wall_sheath_energy_eV=args.wall_sheath_eV,
+    )
+    model = HipimsIrmModel(ar_rates, metal_rates, target, params, waveform)
+    return ar_rates, metal_rates, target, model
+
+
+def cmd_hipims_periodic(args: argparse.Namespace) -> int:
+    ar_rates, metal_rates, target, model = _hipims_model_from_args(args)
+    solution = solve_periodic_hipims(
+        model,
+        periodic_tolerance=args.periodic_tolerance,
+        closure_tolerance=args.closure_tolerance,
+        max_periods=args.max_periods,
+        rtol=args.rtol,
+        final_rtol=args.final_rtol,
+        outputs_per_period=args.outputs_per_period,
+        method=args.method,
+    )
+    state = hipims_periodic_to_plasma_state(
+        model,
+        solution,
+        mode="B",
+        state_id=args.state_id,
+    )
+    payload = {
+        "model": "ar_metal_hipims_irm_0d_two_zone",
+        "target": target.to_dict(),
+        "ar_rates_dataset_id": ar_rates.dataset_id,
+        "ar_rates_origin": ar_rates.origin,
+        "metal_rates_dataset_id": metal_rates.dataset_id,
+        "metal_rates_origin": metal_rates.origin,
+        "periodic": {
+            "converged": solution.converged,
+            "n_periods_iterated": solution.n_periods,
+            "period_s": solution.period_s,
+            "period_metrics": solution.period_metrics,
+            "summary": solution.summary,
+            "message": solution.message,
+        },
+        "state_id": state.state_id,
+        "state_summary": state.summary(),
+        "state_manifest": None,
+        "periods_csv_out": None,
+    }
+    if args.periods_csv_out:
+        path = Path(args.periods_csv_out)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        solution.period_summaries.to_csv(path, index=False, encoding="utf-8-sig")
+        payload["periods_csv_out"] = str(path)
+    if args.state_out:
+        manifest = save_plasma_state(state, Path(args.state_out))
+        payload["state_manifest"] = str(manifest)
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_app(args: argparse.Namespace) -> int:
     root = Path(__file__).resolve().parents[2]
     return subprocess.call([sys.executable, "-m", "streamlit", "run", str(root / "app.py")])
@@ -641,6 +741,51 @@ def _add_metal_model_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--te-guesses", nargs="+", type=float, default=None)
     parser.add_argument("--state-id", default=None)
     parser.add_argument("--state-out", default=None, help="Write full PlasmaState v0.1 manifest+.npz to this path")
+
+
+def _add_hipims_model_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--target", choices=["Al", "Cu"], default="Al", help="Bundled synthetic metal target")
+    parser.add_argument("--ar-manifest", default=None)
+    parser.add_argument("--metal-manifest", default=None)
+    parser.add_argument("--allow-restricted-local", action="store_true")
+    parser.add_argument("--period-us", type=float, default=1000.0, help="Waveform period [us]")
+    parser.add_argument("--pulse-us", type=float, default=100.0, help="Voltage pulse duration [us]")
+    parser.add_argument("--rise-us", type=float, default=10.0, help="Rise time [us]")
+    parser.add_argument("--fall-us", type=float, default=10.0, help="Fall time [us]")
+    parser.add_argument("--current-delay-us", type=float, default=10.0, help="Current pulse onset delay within voltage pulse [us]")
+    parser.add_argument("--on-voltage-V", type=float, default=-600.0, help="On-pulse target voltage [V]")
+    parser.add_argument("--on-current-A", type=float, default=10.0, help="Peak on-pulse current magnitude [A]")
+    parser.add_argument("--n-uniform", type=int, default=101)
+    parser.add_argument("--volume-ir-L", type=float, default=1.0)
+    parser.add_argument("--volume-bulk-L", type=float, default=9.0)
+    parser.add_argument("--target-area-cm2", type=float, default=50.0)
+    parser.add_argument("--wall-loss-area-bulk-cm2", type=float, default=500.0)
+    parser.add_argument("--wall-loss-area-ir-cm2", type=float, default=0.0)
+    parser.add_argument("--pressure-Pa", type=float, default=0.5)
+    parser.add_argument("--gas-temp-K", type=float, default=300.0)
+    parser.add_argument("--gas-exchange-per-s", type=float, default=1000.0)
+    parser.add_argument("--metal-loss-per-s", type=float, default=200.0)
+    parser.add_argument("--ir-bulk-exchange-per-s", type=float, default=1000.0)
+    parser.add_argument("--electron-energy-exchange-per-s", type=float, default=5000.0)
+    parser.add_argument("--rarefaction-coupling", type=float, default=10.0)
+    parser.add_argument("--see-efficiency", type=float, default=0.7)
+    parser.add_argument("--other-efficiency", type=float, default=0.1)
+    parser.add_argument("--other-ir-fraction", type=float, default=0.5)
+    parser.add_argument("--self-sputter-ratio", type=float, default=1.2)
+    parser.add_argument("--plasma-potential-V", type=float, default=0.0)
+    parser.add_argument("--edge-to-center", type=float, default=0.5)
+    parser.add_argument("--wall-kinetic-factor", type=float, default=2.0)
+    parser.add_argument("--wall-sheath-eV", type=float, default=0.0)
+    parser.add_argument("--periodic-tolerance", type=float, default=1.0e-4)
+    parser.add_argument("--closure-tolerance", type=float, default=1.0e-5)
+    parser.add_argument("--max-periods", type=int, default=40)
+    parser.add_argument("--rtol", type=float, default=1.0e-6)
+    parser.add_argument("--final-rtol", type=float, default=1.0e-7)
+    parser.add_argument("--outputs-per-period", type=int, default=201)
+    parser.add_argument("--method", default="BDF", choices=["BDF", "Radau", "LSODA"])
+    parser.add_argument("--periods-csv-out", default=None)
+    parser.add_argument("--state-id", default=None)
+    parser.add_argument("--state-out", default=None)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -714,6 +859,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_metal_scan.add_argument("--csv-out", default=None)
     p_metal_scan.set_defaults(func=cmd_metal_scan)
 
+    p_hipims = sub.add_parser("hipims-periodic", help="Solve periodic two-zone HiPIMS IRM with pulse waveform and export time-resolved state")
+    _add_hipims_model_args(p_hipims)
+    p_hipims.set_defaults(func=cmd_hipims_periodic)
+
     p_app = sub.add_parser("app", help="Launch the minimal Streamlit interface")
     p_app.set_defaults(func=cmd_app)
     return parser
@@ -731,6 +880,7 @@ def main(argv: list[str] | None = None) -> int:
         TransientSolveError,
         MetalSteadySolveError,
         MetalTransientSolveError,
+        HipimsPeriodicSolveError,
     ) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

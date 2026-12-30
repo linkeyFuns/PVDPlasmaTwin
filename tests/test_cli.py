@@ -431,3 +431,62 @@ def test_cli_metal_transient_and_scan(tmp_path, capsys):
     assert csv_path.exists() and "metal_ion_fraction" in csv_path.read_text(encoding="utf-8-sig")
     assert main(["metal-scan", "--mode", "A", "--voltages", "300"]) == 2
     assert "Mode B" in capsys.readouterr().err
+
+
+def test_cli_hipims_periodic_and_two_zone_state_export(tmp_path, capsys):
+    manifest = tmp_path / "hipims" / "al_periodic.json"
+    periods_csv = tmp_path / "hipims" / "periods.csv"
+    assert (
+        main(
+            [
+                "hipims-periodic",
+                "--target",
+                "Al",
+                "--outputs-per-period",
+                "41",
+                "--max-periods",
+                "50",
+                "--periods-csv-out",
+                str(periods_csv),
+                "--state-out",
+                str(manifest),
+            ]
+        )
+        == 0
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["model"] == "ar_metal_hipims_irm_0d_two_zone"
+    assert payload["target"]["element"] == "Al"
+    assert payload["metal_rates_origin"] == "synthetic"
+    assert payload["periodic"]["converged"] is True
+    assert payload["periodic"]["n_periods_iterated"] <= 50
+    summary = payload["periodic"]["summary"]
+    assert summary["peak_ne_ir_m3"] > 0.0
+    assert 0.0 < summary["see_heating_fraction_of_absorbed_energy"] < 1.0
+    assert 0.05 < summary["max_ir_argon_depletion_fraction"] < 0.9
+    assert summary["peak_metal_ion_fraction_ir"] > 0.2
+    assert summary["peak_effective_sputter_yield"] > 1.0
+    metrics = payload["periodic"]["period_metrics"]
+    assert metrics["max_closure_relative"] < 1.0e-5
+    assert metrics["pulse_energy_imbalance_relative"] < 1.0e-5
+    assert payload["state_manifest"] == str(manifest)
+    assert periods_csv.exists() and "max_log_state_change" in periods_csv.read_text(encoding="utf-8-sig")
+
+    state = load_plasma_state(manifest)
+    state.validate()
+    assert state.mode == "B"
+    assert state.zone_ids == ("IR", "bulk")
+    assert state.n_times == 41
+    assert state.eedf is None
+    assert set(state.species_ids) == {"Ar", "Ar+", "Al", "Al+"}
+    assert state.species_densities_m3["Al+"].shape == (41, 2)
+    assert state.applicability["model"] == "ar_metal_hipims_irm_0d_two_zone"
+    assert state.applicability["time_resolved_periodic"] is True
+    assert state.provenance["power_input"] == "mode_B_periodic_waveform_eta_see_eta_other"
+    assert state.provenance["solution"]["converged"] is True
+
+    assert main(["hipims-periodic", "--pulse-us", "200", "--period-us", "100"]) == 2
+    assert "pulse_duration_s" in capsys.readouterr().err
+    assert main(["hipims-periodic", "--current-delay-us", "95"]) == 2
+    captured = capsys.readouterr()
+    assert "error:" in captured.err and captured.out == ""

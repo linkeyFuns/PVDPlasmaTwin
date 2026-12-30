@@ -73,6 +73,8 @@
 
 **Phase 2 使用说明（不改变 schema 版本）**：Ar–金属模型导出使用已有 `Ar, Ar+, Al, Al+, Cu, Cu+` 键与 `zones[0].target_area_m2`；`electron_density_m3 = n_Ar+ + n_M+`（两离子准中性）；mode B provenance 记录 `I = e A_t (1+gamma_see) Gamma_t` 靶电流闭合、靶产额/SEE 闭合（合成参数显式 `origin=synthetic`）、双速率数据集，以及 `applicability.metal_spectra_or_cr_included=false`。`plasma_state_contract` 字段/单位/形状/序列化格式均未变更，因此 `SCHEMA_VERSION` 保持 `0.1.0`；新增导出函数与测试见 [metal_model.md](metal_model.md)。
 
+**Phase 3 使用说明（不改变 schema 版本，ADR-0005）**：双区时间分辨 HiPIMS IRM 导出使用 `zones=[IR, bulk]` 与既有 `(n_times, n_zones)` 形状（如 201×2）；`species_densities_m3` 使用 `Ar, Ar+, Al, Al+`（或 Cu/Cu+）；`electron_density_m3` 为逐区两离子之和；`voltage_V/current_A` 为波形采样后两区广播；`absorbed_power_W` 为两区加热功率（两区之和=`P_abs(t)`）；`gas_pressure_Pa/gas_temperature_K` 为两区常值（未解析局部气体温度）；`eedf=None`，因为 v0.1 每状态最多存一个 EEDF，无法表达逐时间×逐区 EEDF（不伪造单一 EEDF）。若未来需要逐时间/逐区 EEDF 或新字段，必须递增 `SCHEMA_VERSION`、更新契约文档/契约测试与 ADR 并给出迁移策略。详见 [irm_model.md](irm_model.md) 与 ADR-0005。
+
 **别名（仅导入/导出边界可用）**：
 
 - `"Ar I"`, `"ArI"`, `"Ar(0)"` → `Ar`

@@ -1,0 +1,417 @@
+{
+  "kind": "PlasmaState",
+  "schema_version": "0.1.0",
+  "written_utc": "2026-12-30T05:03:31Z",
+  "state_id": "phase3-synthetic-al-hipims-irm-periodic",
+  "mode": "B",
+  "arrays_file": "ar_al_hipims_irm_periodic.npz",
+  "zones": [
+    {
+      "id": "IR",
+      "volume_m3": 0.001,
+      "target_area_m2": 0.005,
+      "wall_loss_area_m2": null,
+      "description": "Ionization region adjacent to the target; target ion loss and sputtering source; effective_wall_loss_area_ir_m2=0"
+    },
+    {
+      "id": "bulk",
+      "volume_m3": 0.009,
+      "target_area_m2": null,
+      "wall_loss_area_m2": 0.05,
+      "description": "Bulk/drift region; Bohm wall losses, gas reservoir exchange and metal neutral sink; effective_wall_loss_area_bulk_m2=0.05"
+    }
+  ],
+  "fields": {
+    "time_s": {
+      "npz_key": "time_s",
+      "shape": [
+        201
+      ],
+      "unit": "s"
+    },
+    "electron_density_m3": {
+      "npz_key": "electron_density_m3",
+      "shape": [
+        201,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    "electron_temperature_eV": {
+      "npz_key": "electron_temperature_eV",
+      "shape": [
+        201,
+        2
+      ],
+      "unit": "eV"
+    },
+    "gas_pressure_Pa": {
+      "npz_key": "gas_pressure_Pa",
+      "shape": [
+        201,
+        2
+      ],
+      "unit": "Pa"
+    },
+    "gas_temperature_K": {
+      "npz_key": "gas_temperature_K",
+      "shape": [
+        201,
+        2
+      ],
+      "unit": "K"
+    },
+    "mean_electron_energy_eV": {
+      "npz_key": "mean_electron_energy_eV",
+      "shape": [
+        201,
+        2
+      ],
+      "unit": "eV"
+    },
+    "voltage_V": {
+      "npz_key": "voltage_V",
+      "shape": [
+        201,
+        2
+      ],
+      "unit": "V"
+    },
+    "current_A": {
+      "npz_key": "current_A",
+      "shape": [
+        201,
+        2
+      ],
+      "unit": "A"
+    },
+    "absorbed_power_W": {
+      "npz_key": "absorbed_power_W",
+      "shape": [
+        201,
+        2
+      ],
+      "unit": "W"
+    }
+  },
+  "species": [
+    {
+      "id": "Ar",
+      "npz_key": "species/Ar",
+      "shape": [
+        201,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Ar+",
+      "npz_key": "species/Ar+",
+      "shape": [
+        201,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Al",
+      "npz_key": "species/Al",
+      "shape": [
+        201,
+        2
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Al+",
+      "npz_key": "species/Al+",
+      "shape": [
+        201,
+        2
+      ],
+      "unit": "m^-3"
+    }
+  ],
+  "uncertainty": [],
+  "eedf": null,
+  "applicability": {
+    "status": "synthetic_benchmark",
+    "model": "ar_metal_hipims_irm_0d_two_zone",
+    "chemistry": "Ar/Ar+/Al/Al+/e",
+    "zones": [
+      "IR",
+      "bulk"
+    ],
+    "target_element": "Al",
+    "target_closure_origin": "synthetic",
+    "eedf": "not_stored_for_time_and_zone_resolved_output",
+    "ar_rates_origin": "synthetic",
+    "ar_rates_dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+    "metal_rates_origin": "synthetic",
+    "metal_rates_dataset_id": "ar_metal_synthetic_rate_benchmark_v0.1",
+    "within_rates_validity": false,
+    "within_rates_validity_fraction_all_zones": 0.19402985074626866,
+    "rates_validity_electron_temperature_eV": [
+      1.0,
+      5.0
+    ],
+    "electron_temperature_eV_range": [
+      0.06283033412046213,
+      3.1279312487012687
+    ],
+    "validated_domain": null,
+    "metal_spectra_or_cr_included": false,
+    "time_resolved_periodic": true,
+    "notes": "Phase 3 reduced two-zone HiPIMS IRM periodic steady-state output on synthetic Ar/metal rate and target closures. Not real-device or real-material validation; afterglow Te may fall below the W1 synthetic rate validity marker and is flagged as extrapolation. PlasmaState v0.1 stores no per-time/per-zone EEDF (eedf=None); metal CR/spectra are out of scope."
+  },
+  "provenance": {
+    "producer": "pvdplasmatwin",
+    "producer_version": "0.1.0",
+    "created_utc": "2026-12-30T05:03:31Z",
+    "model": "ar_metal_hipims_irm_0d_two_zone",
+    "model_kind": "periodic",
+    "mode": "B",
+    "chemistry": "Ar/Ar+/Al/Al+/e",
+    "eedf": "not_stored_for_time_and_zone_resolved_output",
+    "zone_ids": [
+      "IR",
+      "bulk"
+    ],
+    "wall_loss_closure": "bohm_flux_with_explicit_effective_areas_and_edge_to_center_ratio",
+    "transport_closure": "ir_bulk_density_exchange_conserving_particles_and_electron_energy",
+    "target_closure": "imposed_periodic_target_ion_flux_from_I(t)/(e A_t (1+gamma_see(E_i(t))))",
+    "target_current_closure": "I = e * A_t * (1 + gamma_see) * Gamma_t per waveform sample (ion-dominated)",
+    "power_input": "mode_B_periodic_waveform_eta_see_eta_other",
+    "heating_partition": {
+      "P_elec": "abs(V) I",
+      "P_sheath_total": "I * E_i",
+      "P_ion_target": "I * E_i / (1 + gamma)",
+      "P_see_sheath": "I * E_i * gamma / (1 + gamma)",
+      "P_plasma_potential": "P_elec - I * E_i",
+      "P_see_heating": "eta_see * P_see_sheath (deposited in IR electrons)",
+      "P_other_heating": "eta_other * (P_elec - P_see_sheath), split by other_heating_ir_fraction",
+      "P_abs": "P_see_heating + P_other_heating = eta_see*P_see_sheath + eta_other*(P_elec-P_see_sheath) <= P_elec"
+    },
+    "secondary_electron_heating": {
+      "see_heating_efficiency": 0.7,
+      "other_heating_efficiency": 0.1,
+      "other_heating_ir_fraction": 0.5,
+      "plasma_potential_V": 0.0
+    },
+    "gas_rarefaction_closure": {
+      "form": "nu_rarefy = rarefaction_coupling * S_M / n_res; IR Ar loss matched by bulk gain",
+      "rarefaction_coupling": 10.0,
+      "effective_closure": true
+    },
+    "self_sputtering_closure": {
+      "form": "Y_eff = (1-f_M) Y_M(E_i) + f_M * self_sputter_yield_ratio * Y_M(E_i)",
+      "self_sputter_yield_ratio": 1.2
+    },
+    "parameters": {
+      "volume_ir_m3": 0.001,
+      "volume_bulk_m3": 0.009,
+      "target_area_m2": 0.005,
+      "effective_wall_loss_area_bulk_m2": 0.05,
+      "effective_wall_loss_area_ir_m2": 0.0,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "gas_exchange_frequency_per_s": 1000.0,
+      "metal_loss_frequency_per_s": 200.0,
+      "ir_bulk_exchange_frequency_per_s": 1000.0,
+      "electron_energy_exchange_frequency_per_s": 5000.0,
+      "rarefaction_coupling": 10.0,
+      "see_heating_efficiency": 0.7,
+      "other_heating_efficiency": 0.1,
+      "other_heating_ir_fraction": 0.5,
+      "self_sputter_yield_ratio": 1.2,
+      "plasma_potential_V": 0.0,
+      "edge_to_center_ratio": 0.5,
+      "wall_kinetic_energy_factor": 2.0,
+      "wall_sheath_energy_eV": 0.0,
+      "elastic_process_id": "ar_elastic_momentum_transfer",
+      "ionization_process_id": "ar_ionization",
+      "excitation_process_id": "ar_excitation_lumped",
+      "neutral_molar_mass_kg_mol": 0.039948,
+      "eedf_n_points": 600,
+      "rate_table_points": 300,
+      "rate_table_te_min_eV": 0.03,
+      "rate_table_te_max_eV": 15.0
+    },
+    "target": {
+      "element": "Al",
+      "neutral_species_id": "Al",
+      "ion_species_id": "Al+",
+      "ionization_process_id": "al_ionization",
+      "molar_mass_kg_mol": 0.0269815,
+      "sputter_threshold_eV": 25.0,
+      "sputter_reference_energy_eV": 300.0,
+      "sputter_yield_ref": 0.6,
+      "sputter_exponent": 1.0,
+      "gamma_see_threshold_eV": 0.0,
+      "gamma_see_reference_energy_eV": 300.0,
+      "gamma_see_ref": 0.1,
+      "gamma_see_max": 0.5,
+      "origin": "synthetic",
+      "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
+    },
+    "waveform": {
+      "period_s": 0.001,
+      "n_samples": 101,
+      "peak_abs_voltage_V": 600.0,
+      "peak_current_A": 10.0,
+      "peak_electrical_power_W": 6000.0,
+      "time_averaged_electrical_power_W": 480.0,
+      "on_time_fraction_current": 0.07999999999999999
+    },
+    "rates": {
+      "ar": {
+        "dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+        "origin": "synthetic",
+        "redistributable": true,
+        "manifest_path": "D:\\Dev\\Projects\\PVDPlasmaTwin\\src\\pvdplasmatwin\\data\\manifests\\ar_synthetic_rate_benchmark_v0.1.manifest.json",
+        "files": [
+          {
+            "path": "..\\rates\\ar_synthetic_rate_benchmark_v0.1.data.json",
+            "sha256": "bbce961b20e9997b9a3adcebaec93ecb592ffe3a80ad1f1d8d8038a784f6c565"
+          }
+        ],
+        "validity": {
+          "electron_temperature_eV": [
+            1.0,
+            5.0
+          ],
+          "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+        }
+      },
+      "metal": {
+        "dataset_id": "ar_metal_synthetic_rate_benchmark_v0.1",
+        "origin": "synthetic",
+        "redistributable": true,
+        "manifest_path": "D:\\Dev\\Projects\\PVDPlasmaTwin\\src\\pvdplasmatwin\\data\\manifests\\ar_metal_synthetic_rate_benchmark_v0.1.manifest.json",
+        "files": [
+          {
+            "path": "..\\rates\\ar_metal_synthetic_rate_benchmark_v0.1.data.json",
+            "sha256": "50de6537032fecf68abbf2835dbdd0b11fb4c05d918e0dab5bd0c19e16dafb37"
+          }
+        ],
+        "validity": {
+          "electron_temperature_eV": [
+            1.0,
+            5.0
+          ],
+          "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+        }
+      }
+    },
+    "solution": {
+      "converged": true,
+      "n_periods_iterated": 20,
+      "period_s": 0.001,
+      "time_samples": 201,
+      "period_metrics": {
+        "converged": true,
+        "n_periods_iterated": 20,
+        "periodic_tolerance": 0.0001,
+        "closure_tolerance": 1e-05,
+        "last_iteration_max_log_state_change": 8.11664710483688e-05,
+        "final_resolved_max_log_state_change": 5.32413571363895e-05,
+        "nfev_iterations": 18462,
+        "nfev_final_period": 1249,
+        "rtol_iteration": 1e-06,
+        "rtol_final_period": 1e-07,
+        "electron_particle_closure_relative": 7.753073174362744e-08,
+        "argon_nuclei_closure_relative": 7.2227832562569074e-09,
+        "metal_nuclei_closure_relative": 3.0753420666862966e-07,
+        "electron_energy_closure_relative": 1.2247230200026342e-07,
+        "max_closure_relative": 3.0753420666862966e-07,
+        "pulse_energy_input_J": 0.09355297355344007,
+        "pulse_energy_loss_J": 0.09355298509897526,
+        "pulse_energy_delta_stored_J": -8.788575048919098e-11,
+        "pulse_energy_imbalance_relative": 1.2341172419396692e-07,
+        "pulse_energy_closure_relative": 1.2247230200026342e-07,
+        "final_period_message": "The solver successfully reached the end of the integration interval."
+      },
+      "summary": {
+        "period_s": 0.001,
+        "outputs_per_period": 201,
+        "peak_Te_ir_eV": 3.1279312487012687,
+        "min_Te_ir_eV": 0.06283033412046213,
+        "peak_Te_bulk_eV": 2.9077742232831576,
+        "min_Te_bulk_eV": 0.4160333545444425,
+        "peak_ne_ir_m3": 1.5819247939261526e+19,
+        "peak_ne_bulk_m3": 4.799625229350657e+17,
+        "peak_metal_ion_fraction_ir": 0.3407725251660943,
+        "peak_metal_ion_fraction_bulk": 0.2932746073615845,
+        "min_ir_argon_depletion_fraction": 0.20786651979538195,
+        "max_ir_argon_depletion_fraction": 0.5125759859418699,
+        "peak_self_sputter_fraction": 0.38148738444088753,
+        "peak_effective_sputter_yield": 1.339728875097698,
+        "peak_secondary_electron_yield": 0.2,
+        "peak_electrical_power_W": 6000.0,
+        "peak_absorbed_heating_power_W": 1200.0,
+        "peak_see_heating_power_W": 700.0,
+        "peak_ion_target_power_W": 5000.0,
+        "peak_target_ion_flux_m2_s": 1.0402515124101273e+22,
+        "peak_rarefaction_frequency_per_s": 5771.5265735569965,
+        "electrical_energy_per_pulse_J": 0.47000299462112893,
+        "absorbed_heating_energy_per_pulse_J": 0.09355372846794438,
+        "other_heating_energy_per_pulse_J": 0.03924139462780764,
+        "see_heating_energy_per_pulse_J": 0.05431233384013671,
+        "see_sheath_energy_per_pulse_J": 0.07758904834305244,
+        "ion_target_energy_per_pulse_J": 0.39241394627807646,
+        "plasma_potential_energy_per_pulse_J": 0.0,
+        "absorbed_fraction_of_electrical_energy": 0.19904921785308702,
+        "see_heating_fraction_of_absorbed_energy": 0.5805469726281032,
+        "see_sheath_fraction_of_electrical_energy": 0.16508202975514497,
+        "ion_target_fraction_of_electrical_energy": 0.834917970244855,
+        "plasma_potential_fraction_of_electrical_energy": 0.0,
+        "within_rates_validity_fraction_all_zones": 0.19402985074626866,
+        "time_averaged_absorbed_power_W": 93.55372846794438,
+        "time_averaged_electrical_power_W": 470.00299462112895,
+        "waveform": {
+          "period_s": 0.001,
+          "n_samples": 101,
+          "peak_abs_voltage_V": 600.0,
+          "peak_current_A": 10.0,
+          "peak_electrical_power_W": 6000.0,
+          "time_averaged_electrical_power_W": 480.0,
+          "on_time_fraction_current": 0.07999999999999999
+        },
+        "wall_time_s": 4.213983699999517,
+        "nfev_total": 19711,
+        "within_rates_validity": false,
+        "energy_integration_grid_points": 4002,
+        "ode_pulse_energy_input_J": 0.09355297355344007,
+        "ode_pulse_energy_loss_J": 0.09355298509897526,
+        "fine_grid_vs_ode_input_relative_difference": 8.069314998705436e-06
+      },
+      "message": "The solver successfully reached the end of the integration interval."
+    },
+    "assumptions": [
+      "Reduced 0D two-zone model (IR + bulk), no spatial resolution or PIC-MCC",
+      "Quasineutrality per zone: n_e,z = n_Ar+,z + n_M+,z; electron energy density evolved per zone",
+      "Periodic target waveform V(t), I(t) treated as ion-dominated DC target current with secondary-electron multiplication (1+gamma_see) at each sample",
+      "Secondary electrons accelerated across the target sheath heat IR electrons with effective efficiency eta_see; remaining effective electron heating is split between IR and bulk",
+      "Sputter yield and secondary-electron yield are effective synthetic closures; self-sputtering uses an effective yield ratio",
+      "Gas rarefaction is a reduced effective closure expelling Ar from IR to bulk proportional to sputtered metal source; not first-principles gas heating/expansion",
+      "Metal ionization energy loss and Ar inelastic/elastic losses are included; metal elastic/excitation, charge exchange, self-sputter ion energy deposition and surface chemistry are omitted",
+      "Bulk ground Ar exchanges with a reservoir; metal neutrals are removed in bulk with an effective loss frequency",
+      "PlasmaState v0.1 stores one EEDF per state; time/zone resolved output has eedf=None (ADR-0005)",
+      "Metal CR and optical emission spectra are out of scope (separate task); no ArSpecTwin coupling"
+    ],
+    "data_sources": [
+      {
+        "source_id": "pvdplasmatwin-builtin-synthetic",
+        "version": "0.1",
+        "access_date": "2026-12-30",
+        "notes": "Synthetic analytic shapes; see docs/rate_data.md. No external atomic data are bundled."
+      },
+      {
+        "source_id": "pvdplasmatwin-builtin-synthetic-metal",
+        "version": "0.1",
+        "access_date": "2026-12-30",
+        "notes": "Synthetic analytic shapes with physically motivated first-ionization thresholds; no external atomic data are bundled."
+      }
+    ]
+  }
+}

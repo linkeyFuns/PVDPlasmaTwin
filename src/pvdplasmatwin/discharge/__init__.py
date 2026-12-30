@@ -40,6 +40,28 @@ from pvdplasmatwin.discharge.metal_solver import (
     solve_steady_metal,
 )
 
+from pvdplasmatwin.discharge.irm import (
+    IRM_CUMULATIVE_NAMES,
+    IRM_STATE_NAMES,
+    IRM_ZONE_IDS,
+    HipimsIrmModel,
+    HipimsWaveform,
+    IrmDiagnostics,
+    IrmParameters,
+    build_trapezoidal_pulse_waveform,
+)
+from pvdplasmatwin.discharge.irm_solver import (
+    DEFAULT_IRM_FINAL_RTOL,
+    DEFAULT_IRM_OUTPUTS_PER_PERIOD,
+    DEFAULT_IRM_RTOL,
+    DEFAULT_PERIODIC_CLOSURE_TOLERANCE,
+    DEFAULT_PERIODIC_MAX_PERIODS,
+    DEFAULT_PERIODIC_TOLERANCE,
+    HipimsPeriodicSolution,
+    HipimsPeriodicSolveError,
+    solve_periodic_hipims,
+)
+
 __all__ = [
     "ArGlobalModel",
     "ArGlobalParameters",
@@ -71,4 +93,21 @@ __all__ = [
     "solve_steady_metal",
     "run_metal_voltage_scan",
     "simulate_metal_transient",
+    "HipimsWaveform",
+    "build_trapezoidal_pulse_waveform",
+    "IrmParameters",
+    "IrmDiagnostics",
+    "HipimsIrmModel",
+    "IRM_STATE_NAMES",
+    "IRM_ZONE_IDS",
+    "IRM_CUMULATIVE_NAMES",
+    "HipimsPeriodicSolution",
+    "HipimsPeriodicSolveError",
+    "solve_periodic_hipims",
+    "DEFAULT_PERIODIC_TOLERANCE",
+    "DEFAULT_PERIODIC_CLOSURE_TOLERANCE",
+    "DEFAULT_PERIODIC_MAX_PERIODS",
+    "DEFAULT_IRM_RTOL",
+    "DEFAULT_IRM_FINAL_RTOL",
+    "DEFAULT_IRM_OUTPUTS_PER_PERIOD",
 ]

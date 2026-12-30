@@ -1,0 +1,11 @@
+﻿item,model_range,published_regime_or_trend,consistency
+pulse_duration_s,100e-6,~50-500 us HiPIMS pulses (Raadu 2011; Gudmundsson 2020 review context),consistent_order
+repetition_frequency_Hz,1000 (period 1 ms),~0.1-10 kHz typical HiPIMS repetition (review context),consistent_order
+target_voltage_V,500-700 (abs),several hundred V to ~1 kV (review context),consistent_order
+peak_current_density_A_cm2,0.10-0.24,order 0.05-1 A/cm2 peak HiPIMS current density (broad regime context),consistent_order
+peak_IR_Te_eV,3.13-3.19,order 1-5 eV active-phase electron temperature (broad context),consistent_order
+peak_IR_ne_m3,4.65e+18-2.63e+19,order 1e18-1e20 m^-3 high-density ionization region (broad context),consistent_order
+max_IR_Ar_depletion_fraction,0.26-0.64,gas rarefaction near target of order 10-50%+ depending on power (qualitative; model high case reaches ~64%),consistent_trend_with_high_case_note
+peak_IR_metal_ion_fraction,0.29-0.34 (vs DCMS reference 0.085),metal ion fraction strongly enhanced in HiPIMS relative to DCMS (qualitative trend; Raadu 2011; Gudmundsson 2020),consistent_trend
+self_sputtering_peak_fraction,0.32-0.38,self-sputtering significant at high metal-ion fraction (qualitative trend; Gudmundsson 2020),consistent_trend
+see_heating_fraction_of_absorbed,0.54-0.62,secondary-electron sheath heating is a key HiPIMS electron heating channel (qualitative mechanism; synthetic closure here),consistent_trend

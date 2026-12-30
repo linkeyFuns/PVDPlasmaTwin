@@ -29,6 +29,8 @@ import numpy as np
 from pvdplasmatwin import __version__
 from pvdplasmatwin.discharge.global_ar import ArGlobalModel
 from pvdplasmatwin.discharge.global_ar_metal import ArMetalGlobalModel
+from pvdplasmatwin.discharge.irm import HipimsIrmModel
+from pvdplasmatwin.discharge.irm_solver import HipimsPeriodicSolution
 from pvdplasmatwin.discharge.metal_solver import (
     ArMetalSteadySolution,
     ArMetalTransientSolution,
@@ -685,4 +687,225 @@ def metal_transient_to_plasma_state(
         applicability=applicability,
         provenance_extra=provenance_extra,
         solution_provenance=solution_provenance,
+    )
+
+
+def hipims_periodic_to_plasma_state(
+    model: HipimsIrmModel,
+    solution: HipimsPeriodicSolution,
+    *,
+    mode: str = "B",
+    state_id: str | None = None,
+    uncertainty: Mapping[str, Any] | None = None,
+    applicability: Mapping[str, Any] | None = None,
+    provenance_extra: Mapping[str, Any] | None = None,
+) -> PlasmaState:
+    """Export one resolved periodic IRM period as a two-zone time-resolved PlasmaState.
+
+    PlasmaState v0.1 supports multiple zones and time grids but only one EEDF per
+    state; therefore ``eedf`` is left empty for this time/zone-resolved output
+    (see ADR-0005) and the schema version is unchanged.
+    """
+    if not isinstance(model, HipimsIrmModel):
+        raise TypeError("model must be a HipimsIrmModel")
+    if not isinstance(solution, HipimsPeriodicSolution):
+        raise TypeError("solution must be a HipimsPeriodicSolution")
+    mode_norm = _normalize_mode(mode)
+    if mode_norm != "B":
+        raise ValueError("hipims_periodic_to_plasma_state supports mode 'B' (waveform-constrained)")
+    times = np.asarray(solution.time_s, dtype=float).reshape(-1)
+    states = np.asarray(solution.states, dtype=float)
+    if states.ndim != 2 or states.shape != (times.size, 10):
+        raise ValueError(f"solution.states shape {states.shape} is incompatible with time grid")
+    if times.size < 2 or np.any(np.diff(times) <= 0.0):
+        raise ValueError("solution.time_s must be a strictly increasing transient grid")
+    params = model.params
+    target = model.target
+    diag = solution.diagnostics
+    n_times = times.size
+
+    voltage, current = model.waveform.sampled(times)
+    voltage_2d = np.column_stack([voltage, voltage])
+    current_2d = np.column_stack([current, current])
+
+    species: dict[str, np.ndarray] = {
+        "Ar": np.column_stack([states[:, 0], states[:, 5]]),
+        "Ar+": np.column_stack([states[:, 1], states[:, 6]]),
+        target.neutral_species_id: np.column_stack([states[:, 2], states[:, 7]]),
+        target.ion_species_id: np.column_stack([states[:, 3], states[:, 8]]),
+    }
+    n_e = solution.electron_density_m3
+    te = solution.electron_temperature_eV
+    mean_e = solution.mean_electron_energy_eV
+    absorbed = np.column_stack(
+        [
+            diag["heating_ir_power_W"].to_numpy(dtype=float),
+            diag["heating_bulk_power_W"].to_numpy(dtype=float),
+        ]
+    )
+    total_absorbed = np.sum(absorbed, axis=1)
+    if not np.allclose(total_absorbed, diag["absorbed_heating_power_W"], rtol=1.0e-9, atol=1.0e-12):
+        raise ValueError("zone absorbed powers do not sum to model absorbed heating power")
+    if np.any(absorbed < -1.0e-12):
+        raise ValueError("absorbed power must be non-negative")
+    absorbed = np.maximum(absorbed, 0.0)
+
+    gas_pressure = np.full((n_times, 2), float(params.gas_pressure_Pa), dtype=float)
+    gas_temp = np.full((n_times, 2), float(params.gas_temperature_K), dtype=float)
+
+    zones = [
+        Zone(
+            id="IR",
+            volume_m3=float(params.volume_ir_m3),
+            target_area_m2=float(params.target_area_m2),
+            wall_loss_area_m2=(
+                float(params.effective_wall_loss_area_ir_m2)
+                if params.effective_wall_loss_area_ir_m2 > 0.0
+                else None
+            ),
+            description=(
+                "Ionization region adjacent to the target; target ion loss and sputtering source; "
+                f"effective_wall_loss_area_ir_m2={params.effective_wall_loss_area_ir_m2:g}"
+            ),
+        ),
+        Zone(
+            id="bulk",
+            volume_m3=float(params.volume_bulk_m3),
+            target_area_m2=None,
+            wall_loss_area_m2=float(params.effective_wall_loss_area_bulk_m2),
+            description=(
+                "Bulk/drift region; Bohm wall losses, gas reservoir exchange and metal neutral sink; "
+                f"effective_wall_loss_area_bulk_m2={params.effective_wall_loss_area_bulk_m2:g}"
+            ),
+        ),
+    ]
+
+    created = _utc_now()
+    if state_id is None:
+        stamp = created.replace("-", "").replace(":", "")
+        state_id = f"ar-{target.element.lower()}-hipims-irm-periodic-{stamp}"
+    chemistry = f"Ar/Ar+/{target.element}/{target.ion_species_id}/e"
+    validity = model.rates_validity_electron_temperature_eV
+    within = solution.summary.get("within_rates_validity")
+    summary = dict(solution.summary)
+    period_metrics = dict(solution.period_metrics)
+    base_applicability: dict[str, Any] = {
+        "status": "synthetic_benchmark",
+        "model": "ar_metal_hipims_irm_0d_two_zone",
+        "chemistry": chemistry,
+        "zones": ["IR", "bulk"],
+        "target_element": target.element,
+        "target_closure_origin": target.origin,
+        "eedf": "not_stored_for_time_and_zone_resolved_output",
+        "ar_rates_origin": model.ar_rates.origin,
+        "ar_rates_dataset_id": model.ar_rates.dataset_id,
+        "metal_rates_origin": model.metal_rates.origin,
+        "metal_rates_dataset_id": model.metal_rates.dataset_id,
+        "within_rates_validity": within,
+        "within_rates_validity_fraction_all_zones": summary.get(
+            "within_rates_validity_fraction_all_zones"
+        ),
+        "rates_validity_electron_temperature_eV": list(validity) if validity is not None else None,
+        "electron_temperature_eV_range": [float(np.min(te)), float(np.max(te))],
+        "validated_domain": None,
+        "metal_spectra_or_cr_included": False,
+        "time_resolved_periodic": True,
+        "notes": (
+            "Phase 3 reduced two-zone HiPIMS IRM periodic steady-state output on synthetic Ar/metal "
+            "rate and target closures. Not real-device or real-material validation; afterglow Te may "
+            "fall below the W1 synthetic rate validity marker and is flagged as extrapolation. "
+            "PlasmaState v0.1 stores no per-time/per-zone EEDF (eedf=None); metal CR/spectra are out of scope."
+        ),
+    }
+    if applicability:
+        base_applicability.update(dict(applicability))
+
+    provenance: dict[str, Any] = {
+        "producer": "pvdplasmatwin",
+        "producer_version": __version__,
+        "created_utc": created,
+        "model": "ar_metal_hipims_irm_0d_two_zone",
+        "model_kind": "periodic",
+        "mode": mode_norm,
+        "chemistry": chemistry,
+        "eedf": "not_stored_for_time_and_zone_resolved_output",
+        "zone_ids": ["IR", "bulk"],
+        "wall_loss_closure": "bohm_flux_with_explicit_effective_areas_and_edge_to_center_ratio",
+        "transport_closure": "ir_bulk_density_exchange_conserving_particles_and_electron_energy",
+        "target_closure": "imposed_periodic_target_ion_flux_from_I(t)/(e A_t (1+gamma_see(E_i(t))))",
+        "target_current_closure": "I = e * A_t * (1 + gamma_see) * Gamma_t per waveform sample (ion-dominated)",
+        "power_input": "mode_B_periodic_waveform_eta_see_eta_other",
+        "heating_partition": {
+            "P_elec": "abs(V) I",
+            "P_sheath_total": "I * E_i",
+            "P_ion_target": "I * E_i / (1 + gamma)",
+            "P_see_sheath": "I * E_i * gamma / (1 + gamma)",
+            "P_plasma_potential": "P_elec - I * E_i",
+            "P_see_heating": "eta_see * P_see_sheath (deposited in IR electrons)",
+            "P_other_heating": "eta_other * (P_elec - P_see_sheath), split by other_heating_ir_fraction",
+            "P_abs": "P_see_heating + P_other_heating = eta_see*P_see_sheath + eta_other*(P_elec-P_see_sheath) <= P_elec",
+        },
+        "secondary_electron_heating": {
+            "see_heating_efficiency": float(params.see_heating_efficiency),
+            "other_heating_efficiency": float(params.other_heating_efficiency),
+            "other_heating_ir_fraction": float(params.other_heating_ir_fraction),
+            "plasma_potential_V": float(params.plasma_potential_V),
+        },
+        "gas_rarefaction_closure": {
+            "form": "nu_rarefy = rarefaction_coupling * S_M / n_res; IR Ar loss matched by bulk gain",
+            "rarefaction_coupling": float(params.rarefaction_coupling),
+            "effective_closure": True,
+        },
+        "self_sputtering_closure": {
+            "form": "Y_eff = (1-f_M) Y_M(E_i) + f_M * self_sputter_yield_ratio * Y_M(E_i)",
+            "self_sputter_yield_ratio": float(params.self_sputter_yield_ratio),
+        },
+        "parameters": asdict(params),
+        "target": target.to_dict(),
+        "waveform": model.waveform.to_dict(),
+        "rates": _metal_rates_provenance(model),
+        "solution": {
+            "converged": bool(solution.converged),
+            "n_periods_iterated": int(solution.n_periods),
+            "period_s": float(solution.period_s),
+            "time_samples": int(n_times),
+            "period_metrics": period_metrics,
+            "summary": summary,
+            "message": solution.message,
+        },
+        "assumptions": [
+            "Reduced 0D two-zone model (IR + bulk), no spatial resolution or PIC-MCC",
+            "Quasineutrality per zone: n_e,z = n_Ar+,z + n_M+,z; electron energy density evolved per zone",
+            "Periodic target waveform V(t), I(t) treated as ion-dominated DC target current with secondary-electron multiplication (1+gamma_see) at each sample",
+            "Secondary electrons accelerated across the target sheath heat IR electrons with effective efficiency eta_see; remaining effective electron heating is split between IR and bulk",
+            "Sputter yield and secondary-electron yield are effective synthetic closures; self-sputtering uses an effective yield ratio",
+            "Gas rarefaction is a reduced effective closure expelling Ar from IR to bulk proportional to sputtered metal source; not first-principles gas heating/expansion",
+            "Metal ionization energy loss and Ar inelastic/elastic losses are included; metal elastic/excitation, charge exchange, self-sputter ion energy deposition and surface chemistry are omitted",
+            "Bulk ground Ar exchanges with a reservoir; metal neutrals are removed in bulk with an effective loss frequency",
+            "PlasmaState v0.1 stores one EEDF per state; time/zone resolved output has eedf=None (ADR-0005)",
+            "Metal CR and optical emission spectra are out of scope (separate task); no ArSpecTwin coupling",
+        ],
+        "data_sources": list(model.ar_rates.sources) + list(model.metal_rates.sources),
+    }
+    if provenance_extra:
+        provenance.update(dict(provenance_extra))
+
+    return PlasmaState(
+        state_id=state_id,
+        mode=mode_norm,
+        time_s=times,
+        zones=zones,
+        species_densities_m3=species,
+        electron_density_m3=n_e,
+        electron_temperature_eV=te,
+        mean_electron_energy_eV=mean_e,
+        eedf=None,
+        gas_pressure_Pa=gas_pressure,
+        gas_temperature_K=gas_temp,
+        voltage_V=voltage_2d,
+        current_A=current_2d,
+        absorbed_power_W=absorbed,
+        uncertainty={} if uncertainty is None else dict(uncertainty),
+        applicability=base_applicability,
+        provenance=provenance,
     )

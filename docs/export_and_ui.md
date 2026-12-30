@@ -10,6 +10,8 @@
 
 > **Phase 2 扩展（2026-12-30）**：新增 `metal_steady_to_plasma_state` / `metal_transient_to_plasma_state` 导出 Ar–金属结果（`Ar, Ar+, M, M+`，`target_area_m2`，模式 B 同时校验 `P_abs=η|V|I` 与 `I=e A_t(1+γ)Γ_t`，provenance 记录合成靶闭合/双数据集/`metal_spectra_or_cr_included=false`；稳态带 Maxwell EEDF，瞬态无 EEDF）。CLI 新增 `metal-steady`、`metal-transient`、`metal-scan`（`--target Al|Cu`、`--mode A|B`、`--voltage-V/--current-A/--efficiency`、`--state-out/--csv-out` 等）。最小 Streamlit 四标签工作区仍为 Phase 1 纯 Ar 案例，Phase 2 不要求 UI；详细映射见 [metal_model.md](metal_model.md)。
 
+> **Phase 3 扩展（2026-12-30）**：新增 `hipims_periodic_to_plasma_state` 导出双区时间分辨 HiPIMS IRM 周期解（`zones=[IR, bulk]`、`Ar/Ar+/M/M+`、`n_times=201`、`eedf=None`、`voltage_V/current_A` 两区广播、`absorbed_power_W` 两区加热功率之和=`P_abs(t)`，mode B；provenance 记录波形/SEE 加热拆分/稀薄化/自溅射/周期收敛与闭合，schema v0.1 不变，ADR-0005）；CLI 新增 `hipims-periodic`（`--target`、`--period-us`、`--pulse-us`、`--on-voltage-V`、`--on-current-A`、闭合/求解参数、`--periods-csv-out`、`--state-out`）。Streamlit 工作区仍为 Phase 1；Phase 3 不要求 UI；详见 [irm_model.md](irm_model.md)。
+
 > 内置默认速率数据为 W1 **合成基准**；以下结果均属 Phase 1 方法/实现验证，不是真实装置定量验证。界面与 CLI 不连接真实设备、不做控制。
 
 ---

@@ -5,10 +5,11 @@
 ## 1. 项目当前状态与硬边界
 
 - 仓库：`PVDPlasmaTwin`（由 `PVDStateLab` 改名而来；旧快照在 `legacy/pvdstatelab/`，标签 `pvdstatelab-v0.1.0`）。
-- 当前阶段：**Phase 0、Phase 1（纯 Ar 0D 全局模型 MVP，W1–W5）与 Phase 2（Ar–Al/Cu DCMS + 模式 B）均已完成（合成基准范围）；Phase 3 尚未启动，需用户明确确认**。Phase 1/2 验证脚本 `scripts/run_validation.py`、`scripts/run_phase2_validation.py`、结果 `results/`、CLI 与最小 Streamlit 工作区均已交付；Phase 2 新增金属核心 API/CLI/PlasmaState 导出/UQ 与可辨识性工具/验证报告。开放项：真实 Ar/Al/Cu 数据核对、真实装置验证；内置速率/靶参数是合成基准，不是真实原子/材料数据。
+- 当前阶段：**Phase 0、Phase 1（纯 Ar 0D 全局模型 MVP）、Phase 2（Ar–Al/Cu DCMS + 模式 B）与 Phase 3（双区 HiPIMS IRM + 周期波形）均已完成（合成基准范围）；Phase 4 尚未启动，需用户明确确认**。验证脚本 `scripts/run_validation.py`、`scripts/run_phase2_validation.py`、`scripts/run_phase3_validation.py`、结果 `results/`、CLI（含 `hipims-periodic` 与最小 Streamlit Phase 1 工作区）均已交付。开放项：真实 Ar/Al/Cu 数据与真实 HiPIMS 波形核对、真实装置验证；内置速率/靶/波形均为合成基准，不是真实原子/材料/实验数据。
 - **Phase 1 独立开发**：不得在依赖、代码、测试、CI 中引入、导入或调用 ArSpecTwin。状态导出仅按 `PlasmaState` 契约文件进行；未来跨项目协作另立任务。
 - **Phase 1 范围**：纯 Ar 0D 全局模型；物种 `Ar / Ar+ / e`，Maxwell EEDF；`Ar*` 仅作为可选的、`effective_lumped=true` 的有效池。
-- **Phase 2 范围（已授权）**：Ar–Al/Cu 0D DCMS 全局模型（`Ar/Ar+/M/M+/e`）、金属电离能量损失、靶通量/溅射/二次电子有效闭合、模式 B DC 平均 `V/I → P_abs=η_abs|V|I` 与 `I=e A_t(1+γ)Γ_t`、UQ/可辨识性工具与电学单源不可辨识反例、PlasmaState 金属导出、CLI 金属命令。**不得**在 Phase 2 引入 V(t)/I(t) 波形/HiPIMS IRM、空间分辨、PIC、反应溅射 Berg/Ar–N₂、金属 CR/光谱、与 Phase 1 有效 Ar* 池的组合，除非用户明确批准进入后续阶段。
+- **Phase 2 范围（已授权）**：Ar–Al/Cu 0D DCMS 全局模型（`Ar/Ar+/M/M+/e`）、金属电离能量损失、靶通量/溅射/二次电子有效闭合、模式 B DC 平均 `V/I → P_abs=η_abs|V|I` 与 `I=e A_t(1+γ)Γ_t`、UQ/可辨识性工具与电学单源不可辨识反例、PlasmaState 金属导出、CLI 金属命令。
+- **Phase 3 范围（已授权，2026-12-30 用户回复“开始”）**：双区 0D 还原 HiPIMS IRM（IR/bulk，每区 `Ar/Ar+/M/M+/e` 五态）、周期 `V(t)/I(t)` 波形、显式 SEE 鞘层加热拆分、气体稀薄化有效闭合、自溅射有效产额、周期稳态求解与闭合、时间分辨双区 PlasmaState 导出（`eedf=None`，schema v0.1 不变，ADR-0005）、CLI `hipims-periodic`、验证/文献量级趋势核对（定性/量级，合成基准）。**不得**在 Phase 3 引入空间分辨/PIC/磁控几何、第一性原理气体加热/膨胀、反应溅射 Berg/Ar–N₂（Phase 4）、金属 CR/光谱或 ArSpecTwin 耦合，除非用户明确批准进入后续阶段。
 - **金属光谱另立任务**：Al/Cu 金属 CR/光谱不在当前仓库范围。
 - **不修改 `legacy/`**：除非任务明确要求维护归档；新主线不得 import `legacy` 或 `pvdstatelab`。
 - **不做真实设备控制/连接**；合成数据与文献数据验证不得表述为真实实验验证。
@@ -33,11 +34,11 @@
 | 目录/文件 | 用途 | 协作规则 |
 |---|---|---|
 | `src/pvdplasmatwin/state/` | PlasmaState 契约、物种、EEDF、I/O | **共享契约文件**；修改前检查其他分支/任务；必须更新契约文档与测试 |
-| `src/pvdplasmatwin/discharge/` | Phase 1 纯 Ar 与 Phase 2 Ar–金属全局模型/求解器 | 一个任务只动自己声明的子模块；Phase 1 文件保持既有接口 |
+| `src/pvdplasmatwin/discharge/` | Phase 1 纯 Ar、Phase 2 Ar–金属 DCMS、Phase 3 双区 HiPIMS IRM/周期求解器 | 一个任务只动自己声明的子模块；既有阶段接口保持兼容 |
 | `src/pvdplasmatwin/inference/` | Phase 2 有界 NLS、可辨识性、轮廓似然、局部 UQ、电学反例（Phase 5 扩展） | 不伪造可辨识结论；秩亏必须显式报告 |
 | `src/pvdplasmatwin/data/` | 速率/靶参数资产、manifest/哈希/许可、本地摄取 | 合成资产必须显式 `origin=synthetic`；真实数据仅本地/显式来源 |
 | `src/pvdplasmatwin/surface/` | Phase 4 反应溅射 | 当前保持占位，不提前实现 |
-| `src/pvdplasmatwin/visualization/`、`app/` | 只读结果/薄编排 | 核心物理模块不得依赖 Streamlit；Phase 2 界面非 G2 必需 |
+| `src/pvdplasmatwin/visualization/`、`app/` | 只读结果/薄编排 | 核心物理模块不得依赖 Streamlit；Phase 2/3 界面非 G2/G3 必需 |
 | `tests/` | 自动测试 | 与代码改动同 PR 提交；不得删除既有有效测试来“通过” |
 | `docs/decisions/` | ADR | 契约/边界/架构决策必须记录 |
 | `docs/roadmap.md`、`docs/architecture.md`、`AGENTS.md`、`README.md`、`pyproject.toml`、`.github/` | 共享治理文件 | 修改需在任务说明/PR 中列出原因；不要顺手格式化 |
@@ -76,7 +77,7 @@
 - **G0 → Phase 1**：仓库结构/CI 通过；PlasmaState v0.1 契约测试通过；无 ArSpecTwin 依赖；受限数据未入库。
 - **G1 → Phase 2**：纯 Ar 全局模型粒子/能量闭合、稳态–瞬态一致性、求解器敏感性、速率系数核对、有限域登记、CLI/最小 UI 与文档完成（阈值见 `docs/validation.md`）。
 - **G2 → Phase 3**：Ar–Al/Cu 粒子/能量闭合、模式 B 电学能量一致性、UQ 与电学单源不可辨识反例、有限域表完成。**状态：在合成基准范围内通过（`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）**；证据 `scripts/run_phase2_validation.py` 8/8、`results/phase2_report.md`、`docs/validation_phase2.md`。真实 Al/Cu 数据、真实装置验证仍开放；**Phase 3 需用户明确启动**。
-- **G3 → Phase 4**：IRM 周期收敛、脉冲能量闭合、已发表工况趋势/量级核对完成。
+- **G3 → Phase 4**：IRM 周期收敛、脉冲能量闭合、已发表工况趋势/量级核对完成；时间分辨 PlasmaState 契约/ADR（ADR-0005 复用 v0.1、`eedf=None` 完成）。**状态：在合成基准范围内通过（`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）**；证据 `scripts/run_phase3_validation.py` 8/8、`results/phase3_report.md`、`docs/validation_phase3.md`。真实 HiPIMS 波形/数据、真实装置验证、有效闭合标定与余辉低 Te 外推仍开放；**Phase 4 需用户明确启动**。
 - **G4 → Phase 5**：反应溅射 Berg 耦合回归通过、Ar–N₂ 降阶化学来源与边界清晰。
 
 ## 6. 当前任务清单（供派发）
@@ -97,6 +98,16 @@
 - [x] 任务 4：推理/UQ（`inference/least_squares.py`、`uq.py`、`electrical_identifiability.py`）：有界 NLS、秩/条件数/相关、轮廓似然、局部弹性/UQ、电学单源不可辨识反例。
 - [x] 任务 5：`scripts/run_phase2_validation.py`、`results/phase2_report.md`、`phase2_validation_summary.json`、4 图/表/3 导出状态、6 域 + 7 排除有限域登记、`docs/metal_model.md`、`docs/inference_uq.md`、`docs/validation_phase2.md`、ADR-0004、CI 与治理测试。
 
-**G2 状态**：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（8/8 脚本检查；合成基准范围）。开放项：真实 Al/Cu 数据、真实装置定量验证、波形/HiPIMS（Phase 3）、金属 CR/光谱（另立任务）。**Phase 3 需用户明确启动；当前 Phase 2 任务清单已收口。**
+**G2 状态**：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（8/8 脚本检查；合成基准范围）。开放项：真实 Al/Cu 数据、真实装置定量验证、金属 CR/光谱（另立任务）。
+
+### Phase 3 任务清单（已完成，合成基准范围）
+
+- [x] 任务 1：`discharge/irm.py`：周期 `HipimsWaveform` 与梯形脉冲构造；`IrmParameters`；10 态双区 IRM（每区 `Ar/Ar+/M/M+/e` 五态）；局域准中性；体积加权守恒输运/能量交换；靶/壁损失；金属电离；显式 SEE 鞘层加热拆分；稀薄化与自溅射有效闭合；速率缓存表与冷极限；诊断/闭合。
+- [x] 任务 2：`discharge/irm_solver.py`：逐周期 BDF 对数状态 + 7 累计诊断态；收敛判据与周期摘要；更紧 `rtol` 的 201 点解析周期；独立稠密网格能量汇总。
+- [x] 任务 3：`export.py::hipims_periodic_to_plasma_state`（IR/bulk 双区、201 时刻、`eedf=None`、两区吸收功率和=`P_abs`、provenance/applicability）；CLI `hipims-periodic`。
+- [x] 任务 4：`scripts/run_phase3_validation.py`、`results/phase3_report.md`、`phase3_validation_summary.json`、3 图、表、时间分辨状态、6 域 + 8 排除有限域表；低/基准/高功率趋势与宽泛文献量级/趋势核对（合成模型，非真实装置验证；余辉低 Te 外推显式标注）。
+- [x] 任务 5：`docs/irm_model.md`、`docs/validation_phase3.md`、ADR-0005、治理/架构/契约/导出/来源/验证/README/路线图更新、CI 与仓库治理测试扩展。
+
+**G3 状态**：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（8/8 脚本检查；合成基准范围）。开放项：真实 HiPIMS 波形/材料数据、真实装置验证、有效闭合标定、余辉低 Te 合成外推、逐时间/逐区 EEDF（需升 schema + ADR/迁移）。**Phase 4 需用户明确启动；当前 Phase 3 任务清单已收口。**
 
 任务划分时保持接口先定：合成/占位数据仅用于数值与流程验证，**不得把占位/合成结果标为真实物理或实验验证**；新阶段启动需用户明确确认。

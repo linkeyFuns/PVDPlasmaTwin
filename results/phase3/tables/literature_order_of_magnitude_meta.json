@@ -1,0 +1,8 @@
+{
+  "scope": "qualitative/order-of-magnitude comparison only; synthetic 0D IRM parameters are not calibrated to literature or experiments",
+  "references_context": [
+    "Raadu et al. 2011 (HiPIMS ionization region model; review context)",
+    "Gudmundsson 2020 (HiPIMS review context)"
+  ],
+  "note": "Broad regime ranges are used as plausibility/trend checks, not as calibration data; no real-device validation is claimed."
+}

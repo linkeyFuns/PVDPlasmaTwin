@@ -2,8 +2,8 @@
 
 面向磁控溅射与 PVD 工艺的**物理约束等离子体状态建模引擎**：从设备/工艺条件（功率、气压、气体、靶材、电压电流波形等）求解等离子体状态，并为后续反应溅射表面模型、数据同化与工艺优化提供统一状态接口。
 
-> **当前状态：Phase 1 纯 Ar 0D 全局模型 MVP 与 Phase 2 Ar–Al/Cu DCMS + 模式 B 均已完成（合成基准范围）**。Phase 2 交付：五态 Ar–金属 0D 全局模型、双离子准中性、靶通量/溅射/二次电子闭合、模式 B DC V/I 有效耦合、有界 NLS/UQ/可辨识性工具、电学单源不可辨识反例、PlasmaState 金属导出、CLI 金属案例、完整验证脚本/图表/有限域登记与 G2 材料。**Phase 3（HiPIMS IRM/波形）尚未开始，需用户明确确认。**
-> **边界**：所有验证仅使用仓库内置的**合成** Ar/Al/Cu 速率数据与合成 Al/Cu 靶产额/SEE 闭合参数，**未使用真实 Al/Cu（或 Ar）碰撞/材料数据、未进行真实装置定量验证**；UQ 标准差为示例性合成值。金属 CR/光谱另立任务。本工具不连接真实设备、不做自动控制。
+> **当前状态：Phase 0–3 均已完成（合成基准范围）**：Phase 1 纯 Ar 0D 全局模型；Phase 2 Ar–Al/Cu DCMS + 模式 B + UQ/可辨识性反例；Phase 3 双区 HiPIMS IRM + 周期 `V(t)/I(t)` 波形 + 显式 SEE 鞘层加热拆分 + 气体稀薄化/自溅射有效闭合 + 周期稳态收敛/脉冲能量闭合 + 时间分辨双区 PlasmaState 导出（`eedf=None`，schema v0.1 不变，ADR-0005）。**Phase 4（Ar–N₂–Al 反应溅射/Berg）尚未开始，需用户明确确认。**
+> **边界**：所有验证仅使用仓库内置的**合成** Ar/Al/Cu 速率数据、合成 Al/Cu 靶产额/SEE 闭合参数与合成波形，**未使用真实 Ar/Al/Cu 碰撞/材料数据、未使用真实 HiPIMS 波形、未进行真实装置定量验证**；文献范围仅作量级/趋势合理性核对，UQ 标准差为示例性合成值；余辉 Te 低于 W1 合成适用域标记 1 eV 的部分为数值外推并已显式标注。金属 CR/光谱另立任务。本工具不连接真实设备、不做自动控制。
 
 [![ci](https://github.com/linkeyFuns/PVDPlasmaTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/linkeyFuns/PVDPlasmaTwin/actions/workflows/ci.yml)
 
@@ -13,7 +13,8 @@
 
 - **独立开发**：不依赖、不调用、不导入 ArSpecTwin；未来协作仅通过版本化 JSON/NPZ/CSV 文件与契约交换，不修改 ArSpecTwin 源码。
 - **Phase 1（纯 Ar）**：0D 全局模型，物种 `Ar / Ar+ / e + Maxwell EEDF`，可选显式标注的集总 `Ar*` 有效池（不是光谱能级）。
-- **Phase 2（Ar–Al/Cu DCMS，模式 B）**：物种 `Ar / Ar+ / M / M+ / e`（`M=Al, Cu`）；金属溅射/电离、二次电子产额有效闭合、金属电离能量损失、DC 平均 `V/I → P_abs=η_abs|V|I` 与 `I=e A_t(1+γ)Γ_t`；不解析波形/靶电流电子份额/金属 CR 光谱。
+- **Phase 2（Ar–Al/Cu DCMS，模式 B）**：物种 `Ar / Ar+ / M / M+ / e`（`M=Al, Cu`）；金属溅射/电离、二次电子产额有效闭合、金属电离能量损失、DC 平均 `V/I → P_abs=η_abs|V|I` 与 `I=e A_t(1+γ)Γ_t`。
+- **Phase 3（HiPIMS IRM，周期波形）**：双区 0D（IR 电离区 + bulk 体区，每区 5 态）；周期 `V(t)/I(t)` 波形；电学功率显式拆分为离子靶/SEE 鞘层/等离子体势与 SEE/其他有效加热（`P_abs≤P_elec`；efficiencies equal 时退化为 `η_abs|V|I`）；气体稀薄化与自溅射有效闭合；周期 BDF 稳态迭代与脉冲能量闭合；时间分辨双区 `PlasmaState`（`IR/bulk`、`eedf=None`）。不解析空间/PIC/磁控几何、第一性原理气体加热、反应溅射、金属 CR 光谱。
 - **金属光谱另立任务**：Al/Cu 金属 CR 与光学发射光谱不在当前仓库范围。
 - **多 Agent 协作**：以 [AGENTS.md](AGENTS.md) 为共同约束，以 [docs/plasma_state_contract.md](docs/plasma_state_contract.md) 为共享接口契约；共享文件修改需说明。
 - **旧项目归档**：原 PVDStateLab 保留在 [legacy/pvdstatelab](legacy/pvdstatelab/README.md)（标签 `pvdstatelab-v0.1.0`）；新主线不导入 legacy。
@@ -39,6 +40,7 @@ python -m venv .venv
 python -m pytest -q
 python scripts/run_validation.py          # Phase 1：results/ 图表、表、导出状态、phase1_report.md（约 10 s）
 python scripts/run_phase2_validation.py   # Phase 2：results/phase2_report.md、phase2_validation_summary.json、phase2/（约 21 s）
+python scripts/run_phase3_validation.py   # Phase 3：results/phase3_report.md、phase3_validation_summary.json、phase3/（约 17 s）
 python -m pvdplasmatwin.cli info
 ```
 
@@ -65,6 +67,13 @@ python -m pvdplasmatwin.cli metal-scan --target Cu --mode B --current-A 2 --effi
   --edge-to-center 0.5 --target-edge-to-center 0.5 --gas-exchange-per-s 50 --voltages 300 400 500 --csv-out out/cu_scan.csv
 ```
 
+Phase 3 HiPIMS 周期波形与时间分辨双区导出 CLI：
+
+```bash
+python -m pvdplasmatwin.cli hipims-periodic --target Al --state-out out/hipims_al_periodic.json
+python -m pvdplasmatwin.cli validate-state out/hipims_al_periodic.json
+```
+
 CLI 默认使用内置**合成**速率/靶数据；真实/受限数据请按 [docs/rate_data.md](docs/rate_data.md) 在本地 `data_local/` 摄取，并通过 `--ar-manifest`/`--metal-manifest`/`--allow-restricted-local` 使用；自定义真实靶参数通过 Python API 的 `MetalTarget` 提供并带来源。`demo-state` 仍是仅用于契约演示的合成占位状态。
 
 ---
@@ -79,14 +88,14 @@ PVDPlasmaTwin/
 ├── pyproject.toml / requirements.txt
 ├── src/pvdplasmatwin/
 │   ├── state/                    # PlasmaState v0.1：species、EEDF、校验、JSON+NPZ I/O
-│   ├── discharge/                # global_ar.py / solver.py / power.py（Phase 1）；global_ar_metal.py / metal_solver.py（Phase 2）
+│   ├── discharge/                # global_ar.py / solver.py / power.py（Phase 1）；global_ar_metal.py / metal_solver.py（Phase 2）；irm.py / irm_solver.py（Phase 3）
 │   ├── surface/                  # Phase 4 反应溅射 Berg 模块（占位）
 │   ├── inference/                # Phase 2：有界 NLS、可辨识性、轮廓似然、局部 UQ、电学反例（Phase 5 继续扩展）
 │   ├── data/                     # 速率 manifest/哈希/许可、本地摄取、Maxwell 积分；合成 Ar 与 Al/Cu 速率/靶参数
 │   ├── export.py                 # 纯 Ar 与 Ar–金属结果 → PlasmaState v0.1（模式 A/B）
-│   ├── visualization/            # Plotly 图（figures.py）+ Phase 1/2 matplotlib 报告图
+│   ├── visualization/            # Plotly 图（figures.py）+ Phase 1/2/3 matplotlib 报告图
 │   ├── app/                      # 最小 Streamlit 工作区（Phase 1）
-│   └── cli.py                    # info/rates/ingest-rates/global-* / metal-steady/transient/scan / app
+│   └── cli.py                    # info/rates/ingest-rates/global-* / metal-* / hipims-periodic / app
 ├── tests/                        # 契约、数据、全局模型、求解器、导出、推理/UQ、CLI、界面、仓库治理
 ├── docs/
 │   ├── architecture.md           # 分层、依赖方向、接口边界
@@ -96,13 +105,16 @@ PVDPlasmaTwin/
 │   ├── global_model.md / solver.md / export_and_ui.md   # Phase 1 模型/求解/导出
 │   ├── metal_model.md            # Phase 2 Ar–Al/Cu 模型、模式 B、靶闭合与 CLI/导出
 │   ├── inference_uq.md           # Phase 2 反演、轮廓似然、局部 UQ 与电学不可辨识反例
+│   ├── irm_model.md              # Phase 3 双区 HiPIMS IRM、波形、SEE 加热拆分、稀薄化/自溅射、周期求解与导出
 │   ├── data_provenance.md        # 数据来源、许可与公开仓库红线
 │   ├── validation.md             # Phase 0–1 验证与 G1
-│   └── validation_phase2.md      # Phase 2 验证、有限域与 G2
-│   └── decisions/                # ADR-0001..0004
+│   ├── validation_phase2.md      # Phase 2 验证、有限域与 G2
+│   ├── validation_phase3.md      # Phase 3 验证、有限域与 G3
+│   └── decisions/                # ADR-0001..0005
 ├── scripts/run_validation.py     # Phase 1 一键复算
 ├── scripts/run_phase2_validation.py  # Phase 2 一键复算
-├── results/                      # phase1_report.md、validation_summary.json、figures/、tables/、states/、phase2/ 与 phase2_report.md
+├── scripts/run_phase3_validation.py  # Phase 3 一键复算
+├── results/                      # phase1/phase2/phase3 报告、摘要、图、表、状态与有限域登记
 ├── .github/                      # CI（pytest + CLI smoke + Phase 1/2 validation）与 PR 模板
 └── legacy/pvdstatelab/           # 原 PVDStateLab v0.1.0 归档（只读参考）
 ```
@@ -116,6 +128,7 @@ PVDPlasmaTwin/
 - **规范物种**：`Ar, Ar+, Ar*, Al, Al+, Cu, Cu+`；Phase 1 启用 `Ar/Ar+/Ar*`；Phase 2 Ar–金属模型使用 `Ar, Ar+, M, M+, e`（`Al/Al+` 或 `Cu/Cu+`）。
 - **EEDF**：`energy_eV` 严格递增非负，`probability_per_eV` 满足 ∫f(E)dE=1（容差 `1e-6`）；稳态带 Maxwell EEDF，瞬态无 EEDF（v0.1 限制）。
 - **Phase 2 映射**：`electron_density_m3 = n_Ar+ + n_M+`；`zones[0].target_area_m2` 记录靶面积；模式 B provenance 记录 `I = e A_t (1+γ)Γ_t` 靶电流闭合、双速率数据集、合成靶闭合、`metal_spectra_or_cr_included=false`；无需提升 schema 版本。
+- **Phase 3 映射**：时间分辨双区 `zones=[IR, bulk]`、`(n_times, n_zones)` 数组（如 201×2）、`Ar/Ar+/M/M+`、`electron_density=各离子之和`；`voltage_V/current_A` 两区广播；`absorbed_power_W` 为两区加热功率（和=`P_abs(t)`）；`eedf=None`（v0.1 每状态最多一个 EEDF，ADR-0005），schema 仍为 `0.1.0`。
 
 完整字段、校验规则与版本演进见 [docs/plasma_state_contract.md](docs/plasma_state_contract.md)。
 
@@ -128,8 +141,8 @@ PVDPlasmaTwin/
 | Phase 0 | 改名归档、仓库规范、PlasmaState v0.1、CI 与协作规范 | 已完成 |
 | Phase 1 | 纯 Ar 0D 全局模型 MVP（W1–W5） | **完成（W1–W5；合成/解析基准范围）** |
 | Phase 2 | Ar–Al/Cu DCMS 与模式 B：金属溅射/电离、二次电子/能量闭合、DC V/I 约束、UQ 与电学不可辨识反例（金属 CR/光谱另立任务） | **完成（合成基准范围；G2 `PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）** |
-| Phase 3 | HiPIMS 瞬态电离区模型（IRM）与 V(t)/I(t) 波形、二次电子加热、气体稀薄化 | 未开始（需用户确认） |
-| Phase 4 | Ar–N₂–Al 反应溅射 + Berg 耦合 | 计划 |
+| Phase 3 | 双区 HiPIMS IRM、周期 V(t)/I(t) 波形、SEE 加热拆分、稀薄化/自溅射、周期稳态与时间分辨导出 | **完成（合成基准范围；G3 `PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）** |
+| Phase 4 | Ar–N₂–Al 反应溅射 + Berg 耦合 | 未开始（需用户确认） |
 | Phase 5 | 模式 C 数据同化、多源观测融合、UQ、代理模型与工艺优化 | 计划（Phase 2 已建立推理/UQ 基础） |
 
 详细任务与闸门见 [docs/roadmap.md](docs/roadmap.md)。
@@ -150,13 +163,22 @@ PVDPlasmaTwin/
 - **UQ/可辨识性**：示例性合成 UQ 相对不确定度 ne=0.146、Te=0.0159；单个电学工况下 η_abs 与壁面损失面积尺度：Jacobian 秩 1、相关 −1.0、轮廓似然完全平坦（max Δcost `7.9e-27`）、1σ 区间上下无界；两对简并参数均精确复现电学观测但 Te 相差 0.350 eV、金属离子份额相差 0.0878。加入 Te 观测后恢复秩 2（条件数 35.3，仍弱约束）。
 - **有限域**：6 个验证域 + 7 项明确排除（真实 Al/Cu 数据、真实装置验证、波形/HiPIMS、Ar* 池组合、金属弹性/激发/电荷交换、金属 CR/光谱、靶电流分解/鞘层几何）。
 
+### Phase 3 实测摘要（合成基准范围）
+
+- `python scripts/run_phase3_validation.py`：8/8 检查通过，约 17 s；生成 [results/phase3_report.md](results/phase3_report.md)、[results/phase3_validation_summary.json](results/phase3_validation_summary.json)、3 图、表与时间分辨双区导出状态；G3 状态 `PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`。
+- **基线 Al 合成脉冲（周期 1 ms、脉冲 100 µs、V=-600 V、I_peak=10 A）**：20 周期收敛（最终周期最大对数状态变化 `5.32e-5`）；电子/Ar/金属/能量闭合 `7.75e-8 / 7.22e-9 / 3.08e-7 / 1.22e-7`；脉冲能量输入/损失 `0.093553 / 0.093553 J`（不平衡 `1.23e-7`）。
+- **电学/SEE/加热拆分**：每脉冲电学能量 `0.4700 J`（离子靶 `0.3924 J`、SEE 鞘层 `0.0776 J`、等离子体势 0）；吸收加热 `0.09355 J`（占电学 0.199），SEE 加热 `0.05431 J`（占吸收 0.581）；波形/功率/靶电流恒等式相对误差 0。
+- **物理签名**：IR Te 峰值 `3.128 eV`、bulk `2.908 eV`；IR ne 峰值 `1.582e19 m^-3`；IR 金属离子份额峰值 `0.341`（Phase 2 合成 DCMS Al 参考 `0.085`）；IR Ar 耗损 `0.208–0.513`；自溅射份额峰值 `0.381`；有效产额峰值 `1.340`。
+- **低/基准/高功率趋势**：峰值 ne `4.65e18→1.58e19→2.63e19 m^-3`、IR 耗损 `0.260→0.513→0.639`、有效产额 `1.095→1.340→1.568`、吸收/SEE 每脉冲能量单调增加；金属离子份额 `0.286→0.341→0.326`、自溅射份额 `0.324→0.381→0.366` 在最高功率略非单调（如实报告模型局限）；与宽泛 HiPIMS 文献量级/趋势核对无矛盾（仅定性/量级，不作标定/真实验证）。
+- **有限域**：6 域 + 8 排除；含显式余辉低 Te（低于 W1 合成适用域标记 1 eV）数值外推标记；真实波形/材料数据、真实装置验证、空间/PIC、反应溅射、金属 CR 等排除。
+
 ---
 
 ## 6. 参与开发
 
 - 开始任何修改前请先读 [AGENTS.md](AGENTS.md) 与相关 ADR。
 - 分支与 PR 流程见 [CONTRIBUTING.md](CONTRIBUTING.md)；PR 请附实际测试命令与输出。
-- 禁止事项：引入 ArSpecTwin 运行期依赖、把 `legacy/` 当新主线依赖、提交受限原始数据、把合成/示例结果表述为真实实验验证、未经用户确认启动 Phase 3、把合成 Al/Cu 参数当作真实材料常数。
+- 禁止事项：引入 ArSpecTwin 运行期依赖、把 `legacy/` 当新主线依赖、提交受限原始数据、把合成/示例结果表述为真实实验或真实装置验证、未经用户确认启动 Phase 4、把合成 Al/Cu 参数或合成波形当作真实材料常数/实验波形。
 
 ## 7. 许可
 

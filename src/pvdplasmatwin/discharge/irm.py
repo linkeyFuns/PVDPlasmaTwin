@@ -1,0 +1,1125 @@
+"""HiPIMS ionization-region model (IRM) reduced two-zone core (Phase 3).
+
+Zones
+-----
+- ``IR``   : ionization region adjacent to the target (volume V_ir, target area A_t)
+- ``bulk`` : drift/bulk region (volume V_b)
+
+State (10 components, SI):
+    IR   : [n_g, n_iA, n_m, n_iM, w_e]   indices 0..4
+    bulk : [n_g, n_iA, n_m, n_iM, w_e]   indices 5..9
+
+with ``n_e,z = n_iA,z + n_iM,z`` (quasineutrality per zone) and
+``T_e,z = 2 w_e,z / (3 n_e,z e)``.
+
+Waveform and electrical closure
+-------------------------------
+A periodic target voltage/current waveform V(t), I(t) drives the model through
+the same DC-style target closure used in Phase 2:
+
+    E_i(t)  = max(0, |V(t)| - V_plasma)
+    gamma   = gamma_see(E_i)
+    Gamma_t = I(t) / [e A_t (1 + gamma)]
+    R_t     = (A_t / V_ir) Gamma_t                [m^-3 s^-1]
+
+Power partition (explicit secondary-electron channel, no double counting):
+
+    P_elec         = |V(t)| I(t)
+    P_sheath_total = I(t) E_i
+    P_ion_target   = P_sheath_total / (1 + gamma)
+    P_see_sheath   = P_sheath_total * gamma / (1 + gamma)
+    P_plasma_pot   = P_elec - P_sheath_total
+    P_see_e        = eta_see * P_see_sheath
+    P_other_e      = eta_other * (P_elec - P_see_sheath)
+    P_abs          = P_see_e + P_other_e <= P_elec
+
+``P_see_e`` heats the IR electrons (secondary electrons accelerated across the
+target sheath); ``P_other_e`` is split between IR and bulk by
+``other_heating_ir_fraction``.  The available power is partitioned into the SEE
+sheath channel ``P_see_sheath`` and the remaining channel
+``P_elec - P_see_sheath`` (ion-target power plus plasma-potential power and
+other effective coupling), each multiplied by its effective efficiency.
+Setting eta_see = eta_other = eta_abs reduces the electron heating exactly to
+eta_abs * |V| * I, matching the Phase 2 power convention.
+
+Sputtering and self-sputtering
+------------------------------
+Target ion loss is split between IR Ar+ and M+ by their local ion fractions.
+The effective sputter yield is a composition-weighted closure:
+
+    Y_eff = (1 - f_M) Y_M(E_i) + f_M * (self_sputter_yield_ratio * Y_M(E_i))
+
+Gas rarefaction (reduced effective closure)
+-------------------------------------------
+Each sputtered metal atom/ion drives an effective IR -> bulk expulsion of
+background Ar with a frequency
+
+    nu_rarefy(t) = rarefaction_coupling * S_M(t) / n_res
+
+and the same particle flux is added to the bulk zone, conserving argon nuclei.
+This is a reduced effective rarefaction closure, not a first-principles gas
+heating/expansion model.
+
+Transport and losses
+--------------------
+Heavy species exchange between IR and bulk with frequency nu_ex while
+conserving total particles; electron energy exchanges between zones with
+frequency nu_ee while conserving total electron thermal energy.  Bulk ions
+have Bohm wall losses; IR ions have target losses and optional IR wall losses.
+Bulk ground Ar exchanges with a reservoir at gas_pressure / (kB gas_temperature);
+metal neutrals are removed in the bulk with ``metal_loss_frequency_per_s``.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import math
+from typing import Any
+
+import numpy as np
+from scipy.interpolate import PchipInterpolator
+
+from pvdplasmatwin.constants import (
+    ARGON_MOLAR_MASS_KG_MOL,
+    AVOGADRO_PER_MOL,
+    ELECTRON_MASS_KG,
+    ELEMENTARY_CHARGE_C,
+    KB_J_PER_K,
+)
+from pvdplasmatwin.data.metal_targets import MetalTarget
+from pvdplasmatwin.data.rates import (
+    RateDataset,
+    RateProcess,
+    RateIntegrationWarning,
+    maxwellian_rate_coefficient,
+)
+from pvdplasmatwin.state import canonical_species_id, get_species_spec
+
+_TE_FROM_W_FACTOR = 2.0 / (3.0 * ELEMENTARY_CHARGE_C)
+
+IRM_STATE_NAMES = (
+    "ir_ground_ar_density_m3",
+    "ir_ar_ion_density_m3",
+    "ir_metal_neutral_density_m3",
+    "ir_metal_ion_density_m3",
+    "ir_electron_energy_density_J_m3",
+    "bulk_ground_ar_density_m3",
+    "bulk_ar_ion_density_m3",
+    "bulk_metal_neutral_density_m3",
+    "bulk_metal_ion_density_m3",
+    "bulk_electron_energy_density_J_m3",
+)
+IRM_ZONE_IDS = ("IR", "bulk")
+IRM_CUMULATIVE_NAMES = (
+    "cumulative_electron_source",
+    "cumulative_electron_loss",
+    "cumulative_argon_exchange",
+    "cumulative_metal_source",
+    "cumulative_metal_loss",
+    "cumulative_energy_in_J",
+    "cumulative_energy_loss_J",
+)
+
+# Module-level cache of rate tables keyed by dataset/process/parameters.
+_RATE_TABLE_CACHE: dict[tuple, tuple[np.ndarray, np.ndarray, PchipInterpolator]] = {}
+
+
+def _rate_table(
+    dataset_id: str,
+    process: RateProcess,
+    *,
+    n_points: int,
+    te_min: float,
+    te_max: float,
+) -> tuple[np.ndarray, np.ndarray, PchipInterpolator]:
+    key = (
+        dataset_id,
+        process.process_id,
+        process.kind,
+        float(process.threshold_eV),
+        float(process.energy_loss_eV),
+        int(process.energy_eV.size),
+        float(process.energy_eV[-1]),
+        n_points,
+        te_min,
+        te_max,
+        process.interpolation,
+    )
+    cached = _RATE_TABLE_CACHE.get(key)
+    if cached is not None:
+        return cached
+    grid = np.geomspace(te_min, te_max, n_points)
+    values = np.empty(n_points, dtype=float)
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RateIntegrationWarning)
+        for index, te in enumerate(grid):
+            values[index] = maxwellian_rate_coefficient(process, float(te), n_points=n_points)
+    values = np.maximum(values, 0.0)
+    interpolator = PchipInterpolator(grid, values, extrapolate=False)
+    result = (grid, values, interpolator)
+    _RATE_TABLE_CACHE[key] = result
+    return result
+
+
+@dataclass(frozen=True)
+class HipimsWaveform:
+    """Periodic target voltage/current waveform sampled over one period.
+
+    ``time_s`` must start at 0 and strictly increase to the period T; endpoint
+    values must equal the start values (periodic).  Interpolation is linear
+    between samples and periodic outside ``[0, T)``.
+    """
+
+    time_s: np.ndarray
+    voltage_V: np.ndarray
+    current_A: np.ndarray
+
+    def __post_init__(self) -> None:
+        time = np.asarray(self.time_s, dtype=float).reshape(-1)
+        voltage = np.asarray(self.voltage_V, dtype=float).reshape(-1)
+        current = np.asarray(self.current_A, dtype=float).reshape(-1)
+        if time.size < 2:
+            raise ValueError("waveform time_s must have at least two samples")
+        if voltage.size != time.size or current.size != time.size:
+            raise ValueError("waveform voltage_V, current_A and time_s must have the same length")
+        if not (np.all(np.isfinite(time)) and np.all(np.isfinite(voltage)) and np.all(np.isfinite(current))):
+            raise ValueError("waveform arrays must be finite")
+        if time[0] != 0.0:
+            raise ValueError("waveform time_s must start at 0.0")
+        if time[-1] <= 0.0:
+            raise ValueError("waveform period must be > 0")
+        if np.any(np.diff(time) <= 0.0):
+            raise ValueError("waveform time_s must be strictly increasing")
+        if np.any(current < 0.0):
+            raise ValueError("waveform current_A must be >= 0 (current magnitude)")
+        period = float(time[-1])
+        if not math.isclose(float(voltage[0]), float(voltage[-1]), rel_tol=1.0e-9, abs_tol=1.0e-9):
+            raise ValueError("waveform voltage_V must be periodic: voltage_V[0] == voltage_V[-1]")
+        if not math.isclose(float(current[0]), float(current[-1]), rel_tol=1.0e-9, abs_tol=1.0e-9):
+            raise ValueError("waveform current_A must be periodic: current_A[0] == current_A[-1]")
+        if not math.isfinite(period) or period <= 0.0:
+            raise ValueError("waveform period must be finite and > 0")
+        object.__setattr__(self, "time_s", time.copy())
+        object.__setattr__(self, "voltage_V", voltage.copy())
+        object.__setattr__(self, "current_A", current.copy())
+
+    @property
+    def period_s(self) -> float:
+        return float(self.time_s[-1])
+
+    @property
+    def n_samples(self) -> int:
+        return int(self.time_s.size)
+
+    def sample(self, t: float) -> tuple[float, float]:
+        """Return (voltage_V, current_A) at time t using periodic linear interpolation."""
+        time_value = float(t)
+        if not math.isfinite(time_value):
+            raise ValueError("t must be finite")
+        period = self.period_s
+        phase = time_value % period
+        voltage = float(np.interp(phase, self.time_s, self.voltage_V))
+        current = float(np.interp(phase, self.time_s, self.current_A))
+        return voltage, current
+
+    def sampled(self, times_s: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        times = np.asarray(times_s, dtype=float)
+        period = self.period_s
+        phases = np.mod(times, period)
+        voltage = np.interp(phases, self.time_s, self.voltage_V)
+        current = np.interp(phases, self.time_s, self.current_A)
+        return voltage, current
+
+    def to_dict(self) -> dict[str, Any]:
+        v = self.voltage_V
+        i = self.current_A
+        power = np.abs(v) * i
+        return {
+            "period_s": self.period_s,
+            "n_samples": self.n_samples,
+            "peak_abs_voltage_V": float(np.max(np.abs(v))),
+            "peak_current_A": float(np.max(i)),
+            "peak_electrical_power_W": float(np.max(power)),
+            "time_averaged_electrical_power_W": float(
+                np.trapezoid(power, self.time_s) / self.period_s
+            ),
+            "on_time_fraction_current": float(
+                np.trapezoid((i > 0.0).astype(float), self.time_s) / self.period_s
+            ),
+        }
+
+
+def build_trapezoidal_pulse_waveform(
+    *,
+    period_s: float,
+    on_voltage_V: float = -600.0,
+    on_current_A: float = 10.0,
+    pulse_duration_s: float = 1.0e-4,
+    rise_s: float = 1.0e-5,
+    fall_s: float = 1.0e-5,
+    pulse_start_s: float = 0.0,
+    current_delay_s: float = 0.0,
+    n_uniform: int = 101,
+) -> HipimsWaveform:
+    """Build a smooth trapezoidal periodic HiPIMS pulse (voltage & current)."""
+    period = float(period_s)
+    duration = float(pulse_duration_s)
+    rise = float(rise_s)
+    fall = float(fall_s)
+    start = float(pulse_start_s)
+    delay = float(current_delay_s)
+    if not all(math.isfinite(x) for x in (period, duration, rise, fall, start, delay)):
+        raise ValueError("waveform timing parameters must be finite")
+    if period <= 0.0 or duration <= 0.0 or duration > period:
+        raise ValueError("require 0 < pulse_duration_s <= period_s")
+    if rise < 0.0 or fall < 0.0 or rise + fall > duration:
+        raise ValueError("require rise_s, fall_s >= 0 and rise_s + fall_s <= pulse_duration_s")
+    if delay < 0.0 or delay + rise + fall > duration:
+        raise ValueError("require current_delay_s >= 0 and current_delay_s + rise_s + fall_s <= pulse_duration_s")
+    if not math.isfinite(on_voltage_V) or abs(on_voltage_V) == 0.0:
+        raise ValueError("on_voltage_V must be finite and non-zero")
+    if not math.isfinite(on_current_A) or on_current_A <= 0.0:
+        raise ValueError("on_current_A must be finite and > 0")
+    if int(n_uniform) < 10:
+        raise ValueError("n_uniform must be >= 10")
+
+    current_duration = duration - delay
+
+    def shape_scalar(phase: float, shift: float, active_duration: float) -> float:
+        local = (phase - shift) % period
+        if local >= active_duration:
+            return 0.0
+        if rise > 0.0 and local < rise:
+            return float(np.clip(local / rise, 0.0, 1.0))
+        if fall > 0.0 and local > active_duration - fall:
+            return float(np.clip((active_duration - local) / fall, 0.0, 1.0))
+        return 1.0
+
+    breakpoints = {0.0, period}
+    for shift, active_duration in ((start, duration), (start + delay, current_duration)):
+        for offset in (0.0, rise, active_duration - fall, active_duration):
+            value = (shift + offset) % period
+            breakpoints.add(value)
+            if value == 0.0:
+                breakpoints.add(period)
+    uniform = np.linspace(0.0, period, int(n_uniform))
+    times = np.unique(np.concatenate([np.array(sorted(breakpoints)), uniform]))
+    times = times[(times >= 0.0) & (times <= period)]
+    if times[0] != 0.0:
+        times = np.insert(times, 0, 0.0)
+    if times[-1] != period:
+        times = np.append(times, period)
+    phases = np.mod(times, period)
+    v_shape = np.array([shape_scalar(float(p), start, duration) for p in phases], dtype=float)
+    i_shape = np.array([shape_scalar(float(p), start + delay, current_duration) for p in phases], dtype=float)
+    voltage = -abs(float(on_voltage_V)) * v_shape
+    current = float(on_current_A) * i_shape
+    # Guarantee exact periodic endpoints against floating-point phase wrap.
+    voltage[-1] = voltage[0]
+    current[-1] = current[0]
+    return HipimsWaveform(time_s=times, voltage_V=voltage, current_A=current)
+
+
+@dataclass(frozen=True)
+class IrmParameters:
+    """Parameters and effective closures for the two-zone HiPIMS IRM."""
+
+    volume_ir_m3: float
+    volume_bulk_m3: float
+    target_area_m2: float
+    effective_wall_loss_area_bulk_m2: float
+    effective_wall_loss_area_ir_m2: float = 0.0
+    gas_pressure_Pa: float = 0.5
+    gas_temperature_K: float = 300.0
+    gas_exchange_frequency_per_s: float = 1000.0
+    metal_loss_frequency_per_s: float = 200.0
+    ir_bulk_exchange_frequency_per_s: float = 1000.0
+    electron_energy_exchange_frequency_per_s: float = 5000.0
+    rarefaction_coupling: float = 10.0
+    see_heating_efficiency: float = 0.7
+    other_heating_efficiency: float = 0.1
+    other_heating_ir_fraction: float = 0.5
+    self_sputter_yield_ratio: float = 1.2
+    plasma_potential_V: float = 0.0
+    edge_to_center_ratio: float = 0.5
+    wall_kinetic_energy_factor: float = 2.0
+    wall_sheath_energy_eV: float = 0.0
+    elastic_process_id: str = "ar_elastic_momentum_transfer"
+    ionization_process_id: str = "ar_ionization"
+    excitation_process_id: str = "ar_excitation_lumped"
+    neutral_molar_mass_kg_mol: float = ARGON_MOLAR_MASS_KG_MOL
+    eedf_n_points: int = 600
+    rate_table_points: int = 300
+    rate_table_te_min_eV: float = 0.03
+    rate_table_te_max_eV: float = 15.0
+
+    def __post_init__(self) -> None:
+        positive = (
+            "volume_ir_m3",
+            "volume_bulk_m3",
+            "target_area_m2",
+            "effective_wall_loss_area_bulk_m2",
+            "gas_pressure_Pa",
+            "gas_temperature_K",
+            "metal_loss_frequency_per_s",
+            "ir_bulk_exchange_frequency_per_s",
+            "electron_energy_exchange_frequency_per_s",
+            "self_sputter_yield_ratio",
+            "neutral_molar_mass_kg_mol",
+            "rate_table_te_min_eV",
+            "rate_table_te_max_eV",
+        )
+        for name in positive:
+            value = float(getattr(self, name))
+            if not math.isfinite(value) or value <= 0.0:
+                raise ValueError(f"{name} must be finite and > 0")
+            object.__setattr__(self, name, value)
+        nonnegative = (
+            "effective_wall_loss_area_ir_m2",
+            "gas_exchange_frequency_per_s",
+            "rarefaction_coupling",
+            "plasma_potential_V",
+            "wall_kinetic_energy_factor",
+            "wall_sheath_energy_eV",
+            "other_heating_ir_fraction",
+            "other_heating_efficiency",
+            "see_heating_efficiency",
+        )
+        for name in nonnegative:
+            value = float(getattr(self, name))
+            if not math.isfinite(value) or value < 0.0:
+                raise ValueError(f"{name} must be finite and >= 0")
+            object.__setattr__(self, name, value)
+        for name in ("see_heating_efficiency", "other_heating_efficiency", "other_heating_ir_fraction"):
+            if getattr(self, name) > 1.0:
+                raise ValueError(f"{name} must lie in [0, 1]")
+        h_l = float(self.edge_to_center_ratio)
+        if not math.isfinite(h_l) or not 0.0 < h_l <= 1.0:
+            raise ValueError("edge_to_center_ratio must lie in (0, 1]")
+        object.__setattr__(self, "edge_to_center_ratio", h_l)
+        for key in ("elastic_process_id", "ionization_process_id", "excitation_process_id"):
+            value = str(getattr(self, key)).strip()
+            if not value:
+                raise ValueError(f"{key} must not be empty")
+            object.__setattr__(self, key, value)
+        if int(self.eedf_n_points) < 200:
+            raise ValueError("eedf_n_points must be >= 200")
+        object.__setattr__(self, "eedf_n_points", int(self.eedf_n_points))
+        if int(self.rate_table_points) < 40:
+            raise ValueError("rate_table_points must be >= 40")
+        object.__setattr__(self, "rate_table_points", int(self.rate_table_points))
+        if self.rate_table_te_max_eV <= self.rate_table_te_min_eV:
+            raise ValueError("rate_table_te_max_eV must exceed rate_table_te_min_eV")
+
+    @property
+    def volume_total_m3(self) -> float:
+        return self.volume_ir_m3 + self.volume_bulk_m3
+
+    @property
+    def reservoir_density_m3(self) -> float:
+        return self.gas_pressure_Pa / (KB_J_PER_K * self.gas_temperature_K)
+
+    @property
+    def neutral_mass_kg(self) -> float:
+        return self.neutral_molar_mass_kg_mol / AVOGADRO_PER_MOL
+
+
+@dataclass
+class IrmDiagnostics:
+    """Pointwise two-zone diagnostics for one IRM state/time."""
+
+    time_s: float
+    voltage_V: float
+    current_A: float
+    n_e_ir: float
+    n_e_bulk: float
+    Te_ir_eV: float
+    Te_bulk_eV: float
+    n_g_ir: float
+    n_g_bulk: float
+    n_iA_ir: float
+    n_iA_bulk: float
+    n_m_ir: float
+    n_m_bulk: float
+    n_iM_ir: float
+    n_iM_bulk: float
+    metal_ion_fraction_ir: float
+    metal_ion_fraction_bulk: float
+    ir_argon_depletion_fraction: float
+    ion_impact_energy_eV: float
+    sputter_yield_ar: float
+    sputter_yield_effective: float
+    secondary_electron_yield: float
+    target_ion_flux_m2_s: float
+    target_ion_loss_per_volume_m3_s: float
+    sputtered_metal_source_ir_m3_s: float
+    self_sputter_source_ir_m3_s: float
+    self_sputter_fraction: float
+    electrical_power_W: float
+    ion_target_power_W: float
+    see_sheath_power_W: float
+    see_heating_power_W: float
+    other_heating_power_W: float
+    plasma_potential_power_W: float
+    absorbed_heating_power_W: float
+    heating_ir_power_W: float
+    heating_bulk_power_W: float
+    see_heating_fraction_of_absorbed: float
+    rarefaction_frequency_per_s: float
+    rarefaction_ar_flux_ir_m3_s: float
+    wall_loss_ir_ar_ion_m3_s: float
+    wall_loss_ir_metal_ion_m3_s: float
+    wall_loss_bulk_ar_ion_m3_s: float
+    wall_loss_bulk_metal_ion_m3_s: float
+    target_loss_ar_ion_ir_m3_s: float
+    target_loss_metal_ion_ir_m3_s: float
+    energy_loss_ir_W_m3: float
+    energy_loss_bulk_W_m3: float
+    energy_exchange_ir_W_m3: float
+    metal_loss_bulk_neutral_m3_s: float
+    metal_loss_bulk_ion_m3_s: float
+    electron_particle_balance_residual_global_s: float
+    argon_nuclei_balance_residual_global_s: float
+    metal_nuclei_balance_residual_global_s: float
+    electron_energy_balance_residual_global_W: float
+    within_rates_validity: bool
+    rate_coefficients_ir_m3_s: dict[str, float]
+    rate_coefficients_bulk_m3_s: dict[str, float]
+
+    def to_dict(self) -> dict[str, Any]:
+        return dict(self.__dict__)
+
+
+class HipimsIrmModel:
+    """Reduced two-zone HiPIMS ionization-region model with periodic waveform."""
+
+    def __init__(
+        self,
+        ar_rates: RateDataset,
+        metal_rates: RateDataset,
+        target: MetalTarget,
+        params: IrmParameters,
+        waveform: HipimsWaveform,
+    ):
+        if not isinstance(ar_rates, RateDataset):
+            raise TypeError("ar_rates must be a RateDataset")
+        if not isinstance(metal_rates, RateDataset):
+            raise TypeError("metal_rates must be a RateDataset")
+        if not isinstance(target, MetalTarget):
+            raise TypeError("target must be a MetalTarget")
+        if not isinstance(params, IrmParameters):
+            raise TypeError("params must be IrmParameters")
+        if not isinstance(waveform, HipimsWaveform):
+            raise TypeError("waveform must be a HipimsWaveform")
+        self.ar_rates = ar_rates
+        self.metal_rates = metal_rates
+        self.target = target
+        self.params = params
+        self.waveform = waveform
+
+        self._neutral_species = canonical_species_id(target.neutral_species_id)
+        self._ion_species = canonical_species_id(target.ion_species_id)
+        if get_species_spec(self._neutral_species).charge != 0:
+            raise ValueError("target neutral species must have zero charge")
+        if get_species_spec(self._ion_species).charge != 1:
+            raise ValueError("target ion species must have charge +1")
+
+        self._ar_processes: dict[str, RateProcess] = {
+            "elastic": self._require_process(ar_rates, params.elastic_process_id, "elastic_momentum_transfer"),
+            "ionization": self._require_process(ar_rates, params.ionization_process_id, "ionization"),
+            "excitation": self._require_process(ar_rates, params.excitation_process_id, "excitation_lumped"),
+        }
+        self._metal_ionization = self._require_process(
+            metal_rates, target.ionization_process_id, "ionization"
+        )
+        self._energy_loss_eV = {
+            "ar_ionization": self._ar_processes["ionization"].energy_loss_eV,
+            "ar_excitation": self._ar_processes["excitation"].energy_loss_eV,
+            "metal_ionization": self._metal_ionization.energy_loss_eV,
+        }
+        self._metal_mass_kg = target.molar_mass_kg_mol / AVOGADRO_PER_MOL
+        self._mass_ar = params.neutral_mass_kg
+        self._alpha_elastic_ar = 2.0 * ELECTRON_MASS_KG / self._mass_ar
+        self._bohm_ar = math.sqrt(ELEMENTARY_CHARGE_C / self._mass_ar)
+        self._bohm_metal = math.sqrt(ELEMENTARY_CHARGE_C / self._metal_mass_kg)
+        self._wall_prefactor_ir = (
+            params.edge_to_center_ratio * params.effective_wall_loss_area_ir_m2 / params.volume_ir_m3
+        )
+        self._wall_prefactor_bulk = (
+            params.edge_to_center_ratio
+            * params.effective_wall_loss_area_bulk_m2
+            / params.volume_bulk_m3
+        )
+        self._volume_ratio_ir_to_bulk = params.volume_ir_m3 / params.volume_bulk_m3
+        self._ar_validity = _validity_bounds(ar_rates)
+        self._metal_validity = _validity_bounds(metal_rates)
+        # Build/caches rate tables lazily on first RHS evaluation.
+        self._rate_tables: dict[str, tuple[np.ndarray, np.ndarray, PchipInterpolator]] = {}
+        self.check_waveform(waveform)
+
+    @staticmethod
+    def _require_process(rates: RateDataset, process_id: str, expected_kind: str) -> RateProcess:
+        try:
+            process = rates.process(process_id)
+        except KeyError as exc:
+            raise ValueError(f"rate dataset {rates.dataset_id!r} lacks process {process_id!r}") from exc
+        if process.kind != expected_kind:
+            raise ValueError(
+                f"process {process_id!r} has kind {process.kind!r}, expected {expected_kind!r}"
+            )
+        return process
+
+    @property
+    def state_size(self) -> int:
+        return 10
+
+    @property
+    def state_names(self) -> tuple[str, ...]:
+        return IRM_STATE_NAMES
+
+    @property
+    def zone_ids(self) -> tuple[str, str]:
+        return IRM_ZONE_IDS
+
+    @property
+    def rates_validity_electron_temperature_eV(self) -> tuple[float, float] | None:
+        bounds = [b for b in (self._ar_validity, self._metal_validity) if b is not None]
+        if not bounds:
+            return None
+        return max(b[0] for b in bounds), min(b[1] for b in bounds)
+
+    def check_waveform(self, waveform: HipimsWaveform | None = None) -> None:
+        wf = self.waveform if waveform is None else waveform
+        if not isinstance(wf, HipimsWaveform):
+            raise TypeError("waveform must be a HipimsWaveform")
+        v = wf.voltage_V
+        i = wf.current_A
+        p = self.params
+        e_i = np.maximum(0.0, np.abs(v) - p.plasma_potential_V)
+        active = i > 0.0
+        if np.any(active & (e_i <= 0.0)):
+            raise ValueError(
+                "waveform current_A > 0 requires ion impact energy > 0 "
+                "(abs(voltage_V) must exceed plasma_potential_V at every active sample)"
+            )
+        if np.any(active & (np.abs(i) > 0.0) & (~np.isfinite(e_i))):
+            raise ValueError("waveform ion impact energy must be finite")
+
+    def _tables(self) -> dict[str, tuple[np.ndarray, np.ndarray, PchipInterpolator]]:
+        if not self._rate_tables:
+            p = self.params
+            self._rate_tables = {
+                "ar_elastic": _rate_table(
+                    self.ar_rates.dataset_id,
+                    self._ar_processes["elastic"],
+                    n_points=p.rate_table_points,
+                    te_min=p.rate_table_te_min_eV,
+                    te_max=p.rate_table_te_max_eV,
+                ),
+                "ar_ionization": _rate_table(
+                    self.ar_rates.dataset_id,
+                    self._ar_processes["ionization"],
+                    n_points=p.rate_table_points,
+                    te_min=p.rate_table_te_min_eV,
+                    te_max=p.rate_table_te_max_eV,
+                ),
+                "ar_excitation": _rate_table(
+                    self.ar_rates.dataset_id,
+                    self._ar_processes["excitation"],
+                    n_points=p.rate_table_points,
+                    te_min=p.rate_table_te_min_eV,
+                    te_max=p.rate_table_te_max_eV,
+                ),
+                "metal_ionization": _rate_table(
+                    self.metal_rates.dataset_id,
+                    self._metal_ionization,
+                    n_points=p.rate_table_points,
+                    te_min=p.rate_table_te_min_eV,
+                    te_max=p.rate_table_te_max_eV,
+                ),
+            }
+        return self._rate_tables
+
+    def _rate_value(self, name: str, te: float) -> float:
+        table = self._tables()[name]
+        grid, _, interp = table
+        if grid[0] <= te <= grid[-1]:
+            value = float(interp(te))
+            return max(value, 0.0)
+        if te < grid[0]:
+            # Cold limit: electron-neutral rates are negligible below the table floor.
+            return 0.0
+        process = {
+            "ar_elastic": self._ar_processes["elastic"],
+            "ar_ionization": self._ar_processes["ionization"],
+            "ar_excitation": self._ar_processes["excitation"],
+            "metal_ionization": self._metal_ionization,
+        }[name]
+        import warnings
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RateIntegrationWarning)
+            return max(
+                maxwellian_rate_coefficient(process, te, n_points=self.params.eedf_n_points),
+                0.0,
+            )
+
+    def rate_coefficients(self, electron_temperature_eV: float) -> dict[str, float]:
+        te = float(electron_temperature_eV)
+        if not math.isfinite(te) or te <= 0.0:
+            raise ValueError("electron_temperature_eV must be finite and > 0")
+        return {
+            name: self._rate_value(name, te)
+            for name in ("ar_elastic", "ar_ionization", "ar_excitation", "metal_ionization")
+        }
+
+    def _rates_direct(self, te: float) -> dict[str, float]:
+        import warnings
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RateIntegrationWarning)
+            n_points = self.params.eedf_n_points
+            return {
+                "ar_elastic": maxwellian_rate_coefficient(self._ar_processes["elastic"], te, n_points=n_points),
+                "ar_ionization": maxwellian_rate_coefficient(self._ar_processes["ionization"], te, n_points=n_points),
+                "ar_excitation": maxwellian_rate_coefficient(self._ar_processes["excitation"], te, n_points=n_points),
+                "metal_ionization": maxwellian_rate_coefficient(self._metal_ionization, te, n_points=n_points),
+            }
+
+    def electrical_terms(self, voltage_V: float, current_A: float) -> dict[str, float]:
+        """Mode-B waveform electrical partition at one time (no state dependence)."""
+        p = self.params
+        target = self.target
+        v = float(voltage_V)
+        i = float(current_A)
+        if not (math.isfinite(v) and math.isfinite(i)):
+            raise ValueError("voltage_V and current_A must be finite")
+        if i < 0.0:
+            raise ValueError("current_A must be >= 0")
+        impact = max(0.0, abs(v) - p.plasma_potential_V)
+        if i > 0.0 and impact <= 0.0:
+            raise ValueError("current_A > 0 requires abs(voltage_V) > plasma_potential_V")
+        gamma = target.secondary_electron_yield(impact) if impact > 0.0 else 0.0
+        y_ar = target.sputter_yield(impact) if impact > 0.0 else 0.0
+        gamma = float(min(max(gamma, 0.0), 1.0e6))
+        target_flux = i / (ELEMENTARY_CHARGE_C * p.target_area_m2 * (1.0 + gamma)) if i > 0.0 else 0.0
+        r_t = (p.target_area_m2 / p.volume_ir_m3) * target_flux
+        p_elec = abs(v) * i
+        p_sheath_total = i * impact
+        p_ion_target = p_sheath_total / (1.0 + gamma)
+        p_see_sheath = p_sheath_total * gamma / (1.0 + gamma)
+        p_plasma_pot = p_elec - p_sheath_total
+        p_see_e = p.see_heating_efficiency * p_see_sheath
+        p_other_e = p.other_heating_efficiency * (p_elec - p_see_sheath)
+        p_abs = p_see_e + p_other_e
+        p_in_ir = p_see_e + p.other_heating_ir_fraction * p_other_e
+        p_in_bulk = (1.0 - p.other_heating_ir_fraction) * p_other_e
+        # Small negative from round-off is clamped only for diagnostics; identities are exact below.
+        return {
+            "voltage_V": v,
+            "current_A": i,
+            "ion_impact_energy_eV": impact,
+            "secondary_electron_yield": gamma,
+            "sputter_yield_ar": y_ar,
+            "target_ion_flux_m2_s": target_flux,
+            "target_ion_loss_per_volume_ir_m3_s": r_t,
+            "electrical_power_W": p_elec,
+            "ion_target_power_W": p_ion_target,
+            "see_sheath_power_W": p_see_sheath,
+            "plasma_potential_power_W": p_plasma_pot,
+            "see_heating_power_W": p_see_e,
+            "other_heating_power_W": p_other_e,
+            "absorbed_heating_power_W": p_abs,
+            "heating_ir_power_W": p_in_ir,
+            "heating_bulk_power_W": p_in_bulk,
+            "see_heating_fraction_of_absorbed": (p_see_e / p_abs) if p_abs > 0.0 else 0.0,
+        }
+
+    def _unpack(self, y) -> tuple[float, float, float, float, float, float, float, float, float, float]:
+        arr = np.asarray(y, dtype=float)
+        if arr.ndim != 1 or arr.size != 10:
+            raise ValueError(f"state must be a 1-D vector of length 10; got shape {arr.shape}")
+        if not np.all(np.isfinite(arr)):
+            raise ValueError("state must contain only finite values")
+        values = tuple(float(v) for v in arr)
+        n_g_ir, n_iA_ir, n_m_ir, n_iM_ir, w_ir = values[:5]
+        n_g_b, n_iA_b, n_m_b, n_iM_b, w_b = values[5:]
+        if n_g_ir <= 0.0 or w_ir <= 0.0 or n_g_b <= 0.0 or w_b <= 0.0:
+            raise ValueError(
+                "state outside physical domain: ground Ar densities and electron energy "
+                "densities must be strictly positive in both zones"
+            )
+        if n_iA_ir < 0.0 or n_m_ir < 0.0 or n_iM_ir < 0.0:
+            raise ValueError("IR ion and metal neutral densities must be non-negative")
+        if n_iA_b < 0.0 or n_m_b < 0.0 or n_iM_b < 0.0:
+            raise ValueError("bulk ion and metal neutral densities must be non-negative")
+        if n_iA_ir + n_iM_ir <= 0.0 or n_iA_b + n_iM_b <= 0.0:
+            raise ValueError("electron density must be strictly positive in both zones")
+        return values
+
+    def state_quantities(self, y) -> dict[str, Any]:
+        values = self._unpack(y)
+        n_g_ir, n_iA_ir, n_m_ir, n_iM_ir, w_ir, n_g_b, n_iA_b, n_m_b, n_iM_b, w_b = values
+        n_e_ir = n_iA_ir + n_iM_ir
+        n_e_b = n_iA_b + n_iM_b
+        te_ir = _TE_FROM_W_FACTOR * w_ir / n_e_ir
+        te_b = _TE_FROM_W_FACTOR * w_b / n_e_b
+        return {
+            "n_e_ir": n_e_ir,
+            "n_e_bulk": n_e_b,
+            "electron_density_m3": np.array([n_e_ir, n_e_b], dtype=float),
+            "Te_ir_eV": te_ir,
+            "Te_bulk_eV": te_b,
+            "electron_temperature_eV": np.array([te_ir, te_b], dtype=float),
+            "mean_electron_energy_eV": np.array([1.5 * te_ir, 1.5 * te_b], dtype=float),
+            "ground_ar_density_m3": np.array([n_g_ir, n_g_b], dtype=float),
+            "ar_ion_density_m3": np.array([n_iA_ir, n_iA_b], dtype=float),
+            "metal_neutral_density_m3": np.array([n_m_ir, n_m_b], dtype=float),
+            "metal_ion_density_m3": np.array([n_iM_ir, n_iM_b], dtype=float),
+            "electron_energy_density_J_m3": np.array([w_ir, w_b], dtype=float),
+            "total_ar_density_m3": np.array([n_g_ir + n_iA_ir, n_g_b + n_iA_b], dtype=float),
+            "total_metal_density_m3": np.array([n_m_ir + n_iM_ir, n_m_b + n_iM_b], dtype=float),
+            "metal_ion_fraction": np.array([n_iM_ir / n_e_ir, n_iM_b / n_e_b], dtype=float),
+        }
+
+    def _evaluate(
+        self,
+        t: float,
+        n_g_ir: float,
+        n_iA_ir: float,
+        n_m_ir: float,
+        n_iM_ir: float,
+        w_ir: float,
+        n_g_b: float,
+        n_iA_b: float,
+        n_m_b: float,
+        n_iM_b: float,
+        w_b: float,
+    ) -> dict[str, Any]:
+        p = self.params
+        e = ELEMENTARY_CHARGE_C
+        n_e_ir = n_iA_ir + n_iM_ir
+        n_e_b = n_iA_b + n_iM_b
+        te_ir = _TE_FROM_W_FACTOR * w_ir / n_e_ir
+        te_b = _TE_FROM_W_FACTOR * w_b / n_e_b
+        rates_ir = {
+            name: self._rate_value(name, te_ir)
+            for name in ("ar_elastic", "ar_ionization", "ar_excitation", "metal_ionization")
+        }
+        rates_b = {
+            name: self._rate_value(name, te_b)
+            for name in ("ar_elastic", "ar_ionization", "ar_excitation", "metal_ionization")
+        }
+
+        voltage, current = self.waveform.sample(t)
+        elec = self.electrical_terms(voltage, current)
+        r_t = elec["target_ion_loss_per_volume_ir_m3_s"]
+        frac_ar_ir = n_iA_ir / n_e_ir
+        frac_m_ir = n_iM_ir / n_e_ir
+        y_ar = elec["sputter_yield_ar"]
+        self_ratio = p.self_sputter_yield_ratio
+        y_self = self_ratio * y_ar
+        y_eff = (1.0 - frac_m_ir) * y_ar + frac_m_ir * y_self
+        s_m = r_t * y_eff
+        self_sputter_source = r_t * frac_m_ir * y_self
+        self_sputter_fraction = (self_sputter_source / s_m) if s_m > 0.0 else 0.0
+
+        target_loss_ar = r_t * frac_ar_ir
+        target_loss_m = r_t * frac_m_ir
+
+        u_b_ar_ir = self._bohm_ar * math.sqrt(te_ir)
+        u_b_m_ir = self._bohm_metal * math.sqrt(te_ir)
+        u_b_ar_b = self._bohm_ar * math.sqrt(te_b)
+        u_b_m_b = self._bohm_metal * math.sqrt(te_b)
+        nu_wall_ir_ar = self._wall_prefactor_ir * u_b_ar_ir
+        nu_wall_ir_m = self._wall_prefactor_ir * u_b_m_ir
+        nu_wall_b_ar = self._wall_prefactor_bulk * u_b_ar_b
+        nu_wall_b_m = self._wall_prefactor_bulk * u_b_m_b
+        wall_ir_ar = nu_wall_ir_ar * n_iA_ir
+        wall_ir_m = nu_wall_ir_m * n_iM_ir
+        wall_b_ar = nu_wall_b_ar * n_iA_b
+        wall_b_m = nu_wall_b_m * n_iM_b
+
+        src_ar_ir = rates_ir["ar_ionization"] * n_e_ir * n_g_ir
+        src_m_ir = rates_ir["metal_ionization"] * n_e_ir * n_m_ir
+        src_ar_b = rates_b["ar_ionization"] * n_e_b * n_g_b
+        src_m_b = rates_b["metal_ionization"] * n_e_b * n_m_b
+
+        n_res = p.reservoir_density_m3
+        nu_gas = p.gas_exchange_frequency_per_s
+        refill = nu_gas * (n_res - n_g_b)
+        nu_m_loss = p.metal_loss_frequency_per_s
+        metal_loss_neutral_b = nu_m_loss * n_m_b
+
+        nu_ex = p.ir_bulk_exchange_frequency_per_s
+        r_v = self._volume_ratio_ir_to_bulk
+        ex_g_ir = -nu_ex * (n_g_ir - n_g_b)
+        ex_iA_ir = -nu_ex * (n_iA_ir - n_iA_b)
+        ex_m_ir = -nu_ex * (n_m_ir - n_m_b)
+        ex_iM_ir = -nu_ex * (n_iM_ir - n_iM_b)
+        ex_g_b = -r_v * ex_g_ir
+        ex_iA_b = -r_v * ex_iA_ir
+        ex_m_b = -r_v * ex_m_ir
+        ex_iM_b = -r_v * ex_iM_ir
+
+        nu_rarefy = p.rarefaction_coupling * s_m / n_res
+        rarefy_ar_ir = nu_rarefy * n_g_ir
+        rarefy_ar_bulk_gain_density = r_v * rarefy_ar_ir
+
+        f_g_ir = -src_ar_ir + target_loss_ar + wall_ir_ar + ex_g_ir - rarefy_ar_ir
+        f_iA_ir = src_ar_ir - target_loss_ar - wall_ir_ar + ex_iA_ir
+        f_m_ir = s_m - src_m_ir + ex_m_ir
+        f_iM_ir = src_m_ir - target_loss_m - wall_ir_m + ex_iM_ir
+        f_g_b = refill - src_ar_b + wall_b_ar + ex_g_b + rarefy_ar_bulk_gain_density
+        f_iA_b = src_ar_b - wall_b_ar + ex_iA_b
+        f_m_b = -src_m_b - metal_loss_neutral_b + ex_m_b
+        f_iM_b = src_m_b - wall_b_m + ex_iM_b
+
+        eps_wall_ir = p.wall_kinetic_energy_factor * te_ir + p.wall_sheath_energy_eV
+        eps_wall_b = p.wall_kinetic_energy_factor * te_b + p.wall_sheath_energy_eV
+        p_inelastic_ir = e * n_e_ir * n_g_ir * (
+            rates_ir["ar_ionization"] * self._energy_loss_eV["ar_ionization"]
+            + rates_ir["ar_excitation"] * self._energy_loss_eV["ar_excitation"]
+        ) + e * n_e_ir * n_m_ir * rates_ir["metal_ionization"] * self._energy_loss_eV["metal_ionization"]
+        p_elastic_ir = self._alpha_elastic_ar * rates_ir["ar_elastic"] * n_g_ir * w_ir
+        p_wall_ir = e * eps_wall_ir * (r_t + wall_ir_ar + wall_ir_m)
+        loss_ir = p_inelastic_ir + p_elastic_ir + p_wall_ir
+
+        p_inelastic_b = e * n_e_b * n_g_b * (
+            rates_b["ar_ionization"] * self._energy_loss_eV["ar_ionization"]
+            + rates_b["ar_excitation"] * self._energy_loss_eV["ar_excitation"]
+        ) + e * n_e_b * n_m_b * rates_b["metal_ionization"] * self._energy_loss_eV["metal_ionization"]
+        p_elastic_b = self._alpha_elastic_ar * rates_b["ar_elastic"] * n_g_b * w_b
+        p_wall_b = e * eps_wall_b * (wall_b_ar + wall_b_m)
+        loss_b = p_inelastic_b + p_elastic_b + p_wall_b
+
+        nu_ee = p.electron_energy_exchange_frequency_per_s
+        p_ex_ir = nu_ee * (w_ir - w_b)
+        p_ex_b = r_v * p_ex_ir
+
+        p_in_ir_density = elec["heating_ir_power_W"] / p.volume_ir_m3
+        p_in_b_density = elec["heating_bulk_power_W"] / p.volume_bulk_m3
+        f_w_ir = p_in_ir_density - loss_ir - p_ex_ir
+        f_w_b = p_in_b_density - loss_b + p_ex_b
+
+        # Volume-weighted global rates used by cumulative closure diagnostics.
+        v_ir = p.volume_ir_m3
+        v_b = p.volume_bulk_m3
+        electron_source_global = v_ir * (src_ar_ir + src_m_ir) + v_b * (src_ar_b + src_m_b)
+        electron_loss_global = (
+            v_ir * (r_t + wall_ir_ar + wall_ir_m)
+            + v_b * (wall_b_ar + wall_b_m)
+        )
+        argon_exchange_global = v_b * refill
+        metal_source_global = v_ir * s_m
+        metal_loss_global = (
+            v_ir * (target_loss_m + wall_ir_m)
+            + v_b * (wall_b_m + metal_loss_neutral_b)
+        )
+        energy_in_global = elec["heating_ir_power_W"] + elec["heating_bulk_power_W"]
+        energy_loss_global = v_ir * loss_ir + v_b * loss_b
+
+        return {
+            "f": np.array([f_g_ir, f_iA_ir, f_m_ir, f_iM_ir, f_w_ir, f_g_b, f_iA_b, f_m_b, f_iM_b, f_w_b], dtype=float),
+            "te_ir": te_ir,
+            "te_bulk": te_b,
+            "n_e_ir": n_e_ir,
+            "n_e_bulk": n_e_b,
+            "rates_ir": rates_ir,
+            "rates_bulk": rates_b,
+            "electrical": elec,
+            "target_ion_loss_per_volume_ir": r_t,
+            "target_loss_ar": target_loss_ar,
+            "target_loss_m": target_loss_m,
+            "target_flux": elec["target_ion_flux_m2_s"],
+            "s_m": s_m,
+            "self_sputter_source": self_sputter_source,
+            "self_sputter_fraction": self_sputter_fraction,
+            "sputter_yield_effective": y_eff,
+            "y_ar": y_ar,
+            "y_self": y_self,
+            "f_m_ir": frac_m_ir,
+            "f_ar_ir": frac_ar_ir,
+            "f_m_b": n_iM_b / n_e_b,
+            "src_ar_ir": src_ar_ir,
+            "src_m_ir": src_m_ir,
+            "src_ar_b": src_ar_b,
+            "src_m_b": src_m_b,
+            "wall_ir_ar": wall_ir_ar,
+            "wall_ir_m": wall_ir_m,
+            "wall_b_ar": wall_b_ar,
+            "wall_b_m": wall_b_m,
+            "refill": refill,
+            "metal_loss_neutral_b": metal_loss_neutral_b,
+            "ex_g_ir": ex_g_ir,
+            "ex_iA_ir": ex_iA_ir,
+            "ex_m_ir": ex_m_ir,
+            "ex_iM_ir": ex_iM_ir,
+            "ex_g_b": ex_g_b,
+            "ex_iA_b": ex_iA_b,
+            "ex_m_b": ex_m_b,
+            "ex_iM_b": ex_iM_b,
+            "nu_rarefy": nu_rarefy,
+            "rarefy_ar_ir": rarefy_ar_ir,
+            "rarefy_ar_bulk_gain_density": rarefy_ar_bulk_gain_density,
+            "loss_ir": loss_ir,
+            "loss_b": loss_b,
+            "p_inelastic_ir": p_inelastic_ir,
+            "p_elastic_ir": p_elastic_ir,
+            "p_wall_ir": p_wall_ir,
+            "p_inelastic_b": p_inelastic_b,
+            "p_elastic_b": p_elastic_b,
+            "p_wall_b": p_wall_b,
+            "p_ex_ir": p_ex_ir,
+            "p_ex_b": p_ex_b,
+            "p_in_ir_density": p_in_ir_density,
+            "p_in_b_density": p_in_b_density,
+            "electron_source_global": electron_source_global,
+            "electron_loss_global": electron_loss_global,
+            "argon_exchange_global": argon_exchange_global,
+            "metal_source_global": metal_source_global,
+            "metal_loss_global": metal_loss_global,
+            "energy_in_global": energy_in_global,
+            "energy_loss_global": energy_loss_global,
+            "global_source_vector": np.array(
+                [
+                    electron_source_global,
+                    electron_loss_global,
+                    argon_exchange_global,
+                    metal_source_global,
+                    metal_loss_global,
+                    energy_in_global,
+                    energy_loss_global,
+                ],
+                dtype=float,
+            ),
+        }
+
+    def rhs_and_balance(self, t: float, y) -> tuple[np.ndarray, dict[str, Any]]:
+        values = self._unpack(y)
+        terms = self._evaluate(t, *values)
+        return terms["f"], terms
+
+    def rhs(self, t: float, y) -> np.ndarray:
+        return self.rhs_and_balance(t, y)[0]
+
+    def diagnostics(self, t: float, y) -> IrmDiagnostics:
+        values = self._unpack(y)
+        terms = self._evaluate(t, *values)
+        n_g_ir, n_iA_ir, n_m_ir, n_iM_ir, w_ir, n_g_b, n_iA_b, n_m_b, n_iM_b, w_b = values
+        p = self.params
+        elec = terms["electrical"]
+        v_ir = p.volume_ir_m3
+        v_b = p.volume_bulk_m3
+        f = terms["f"]
+        electron_particle_global = v_ir * (f[1] + f[3]) + v_b * (f[6] + f[8])
+        argon_global = v_ir * (f[0] + f[1]) + v_b * (f[5] + f[6])
+        metal_global = v_ir * (f[2] + f[3]) + v_b * (f[7] + f[8])
+        energy_global = v_ir * f[4] + v_b * f[9]
+        e_res = electron_particle_global - (
+            terms["electron_source_global"] - terms["electron_loss_global"]
+        )
+        ar_res = argon_global - terms["argon_exchange_global"]
+        m_res = metal_global - (terms["metal_source_global"] - terms["metal_loss_global"])
+        en_res = energy_global - (terms["energy_in_global"] - terms["energy_loss_global"])
+        validity = self.rates_validity_electron_temperature_eV
+        within = True
+        if validity is not None:
+            within = bool(validity[0] <= terms["te_ir"] <= validity[1] and validity[0] <= terms["te_bulk"] <= validity[1])
+        n_res = p.reservoir_density_m3
+        return IrmDiagnostics(
+            time_s=float(t),
+            voltage_V=elec["voltage_V"],
+            current_A=elec["current_A"],
+            n_e_ir=terms["n_e_ir"],
+            n_e_bulk=terms["n_e_bulk"],
+            Te_ir_eV=terms["te_ir"],
+            Te_bulk_eV=terms["te_bulk"],
+            n_g_ir=n_g_ir,
+            n_g_bulk=n_g_b,
+            n_iA_ir=n_iA_ir,
+            n_iA_bulk=n_iA_b,
+            n_m_ir=n_m_ir,
+            n_m_bulk=n_m_b,
+            n_iM_ir=n_iM_ir,
+            n_iM_bulk=n_iM_b,
+            metal_ion_fraction_ir=terms["f_m_ir"],
+            metal_ion_fraction_bulk=terms["f_m_b"],
+            ir_argon_depletion_fraction=1.0 - n_g_ir / n_res,
+            ion_impact_energy_eV=elec["ion_impact_energy_eV"],
+            sputter_yield_ar=terms["y_ar"],
+            sputter_yield_effective=terms["sputter_yield_effective"],
+            secondary_electron_yield=elec["secondary_electron_yield"],
+            target_ion_flux_m2_s=terms["target_flux"],
+            target_ion_loss_per_volume_m3_s=terms["target_ion_loss_per_volume_ir"],
+            sputtered_metal_source_ir_m3_s=terms["s_m"],
+            self_sputter_source_ir_m3_s=terms["self_sputter_source"],
+            self_sputter_fraction=terms["self_sputter_fraction"],
+            electrical_power_W=elec["electrical_power_W"],
+            ion_target_power_W=elec["ion_target_power_W"],
+            see_sheath_power_W=elec["see_sheath_power_W"],
+            see_heating_power_W=elec["see_heating_power_W"],
+            other_heating_power_W=elec["other_heating_power_W"],
+            plasma_potential_power_W=elec["plasma_potential_power_W"],
+            absorbed_heating_power_W=elec["absorbed_heating_power_W"],
+            heating_ir_power_W=elec["heating_ir_power_W"],
+            heating_bulk_power_W=elec["heating_bulk_power_W"],
+            see_heating_fraction_of_absorbed=elec["see_heating_fraction_of_absorbed"],
+            rarefaction_frequency_per_s=terms["nu_rarefy"],
+            rarefaction_ar_flux_ir_m3_s=terms["rarefy_ar_ir"],
+            wall_loss_ir_ar_ion_m3_s=terms["wall_ir_ar"],
+            wall_loss_ir_metal_ion_m3_s=terms["wall_ir_m"],
+            wall_loss_bulk_ar_ion_m3_s=terms["wall_b_ar"],
+            wall_loss_bulk_metal_ion_m3_s=terms["wall_b_m"],
+            target_loss_ar_ion_ir_m3_s=terms["target_loss_ar"],
+            target_loss_metal_ion_ir_m3_s=terms["target_loss_m"],
+            energy_loss_ir_W_m3=terms["loss_ir"],
+            energy_loss_bulk_W_m3=terms["loss_b"],
+            energy_exchange_ir_W_m3=terms["p_ex_ir"],
+            metal_loss_bulk_neutral_m3_s=terms["metal_loss_neutral_b"],
+            metal_loss_bulk_ion_m3_s=terms["wall_b_m"],
+            electron_particle_balance_residual_global_s=e_res,
+            argon_nuclei_balance_residual_global_s=ar_res,
+            metal_nuclei_balance_residual_global_s=m_res,
+            electron_energy_balance_residual_global_W=en_res,
+            within_rates_validity=within,
+            rate_coefficients_ir_m3_s=dict(terms["rates_ir"]),
+            rate_coefficients_bulk_m3_s=dict(terms["rates_bulk"]),
+        )
+
+    def initial_state_guess(
+        self,
+        *,
+        electron_density_m3: float = 1.0e15,
+        electron_temperature_eV: float = 2.0,
+        metal_ion_fraction: float = 0.1,
+        metal_neutral_density_m3: float = 1.0e13,
+        bulk_scale: float = 1.0,
+    ) -> np.ndarray:
+        """Return a positive, physically plausible initial state for periodic iteration."""
+        n_e = float(electron_density_m3)
+        te = float(electron_temperature_eV)
+        mf = float(metal_ion_fraction)
+        if not (n_e > 0.0 and te > 0.0 and 0.0 <= mf < 1.0 and metal_neutral_density_m3 > 0.0 and bulk_scale > 0.0):
+            raise ValueError("invalid initial-state parameters")
+        n_res = self.params.reservoir_density_m3
+        n_iM = n_e * mf
+        n_iA = n_e * (1.0 - mf)
+        w = 1.5 * n_e * ELEMENTARY_CHARGE_C * te
+        n_m = float(metal_neutral_density_m3)
+        ir = [n_res, n_iA, n_m, n_iM, w]
+        bulk = [n_res, n_iA * bulk_scale, n_m * bulk_scale, n_iM * bulk_scale, w * bulk_scale]
+        return np.array(ir + bulk, dtype=float)
+
+
+def _validity_bounds(dataset: RateDataset) -> tuple[float, float] | None:
+    validity = dataset.validity.get("electron_temperature_eV")
+    if (
+        isinstance(validity, (list, tuple))
+        and len(validity) == 2
+        and all(isinstance(v, (int, float)) for v in validity)
+    ):
+        return float(validity[0]), float(validity[1])
+    return None
