@@ -1,4 +1,4 @@
-"""Command-line entry points for repository checks and pure-Ar global-model cases."""
+"""Command-line entry points for repository checks, pure-Ar and Ar-metal global-model cases."""
 
 from __future__ import annotations
 
@@ -16,22 +16,38 @@ from pvdplasmatwin import __version__
 from pvdplasmatwin.data import (
     RATE_DATA_VERSION,
     RATE_MANIFEST_VERSION,
+    get_bundled_synthetic_target,
     ingest_rate_dataset,
     load_bundled_synthetic_dataset,
+    load_bundled_synthetic_metal_dataset,
     load_rate_dataset,
     sha256_file,
 )
 from pvdplasmatwin.discharge import (
     ArGlobalModel,
     ArGlobalParameters,
+    ArMetalGlobalModel,
+    ArMetalParameters,
+    MetalSteadySolveError,
+    MetalTransientSolveError,
     SteadySolveError,
     TransientSolveError,
     absorbed_power_from_electrical,
+    build_mode_b_model,
+    dcms_electrical_operating_point,
+    run_metal_voltage_scan,
     run_steady_scan,
+    simulate_metal_transient,
     simulate_transient,
     solve_steady,
+    solve_steady_metal,
 )
-from pvdplasmatwin.export import steady_to_plasma_state, transient_to_plasma_state
+from pvdplasmatwin.export import (
+    metal_steady_to_plasma_state,
+    metal_transient_to_plasma_state,
+    steady_to_plasma_state,
+    transient_to_plasma_state,
+)
 from pvdplasmatwin.state import (
     PHASE1_OPTIONAL_SPECIES,
     PHASE1_REQUIRED_SPECIES,
@@ -86,10 +102,11 @@ def cmd_info(args: argparse.Namespace) -> int:
         "plasma_state_schema": SCHEMA_VERSION,
         "rate_manifest_version": RATE_MANIFEST_VERSION,
         "rate_data_version": RATE_DATA_VERSION,
-        "phase": "Phase 1 W1-W4 complete (rate data, global model, solvers, export/CLI/UI); W5 validation/gate pending",
+        "phase": "Phase 1 complete (synthetic/analytical benchmark); Phase 2 Ar-Al/Cu DCMS + Mode B implemented (synthetic benchmark scope)",
         "phase1_required_species": list(PHASE1_REQUIRED_SPECIES),
         "phase1_optional_species": list(PHASE1_OPTIONAL_SPECIES),
-        "arspec_dependency": "none (Phase 1 develops independently)",
+        "phase2_metal_species": ["Al", "Al+", "Cu", "Cu+"],
+        "arspec_dependency": "none (independent development)",
     }
     print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0
@@ -340,6 +357,223 @@ def cmd_global_scan(args: argparse.Namespace) -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------
+# Phase 2 Ar-metal DCMS CLI cases (Mode B electrical constraints / Mode A)
+# ---------------------------------------------------------------------------
+
+
+def _load_cli_metal_sources(args: argparse.Namespace):
+    allow = bool(getattr(args, "allow_restricted_local", False))
+    if getattr(args, "ar_manifest", None):
+        ar_rates = load_rate_dataset(args.ar_manifest, allow_restricted_local=allow)
+    else:
+        ar_rates = load_bundled_synthetic_dataset()
+    if getattr(args, "metal_manifest", None):
+        metal_rates = load_rate_dataset(args.metal_manifest, allow_restricted_local=allow)
+    else:
+        metal_rates = load_bundled_synthetic_metal_dataset()
+    target = get_bundled_synthetic_target(args.target)
+    return ar_rates, metal_rates, target
+
+
+def _metal_model_from_args(args: argparse.Namespace):
+    ar_rates, metal_rates, target = _load_cli_metal_sources(args)
+    common = {
+        "volume_m3": args.volume_L * 1.0e-3,
+        "effective_wall_loss_area_m2": args.wall_loss_area_cm2 * 1.0e-4,
+        "target_area_m2": args.target_area_cm2 * 1.0e-4,
+        "gas_pressure_Pa": args.pressure_Pa,
+        "gas_temperature_K": args.gas_temp_K,
+        "gas_exchange_frequency_per_s": args.gas_exchange_per_s,
+        "metal_loss_frequency_per_s": args.metal_loss_per_s,
+        "edge_to_center_ratio": args.edge_to_center,
+        "target_edge_to_center_ratio": args.target_edge_to_center,
+        "wall_kinetic_energy_factor": args.wall_kinetic_factor,
+        "wall_sheath_energy_eV": args.wall_sheath_eV,
+    }
+    if args.mode == "B":
+        model, _, operating_point = build_mode_b_model(
+            ar_rates,
+            metal_rates,
+            target,
+            voltage_V=args.voltage_V,
+            current_A=args.current_A,
+            power_coupling_efficiency=args.efficiency,
+            plasma_potential_V=args.plasma_potential_V,
+            **common,
+        )
+        return ar_rates, metal_rates, target, model, operating_point
+    missing = [
+        flag
+        for flag, value in (
+            ("--power-W", args.power_W),
+            ("--target-ion-flux-m2-s", args.target_ion_flux_m2_s),
+            ("--ion-impact-energy-eV", args.ion_impact_energy_eV),
+        )
+        if value is None
+    ]
+    if missing:
+        raise ValueError("mode A requires " + ", ".join(missing))
+    params = ArMetalParameters(
+        absorbed_power_W=float(args.power_W),
+        target_ion_flux_m2_s=float(args.target_ion_flux_m2_s),
+        ion_impact_energy_eV=float(args.ion_impact_energy_eV),
+        **common,
+    )
+    model = ArMetalGlobalModel(ar_rates, metal_rates, target, params)
+    operating_point = None
+    return ar_rates, metal_rates, target, model, operating_point
+
+
+def _metal_export_kwargs_from_args(args: argparse.Namespace) -> dict:
+    if args.mode == "B":
+        return {
+            "mode": "B",
+            "voltage_V": args.voltage_V,
+            "current_A": args.current_A,
+            "power_coupling_efficiency": args.efficiency,
+        }
+    return {"mode": "A"}
+
+
+def cmd_metal_steady(args: argparse.Namespace) -> int:
+    ar_rates, metal_rates, target, model, operating_point = _metal_model_from_args(args)
+    steady = solve_steady_metal(model, te_guesses=args.te_guesses)
+    state = metal_steady_to_plasma_state(
+        model,
+        steady,
+        state_id=args.state_id,
+        **_metal_export_kwargs_from_args(args),
+    )
+    payload = {
+        "model": "ar_metal_0d_global_model",
+        "target": target.to_dict(),
+        "ar_rates_dataset_id": ar_rates.dataset_id,
+        "ar_rates_origin": ar_rates.origin,
+        "metal_rates_dataset_id": metal_rates.dataset_id,
+        "metal_rates_origin": metal_rates.origin,
+        "mode": args.mode,
+        "operating_point": operating_point,
+        "steady": steady.to_row(),
+        "state_id": state.state_id,
+        "state_summary": state.summary(),
+        "state_manifest": None,
+    }
+    if args.state_out:
+        manifest = save_plasma_state(state, Path(args.state_out))
+        payload["state_manifest"] = str(manifest)
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_metal_transient(args: argparse.Namespace) -> int:
+    ar_rates, metal_rates, target, model, operating_point = _metal_model_from_args(args)
+    initial = solve_steady_metal(model, te_guesses=args.te_guesses)
+    if args.duration_s <= 0.0:
+        raise ValueError("--duration-s must be > 0")
+    if args.n_times < 2:
+        raise ValueError("--n-times must be >= 2")
+    times = np.linspace(0.0, float(args.duration_s), int(args.n_times))
+    transient = simulate_metal_transient(
+        model,
+        initial.state,
+        times,
+        method=args.method,
+        rtol=args.rtol,
+        track_conservation=not args.no_conservation,
+    )
+    state = metal_transient_to_plasma_state(
+        model,
+        transient,
+        state_id=args.state_id,
+        **_metal_export_kwargs_from_args(args),
+    )
+    payload = {
+        "model": "ar_metal_0d_global_model",
+        "target_element": target.element,
+        "mode": args.mode,
+        "operating_point": operating_point,
+        "initial_steady": initial.to_row(),
+        "duration_s": float(args.duration_s),
+        "n_times": int(args.n_times),
+        "final_state": transient.final_state.tolist(),
+        "final_electron_temperature_eV": transient.final_electron_temperature_eV,
+        "nfev": transient.nfev,
+        "method": transient.method,
+        "rtol": transient.rtol,
+        "max_electron_particle_closure_relative": (
+            None
+            if transient.electron_particle_closure_relative is None
+            else float(np.max(transient.electron_particle_closure_relative))
+        ),
+        "max_argon_nuclei_closure_relative": (
+            None
+            if transient.argon_nuclei_closure_relative is None
+            else float(np.max(transient.argon_nuclei_closure_relative))
+        ),
+        "max_metal_nuclei_closure_relative": (
+            None
+            if transient.metal_nuclei_closure_relative is None
+            else float(np.max(transient.metal_nuclei_closure_relative))
+        ),
+        "max_energy_closure_relative": (
+            None
+            if transient.energy_closure_relative is None
+            else float(np.max(transient.energy_closure_relative))
+        ),
+        "state_id": state.state_id,
+        "state_summary": state.summary(),
+        "state_manifest": None,
+    }
+    if args.state_out:
+        manifest = save_plasma_state(state, Path(args.state_out))
+        payload["state_manifest"] = str(manifest)
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_metal_scan(args: argparse.Namespace) -> int:
+    if args.mode != "B":
+        raise ValueError("metal-scan currently supports Mode B DC voltage scans only")
+    ar_rates, metal_rates, target = _load_cli_metal_sources(args)
+    scan = run_metal_voltage_scan(
+        ar_rates,
+        metal_rates,
+        target,
+        [float(v) for v in args.voltages],
+        current_A=args.current_A,
+        target_area_m2=args.target_area_cm2 * 1.0e-4,
+        volume_m3=args.volume_L * 1.0e-3,
+        effective_wall_loss_area_m2=args.wall_loss_area_cm2 * 1.0e-4,
+        gas_pressure_Pa=args.pressure_Pa,
+        gas_temperature_K=args.gas_temp_K,
+        gas_exchange_frequency_per_s=args.gas_exchange_per_s,
+        metal_loss_frequency_per_s=args.metal_loss_per_s,
+        power_coupling_efficiency=args.efficiency,
+        plasma_potential_V=args.plasma_potential_V,
+        edge_to_center_ratio=args.edge_to_center,
+        target_edge_to_center_ratio=args.target_edge_to_center,
+        wall_kinetic_energy_factor=args.wall_kinetic_factor,
+        wall_sheath_energy_eV=args.wall_sheath_eV,
+    )
+    payload = {
+        "model": "ar_metal_0d_global_model",
+        "target_element": target.element,
+        "ar_rates_dataset_id": ar_rates.dataset_id,
+        "metal_rates_dataset_id": metal_rates.dataset_id,
+        "mode": "B",
+        "rows": scan.to_dict(orient="records"),
+        "csv_out": None,
+    }
+    if args.csv_out:
+        path = Path(args.csv_out)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        scan.to_csv(path, index=False, encoding="utf-8-sig")
+        payload["csv_out"] = str(path)
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_app(args: argparse.Namespace) -> int:
     root = Path(__file__).resolve().parents[2]
     return subprocess.call([sys.executable, "-m", "streamlit", "run", str(root / "app.py")])
@@ -375,6 +609,35 @@ def _add_global_model_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--elastic-process-id", default="ar_elastic_momentum_transfer")
     parser.add_argument("--ionization-process-id", default="ar_ionization")
     parser.add_argument("--excitation-process-id", default="ar_excitation_lumped")
+    parser.add_argument("--te-guesses", nargs="+", type=float, default=None)
+    parser.add_argument("--state-id", default=None)
+    parser.add_argument("--state-out", default=None, help="Write full PlasmaState v0.1 manifest+.npz to this path")
+
+
+def _add_metal_model_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--target", choices=["Al", "Cu"], default="Al", help="Bundled synthetic metal target")
+    parser.add_argument("--ar-manifest", default=None, help="Ar rate manifest JSON (default: built-in synthetic benchmark)")
+    parser.add_argument("--metal-manifest", default=None, help="Metal rate manifest JSON (default: built-in synthetic metal benchmark)")
+    parser.add_argument("--allow-restricted-local", action="store_true", help="Allow loading non-redistributable manifests from data_local/")
+    parser.add_argument("--mode", choices=["A", "B"], default="B", help="B: DC V/I target constraints; A: direct power/target flux/energy")
+    parser.add_argument("--voltage-V", type=float, default=-350.0, help="DC target voltage [V], mode B")
+    parser.add_argument("--current-A", type=float, default=2.0, help="DC discharge current magnitude [A], mode B")
+    parser.add_argument("--efficiency", type=float, default=0.7, help="Effective power coupling eta_abs for mode B")
+    parser.add_argument("--plasma-potential-V", type=float, default=0.0, help="Optional plasma potential correction for ion impact energy")
+    parser.add_argument("--power-W", type=float, default=None, help="Mode A absorbed power [W]")
+    parser.add_argument("--target-ion-flux-m2-s", type=float, default=None, help="Mode A total target ion flux density [m^-2 s^-1]")
+    parser.add_argument("--ion-impact-energy-eV", type=float, default=None, help="Mode A ion impact energy [eV]")
+    parser.add_argument("--pressure-Pa", type=float, default=0.5)
+    parser.add_argument("--volume-L", type=float, default=10.0)
+    parser.add_argument("--wall-loss-area-cm2", type=float, default=500.0)
+    parser.add_argument("--target-area-cm2", type=float, default=50.0)
+    parser.add_argument("--gas-temp-K", type=float, default=300.0)
+    parser.add_argument("--gas-exchange-per-s", type=float, default=10.0)
+    parser.add_argument("--metal-loss-per-s", type=float, default=200.0, help="Effective metal neutral loss frequency [s^-1]")
+    parser.add_argument("--edge-to-center", type=float, default=1.0)
+    parser.add_argument("--target-edge-to-center", type=float, default=1.0)
+    parser.add_argument("--wall-kinetic-factor", type=float, default=2.0)
+    parser.add_argument("--wall-sheath-eV", type=float, default=0.0)
     parser.add_argument("--te-guesses", nargs="+", type=float, default=None)
     parser.add_argument("--state-id", default=None)
     parser.add_argument("--state-out", default=None, help="Write full PlasmaState v0.1 manifest+.npz to this path")
@@ -432,6 +695,25 @@ def build_parser() -> argparse.ArgumentParser:
     p_scan.add_argument("--csv-out", default=None)
     p_scan.set_defaults(func=cmd_global_scan)
 
+    p_metal_steady = sub.add_parser("metal-steady", help="Solve steady Ar-metal 0D DCMS model (Mode B V/I or Mode A) and export")
+    _add_metal_model_args(p_metal_steady)
+    p_metal_steady.set_defaults(func=cmd_metal_steady)
+
+    p_metal_trans = sub.add_parser("metal-transient", help="Run Ar-metal transient around its steady state with closure diagnostics")
+    _add_metal_model_args(p_metal_trans)
+    p_metal_trans.add_argument("--duration-s", type=float, default=5.0e-3)
+    p_metal_trans.add_argument("--n-times", type=int, default=11)
+    p_metal_trans.add_argument("--method", default="BDF", choices=["Radau", "BDF", "LSODA"])
+    p_metal_trans.add_argument("--rtol", type=float, default=1.0e-7)
+    p_metal_trans.add_argument("--no-conservation", action="store_true", help="Disable cumulative closure diagnostic states")
+    p_metal_trans.set_defaults(func=cmd_metal_transient)
+
+    p_metal_scan = sub.add_parser("metal-scan", help="Mode B DC voltage scan at fixed current for the Ar-metal model")
+    _add_metal_model_args(p_metal_scan)
+    p_metal_scan.add_argument("--voltages", nargs="+", type=float, required=True, help="DC target voltages [V]")
+    p_metal_scan.add_argument("--csv-out", default=None)
+    p_metal_scan.set_defaults(func=cmd_metal_scan)
+
     p_app = sub.add_parser("app", help="Launch the minimal Streamlit interface")
     p_app.set_defaults(func=cmd_app)
     return parser
@@ -442,7 +724,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return int(args.func(args))
-    except (ValueError, FileNotFoundError, SteadySolveError, TransientSolveError) as exc:
+    except (
+        ValueError,
+        FileNotFoundError,
+        SteadySolveError,
+        TransientSolveError,
+        MetalSteadySolveError,
+        MetalTransientSolveError,
+    ) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 

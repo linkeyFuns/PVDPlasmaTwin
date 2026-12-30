@@ -255,3 +255,179 @@ def test_cli_global_scan_parameter_values_and_csv(tmp_path, capsys):
         == 2
     )
     assert "mode B fixes absorbed power" in capsys.readouterr().err
+
+
+def test_cli_metal_steady_mode_b_and_mode_a(tmp_path, capsys):
+    manifest = tmp_path / "metal" / "al_mode_b.json"
+    assert (
+        main(
+            [
+                "metal-steady",
+                "--target",
+                "Al",
+                "--mode",
+                "B",
+                "--voltage-V",
+                "-350",
+                "--current-A",
+                "2",
+                "--efficiency",
+                "0.7",
+                "--edge-to-center",
+                "0.5",
+                "--target-edge-to-center",
+                "0.92",
+                "--gas-exchange-per-s",
+                "50",
+                "--state-out",
+                str(manifest),
+            ]
+        )
+        == 0
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["model"] == "ar_metal_0d_global_model"
+    assert payload["target"]["element"] == "Al"
+    assert payload["metal_rates_origin"] == "synthetic"
+    assert payload["operating_point"]["absorbed_power_W"] == pytest.approx(490.0)
+    assert payload["operating_point"]["sputter_yield"] == pytest.approx(0.7090909090909091)
+    assert payload["steady"]["success"] is True and payload["steady"]["stable"] is True
+    assert payload["steady"]["relative_residual"] < 1.0e-8
+    assert payload["steady"]["electron_temperature_eV"] == pytest.approx(2.4850217, rel=1.0e-5)
+    assert payload["state_manifest"] == str(manifest)
+    state = load_plasma_state(manifest)
+    state.validate()
+    assert state.mode == "B"
+    assert set(state.species_ids) == {"Ar", "Ar+", "Al", "Al+"}
+    assert state.applicability["status"] == "synthetic_benchmark"
+    assert state.zones[0].target_area_m2 == pytest.approx(0.005)
+    assert main(["validate-state", str(manifest)]) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["mode"] == "B" and set(summary["species_ids"]) == {"Ar", "Ar+", "Al", "Al+"}
+
+    mode_a_manifest = tmp_path / "metal" / "cu_mode_a.json"
+    flux = 3.0 / (1.602176634e-19 * 0.005 * 1.16)
+    assert (
+        main(
+            [
+                "metal-steady",
+                "--target",
+                "Cu",
+                "--mode",
+                "A",
+                "--power-W",
+                "840",
+                "--target-ion-flux-m2-s",
+                f"{flux:.12e}",
+                "--ion-impact-energy-eV",
+                "400",
+                "--edge-to-center",
+                "0.5",
+                "--gas-exchange-per-s",
+                "50",
+                "--state-out",
+                str(mode_a_manifest),
+            ]
+        )
+        == 0
+    )
+    payload_a = json.loads(capsys.readouterr().out)
+    assert payload_a["mode"] == "A"
+    assert payload_a["operating_point"] is None
+    assert payload_a["steady"]["success"] is True
+    state_a = load_plasma_state(mode_a_manifest)
+    assert state_a.mode == "A"
+    assert state_a.voltage_V is None and state_a.current_A is None
+    assert set(state_a.species_ids) == {"Ar", "Ar+", "Cu", "Cu+"}
+
+    assert main(["metal-steady", "--mode", "A"]) == 2
+    assert "--power-W" in capsys.readouterr().err
+    assert main(["metal-steady", "--mode", "B", "--current-A", "0"]) == 2
+    captured = capsys.readouterr()
+    assert "error:" in captured.err and captured.out == ""
+
+
+def test_cli_metal_transient_and_scan(tmp_path, capsys):
+    manifest = tmp_path / "metal_transient.json"
+    assert (
+        main(
+            [
+                "metal-transient",
+                "--target",
+                "Al",
+                "--mode",
+                "B",
+                "--voltage-V",
+                "-350",
+                "--current-A",
+                "2",
+                "--efficiency",
+                "0.7",
+                "--edge-to-center",
+                "0.5",
+                "--target-edge-to-center",
+                "0.92",
+                "--gas-exchange-per-s",
+                "50",
+                "--duration-s",
+                "0.01",
+                "--n-times",
+                "5",
+                "--state-out",
+                str(manifest),
+            ]
+        )
+        == 0
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["model"] == "ar_metal_0d_global_model"
+    assert payload["target_element"] == "Al"
+    assert payload["method"] == "BDF"
+    assert payload["n_times"] == 5
+    assert payload["max_electron_particle_closure_relative"] < 1.0e-8
+    assert payload["max_argon_nuclei_closure_relative"] < 1.0e-8
+    assert payload["max_metal_nuclei_closure_relative"] < 1.0e-8
+    assert payload["max_energy_closure_relative"] < 1.0e-8
+    state = load_plasma_state(manifest)
+    state.validate()
+    assert state.n_times == 5 and state.eedf is None
+    assert set(state.species_ids) == {"Ar", "Ar+", "Al", "Al+"}
+
+    csv_path = tmp_path / "scan.csv"
+    assert (
+        main(
+            [
+                "metal-scan",
+                "--target",
+                "Cu",
+                "--mode",
+                "B",
+                "--current-A",
+                "2",
+                "--efficiency",
+                "0.7",
+                "--edge-to-center",
+                "0.5",
+                "--target-edge-to-center",
+                "0.5",
+                "--gas-exchange-per-s",
+                "50",
+                "--voltages",
+                "300",
+                "400",
+                "--csv-out",
+                str(csv_path),
+            ]
+        )
+        == 0
+    )
+    scan_payload = json.loads(capsys.readouterr().out)
+    assert scan_payload["model"] == "ar_metal_0d_global_model"
+    assert scan_payload["target_element"] == "Cu"
+    assert len(scan_payload["rows"]) == 2
+    assert all(row["success"] and row["stable"] for row in scan_payload["rows"])
+    assert all(row["relative_residual"] < 1.0e-8 for row in scan_payload["rows"])
+    assert all(row["target_current_from_flux_A"] == pytest.approx(2.0) for row in scan_payload["rows"])
+    assert csv_path.exists() and "metal_ion_fraction" in csv_path.read_text(encoding="utf-8-sig")
+    assert main(["metal-scan", "--mode", "A", "--voltages", "300"]) == 2
+    assert "Mode B" in capsys.readouterr().err

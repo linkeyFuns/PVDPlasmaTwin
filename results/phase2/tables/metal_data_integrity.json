@@ -1,0 +1,78 @@
+{
+  "ar_rates": {
+    "dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+    "origin": "synthetic"
+  },
+  "metal_rates": {
+    "dataset_id": "ar_metal_synthetic_rate_benchmark_v0.1",
+    "origin": "synthetic",
+    "redistributable": true,
+    "files": [
+      {
+        "path": "..\\rates\\ar_metal_synthetic_rate_benchmark_v0.1.data.json",
+        "sha256": "50de6537032fecf68abbf2835dbdd0b11fb4c05d918e0dab5bd0c19e16dafb37",
+        "redistributable": true
+      }
+    ],
+    "validity": {
+      "electron_temperature_eV": [
+        1.0,
+        5.0
+      ],
+      "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+    },
+    "processes": {
+      "al_ionization": {
+        "kind": "ionization",
+        "threshold_eV": 5.99,
+        "energy_loss_eV": 5.99,
+        "reaction": "e + Al -> Al+ + 2e (synthetic benchmark)"
+      },
+      "cu_ionization": {
+        "kind": "ionization",
+        "threshold_eV": 7.73,
+        "energy_loss_eV": 7.73,
+        "reaction": "e + Cu -> Cu+ + 2e (synthetic benchmark)"
+      }
+    }
+  },
+  "targets": {
+    "Al": {
+      "element": "Al",
+      "neutral_species_id": "Al",
+      "ion_species_id": "Al+",
+      "ionization_process_id": "al_ionization",
+      "molar_mass_kg_mol": 0.0269815,
+      "sputter_threshold_eV": 25.0,
+      "sputter_reference_energy_eV": 300.0,
+      "sputter_yield_ref": 0.6,
+      "sputter_exponent": 1.0,
+      "gamma_see_threshold_eV": 0.0,
+      "gamma_see_reference_energy_eV": 300.0,
+      "gamma_see_ref": 0.1,
+      "gamma_see_max": 0.5,
+      "origin": "synthetic",
+      "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
+    },
+    "Cu": {
+      "element": "Cu",
+      "neutral_species_id": "Cu",
+      "ion_species_id": "Cu+",
+      "ionization_process_id": "cu_ionization",
+      "molar_mass_kg_mol": 0.063546,
+      "sputter_threshold_eV": 25.0,
+      "sputter_reference_energy_eV": 300.0,
+      "sputter_yield_ref": 1.2,
+      "sputter_exponent": 1.0,
+      "gamma_see_threshold_eV": 0.0,
+      "gamma_see_reference_energy_eV": 300.0,
+      "gamma_see_ref": 0.12,
+      "gamma_see_max": 0.5,
+      "origin": "synthetic",
+      "notes": "Synthetic Cu target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
+    }
+  },
+  "all_origin_synthetic": true,
+  "rate_table": "tables/metal_rate_coefficients.csv",
+  "target_closure_table": "tables/target_closure_samples.csv"
+}

@@ -1,0 +1,189 @@
+{
+  "scope": "synthetic noise-free single DC operating point; illustrative relative sigmas",
+  "target": "Al",
+  "self_consistent_target_edge_to_center_ratio": 0.9200068757553548,
+  "current_observed_A": 2.0,
+  "te_observed_eV": 2.4850217177966827,
+  "electrical_relative_sigma": 0.02,
+  "electron_temperature_relative_sigma": 0.05,
+  "truth_eta_abs": 0.7,
+  "truth_wall_loss_area_scale": 1.0,
+  "truth_outputs": {
+    "electron_density_m3": 9.739398700526998e+17,
+    "electron_temperature_eV": 2.4850217177966827,
+    "ground_ar_density_m3": 1.2071617526733164e+20,
+    "ar_ion_density_m3": 8.90894179343114e+17,
+    "metal_neutral_density_m3": 3.9230873887514726e+17,
+    "metal_ion_density_m3": 8.304569070958574e+16,
+    "metal_ion_fraction": 0.08526778014036139,
+    "target_bohm_current_A": 2.0,
+    "target_current_from_flux_A": 2.0,
+    "absorbed_power_W": 489.99999999999994,
+    "sputter_yield": 0.7090909090909091,
+    "secondary_electron_yield": 0.11666666666666668,
+    "relative_residual": 2.0027777760833594e-15
+  },
+  "electrical_only_fit": {
+    "x": [
+      0.6667847130139999,
+      0.9404784155244448
+    ],
+    "parameter_names": [
+      "eta_abs",
+      "wall_loss_area_scale"
+    ],
+    "cost": 9.860761315262648e-28,
+    "success": true,
+    "message": "`xtol` termination condition is satisfied.",
+    "nfev": 27,
+    "singular_values": [
+      94.21772795250162
+    ],
+    "rank": 1,
+    "condition_number": null,
+    "standard_errors": [
+      null,
+      null
+    ],
+    "identifiable": false,
+    "parameter_correlation": [
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        1.0
+      ]
+    ],
+    "pseudo_covariance": [
+      [
+        8.578456695318829e-05,
+        -4.800748408038427e-05
+      ],
+      [
+        -4.800748408038427e-05,
+        2.686635381613582e-05
+      ]
+    ]
+  },
+  "electrical_plus_te_fit": {
+    "x": [
+      0.6999999999999998,
+      0.9999999999999988
+    ],
+    "parameter_names": [
+      "eta_abs",
+      "wall_loss_area_scale"
+    ],
+    "cost": 5.546678239835239e-28,
+    "success": true,
+    "message": "`xtol` termination condition is satisfied.",
+    "nfev": 8,
+    "singular_values": [
+      89.19301068524568,
+      2.5256174829505396
+    ],
+    "rank": 2,
+    "condition_number": 35.31532834538602,
+    "standard_errors": [
+      0.19301739173383367,
+      0.3458911246146206
+    ],
+    "identifiable": true,
+    "parameter_correlation": [
+      [
+        1.0,
+        0.9977869954928815
+      ],
+      [
+        0.9977869954928817,
+        1.0
+      ]
+    ],
+    "pseudo_covariance": [
+      [
+        0.0372557135117322,
+        0.06661525587111929
+      ],
+      [
+        0.0666152558711193,
+        0.119640670087167
+      ]
+    ]
+  },
+  "electrical_only_profile_interval": {
+    "lower": 0.3,
+    "upper": 1.0,
+    "bounded_lower": false,
+    "bounded_upper": false,
+    "threshold": 1.0,
+    "n_inside": 13
+  },
+  "electrical_plus_te_profile_interval": {
+    "lower": 0.475,
+    "upper": 1.0,
+    "bounded_lower": true,
+    "bounded_upper": false,
+    "threshold": 1.0,
+    "n_inside": 10
+  },
+  "electrical_plus_te_profile_interval_95": {
+    "lower": 0.3,
+    "upper": 1.0,
+    "bounded_lower": false,
+    "bounded_upper": false,
+    "threshold": 3.84,
+    "n_inside": 13
+  },
+  "electrical_only_profile_max_delta_cost": 7.888609052210118e-27,
+  "electrical_plus_te_profile_max_delta_cost": 3.6599307619628685,
+  "degenerate_pairs": [
+    {
+      "eta_abs": 0.4,
+      "wall_loss_area_scale": 0.4768907241437908,
+      "electrical_residual_cost": 6.162975822039155e-29,
+      "electrical_residual_norm": 1.1102230246251565e-14,
+      "profile_success": true,
+      "electron_density_m3": 1.0082609398230611e+18,
+      "electron_temperature_eV": 2.2532044674542595,
+      "ground_ar_density_m3": 1.2071617526733164e+20,
+      "ar_ion_density_m3": 8.539140742569636e+17,
+      "metal_neutral_density_m3": 4.960529806078086e+17,
+      "metal_ion_density_m3": 1.543468655660975e+17,
+      "metal_ion_fraction": 0.1530822622100026,
+      "target_bohm_current_A": 2.0000000000000013,
+      "target_current_from_flux_A": 2.0,
+      "absorbed_power_W": 280.0,
+      "sputter_yield": 0.7090909090909091,
+      "secondary_electron_yield": 0.11666666666666668,
+      "relative_residual": 8.128581046369305e-15
+    },
+    {
+      "eta_abs": 0.9,
+      "wall_loss_area_scale": 1.3645142178384777,
+      "electrical_residual_cost": 6.162975822039155e-29,
+      "electrical_residual_norm": 1.1102230246251565e-14,
+      "profile_success": true,
+      "electron_density_m3": 9.556184701638058e+17,
+      "electron_temperature_eV": 2.6033588375111636,
+      "ground_ar_density_m3": 1.2071617526733164e+20,
+      "ar_ion_density_m3": 8.932633883249969e+17,
+      "metal_neutral_density_m3": 3.5361221512715936e+17,
+      "metal_ion_density_m3": 6.2355081838809016e+16,
+      "metal_ion_fraction": 0.06525102201940543,
+      "target_bohm_current_A": 2.0000000000000004,
+      "target_current_from_flux_A": 2.0,
+      "absorbed_power_W": 630.0,
+      "sputter_yield": 0.7090909090909091,
+      "secondary_electron_yield": 0.11666666666666668,
+      "relative_residual": 2.1518639817645412e-14
+    }
+  ],
+  "files": {
+    "profiles_electrical": "tables/identifiability_profile_electrical.csv",
+    "profiles_electrical_plus_te": "tables/identifiability_profile_electrical_plus_te.csv",
+    "degenerate_pairs": "tables/identifiability_degenerate_pairs.csv",
+    "figure": "figures/phase2_identifiability_profiles.png"
+  }
+}

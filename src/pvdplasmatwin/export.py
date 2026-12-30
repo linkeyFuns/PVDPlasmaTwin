@@ -28,6 +28,11 @@ import numpy as np
 
 from pvdplasmatwin import __version__
 from pvdplasmatwin.discharge.global_ar import ArGlobalModel
+from pvdplasmatwin.discharge.global_ar_metal import ArMetalGlobalModel
+from pvdplasmatwin.discharge.metal_solver import (
+    ArMetalSteadySolution,
+    ArMetalTransientSolution,
+)
 from pvdplasmatwin.discharge.power import absorbed_power_from_electrical
 from pvdplasmatwin.discharge.solver import SteadySolution, TransientSolution
 from pvdplasmatwin.state import PlasmaState, Zone, maxwellian_eedf
@@ -63,8 +68,7 @@ def _timeseries_2d(value, name: str, n_times: int, *, nonnegative: bool = False)
     return arr
 
 
-def _rates_provenance(model: ArGlobalModel) -> dict[str, Any]:
-    rates = model.rates
+def _dataset_provenance(rates) -> dict[str, Any]:
     return {
         "dataset_id": rates.dataset_id,
         "origin": rates.origin,
@@ -75,6 +79,10 @@ def _rates_provenance(model: ArGlobalModel) -> dict[str, Any]:
         ],
         "validity": dict(rates.validity),
     }
+
+
+def _rates_provenance(model: ArGlobalModel) -> dict[str, Any]:
+    return _dataset_provenance(model.rates)
 
 
 def _within_validity(model: ArGlobalModel, te_values: np.ndarray) -> bool | None:
@@ -339,6 +347,334 @@ def transient_to_plasma_state(
         time_s=transient.time_s,
         te_values=transient.electron_temperature_eV,
         mean_energy_values=transient.mean_electron_energy_eV,
+        eedf=None,
+        mode=mode,
+        state_id=state_id,
+        voltage_V=voltage_V,
+        current_A=current_A,
+        power_coupling_efficiency=power_coupling_efficiency,
+        uncertainty=uncertainty,
+        applicability=applicability,
+        provenance_extra=provenance_extra,
+        solution_provenance=solution_provenance,
+    )
+
+
+def _metal_rates_provenance(model: ArMetalGlobalModel) -> dict[str, Any]:
+    return {
+        "ar": _dataset_provenance(model.ar_rates),
+        "metal": _dataset_provenance(model.metal_rates),
+    }
+
+
+def _metal_within_validity(model: ArMetalGlobalModel, te_values: np.ndarray) -> bool | None:
+    validity = model.rates_validity_electron_temperature_eV
+    if validity is None:
+        return None
+    return bool(np.all((te_values >= validity[0]) & (te_values <= validity[1])))
+
+
+def _check_metal_mode_b(
+    model: ArMetalGlobalModel,
+    mode_norm: str,
+    n_times: int,
+    voltage_V,
+    current_A,
+    eta: float,
+) -> tuple[np.ndarray | None, np.ndarray | None, np.ndarray | None]:
+    if mode_norm != "B":
+        if (voltage_V is None) != (current_A is None):
+            raise ValueError("voltage_V and current_A must be provided together (or both omitted)")
+        if voltage_V is None:
+            return None, None, None
+        v_arr = _timeseries_2d(voltage_V, "voltage_V", n_times)
+        i_arr = _timeseries_2d(current_A, "current_A", n_times, nonnegative=True)
+        return v_arr, i_arr, None
+    if voltage_V is None or current_A is None:
+        raise ValueError("mode 'B' requires both voltage_V and current_A (DC mean values)")
+    v_arr = _timeseries_2d(voltage_V, "voltage_V", n_times)
+    i_arr = _timeseries_2d(current_A, "current_A", n_times, nonnegative=True)
+    p_elec = np.array(
+        [absorbed_power_from_electrical(v_arr[t, 0], i_arr[t, 0], eta) for t in range(n_times)],
+        dtype=float,
+    )
+    p_model = float(model.params.absorbed_power_W)
+    if (
+        not math.isclose(float(np.mean(p_elec)), p_model, rel_tol=1.0e-9, abs_tol=1.0e-12)
+        or np.max(np.abs(p_elec - p_model)) > 1.0e-9 * max(p_model, 1.0)
+    ):
+        raise ValueError(
+            "mode 'B' electrical input does not match model absorbed_power_W: "
+            f"η|V|I={float(np.mean(p_elec)):.12g} vs model {p_model:.12g}"
+        )
+    target_current_model = float(model.target_current_from_flux_A)
+    if np.max(np.abs(i_arr[:, 0] - target_current_model)) > 1.0e-9 * max(target_current_model, 1.0):
+        raise ValueError(
+            "mode 'B' current_A does not match target current implied by model target_ion_flux and "
+            f"secondary-electron yield: I={float(np.mean(i_arr[:, 0])):.12g} A vs "
+            f"e A_t (1+gamma) Gamma_t={target_current_model:.12g} A"
+        )
+    return v_arr, i_arr, p_elec
+
+
+def _build_metal_state(
+    model: ArMetalGlobalModel,
+    *,
+    kind: str,
+    states: np.ndarray,
+    time_s: np.ndarray,
+    te_values: np.ndarray,
+    mean_energy_values: np.ndarray,
+    eedf,
+    mode: str,
+    state_id: str | None,
+    voltage_V,
+    current_A,
+    power_coupling_efficiency: float,
+    uncertainty: Mapping[str, Any] | None,
+    applicability: Mapping[str, Any] | None,
+    provenance_extra: Mapping[str, Any] | None,
+    solution_provenance: Mapping[str, Any],
+) -> PlasmaState:
+    if not isinstance(model, ArMetalGlobalModel):
+        raise TypeError("model must be an ArMetalGlobalModel")
+    mode_norm = _normalize_mode(mode)
+    n_times = int(time_s.size)
+    if states.ndim != 2 or states.shape[0] != n_times or states.shape[1] != model.state_size:
+        raise ValueError(f"states shape {states.shape} is incompatible with time grid and model")
+    params = model.params
+    target = model.target
+    eta = float(power_coupling_efficiency)
+    v_arr, i_arr, p_elec = _check_metal_mode_b(
+        model, mode_norm, n_times, voltage_V, current_A, eta
+    )
+    if mode_norm == "A" and p_elec is not None:
+        p_elec = None
+    absorbed_power = np.full((n_times, 1), float(params.absorbed_power_W), dtype=float)
+    if p_elec is not None:
+        absorbed_power[:, 0] = p_elec
+
+    species: dict[str, np.ndarray] = {
+        "Ar": states[:, 0:1].copy(),
+        "Ar+": states[:, 1:2].copy(),
+        target.neutral_species_id: states[:, 2:3].copy(),
+        target.ion_species_id: states[:, 3:4].copy(),
+    }
+    n_e = (states[:, 1] + states[:, 3]).reshape(n_times, 1).copy()
+    te_arr = np.asarray(te_values, dtype=float).reshape(n_times, 1)
+    mean_arr = np.asarray(mean_energy_values, dtype=float).reshape(n_times, 1)
+    gas_pressure = np.full((n_times, 1), float(params.gas_pressure_Pa), dtype=float)
+    gas_temperature = np.full((n_times, 1), float(params.gas_temperature_K), dtype=float)
+
+    zone = Zone(
+        id="chamber",
+        volume_m3=float(params.volume_m3),
+        target_area_m2=float(params.target_area_m2),
+        wall_loss_area_m2=float(params.effective_wall_loss_area_m2),
+        description=(
+            f"0D Ar-{target.element} global-model zone; wall_loss_area_m2 is the effective loss area "
+            f"(edge_to_center_ratio={params.edge_to_center_ratio:g}); target_area_m2 is the "
+            "sputtering/ion-loss target area"
+        ),
+    )
+    within = _metal_within_validity(model, te_arr[:, 0])
+    chemistry = f"Ar/Ar+/{target.element}/{target.ion_species_id}/e"
+    base_applicability: dict[str, Any] = {
+        "status": (
+            "synthetic_benchmark"
+            if model.ar_rates.origin == "synthetic" or model.metal_rates.origin == "synthetic"
+            else "model_output"
+        ),
+        "model": "ar_metal_0d_global_model",
+        "chemistry": chemistry,
+        "target_element": target.element,
+        "target_closure_origin": target.origin,
+        "eedf": "maxwellian",
+        "ar_rates_origin": model.ar_rates.origin,
+        "ar_rates_dataset_id": model.ar_rates.dataset_id,
+        "metal_rates_origin": model.metal_rates.origin,
+        "metal_rates_dataset_id": model.metal_rates.dataset_id,
+        "within_rates_validity": within,
+        "rates_validity_electron_temperature_eV": (
+            list(model.rates_validity_electron_temperature_eV)
+            if model.rates_validity_electron_temperature_eV is not None
+            else None
+        ),
+        "electron_temperature_eV_range": [float(np.min(te_arr)), float(np.max(te_arr))],
+        "validated_domain": None,
+        "metal_spectra_or_cr_included": False,
+        "notes": (
+            "Phase 2 Ar-metal 0D DCMS global-model output (effective sputter/SEE closures). "
+            "No real-device quantitative validation; bundled metal rates/targets are synthetic and "
+            "are not evaluated material data. Metal CR/spectra are out of scope."
+        ),
+    }
+    if applicability:
+        base_applicability.update(dict(applicability))
+
+    created = _utc_now()
+    if state_id is None:
+        stamp = created.replace("-", "").replace(":", "")
+        state_id = f"ar-{target.element.lower()}-metal-global-{kind}-{stamp}"
+    provenance: dict[str, Any] = {
+        "producer": "pvdplasmatwin",
+        "producer_version": __version__,
+        "created_utc": created,
+        "model": "ar_metal_0d_global_model",
+        "model_kind": kind,
+        "mode": mode_norm,
+        "chemistry": chemistry,
+        "eedf": "maxwellian" if eedf is not None else "not_stored_for_transient",
+        "wall_loss_closure": "bohm_flux_with_explicit_effective_area_and_edge_to_center_ratio",
+        "target_closure": "imposed_total_target_ion_flux_with_sputter_and_see_yields",
+        "target_current_closure": "I = e * A_t * (1 + gamma_see) * Gamma_t (ion-dominated DC)",
+        "neutral_gas_closure": "linear_reservoir_exchange",
+        "power_input": "mode_B_dc_eta_abs_V_I" if mode_norm == "B" else "mode_A_direct_absorbed_power",
+        "power_coupling_efficiency": eta if mode_norm == "B" else None,
+        "parameters": asdict(params),
+        "target": target.to_dict(),
+        "electrical_operating_point": {
+            "ion_impact_energy_eV": float(params.ion_impact_energy_eV),
+            "sputter_yield": float(model.sputter_yield),
+            "secondary_electron_yield": float(model.secondary_electron_yield),
+            "target_ion_flux_m2_s": float(params.target_ion_flux_m2_s),
+            "target_current_from_flux_A": float(model.target_current_from_flux_A),
+            "target_bohm_current_A": float(model.diagnostics(states[0]).target_bohm_current_A),
+        },
+        "rates": _metal_rates_provenance(model),
+        "solution": dict(solution_provenance),
+        "assumptions": [
+            "0D well-mixed plasma; quasineutrality n_e = n_Ar+ + n_M+ (two singly charged ion species)",
+            "Species-specific Bohm wall loss; target ion loss and sputtered metal source set by imposed target ion flux",
+            "DC target current is treated as ion-dominated with secondary-electron multiplication (1 + gamma_see); no waveform decomposition",
+            "Sputter yield and secondary-electron yield are effective energy-dependent closures; bundled values are synthetic",
+            "Metal ionization energy loss is included; metal elastic/excitation and charge-exchange processes are not included in Phase 2",
+            "Ar+ lost to walls/target returns to ground Ar; metal atoms/ions lost leave the plasma (deposited/removed)",
+            "Maxwellian EEDF; rate coefficients from the referenced Ar and metal W1 datasets",
+            "Absorbed power heats electrons; no separate secondary-electron sheath heating term is added",
+            "Metal CR and optical emission spectra are out of scope (separate task)",
+        ],
+        "data_sources": list(model.ar_rates.sources) + list(model.metal_rates.sources),
+    }
+    if provenance_extra:
+        provenance.update(dict(provenance_extra))
+    return PlasmaState(
+        state_id=state_id,
+        mode=mode_norm,
+        time_s=np.asarray(time_s, dtype=float),
+        zones=[zone],
+        species_densities_m3=species,
+        electron_density_m3=n_e,
+        electron_temperature_eV=te_arr,
+        mean_electron_energy_eV=mean_arr,
+        eedf=eedf,
+        gas_pressure_Pa=gas_pressure,
+        gas_temperature_K=gas_temperature,
+        voltage_V=v_arr,
+        current_A=i_arr,
+        absorbed_power_W=absorbed_power,
+        uncertainty={} if uncertainty is None else dict(uncertainty),
+        applicability=base_applicability,
+        provenance=provenance,
+    )
+
+
+def metal_steady_to_plasma_state(
+    model: ArMetalGlobalModel,
+    steady: ArMetalSteadySolution,
+    *,
+    mode: str = "A",
+    state_id: str | None = None,
+    voltage_V: float | None = None,
+    current_A: float | None = None,
+    power_coupling_efficiency: float = 1.0,
+    uncertainty: Mapping[str, Any] | None = None,
+    applicability: Mapping[str, Any] | None = None,
+    provenance_extra: Mapping[str, Any] | None = None,
+) -> PlasmaState:
+    """Export an Ar-metal steady solution (mode A or DCMS mode B) to PlasmaState v0.1."""
+    if not isinstance(model, ArMetalGlobalModel):
+        raise TypeError("model must be an ArMetalGlobalModel")
+    if not isinstance(steady, ArMetalSteadySolution):
+        raise TypeError("steady must be an ArMetalSteadySolution")
+    te = float(steady.electron_temperature_eV)
+    eedf = maxwellian_eedf(te, n_points=model.params.eedf_n_points)
+    solution_provenance = {
+        "solver_kind": "steady",
+        "relative_residual": float(steady.relative_residual),
+        "residual_tolerance": float(steady.residual_tolerance),
+        "nfev": int(steady.nfev),
+        "stable": bool(steady.stable),
+        "max_real_eigenvalue_per_s": float(steady.max_real_eigenvalue),
+        "message": steady.message,
+    }
+    return _build_metal_state(
+        model,
+        kind="steady",
+        states=steady.state.reshape(1, -1),
+        time_s=np.array([0.0], dtype=float),
+        te_values=np.array([te], dtype=float),
+        mean_energy_values=np.array([float(steady.mean_electron_energy_eV)], dtype=float),
+        eedf=eedf,
+        mode=mode,
+        state_id=state_id,
+        voltage_V=voltage_V,
+        current_A=current_A,
+        power_coupling_efficiency=power_coupling_efficiency,
+        uncertainty=uncertainty,
+        applicability=applicability,
+        provenance_extra=provenance_extra,
+        solution_provenance=solution_provenance,
+    )
+
+
+def metal_transient_to_plasma_state(
+    model: ArMetalGlobalModel,
+    transient: ArMetalTransientSolution,
+    *,
+    mode: str = "A",
+    state_id: str | None = None,
+    voltage_V: float | np.ndarray | None = None,
+    current_A: float | np.ndarray | None = None,
+    power_coupling_efficiency: float = 1.0,
+    uncertainty: Mapping[str, Any] | None = None,
+    applicability: Mapping[str, Any] | None = None,
+    provenance_extra: Mapping[str, Any] | None = None,
+) -> PlasmaState:
+    """Export an Ar-metal transient solution (mode A or DC mode B) to PlasmaState v0.1."""
+    if not isinstance(model, ArMetalGlobalModel):
+        raise TypeError("model must be an ArMetalGlobalModel")
+    if not isinstance(transient, ArMetalTransientSolution):
+        raise TypeError("transient must be an ArMetalTransientSolution")
+    solution_provenance: dict[str, Any] = {
+        "solver_kind": "transient",
+        "nfev": int(transient.nfev),
+        "method": transient.method,
+        "rtol": float(transient.rtol),
+        "max_step": float(transient.max_step),
+        "used_log_state": bool(transient.used_log_state),
+        "message": transient.message,
+    }
+    if transient.electron_particle_closure_relative is not None:
+        solution_provenance["max_electron_particle_closure_relative"] = float(
+            np.max(transient.electron_particle_closure_relative)
+        )
+        solution_provenance["max_argon_nuclei_closure_relative"] = float(
+            np.max(transient.argon_nuclei_closure_relative)
+        )
+        solution_provenance["max_metal_nuclei_closure_relative"] = float(
+            np.max(transient.metal_nuclei_closure_relative)
+        )
+        solution_provenance["max_energy_closure_relative"] = float(
+            np.max(transient.energy_closure_relative)
+        )
+    return _build_metal_state(
+        model,
+        kind="transient",
+        states=transient.states,
+        time_s=transient.time_s,
+        te_values=transient.electron_temperature_eV,
+        mean_energy_values=1.5 * transient.electron_temperature_eV,
         eedf=None,
         mode=mode,
         state_id=state_id,

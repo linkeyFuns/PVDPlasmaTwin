@@ -31,5 +31,9 @@ jobs:
           python -m pvdplasmatwin.cli rates --te 2 3
           python -m pvdplasmatwin.cli global-steady --power-W 200 --state-out /tmp/global_state.json
           python -m pvdplasmatwin.cli validate-state /tmp/global_state.json
+          python -m pvdplasmatwin.cli metal-steady --target Al --mode B --voltage-V -350 --current-A 2 --efficiency 0.7 --edge-to-center 0.5 --target-edge-to-center 0.92 --gas-exchange-per-s 50 --state-out /tmp/metal_state.json
+          python -m pvdplasmatwin.cli validate-state /tmp/metal_state.json
       - name: Run Phase 1 validation script
         run: python scripts/run_validation.py
+      - name: Run Phase 2 validation script
+        run: python scripts/run_phase2_validation.py

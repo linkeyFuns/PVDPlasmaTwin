@@ -69,7 +69,9 @@
 | `Ar` | `neutral_ground` | 0 | 否 | 是 | Ar 基态 |
 | `Ar+` | `ion` | +1 | 否 | 是 | Ar⁺，Phase 1 唯一离子 |
 | `Ar*` | `effective_lumped` | 0 | **是** | 可选 | 全局模型有效激发态池；**不是光谱能级**，不得作为能级密度传给 CR/光谱模块 |
-| `Al`, `Al+`, `Cu`, `Cu+` | 中性/离子 | 0/+1 | 否 | 否 | Phase 2 预留；当前 `phase1_species_issues` 会报告未启用 |
+| `Al`, `Al+`, `Cu`, `Cu+` | 中性/离子 | 0/+1 | 否 | 否（Phase 1）；**是（Phase 2 Ar–金属模型）** | Phase 2 启用；`phase1_species_issues` 仍只允许纯 Ar 物种以保持 Phase 1 契约测试，Ar–金属模型使用自身物种检查 |
+
+**Phase 2 使用说明（不改变 schema 版本）**：Ar–金属模型导出使用已有 `Ar, Ar+, Al, Al+, Cu, Cu+` 键与 `zones[0].target_area_m2`；`electron_density_m3 = n_Ar+ + n_M+`（两离子准中性）；mode B provenance 记录 `I = e A_t (1+gamma_see) Gamma_t` 靶电流闭合、靶产额/SEE 闭合（合成参数显式 `origin=synthetic`）、双速率数据集，以及 `applicability.metal_spectra_or_cr_included=false`。`plasma_state_contract` 字段/单位/形状/序列化格式均未变更，因此 `SCHEMA_VERSION` 保持 `0.1.0`；新增导出函数与测试见 [metal_model.md](metal_model.md)。
 
 **别名（仅导入/导出边界可用）**：
 

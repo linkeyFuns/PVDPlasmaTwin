@@ -32,6 +32,7 @@ from pvdplasmatwin.state import EEDF, canonical_species_id, maxwellian_eedf
 RATE_MANIFEST_VERSION = "0.1.0"
 RATE_DATA_VERSION = "0.1.0"
 BUNDLED_SYNTHETIC_MANIFEST = "ar_synthetic_rate_benchmark_v0.1.manifest.json"
+BUNDLED_SYNTHETIC_METAL_MANIFEST = "ar_metal_synthetic_rate_benchmark_v0.1.manifest.json"
 
 ALLOWED_PROCESS_KINDS = (
     "elastic_momentum_transfer",
@@ -494,3 +495,18 @@ def bundled_manifest_path() -> Path:
 def load_bundled_synthetic_dataset() -> RateDataset:
     """Load the in-repo synthetic Ar benchmark dataset (not evaluated physical data)."""
     return load_rate_dataset(bundled_manifest_path(), verify_hash=True, allow_restricted_local=False)
+
+
+def bundled_metal_manifest_path() -> Path:
+    """Filesystem path of the built-in synthetic Al/Cu ionization benchmark manifest."""
+    resource = importlib.resources.files("pvdplasmatwin.data").joinpath(
+        "manifests", BUNDLED_SYNTHETIC_METAL_MANIFEST
+    )
+    return Path(str(resource))
+
+
+def load_bundled_synthetic_metal_dataset() -> RateDataset:
+    """Load the in-repo synthetic Al/Cu ionization dataset (not evaluated physical data)."""
+    return load_rate_dataset(
+        bundled_metal_manifest_path(), verify_hash=True, allow_restricted_local=False
+    )

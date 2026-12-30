@@ -6,7 +6,9 @@
 - 可视化：[src/pvdplasmatwin/visualization/figures.py](../src/pvdplasmatwin/visualization/figures.py)
 - 最小界面：[src/pvdplasmatwin/app/streamlit_app.py](../src/pvdplasmatwin/app/streamlit_app.py)、根入口 [app.py](../app.py)
 - 测试：`tests/test_export.py`、`tests/test_cli.py`、`tests/test_app.py`
-- 尚未包含：完整验证脚本、Phase 1 图表/`validation_summary.json`、有限域登记与闸门评审（W5）
+- 尚未包含：完整验证脚本、Phase 1 图表/`validation_summary.json`、有限域登记与闸门评审（W5）（随后由 W5 完成，见 [validation.md](validation.md)）
+
+> **Phase 2 扩展（2026-12-30）**：新增 `metal_steady_to_plasma_state` / `metal_transient_to_plasma_state` 导出 Ar–金属结果（`Ar, Ar+, M, M+`，`target_area_m2`，模式 B 同时校验 `P_abs=η|V|I` 与 `I=e A_t(1+γ)Γ_t`，provenance 记录合成靶闭合/双数据集/`metal_spectra_or_cr_included=false`；稳态带 Maxwell EEDF，瞬态无 EEDF）。CLI 新增 `metal-steady`、`metal-transient`、`metal-scan`（`--target Al|Cu`、`--mode A|B`、`--voltage-V/--current-A/--efficiency`、`--state-out/--csv-out` 等）。最小 Streamlit 四标签工作区仍为 Phase 1 纯 Ar 案例，Phase 2 不要求 UI；详细映射见 [metal_model.md](metal_model.md)。
 
 > 内置默认速率数据为 W1 **合成基准**；以下结果均属 Phase 1 方法/实现验证，不是真实装置定量验证。界面与 CLI 不连接真实设备、不做控制。
 

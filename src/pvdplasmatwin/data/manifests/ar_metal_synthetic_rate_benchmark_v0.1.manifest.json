@@ -1,0 +1,41 @@
+{
+  "manifest_version": "0.1.0",
+  "dataset_id": "ar_metal_synthetic_rate_benchmark_v0.1",
+  "description": "Synthetic Al/Cu electron-impact ionization benchmark dataset with simple analytic cross-section shapes. For Phase 2 numerical tests only; not evaluated metal collision data.",
+  "origin": "synthetic",
+  "redistributable": true,
+  "license": {
+    "name": "synthetic-internal",
+    "redistributable": true,
+    "notes": "Generated in-repository by scripts/build_synthetic_metal_rate_dataset.py; not physical data."
+  },
+  "species_ids": [
+    "Al",
+    "Al+",
+    "Cu",
+    "Cu+"
+  ],
+  "validity": {
+    "electron_temperature_eV": [
+      1.0,
+      5.0
+    ],
+    "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+  },
+  "sources": [
+    {
+      "source_id": "pvdplasmatwin-builtin-synthetic-metal",
+      "version": "0.1",
+      "access_date": "2026-12-30",
+      "notes": "Synthetic analytic shapes with physically motivated first-ionization thresholds; no external atomic data are bundled."
+    }
+  ],
+  "files": [
+    {
+      "path": "../rates/ar_metal_synthetic_rate_benchmark_v0.1.data.json",
+      "sha256": "50de6537032fecf68abbf2835dbdd0b11fb4c05d918e0dab5bd0c19e16dafb37",
+      "kind": "rate_data",
+      "redistributable": true
+    }
+  ]
+}

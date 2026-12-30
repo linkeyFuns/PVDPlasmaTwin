@@ -1,0 +1,152 @@
+{
+  "Al": {
+    "state_manifest": "phase2\\states\\ar_al_steady_mode_b.json",
+    "summary": {
+      "state_id": "phase2-synthetic-al-steady-mode-b",
+      "schema_version": "0.1.0",
+      "mode": "B",
+      "n_times": 1,
+      "n_zones": 1,
+      "zone_ids": [
+        "chamber"
+      ],
+      "time_s_range": [
+        0.0,
+        0.0
+      ],
+      "species_ids": [
+        "Ar",
+        "Ar+",
+        "Al",
+        "Al+"
+      ],
+      "electron_density_m3_range": [
+        9.739398700526998e+17,
+        9.739398700526998e+17
+      ],
+      "electron_temperature_eV_range": [
+        2.4850217177966827,
+        2.4850217177966827
+      ],
+      "gas_pressure_Pa_range": [
+        0.5,
+        0.5
+      ],
+      "gas_temperature_K_range": [
+        300.0,
+        300.0
+      ],
+      "total_argon_density_m3_range": [
+        1.2160706944667474e+20,
+        1.2160706944667474e+20
+      ],
+      "has_eedf": true,
+      "eedf_source": "maxwellian",
+      "uncertainty_keys": [],
+      "applicability": {
+        "status": "synthetic_benchmark",
+        "model": "ar_metal_0d_global_model",
+        "chemistry": "Ar/Ar+/Al/Al+/e",
+        "target_element": "Al",
+        "target_closure_origin": "synthetic",
+        "eedf": "maxwellian",
+        "ar_rates_origin": "synthetic",
+        "ar_rates_dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+        "metal_rates_origin": "synthetic",
+        "metal_rates_dataset_id": "ar_metal_synthetic_rate_benchmark_v0.1",
+        "within_rates_validity": true,
+        "rates_validity_electron_temperature_eV": [
+          1.0,
+          5.0
+        ],
+        "electron_temperature_eV_range": [
+          2.4850217177966827,
+          2.4850217177966827
+        ],
+        "validated_domain": null,
+        "metal_spectra_or_cr_included": false,
+        "notes": "Phase 2 Ar-metal 0D DCMS global-model output (effective sputter/SEE closures). No real-device quantitative validation; bundled metal rates/targets are synthetic and are not evaluated material data. Metal CR/spectra are out of scope."
+      }
+    },
+    "roundtrip_ok": true,
+    "power_input_provenance": "mode_B_dc_eta_abs_V_I",
+    "target_current_closure": "I = e * A_t * (1 + gamma_see) * Gamma_t (ion-dominated DC)",
+    "solution_relative_residual": 2.0027777760833594e-15,
+    "max_scaled_pointwise_closure": 1.6535295446976985e-16
+  },
+  "Cu": {
+    "state_manifest": "phase2\\states\\ar_cu_steady_mode_b.json",
+    "summary": {
+      "state_id": "phase2-synthetic-cu-steady-mode-b",
+      "schema_version": "0.1.0",
+      "mode": "B",
+      "n_times": 1,
+      "n_zones": 1,
+      "zone_ids": [
+        "chamber"
+      ],
+      "time_s_range": [
+        0.0,
+        0.0
+      ],
+      "species_ids": [
+        "Ar",
+        "Ar+",
+        "Cu",
+        "Cu+"
+      ],
+      "electron_density_m3_range": [
+        1.9537953565895296e+18,
+        1.9537953565895296e+18
+      ],
+      "electron_temperature_eV_range": [
+        2.40848344687023,
+        2.40848344687023
+      ],
+      "gas_pressure_Pa_range": [
+        0.5,
+        0.5
+      ],
+      "gas_temperature_K_range": [
+        300.0,
+        300.0
+      ],
+      "total_argon_density_m3_range": [
+        1.2224128663414733e+20,
+        1.2224128663414733e+20
+      ],
+      "has_eedf": true,
+      "eedf_source": "maxwellian",
+      "uncertainty_keys": [],
+      "applicability": {
+        "status": "synthetic_benchmark",
+        "model": "ar_metal_0d_global_model",
+        "chemistry": "Ar/Ar+/Cu/Cu+/e",
+        "target_element": "Cu",
+        "target_closure_origin": "synthetic",
+        "eedf": "maxwellian",
+        "ar_rates_origin": "synthetic",
+        "ar_rates_dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+        "metal_rates_origin": "synthetic",
+        "metal_rates_dataset_id": "ar_metal_synthetic_rate_benchmark_v0.1",
+        "within_rates_validity": true,
+        "rates_validity_electron_temperature_eV": [
+          1.0,
+          5.0
+        ],
+        "electron_temperature_eV_range": [
+          2.40848344687023,
+          2.40848344687023
+        ],
+        "validated_domain": null,
+        "metal_spectra_or_cr_included": false,
+        "notes": "Phase 2 Ar-metal 0D DCMS global-model output (effective sputter/SEE closures). No real-device quantitative validation; bundled metal rates/targets are synthetic and are not evaluated material data. Metal CR/spectra are out of scope."
+      }
+    },
+    "roundtrip_ok": true,
+    "power_input_provenance": "mode_B_dc_eta_abs_V_I",
+    "target_current_closure": "I = e * A_t * (1 + gamma_see) * Gamma_t (ion-dominated DC)",
+    "solution_relative_residual": 1.4691749867376505e-14,
+    "max_scaled_pointwise_closure": 8.148154789927243e-17
+  }
+}

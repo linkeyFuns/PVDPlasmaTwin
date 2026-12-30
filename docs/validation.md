@@ -1,8 +1,8 @@
 # 验证记录与阶段验收矩阵
 
-更新：2026-12-30。当前阶段：**Phase 0 与 Phase 1 纯 Ar 0D 全局模型 MVP（W1–W5）已完成（合成/解析基准范围）；Phase 2 尚未启动**。
+更新：2026-12-30。当前阶段：**Phase 0、Phase 1（纯 Ar 0D 全局模型 MVP，W1–W5）与 Phase 2（Ar–Al/Cu DCMS + 模式 B）均已完成（合成基准范围）；Phase 2 G2 = `PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`；Phase 3 尚未启动**。
 
-> 本文档只记录实际运行过的检查。Phase 0 证据证明仓库规范、PlasmaState v0.1 契约、序列化与 CLI 可用；W1 速率数据/积分器、W2 模型核心、W3 求解器、W4 导出/CLI/界面、W5 完整验证脚本均有对应实测记录。它们均**不证明真实磁控溅射实验或真实 Ar 原子数据正确性**；内置速率数据为合成基准。
+> 本文档记录 Phase 0–1 的实际检查；**Phase 2 验证、有限域与 G2 闸门证据单独记录在 [docs/validation_phase2.md](validation_phase2.md) 与 [results/phase2_report.md](../results/phase2_report.md)**（脚本 8/8 PASS，合成基准范围）。Phase 0–1 证据证明仓库规范、PlasmaState v0.1 契约、序列化与 CLI 可用；W1–W5 均有实测记录。它们均**不证明真实磁控溅射实验或真实 Ar/Al/Cu 原子/材料数据正确性**；内置速率/靶参数均为合成基准。
 
 ## 1. Phase 0 + Phase 1 / W1–W5 实际验证结果（2026-12-30）
 
@@ -10,7 +10,7 @@
 
 ```text
 python -m pytest -q
-121 passed
+152 passed   # Phase 1 121 + Phase 2 31 新增/扩展用例（2026-12-30）
 ```
 
 测试分布：
@@ -23,13 +23,18 @@ python -m pytest -q
 | `tests/state/test_io.py` | 4 | 瞬态多分区往返（含 EEDF、uncertainty、电学字段）、`allow_pickle=False`、目录/文件路径、错误 kind/schema/缺失 NPZ/非法后缀拒绝 |
 | `tests/data/test_rates.py` | 19 | 内置合成数据哈希/许可/元数据、Maxwell 积分解析阶跃校验、任意 EEDF 与 log-log/线性插值、表覆盖不足警告、非法过程定义、哈希篡改/许可闸门/结构校验 |
 | `tests/data/test_ingest.py` | 8 | 可再分发与受限数据本地摄取、`data_local` 位置闸门、CLI、坏 CSV/坏 spec/路径穿越与重复过程拒绝 |
+| `tests/data/test_metal_data.py` | 5 | Phase 2 合成 Al/Cu 电离数据集哈希/合成标记/阈值/速率单调性；合成靶参数加载、产额/SEE 闭合、边界/非法输入拒绝 |
 | `tests/discharge/test_global_ar.py` | 15 | 参数/过程校验、状态量、逐点粒子/氩核/能量守恒（约化与 Ar* 两种模式）、Bohm 壁面闭合、零功率/封闭气体/储气极限、速率适用域标记、Jacobian 对中心差分（两模式）、约化与 Ar* 稳态根解析平衡 |
 | `tests/discharge/test_solver.py` | 10 | 约化/Ar* 稳态求解与稳定性、初值回退与非法输入、功率/气压扫描与失败行、稳态保持与功率阶跃瞬态、累计粒子/能量闭合、Ar* 零初值物理坐标回退、无守恒追踪一致性、边界输入、求解器容差/步长敏感性、稳态–瞬态一致性工具 |
 | `tests/discharge/test_power.py` | 7 | DC 功率 `η|V|I` 幅值/效率与非法输入拒绝 |
+| `tests/discharge/test_global_ar_metal.py` | 7 | 模式 B DC 映射恒等式/非法输入；参数校验；五态模型准中性、电子/Ar/金属/能量逐点闭合；Al/Cu 稳态稳定性；错误数据集/过程/类型拒绝 |
+| `tests/discharge/test_metal_solver.py` | 4 | 金属稳态求解参数校验与热启动；模式 B 电压扫描续算与恒等式；Al 瞬态 BDF 累计闭合与弛豫；瞬态输入/无守恒模式检查 |
+| `tests/inference/test_inference.py` | 7 | 有界 NLS 满秩协方差/相关；秩亏显式报告（秩 1、条件数 inf、标准误 NaN）；轮廓似然平坦 vs 弯曲与区间；单参数与非法输入；局部敏感性与一阶 UQ；电学单源反例与 Te 恢复秩 2；模式 B 单位弹性 |
 | `tests/test_export.py` | 5 | 模式 A 稳态导出字段/形状/EEDF/来源/适用域/不确定度/JSON+NPZ 往返、瞬态导出（`eedf=None`、闭合来源）、Ar* 有效池、模式 B DC 电学导出一致性与错误、类型/坏不确定度拒绝 |
-| `tests/test_cli.py` | 9 | `info`、`demo-state`→`validate-state` 往返、缺失文件错误码、`rates` 默认合成数据集、版本字段、`global-steady`（A/B 与导出）、`global-transient` 功率阶跃、`global-scan` 与失败行/CSV/模式 B 限制、错误返回码 |
+| `tests/test_metal_export.py` | 5 | Al/Cu 模式 B 稳态导出往返（物种/准中性/靶面积/EEDF/provenance）、模式 B 功率与靶电流恒等式拒绝、模式 A 导出、类型错误、瞬态导出无 EEDF 与闭合 provenance |
+| `tests/test_cli.py` | 11 | Phase 1 全部 CLI 用例 + Phase 2 `metal-steady`（模式 B/A 与导出）、`metal-transient`、`metal-scan`、金属状态回读与错误返回码 |
 | `tests/test_app.py` | 1 | AppTest 全流程：模式 A 稳态→瞬态功率阶跃→扫描→导出、启用 Ar* 池稳态、切换模式 B 稳态/瞬态保持与导出；无异常/错误横幅、下载按钮存在 |
-| `tests/test_repository.py` | 3 | 无 ArSpecTwin/legacy 依赖（pyproject + AST 导入检查）、治理文档与归档存在、Phase 1 物种范围 |
+| `tests/test_repository.py` | 4 | 无 ArSpecTwin/legacy 依赖（pyproject + AST 导入检查）、治理文档/Phase 2 产物存在、Phase 1 物种范围、Phase 2 验证摘要闸门与 8 项 PASS 记录 |
 
 CLI 实测（与 CI 相同的检查）：
 
@@ -174,7 +179,7 @@ exit=0; ALL CHECKS PASSED: True      # 9/9 脚本检查通过
 
 **无头界面健康检查**：`streamlit run app.py --server.headless true --server.port 8517` 后 `GET /_stcore/health` 返回 `ok`，`GET /` 返回 HTTP 200；AppTest 全流程测试通过。
 
-**Phase 1 闸门 G1 结论**：**在合成/解析基准范围内通过**。开放项（不声称完成）：① 有许可的真实 Ar 碰撞/速率数据摄取与核对；② 真实装置定量验证。两项均未在公开仓库中执行，Phase 2 启动前应优先处理或继续显式限定有限域。
+**Phase 1 闸门 G1 结论**：**在合成/解析基准范围内通过**。开放项（不声称完成）：① 有许可的真实 Ar 碰撞/速率数据摄取与核对；② 真实装置定量验证。两项均未在公开仓库中执行；已在 Phase 2 中继续显式限定有限域，并在后续阶段启动前作为独立任务推进。
 
 ---
 
@@ -195,11 +200,11 @@ exit=0; ALL CHECKS PASSED: True      # 9/9 脚本检查通过
 | 9 | 可运行性 | CLI 可运行真实案例并写出合法 `PlasmaState`；最小 Streamlit 工作区 AppTest 通过 | 命令与输出 | PASS |
 | 10 | 边界声明 | 文档明确 Maxwell/集总化学/0D/储气层假设与适用域；不宣称真实设备定量验证 | 文档审查 | PASS |
 
-**真实数据/装置验证（开放项）**：未执行；不得在论文/报告中表述为真实磁控溅射实验验证。下一步 Phase 2 的启动需用户明确确认。
+**真实数据/装置验证（开放项）**：未执行；不得在论文/报告中表述为真实磁控溅射实验验证。Phase 2 已在用户确认后完成（见 [validation_phase2.md](validation_phase2.md)）；下一步 Phase 3 的启动需用户明确确认。
 
 ## 3. 后续阶段闸门
 
-- **G2（Phase 2 → Phase 3）**：Ar–Al/Cu 粒子/能量闭合、DCMS 电学能量积分闭合、模式 B 参数 UQ、电学单源不可辨识反例、有限域表与金属光谱范围声明。
+- **G2（Phase 2 → Phase 3）**：Ar–Al/Cu 粒子/能量闭合、DCMS 电学能量闭合、模式 B 参数 UQ、电学单源不可辨识反例、有限域表与金属光谱范围声明。**状态：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`**（`scripts/run_phase2_validation.py` 8/8；详见 [validation_phase2.md](validation_phase2.md)）；Phase 3 需用户明确确认。
 - **G3（Phase 3 → Phase 4）**：IRM 周期稳态收敛、脉冲能量闭合、已发表 HiPIMS 工况趋势/量级核对、时间分辨 `PlasmaState` 契约（必要时升版 + ADR）。
 - **G4（Phase 4 → Phase 5）**：Berg 模块迁入 `surface/`、双向耦合收敛与守恒、legacy 回归测试通过与来源标注。
 - **Phase 5**：反演/同化需合成真值恢复、留出工况验证、不确定度与不可辨识性报告；代理模型需给出误差-加速比证据。

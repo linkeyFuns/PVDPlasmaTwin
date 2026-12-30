@@ -1,0 +1,51 @@
+{
+  "manifest_version": "0.1.0",
+  "dataset_id": "ar_metal_synthetic_targets_v0.1",
+  "description": "Synthetic Al/Cu target closure parameters (sputter yield, secondary-electron yield) for Phase 2 DCMS model/electrical-constraint validation. NOT evaluated material data.",
+  "origin": "synthetic",
+  "redistributable": true,
+  "license": {
+    "name": "synthetic-internal",
+    "notes": "Generated in-repository for Phase 2 numerical validation; not real material constants."
+  },
+  "sources": [
+    {
+      "source_id": "pvdplasmatwin-phase2-synthetic-targets",
+      "version": "0.1",
+      "access_date": "2026-12-30",
+      "notes": "Physically motivated thresholds and synthetic linear yield/SEE coefficients; real target data must be entered explicitly with provenance."
+    }
+  ],
+  "targets": {
+    "Al": {
+      "neutral_species_id": "Al",
+      "ion_species_id": "Al+",
+      "ionization_process_id": "al_ionization",
+      "molar_mass_kg_mol": 0.0269815,
+      "sputter_threshold_eV": 25.0,
+      "sputter_reference_energy_eV": 300.0,
+      "sputter_yield_ref": 0.6,
+      "sputter_exponent": 1.0,
+      "gamma_see_threshold_eV": 0.0,
+      "gamma_see_reference_energy_eV": 300.0,
+      "gamma_see_ref": 0.1,
+      "gamma_see_max": 0.5,
+      "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
+    },
+    "Cu": {
+      "neutral_species_id": "Cu",
+      "ion_species_id": "Cu+",
+      "ionization_process_id": "cu_ionization",
+      "molar_mass_kg_mol": 0.063546,
+      "sputter_threshold_eV": 25.0,
+      "sputter_reference_energy_eV": 300.0,
+      "sputter_yield_ref": 1.2,
+      "sputter_exponent": 1.0,
+      "gamma_see_threshold_eV": 0.0,
+      "gamma_see_reference_energy_eV": 300.0,
+      "gamma_see_ref": 0.12,
+      "gamma_see_max": 0.5,
+      "notes": "Synthetic Cu target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
+    }
+  }
+}

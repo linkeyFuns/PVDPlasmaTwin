@@ -1,0 +1,3 @@
+﻿target,jacobian_rel_step_fine,jacobian_rel_step_coarse,relative_frobenius_difference,max_real_eigenvalue_per_s,stable,state_size
+Al,1e-06,5e-05,3.891036279514148e-09,-50.02642113524082,True,5
+Cu,1e-06,5e-05,4.115972465756263e-09,-50.04478837578199,True,5

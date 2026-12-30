@@ -1,0 +1,57 @@
+{
+  "parameters": [
+    "eta_abs",
+    "wall_loss_area_scale",
+    "metal_loss_frequency_per_s",
+    "sputter_yield_ref",
+    "gamma_see_ref"
+  ],
+  "outputs": [
+    "electron_density_m3",
+    "electron_temperature_eV",
+    "metal_neutral_density_m3",
+    "metal_ion_density_m3",
+    "metal_ion_fraction",
+    "target_bohm_current_A",
+    "absorbed_power_W"
+  ],
+  "parameter_values": {
+    "eta_abs": 0.7,
+    "wall_loss_area_scale": 1.0,
+    "metal_loss_frequency_per_s": 200.0,
+    "sputter_yield_ref": 0.6,
+    "gamma_see_ref": 0.1
+  },
+  "relative_sigma_illustrative": {
+    "eta_abs": 0.1,
+    "wall_loss_area_scale": 0.1,
+    "metal_loss_frequency_per_s": 0.2,
+    "sputter_yield_ref": 0.15,
+    "gamma_see_ref": 0.2
+  },
+  "self_consistent_target_edge_to_center_ratio": 0.9200068757553548,
+  "truth_outputs": {
+    "electron_density_m3": 9.739398700526998e+17,
+    "electron_temperature_eV": 2.4850217177966827,
+    "ground_ar_density_m3": 1.2071617526733164e+20,
+    "ar_ion_density_m3": 8.90894179343114e+17,
+    "metal_neutral_density_m3": 3.9230873887514726e+17,
+    "metal_ion_density_m3": 8.304569070958574e+16,
+    "metal_ion_fraction": 0.08526778014036139,
+    "target_bohm_current_A": 2.0,
+    "target_current_from_flux_A": 2.0,
+    "absorbed_power_W": 489.99999999999994,
+    "sputter_yield": 0.7090909090909091,
+    "secondary_electron_yield": 0.11666666666666668,
+    "relative_residual": 2.0027777760833594e-15
+  },
+  "baseline": {
+    "electron_density_m3": 9.739398700526998e+17,
+    "electron_temperature_eV": 2.4850217177966827,
+    "metal_neutral_density_m3": 3.9230873887514726e+17,
+    "metal_ion_density_m3": 8.304569070958574e+16,
+    "metal_ion_fraction": 0.08526778014036139,
+    "target_bohm_current_A": 2.0,
+    "absorbed_power_W": 489.99999999999994
+  }
+}

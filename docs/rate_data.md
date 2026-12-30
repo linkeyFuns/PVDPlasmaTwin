@@ -1,11 +1,11 @@
-# W1：Ar 速率数据、Manifest 与 Maxwell EEDF 积分器
+# W1：Ar 与合成 Al/Cu 速率数据、Manifest 与 Maxwell EEDF 积分器
 
-- 状态：**Phase 1 / W1 已完成**
+- 状态：**Phase 1 / W1 已完成；Phase 2 扩展了合成金属速率数据集**
 - 代码：[src/pvdplasmatwin/data/rates.py](../src/pvdplasmatwin/data/rates.py)、[ingest.py](../src/pvdplasmatwin/data/ingest.py)
 - 内置数据：`src/pvdplasmatwin/data/manifests/` 与 `src/pvdplasmatwin/data/rates/`
 - 测试：`tests/data/test_rates.py`、`tests/data/test_ingest.py`、`tests/test_cli.py`
 
-> 本模块只负责“速率数据契约 + Maxwell EEDF 速率积分 + 本地摄取”。**不包含**全局模型粒子/能量平衡求解器（W2/W3），也不提供经过评估的真实 Ar 碰撞数据。
+> 本模块只负责“速率数据契约 + Maxwell EEDF 速率积分 + 本地摄取”。**不包含**全局模型粒子/能量平衡求解器，也不提供经过评估的真实 Ar 或 Al/Cu 碰撞数据。Phase 2 新增的 `ar_metal_synthetic_rate_benchmark_v0.1` 是明确标记的合成 Al/Cu 电离基准（`scripts/build_synthetic_metal_rate_dataset.py`，Al/Cu 阈值 5.99/7.73 eV，简单解析截面形状，LF 换行锁定 sha256），**不是真实金属截面**；加载函数 `load_bundled_synthetic_metal_dataset()`，CLI 可通过 `--metal-manifest` 或本地 `data_local/` 摄取替换。真实金属数据须按本文 manifest/许可/哈希规则提供，`species_ids` 使用 `Al, Al+, Cu, Cu+`。
 
 ---
 

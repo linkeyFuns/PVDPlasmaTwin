@@ -1,4 +1,4 @@
-"""Phase 1 pure-Ar 0D global-model core (W2), solvers (W3) and DC power helper."""
+"""0D global-model cores, solvers and DC power helpers (Phase 1 Ar, Phase 2 Ar-metal)."""
 
 from pvdplasmatwin.discharge.global_ar import (
     ArGlobalModel,
@@ -23,6 +23,23 @@ from pvdplasmatwin.discharge.solver import (
     steady_transient_consistency,
 )
 
+from pvdplasmatwin.discharge.global_ar_metal import (
+    ArMetalDiagnostics,
+    ArMetalGlobalModel,
+    ArMetalParameters,
+    dcms_electrical_operating_point,
+)
+from pvdplasmatwin.discharge.metal_solver import (
+    ArMetalSteadySolution,
+    ArMetalTransientSolution,
+    MetalSteadySolveError,
+    MetalTransientSolveError,
+    build_mode_b_model,
+    run_metal_voltage_scan,
+    simulate_metal_transient,
+    solve_steady_metal,
+)
+
 __all__ = [
     "ArGlobalModel",
     "ArGlobalParameters",
@@ -42,4 +59,16 @@ __all__ = [
     "DEFAULT_STEADY_MAX_NFEV",
     "DEFAULT_TRANSIENT_RTOL",
     "DEFAULT_TRANSIENT_MAX_STEP",
+    "ArMetalParameters",
+    "ArMetalGlobalModel",
+    "ArMetalDiagnostics",
+    "dcms_electrical_operating_point",
+    "ArMetalSteadySolution",
+    "ArMetalTransientSolution",
+    "MetalSteadySolveError",
+    "MetalTransientSolveError",
+    "build_mode_b_model",
+    "solve_steady_metal",
+    "run_metal_voltage_scan",
+    "simulate_metal_transient",
 ]

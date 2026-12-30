@@ -53,6 +53,12 @@ Phase 1 实现速率数据模块时必须给出实际 manifest，并在公开 CI
 
 ## 5. 当前仓库状态
 
-截至 Phase 1 / W1，本仓库仍**不包含任何外部原子/碰撞数据**。内置 `ar_synthetic_rate_benchmark_v0.1` 数据集为解析合成截面（`origin: synthetic`、`redistributable: true`、`license.name: synthetic-internal`），仅用于 W1 契约与数值积分测试，**不是经过评估的 Ar 碰撞数据**；详见 [rate_data.md](rate_data.md)。`demo-state` 的数值同样只是 `demo_only` 契约演示。
+截至 Phase 2，本仓库仍**不包含任何外部原子/碰撞数据或真实靶材数据**。内置数据资产全部显式 `origin: synthetic`、`redistributable: true`：
+
+- `ar_synthetic_rate_benchmark_v0.1`：解析合成 Ar 截面基准（`scripts/build_synthetic_rate_dataset.py`），仅用于契约/数值积分/Phase 1 验证，**不是经过评估的 Ar 碰撞数据**；
+- `ar_metal_synthetic_rate_benchmark_v0.1`：合成 Al/Cu 电离基准（`scripts/build_synthetic_metal_rate_dataset.py`，LF sha256 `50de6537032fecf68abbf2835dbdd0b11fb4c05d918e0dab5bd0c19e16dafb37`），仅用于 Phase 2 数值/流程验证，**不是真实金属截面**；
+- `ar_metal_synthetic_targets_v0.1.json`：合成 Al/Cu 溅射产额与二次电子产额有效闭合参数（阈值 25 eV、参考 300 eV，线性/幂律形式，非评估材料数据），真实靶参数须通过自定义 `MetalTarget` 或带来源的替换显式提供。
+
+详见 [rate_data.md](rate_data.md)、[metal_model.md](metal_model.md)。`demo-state` 数值只是 `demo_only` 契约演示。Phase 2 UQ 中的所有 sigma（2%/5%/10–20%）均为示例性合成不确定度，不是实验误差。
 
 非再分发真实数据的本地摄取流程：`python -m pvdplasmatwin.cli ingest-rates --spec ... --output-dir data_local/rates`；加载时必须显式 `allow_restricted_local=True`。`data_local/` 已 gitignore，任何情况下不得强制加入版本库。

@@ -42,20 +42,44 @@ def test_required_governance_documents_and_legacy_archive_exist():
         "docs/data_provenance.md",
         "app.py",
         "docs/validation.md",
+        "docs/metal_model.md",
+        "docs/inference_uq.md",
+        "docs/validation_phase2.md",
         "docs/decisions/ADR-0001-rename-and-independence.md",
         "docs/decisions/ADR-0002-plasma-state-v0.1.md",
         "docs/decisions/ADR-0003-phase1-scope-and-collaboration.md",
+        "docs/decisions/ADR-0004-phase2-metal-and-mode-b.md",
         "legacy/README.md",
         "legacy/pvdstatelab/README.md",
         ".github/workflows/ci.yml",
         ".github/pull_request_template.md",
         "scripts/run_validation.py",
+        "scripts/run_phase2_validation.py",
         "results/phase1_report.md",
         "results/validation_summary.json",
         "results/figures/fig_rate_validation.png",
         "results/figures/fig_steady_scans.png",
         "results/figures/fig_transient_step.png",
         "results/figures/fig_solver_sensitivity.png",
+        "results/phase2_report.md",
+        "results/phase2_validation_summary.json",
+        "results/phase2/figures/phase2_voltage_scan.png",
+        "results/phase2/figures/phase2_transient_closure.png",
+        "results/phase2/figures/phase2_uq_sensitivity.png",
+        "results/phase2/figures/phase2_identifiability_profiles.png",
+        "results/phase2/tables/phase2_finite_domain_registry.csv",
+        "results/phase2/tables/steady_reference_metal.csv",
+        "results/phase2/tables/metal_data_integrity.json",
+        "results/phase2/tables/metal_export_summary.json",
+        "results/phase2/tables/identifiability_summary.json",
+        "results/phase2/states/ar_al_steady_mode_b.json",
+        "results/phase2/states/ar_cu_steady_mode_b.json",
+        "results/phase2/states/ar_al_transient_relaxation.json",
+        "tests/inference/test_inference.py",
+        "tests/data/test_metal_data.py",
+        "tests/discharge/test_global_ar_metal.py",
+        "tests/discharge/test_metal_solver.py",
+        "tests/test_metal_export.py",
     ):
         assert (ROOT / relative).is_file(), f"missing {relative}"
 
@@ -67,3 +91,32 @@ def test_phase1_package_scope_is_limited_to_ar_species():
 
     assert phase1_species_issues(["Ar", "Ar+", "Ar*"]) == []
     assert phase1_species_issues(["Ar", "Ar+", "Al"]) != []
+
+
+def test_phase2_validation_summary_records_gate_and_synthetic_scope():
+    import json
+
+    summary = json.loads((ROOT / "results" / "phase2_validation_summary.json").read_text(encoding="utf-8"))
+    assert summary["phase"] == "Phase 2"
+    assert summary["gate_status"] == "PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE"
+    checks = summary["checks"]
+    assert len(checks) == 8
+    assert all(check["status"] == "PASS" for check in checks)
+    ids = {check["id"] for check in checks}
+    assert {
+        "P2-DATA-01",
+        "P2-MODEB-01",
+        "P2-CLOSURE-01",
+        "P2-STABILITY-01",
+        "P2-CLOSURE-02",
+        "P2-SCAN-01",
+        "P2-UQ-01",
+        "P2-IDENT-01",
+    } == ids
+    headline = summary["headline"]
+    assert headline["electrical_only_rank"] == 1
+    assert headline["electrical_plus_te_rank"] == 2
+    assert headline["registry_domains"] == 6
+    assert headline["registry_exclusions"] == 7
+    assert "synthetic" in summary["scope"].lower()
+    assert any("real" in item.lower() for item in summary["open_items"])
