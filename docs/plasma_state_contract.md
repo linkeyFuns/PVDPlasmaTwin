@@ -79,6 +79,8 @@
 
 **Phase 5 使用说明（不改变 schema 版本，ADR-0007）**：模式 C 同化状态使用 `mode="C"`、既有 `PlasmaState v0.1` 字段与 `uncertainty` 映射（ne/Te/Al/Al+ 的 1σ 绝对不确定度）；`power_input` 记为 `mode_C_assimilated_absorbed_power`；观测通道/相对 σ/OES 合成标定/参数估计与协方差/秩与条件数/剖面区间/留出验证/代理元数据/物理精修历史保存在 `provenance["mode_c_assimilation"]`，`applicability` 记录 `assimilation_mode="C"`、`observations_origin="synthetic"`、`surrogate_used` 等。字段/单位/形状/序列化格式未变，`SCHEMA_VERSION` 保持 `0.1.0`；导出模式枚举新增 C（A/B 行为不变）。若未来需要显式观测/代理/表面字段，必须升 schema 版本、更新契约与测试、新增 ADR 并给出迁移策略。详见 [data_assimilation.md](data_assimilation.md) 与 ADR-0007。
 
+**Phase 6 使用说明（不改变 schema 版本，ADR-0008）**：`PlasmaState v0.1` 字段/单位/形状/序列化格式均未变。导出状态在既有 `applicability`/`provenance` 扩展元数据：`applicability.data_credibility`（六类来源 + 保守混合可信度，含 components/source_classes/contains_synthetic/status/support_level）、`applicability.model_capability`（机器可读模型能力/适用域/验证状态）、`applicability.physical_validation`（`status="not_validated"`, `validated_domain=null`）、`applicability.uncertainty_status`；`provenance` 增加便携 manifest 引用、数据来源类/许可/哈希、Mode B 靶电流诊断说明、IRM 速率外推标志等。导出模式仍为 A/B/C；新文件适配 `arspec_cr_request v0.1` 是独立 JSON（不改变 PlasmaState schema）。未来若需新增 PlasmaState 字段，仍必须递增 `SCHEMA_VERSION`、更新契约/测试/ADR 并给出迁移策略。
+
 **别名（仅导入/导出边界可用）**：
 
 - `"Ar I"`, `"ArI"`, `"Ar(0)"` → `Ar`

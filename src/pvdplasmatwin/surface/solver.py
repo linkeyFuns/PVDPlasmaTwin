@@ -14,8 +14,6 @@ from scipy.optimize import brentq, minimize_scalar
 from pvdplasmatwin.surface.berg import (
     classify_mode,
     derived_outputs,
-    extended_berg_jacobian,
-    extended_berg_rhs,
     berg_jacobian,
     make_extended_jacobian,
     make_extended_rhs,

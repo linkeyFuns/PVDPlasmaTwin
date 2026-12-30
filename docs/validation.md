@@ -1,8 +1,8 @@
 # 验证记录与阶段验收矩阵
 
-更新：2026-12-30。当前阶段：**Phase 0–5 主线规划均已完成（合成基准范围）：Phase 1 纯 Ar、Phase 2 Ar–Al/Cu DCMS + 模式 B、Phase 3 双区 HiPIMS IRM + 周期波形、Phase 4 Berg 反应溅射迁移与双向耦合、Phase 5 模式 C 合成多观测同化/UQ/受限域代理/工艺窗口；G2/G3/G4 与 Phase 5 验收均为 `PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`；无下一阶段自动启动**。
+更新：2026-12-30。当前阶段：**Phase 0–6 已交付（Phase 1–5 合成基准范围；Phase 6 数值/软件与合成基准范围，独立物理验证 BLOCKED）：Phase 1 纯 Ar、Phase 2 Ar–Al/Cu DCMS + 模式 B、Phase 3 双区 HiPIMS IRM + 周期波形、Phase 4 Berg 反应溅射迁移与双向耦合、Phase 5 模式 C 合成多观测同化/UQ/受限域代理/工艺窗口、Phase 6 数据可信度/物理审查/标准配置与 CSV 波形/统一科研工作台/ArSpec 文件适配/工程收口；G2/G3/G4 与 Phase 5 验收均为 `PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`；Phase 6 为 `PASS_FOR_NUMERICAL_AND_SOFTWARE_SCOPE_PHYSICAL_VALIDATION_BLOCKED`；无下一阶段自动启动**。
 
-> 本文档记录 Phase 0–1 的实际检查；**Phase 2 验证、有限域与 G2 证据见 [docs/validation_phase2.md](validation_phase2.md) / [results/phase2_report.md](../results/phase2_report.md)；Phase 3 验证、有限域与 G3 证据见 [docs/validation_phase3.md](validation_phase3.md) / [results/phase3_report.md](../results/phase3_report.md)；Phase 4 验证、有限域与 G4 证据见 [docs/validation_phase4.md](validation_phase4.md) / [results/phase4_report.md](../results/phase4_report.md)；Phase 5 验证、有限域与验收见 [docs/validation_phase5.md](validation_phase5.md) / [results/phase5_report.md](../results/phase5_report.md)**（Phase 1–4 脚本各 8/8 PASS，Phase 5 脚本 9/9 PASS；合成基准范围）。Phase 0–1 证据证明仓库规范、PlasmaState v0.1 契约、序列化与 CLI 可用；W1–W5 均有实测记录。它们均**不证明真实磁控溅射实验或真实 Ar/Al/Cu 原子/材料数据正确性**；内置速率/靶参数均为合成基准。
+> 本文档记录 Phase 0–1 的实际检查；**Phase 2 验证、有限域与 G2 证据见 [docs/validation_phase2.md](validation_phase2.md) / [results/phase2_report.md](../results/phase2_report.md)；Phase 3 验证、有限域与 G3 证据见 [docs/validation_phase3.md](validation_phase3.md) / [results/phase3_report.md](../results/phase3_report.md)；Phase 4 验证、有限域与 G4 证据见 [docs/validation_phase4.md](validation_phase4.md) / [results/phase4_report.md](../results/phase4_report.md)；Phase 5 验证、有限域与验收见 [docs/validation_phase5.md](validation_phase5.md) / [results/phase5_report.md](../results/phase5_report.md)；Phase 6 验证、数值/物理验证分离与阻塞见 [docs/validation_phase6.md](validation_phase6.md) / [results/phase6_report.md](../results/phase6_report.md)**（Phase 1–4 脚本各 8/8 PASS，Phase 5 脚本 9/9 PASS；Phase 6 脚本 9/9 PASS 但物理验证 BLOCKED；合成/数值/软件基准范围）。Phase 0–1 证据证明仓库规范、PlasmaState v0.1 契约、序列化与 CLI 可用；W1–W5 均有实测记录。它们均**不证明真实磁控溅射实验或真实 Ar/Al/Cu 原子/材料数据正确性**；内置速率/靶参数均为合成基准。
 
 ## 1. Phase 0 + Phase 1 / W1–W5 实际验证结果（2026-12-30）
 
@@ -10,7 +10,7 @@
 
 ```text
 python -m pytest -q
-192 passed   # Phase 1 121 + Phase 2 31 + Phase 3 13 + Phase 4 19 + Phase 5 8 新增/扩展用例（2026-12-30）
+224 passed   # Phase 1–5 既有 192 + Phase 6 新增 32（数据可信度/需求能力/波形/工作流/互操作/统一工作台/治理；2026-12-30）
 ```
 
 测试分布：
@@ -213,9 +213,10 @@ exit=0; ALL CHECKS PASSED: True      # 9/9 脚本检查通过
 ## 3. 后续阶段闸门
 
 - **G2（Phase 2 → Phase 3）**：Ar–Al/Cu 粒子/能量闭合、DCMS 电学能量闭合、模式 B 参数 UQ、电学单源不可辨识反例、有限域表与金属光谱范围声明。**状态：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`**（`scripts/run_phase2_validation.py` 8/8；详见 [validation_phase2.md](validation_phase2.md)）；Phase 3/4/5 已在用户确认后完成，Phase 0–5 主线规划在合成基准范围内收口（Phase 5 详见 [validation_phase5.md](validation_phase5.md)）。
-- **G3（Phase 3 → Phase 4）**：IRM 周期稳态收敛、脉冲能量闭合、已发表 HiPIMS 工况趋势/量级核对、时间分辨 `PlasmaState` 契约（ADR-0005 复用 v0.1、`eedf=None`）。**状态：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`**（`scripts/run_phase3_validation.py` 8/8；详见 [validation_phase3.md](validation_phase3.md)）；Phase 4 已在用户确认后完成，Phase 5 需用户明确确认。
+- **G3（Phase 3 → Phase 4）**：IRM 周期稳态收敛、脉冲能量闭合、已发表 HiPIMS 工况趋势/量级核对、时间分辨 `PlasmaState` 契约（ADR-0005 复用 v0.1、`eedf=None`）。**状态：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`**（`scripts/run_phase3_validation.py` 8/8；详见 [validation_phase3.md](validation_phase3.md)）；Phase 4/5 已在用户确认后完成。
 - **G4（Phase 4 → Phase 5）**：Berg 模块迁入 `surface/`、双向耦合收敛与守恒、legacy 回归测试通过与来源标注、Ar–N₂ 降阶化学边界。**状态：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`**（`scripts/run_phase4_validation.py` 8/8；详见 [validation_phase4.md](validation_phase4.md)）；Phase 5 已在用户确认后完成。
-- **Phase 5 验收（主线收口）**：模式 C 合成多观测同化、真值恢复、留出 DC 工况验证、UQ/可辨识性与不可辨识报告、代理误差/加速证据 + 物理精修、Mode C PlasmaState 导出、仿真层工艺优化。**状态：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`**（`scripts/run_phase5_validation.py` 9/9；详见 [validation_phase5.md](validation_phase5.md)）；无下一阶段自动启动。
+- **Phase 5 验收（主线收口）**：模式 C 合成多观测同化、真值恢复、留出 DC 工况验证、UQ/可辨识性与不可辨识报告、代理误差/加速证据 + 物理精修、Mode C PlasmaState 导出、仿真层工艺优化。**状态：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`**（`scripts/run_phase5_validation.py` 9/9；详见 [validation_phase5.md](validation_phase5.md)）。
+- **Phase 6 验收（数值/软件范围；物理验证 BLOCKED）**：数据需求/保守混合可信度、物理闭合审查/能力声明、标准化配置与 CSV 波形、统一工作台、ArSpec 文件适配、工程收口。**状态：`PASS_FOR_NUMERICAL_AND_SOFTWARE_SCOPE_PHYSICAL_VALIDATION_BLOCKED`**（`scripts/run_phase6_validation.py` 9/9；详见 [validation_phase6.md](validation_phase6.md) 与 [results/phase6_report.md](../results/phase6_report.md)）；无真实物理验证声明，无下一阶段自动启动。
 - **Phase 5**：反演/同化需合成真值恢复、留出工况验证、不确定度与不可辨识性报告；代理模型需给出误差-加速比证据。
 
 所有声明必须以实际命令与数值为依据；未通过判据的工况只能以显式不确定性和有限域标注运行，不得登记为可用。

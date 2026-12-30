@@ -23,7 +23,6 @@ from pvdplasmatwin.surface import (
     get_case,
     legacy_literature_o2_case,
     legacy_synthetic_o2_case,
-    reactive_budget_from_extended,
     simulate_protocol,
     surface_feedback_descriptors,
     theta_target_steady_at_pressure,

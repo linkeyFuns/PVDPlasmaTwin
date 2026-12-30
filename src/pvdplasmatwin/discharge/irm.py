@@ -72,9 +72,9 @@ metal neutrals are removed in the bulk with ``metal_loss_frequency_per_s``.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
-from typing import Any
+from typing import Any, Mapping
 
 import numpy as np
 from scipy.interpolate import PchipInterpolator
@@ -175,6 +175,7 @@ class HipimsWaveform:
     time_s: np.ndarray
     voltage_V: np.ndarray
     current_A: np.ndarray
+    metadata: Mapping[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         time = np.asarray(self.time_s, dtype=float).reshape(-1)
@@ -201,9 +202,12 @@ class HipimsWaveform:
             raise ValueError("waveform current_A must be periodic: current_A[0] == current_A[-1]")
         if not math.isfinite(period) or period <= 0.0:
             raise ValueError("waveform period must be finite and > 0")
+        if not isinstance(self.metadata, Mapping):
+            raise ValueError("waveform metadata must be a mapping")
         object.__setattr__(self, "time_s", time.copy())
         object.__setattr__(self, "voltage_V", voltage.copy())
         object.__setattr__(self, "current_A", current.copy())
+        object.__setattr__(self, "metadata", dict(self.metadata))
 
     @property
     def period_s(self) -> float:
@@ -236,7 +240,7 @@ class HipimsWaveform:
         v = self.voltage_V
         i = self.current_A
         power = np.abs(v) * i
-        return {
+        payload = {
             "period_s": self.period_s,
             "n_samples": self.n_samples,
             "peak_abs_voltage_V": float(np.max(np.abs(v))),
@@ -249,6 +253,9 @@ class HipimsWaveform:
                 np.trapezoid((i > 0.0).astype(float), self.time_s) / self.period_s
             ),
         }
+        if self.metadata:
+            payload["import_metadata"] = dict(self.metadata)
+        return payload
 
 
 def build_trapezoidal_pulse_waveform(

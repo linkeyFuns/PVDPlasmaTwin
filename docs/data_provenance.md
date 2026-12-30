@@ -5,7 +5,7 @@
 1. **可追溯**：每条速率系数/截面/原子数据记录来源（文献/数据库/版本/访问日期）、适用域、单位、许可与文件哈希（sha256）。
 2. **不伪造**：不得凭记忆填写材料常数、产额、截面或文献数值；未找到可靠来源的数据必须标为 `synthetic` 并说明理由与适用边界。
 3. **公开仓库最小化**：仓库只放 manifest、元数据、可再分发的小表、明确标记的 `synthetic` 数据与本地摄取/校验脚本。受限原始数据只放本机 `data_local/`（已 gitignore）。
-4. **类型标记**：数据与案例必须区分 `synthetic` / `literature` / `experimental`；`synthetic` 仅用于数值与方法验证，不得表述为真实实验验证。
+4. **类型标记**：数据与案例必须按 Phase 6 六类 `source_class` 标记：`synthetic` / `evaluated` / `literature` / `theoretical` / `experimental` / `calibrated`（旧 manifest 仅 `origin=external` 时保守回退 `unclassified_external`）；`synthetic` 仅用于数值与方法验证，不得表述为真实实验验证。混合来源按保守规则组合（见 §6）。
 5. **模型与数据解耦**：状态/结果记录所用的 manifest 版本与哈希，使结果可复算；数据更新不静默改变基准。
 
 ## 2. 已知外部数据的许可边界（参考）
@@ -68,3 +68,13 @@ Phase 4 新增的 Ar–N₂–Al (AlN, z=1) 表面参数为显式标记的**合�
 Phase 3 未新增任何真实 HiPIMS 波形/材料数据：周期梯形脉冲由 `build_trapezoidal_pulse_waveform` 合成；速率/靶闭合沿用上述 `synthetic` 资产；文献（Raadu et al. 2011；Gudmundsson 2020 等）仅作为宽泛量级/趋势核对背景，不复制受限数据、不作参数标定。所有 Phase 3 产物的 `applicability.status` 为 `synthetic_benchmark`，真实波形/实验数据须由用户显式提供并标注来源/许可/适用域。
 
 非再分发真实数据的本地摄取流程：`python -m pvdplasmatwin.cli ingest-rates --spec ... --output-dir data_local/rates`；加载时必须显式 `allow_restricted_local=True`。`data_local/` 已 gitignore，任何情况下不得强制加入版本库。
+
+## 6. Phase 6 来源分类、混合可信度与外部资产
+
+- **六类来源**：`synthetic`、`evaluated`、`literature`、`theoretical`、`experimental`、`calibrated`（`pvdplasmatwin.data.credibility.SOURCE_CLASSES`）；`unclassified_external` 仅作旧 manifest 缺 `source_class` 的保守 fallback。
+- **保守组合**：导出时组合 Ar 速率、金属速率、靶闭合、表面参数全部组件；任一 `synthetic` 即 `synthetic_benchmark`（全合成）或 `mixed_synthetic_external_sources`（混合），绝不误标 `model_output`；`validated_domain` 恒为 null。`combine_credibility` 规则与测试见 `tests/data/test_credibility.py`。
+- **显式外部资产**：`RateDataset`/`MetalTarget` 增加 `source_class`、`license`、`sources`、`dataset_id` 等；外部速率通过 `load_rate_dataset`/CLI `--ar-manifest`/`--metal-manifest`，外部靶通过 `load_target_manifest`/`--target-manifest`/配置 `data.target_manifest` 显式选择；非再分发 manifest 需 `allow_restricted_local=True` 且应位于 `data_local/`。
+- **便携 provenance**：状态 provenance 的 `manifest_path` 采用 `package://pvdplasmatwin/data/...`（内置）或 `local://<文件名>`（外部本地），并记录 manifest SHA256、data sha256、license/source_class，不再写入本机绝对目录。
+- **数据需求登记**：27 项 `data_requirement_registry_v0.1.json`（available/acquirable/needs_theory/missing）见 `docs/data_requirements.md` 与 `results/phase6/tables/`；内置资产仍全部为合成基准（`origin=synthetic`、`source_class=synthetic`、`redistributable=true`），物理常数（摩尔质量）单独标注。
+- **物理验证阻塞**：`literature_benchmark_registry_v0.1.json` 明确记录独立 Ar–Al/Cu 文献/装置基准 **BLOCKED**（无许可且字段完整的真实数据集入库），`validate_literature_benchmark_case` 拒绝任何 synthetic 组件冒充物理基准；Phase 6 未新增真实实验数据。
+- **许可**：仓库仍无 `LICENSE`；建议与边界见 `docs/license_review.md`（未擅自决定授权条款）。

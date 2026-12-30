@@ -11,9 +11,6 @@ from pvdplasmatwin.data import (
     load_bundled_synthetic_metal_dataset,
 )
 from pvdplasmatwin.discharge import (
-    ArMetalGlobalModel,
-    MetalSteadySolveError,
-    MetalTransientSolveError,
     build_mode_b_model,
     run_metal_voltage_scan,
     simulate_metal_transient,

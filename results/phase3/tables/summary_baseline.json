@@ -44,7 +44,7 @@
     "time_averaged_electrical_power_W": 480.0,
     "on_time_fraction_current": 0.07999999999999999
   },
-  "wall_time_s": 4.213983699999517,
+  "wall_time_s": 4.040668999998161,
   "nfev_total": 19711,
   "within_rates_validity": false,
   "energy_integration_grid_points": 4002,

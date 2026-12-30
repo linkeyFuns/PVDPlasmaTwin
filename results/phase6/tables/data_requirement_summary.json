@@ -1,0 +1,26 @@
+{
+  "registry_version": "0.1.0",
+  "n_requirements": 27,
+  "status_counts": {
+    "available": 1,
+    "acquirable": 11,
+    "needs_theory": 8,
+    "missing": 7
+  },
+  "category_counts": {
+    "electron_impact_cross_section": 5,
+    "effective_lumped_chemistry": 1,
+    "omitted_process": 2,
+    "target_closure": 4,
+    "physical_constant": 1,
+    "transport_closure": 1,
+    "effective_closure": 7,
+    "electrical_boundary": 1,
+    "surface_parameter": 1,
+    "electrical_input": 1,
+    "distribution_function": 1,
+    "observation": 1,
+    "validation_dataset": 1
+  },
+  "synthetic_or_assumed_current_assets": 21
+}

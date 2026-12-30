@@ -226,3 +226,9 @@ python -m pvdplasmatwin.cli rates --manifest data_local/rates/ar_local_lxcat_v1.
 - 非再分发数据默认拒绝；`allow_restricted_local=True` 仅用于本地显式加载；摄取到非 `data_local` 目录被拒绝。
 - wheel 构建检查确认内置 manifest 与 data JSON 被打包（`tool.setuptools.package-data`）。
 - 未包含真实 Ar 速率/截面的物理验证；这是下一阶段 W2/W3 与本地真实数据摄取的任务。
+
+## Phase 6 补充：来源类与靶 manifest
+
+- manifest 新增可选 `source_class`（`synthetic/evaluated/literature/theoretical/experimental/calibrated`）；旧 manifest 缺失时 `synthetic→synthetic`、`published_fit→calibrated`、`external→unclassified_external`（保守，不升级为物理类）。本地 `ingest-rates` spec 同样支持 `source_class`，写出到 manifest。
+- 外部靶参数使用 `load_target_manifest(path, allow_restricted_local=...)` 或 CLI `--target-manifest`；结构见 `docs/data_requirements.md` 与 `src/pvdplasmatwin/data/metal_targets.py`。
+- 导出状态中 `rates` 记录 `source_class`、license、sources、便携 manifest 引用与文件哈希；混合来源可信度规则见 `docs/data_provenance.md` 与 `docs/data_requirements.md`。

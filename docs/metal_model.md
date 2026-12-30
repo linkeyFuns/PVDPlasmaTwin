@@ -137,3 +137,9 @@ P_abs = η_abs |V| I                                     [W]
 - 无金属弹性/激发损失、电荷交换、自溅射、表面返回；未与有效 Ar* 池组合。
 - 无金属 CR/光谱（另立任务）；无 ArSpecTwin 依赖或调用。
 - 溅射产额/SEE 为有效分段线性/幂律闭合，需真实数据替换/校准。
+
+## Phase 6 补充：模式 B 一致性与外部靶
+
+- 新增 `discharge/consistency.py::operating_point_consistency` 与 `metal_solution_consistency`，独立核验 `E_i=|V|-V_p`（`V_p≥0`、靶电压符号保留）、`Γ_t=I/[eA_t(1+γ)]`、`P_abs=η|V|I`、SEE/溅射闭合与粒子/能量/溅射源残差；验证脚本记录残差 `<1e-9`/`<1e-8`。
+- 明确闭合限制：模式 B 由输入电流与 SEE 施加靶通量；0D 状态反算的 Bohm 靶电流仅作诊断，记录 `target_current_ratio_bohm_to_measured`，不强制与输入电流相等。
+- 靶参数可通过 `load_target_manifest` / CLI `--target-manifest` 显式提供；状态可信度同时纳入 Ar 速率、金属速率与靶参数组件，混合来源标为 `mixed_synthetic_external_sources`。

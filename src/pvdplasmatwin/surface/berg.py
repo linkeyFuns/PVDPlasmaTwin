@@ -7,7 +7,6 @@ from typing import Callable
 import numpy as np
 
 from pvdplasmatwin.surface.parameters import (
-    ELECTRON_CHARGE,
     KB,
     SCCM_TO_PA_M3_S,
     BergParameters,

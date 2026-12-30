@@ -1,0 +1,39 @@
+{
+  "version": "0.2.0",
+  "pyproject_version": "0.2.0",
+  "requires_python": ">=3.11",
+  "version_ok": true,
+  "ci_matrix_and_checks_ok": true,
+  "docs_present": true,
+  "missing_docs": [],
+  "compile_ok": true,
+  "compile_error": "",
+  "cli_smoke": {
+    "info": {
+      "returncode": 0
+    },
+    "data-requirements": {
+      "returncode": 0
+    },
+    "model-capabilities": {
+      "returncode": 0
+    },
+    "literature-benchmarks": {
+      "returncode": 0
+    },
+    "validate-config": {
+      "returncode": 0
+    },
+    "arspec-request": {
+      "returncode": 0
+    },
+    "validate-arspec-request": {
+      "returncode": 0
+    }
+  },
+  "cli_smoke_ok": true,
+  "forbidden_import": false,
+  "license_review_present": true,
+  "license_review_ok": true,
+  "tracked_data_local_empty": true
+}

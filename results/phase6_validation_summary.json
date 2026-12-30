@@ -1,0 +1,334 @@
+{
+  "phase": "Phase 6",
+  "generated_at": "2026-12-30T07:45:13Z",
+  "gate_status": "PASS_FOR_NUMERICAL_AND_SOFTWARE_SCOPE_PHYSICAL_VALIDATION_BLOCKED",
+  "scope": "numerical/software validation and synthetic benchmark scope; physical validation blocked/not performed (no real experimental validation claim)",
+  "validation_regimes": {
+    "policy": "Numerical/synthetic benchmark passes never imply physical/experimental validation. Phase 6 physical validation is blocked until a licensed independent benchmark is supplied.",
+    "numerical_validation": {
+      "status": "PASS",
+      "scope": [
+        "equation/dimension/closure identities",
+        "solver convergence and tolerance sensitivity",
+        "export/schema roundtrip",
+        "mass/energy conservation",
+        "waveform parsing and determinism"
+      ],
+      "note": "Solver/closure/roundtrip/format/workflow checks only; does not establish physical accuracy."
+    },
+    "physical_validation": {
+      "status": "BLOCKED",
+      "physical_validation_performed": false,
+      "benchmark_status": {
+        "registry_version": "0.1.0",
+        "physical_validation_performed": false,
+        "status": "blocked",
+        "benchmarks": [
+          {
+            "benchmark_id": "ar_al_dcms_literature_v0.1",
+            "status": "blocked",
+            "physical_validation_performed": false,
+            "blocking_reasons": [
+              "No open-licensed, device-complete Ar-Al DCMS/HiPIMS dataset with geometry, V/I waveform, pressure and measured plasma observables has been verified and ingested in this repository.",
+              "Public low-temperature plasma cross-section collections have redistribution/license constraints and must be ingested locally under data_local/ after source verification; they are not bundled.",
+              "Al sputter/SEE target closures in the repository are explicitly synthetic; substituting synthetic values would violate the no-fake-validation rule.",
+              "The literature O2 Berg case in Phase 4 is legacy regression-only and does not provide independent plasma/device validation."
+            ]
+          }
+        ]
+      },
+      "scope": [
+        "independent literature/experimental device benchmark with licensed real data",
+        "comparison of quantitative plasma/electrical observables",
+        "calibration transfer and uncertainty validation"
+      ],
+      "note": "Independent licensed device/literature benchmark has not been ingested; see literature benchmark registry."
+    }
+  },
+  "checks": [
+    {
+      "id": "P6-DATA-01",
+      "description": "Data requirement registry covers model processes/parameters; source classes conservative; explicit external target selection supported; no restricted data tracked",
+      "validation_type": "data_governance",
+      "status": "PASS",
+      "value": {
+        "n_requirements": 27,
+        "status_counts": {
+          "available": 1,
+          "acquirable": 11,
+          "needs_theory": 8,
+          "missing": 7
+        },
+        "coverage_ok": true,
+        "bundled_synthetic_ok": true,
+        "tracked_data_local": "",
+        "mixed_status": "mixed_synthetic_external_sources",
+        "explicit_target_selection_ok": true
+      },
+      "threshold": "registry>=20; all model process/param tokens covered; bundled assets synthetic/redistributable; no data_local tracked; mixed status conservative; external target loader works",
+      "evidence": "tables/data_requirement_registry.csv; tables/data_asset_inventory.csv; tables/data_requirement_summary.json"
+    },
+    {
+      "id": "P6-AUDIT-01",
+      "description": "Physics/closure audit: Mode B current/flux/SEE/power identities, IRM waveform power partition, periodic closure and afterglow extrapolation flagging",
+      "validation_type": "numerical_closure_audit",
+      "status": "PASS",
+      "value": {
+        "mode_b_max_residual": 0.0,
+        "metal_closure_max_residual": 1.6535295446976985e-16,
+        "bohm_to_imposed_current_ratio": 0.9999925264087303,
+        "hipims_electrical_max_residual": 1.5158245029548803e-16,
+        "hipims_period_max_closure": 3.639154533251062e-07,
+        "below_rates_validity_fraction": 0.8032786885245902,
+        "sign_convention_ok": true
+      },
+      "threshold": "Mode B identities <1e-9; closure <1e-8; IRM power partition <1e-9; periodic closure <=1e-5; P_abs<=P_elec; Te outside validity flagged",
+      "evidence": "tables/physics_audit_checks.csv; tables/physics_audit_details.json; tables/model_capability_matrix.csv"
+    },
+    {
+      "id": "P6-NUM-01",
+      "description": "Numerical and physical validation regimes explicitly separated; physical validation blocked and not claimed",
+      "validation_type": "validation_governance",
+      "status": "PASS",
+      "value": {
+        "numerical_status": "PASS",
+        "physical_status": "BLOCKED",
+        "physical_validation_performed": false,
+        "models_with_not_validated": 6
+      },
+      "threshold": "physical status BLOCKED, performed=false, all models declare not_validated; numerical evidence separated",
+      "evidence": "tables/validation_regimes.json; tables/model_capability_matrix.csv"
+    },
+    {
+      "id": "P6-WAVEFORM-01",
+      "description": "Real-format CSV waveform import (time unit/polarity/period/policies) drives periodic HiPIMS solve and PlasmaState export/roundtrip",
+      "validation_type": "numerical_format_workflow",
+      "status": "PASS",
+      "value": {
+        "n_samples": 64,
+        "period_s": 0.001,
+        "time_unit": "us",
+        "deterministic_reimport": true,
+        "polarity_invert_ok": true,
+        "converged": true,
+        "n_periods": 20,
+        "max_closure_relative": 2.03577945955669e-06,
+        "electrical_consistency_passed": true,
+        "roundtrip_ok": true
+      },
+      "threshold": "CSV import deterministic and polarity-aware; periodic solve converges; electrical identities <1e-9; state roundtrip with eedf=None",
+      "evidence": "waveforms/waveform_import_summary.json; waveforms/hipims_synthetic_waveform_v0.1.csv; states/ar_al_hipims_csv_state.json"
+    },
+    {
+      "id": "P6-CONFIG-01",
+      "description": "Standardized device/condition configs run pure Ar, DCMS, HiPIMS and Berg examples with hashes, provenance and run records; explicit external target manifest selection contributes conservatively to mixed credibility",
+      "validation_type": "numerical_workflow_reproducibility",
+      "status": "PASS",
+      "value": {
+        "configs_run": [
+          "pure_ar_steady",
+          "dcms_steady",
+          "dcms_transient",
+          "dcms_scan",
+          "hipims_csv",
+          "berg_coupled",
+          "berg_branch"
+        ],
+        "all_state_records_valid": true,
+        "dcms_credibility": "synthetic_benchmark",
+        "hipims_credibility": "synthetic_benchmark",
+        "berg_coupled_credibility": "synthetic_benchmark",
+        "external_target_selection_status": "mixed_synthetic_external_sources",
+        "external_target_selection_ok": true
+      },
+      "threshold": "all example configs run/export; run_record config+device SHA256 and state hashes present; external target selection yields mixed_synthetic_external_sources",
+      "evidence": "configs/config_runs_summary.json; configs/*/run_record.json; configs/*/plasma_state.json"
+    },
+    {
+      "id": "P6-LIT-01",
+      "description": "Independent literature/physical benchmark gate: blocked with evidence, synthetic substitution rejected; physical validation not claimed",
+      "validation_type": "physical_validation_gate",
+      "status": "PASS",
+      "value": {
+        "benchmark_id": "ar_al_dcms_literature_v0.1",
+        "status": "blocked",
+        "physical_validation_performed": false,
+        "n_blocking_reasons": 4,
+        "synthetic_substitution_rejected": true
+      },
+      "threshold": "status=blocked with >=2 blocking reasons; physical_validation_performed=false; synthetic case rejected",
+      "evidence": "tables/literature_benchmark_status.json; tables/literature_benchmark_blockers.csv"
+    },
+    {
+      "id": "P6-INTEROP-01",
+      "description": "Versioned PlasmaState->ArSpec CR request adapter: Ar/Ar+/total mapping, Ar* excluded from spectroscopic levels, time/zone records, EEDF/units/uncertainty, no runtime dependency",
+      "validation_type": "interoperability_contract",
+      "status": "PASS",
+      "value": {
+        "schema_version": "0.1.0",
+        "dcms_n_records": 1,
+        "dcms_eedf_available": true,
+        "hipims_n_records": 122,
+        "hipims_eedf_available": false,
+        "ar_star_excluded": true,
+        "spectral_forward_included": false,
+        "mapping_ok": true,
+        "hipims_time_zone_ok": true,
+        "forbidden_import": false
+      },
+      "threshold": "file schema/version valid; mapping/total/units correct; Ar* not spectroscopic; time/zone records explicit; EEDF flags correct; no ArSpecTwin import",
+      "evidence": "interop/sample_arspec_cr_request_v0.1.json; interop/interop_summary.json; docs/interop/sample_arspec_cr_request_v0.1.json"
+    },
+    {
+      "id": "P6-UI-01",
+      "description": "Unified Streamlit workbench actually runs DCMS steady, HiPIMS periodic and Berg branch/coupling via backend APIs and supports export validation/download",
+      "validation_type": "software_ui_integration",
+      "status": "PASS",
+      "value": {
+        "events": [
+          "btn_unified_dcms_steady",
+          "btn_unified_hipims_run",
+          "btn_unified_berg_branch",
+          "btn_unified_berg_coupled",
+          "btn_unified_validate_export"
+        ],
+        "exceptions": 0,
+        "errors": 0,
+        "download_buttons": 3,
+        "elapsed_s": 6.19
+      },
+      "threshold": "zero exceptions/errors; DCMS/HiPIMS/Berg states and export artifact present; >=3 download buttons",
+      "evidence": "tables/ui_apptest_summary.json"
+    },
+    {
+      "id": "P6-ENG-01",
+      "description": "Engineering closure: version/docs/CI Python 3.11-3.13 matrix/build checks, CLI smoke, compile and import hygiene, license review present (no unilateral license file)",
+      "validation_type": "software_engineering",
+      "status": "PASS",
+      "value": {
+        "version": "0.2.0",
+        "ci_matrix_and_checks_ok": true,
+        "docs_present": true,
+        "compile_ok": true,
+        "cli_smoke_ok": true,
+        "forbidden_import": false,
+        "license_review_present": true,
+        "tracked_data_local_empty": true
+      },
+      "threshold": "version=0.2.0 consistent; requires-python>=3.11 and CI matrix 3.11/3.12/3.13 with wheel/compileall; docs present; CLI smoke all rc=0; no forbidden imports; license review present",
+      "evidence": "tables/engineering_checks.json"
+    }
+  ],
+  "headline": {
+    "data_requirements": 27,
+    "data_status_counts": {
+      "available": 1,
+      "acquirable": 11,
+      "needs_theory": 8,
+      "missing": 7
+    },
+    "data_assets_all_synthetic": true,
+    "mixed_credibility_status": "mixed_synthetic_external_sources",
+    "explicit_external_target_selection_supported": true,
+    "capability_models": 6,
+    "mode_b_max_residual": 0.0,
+    "metal_closure_max_residual": 1.6535295446976985e-16,
+    "bohm_to_imposed_current_ratio": 0.9999925264087303,
+    "hipims_electrical_max_residual": 1.5158245029548803e-16,
+    "hipims_period_max_closure": 3.639154533251062e-07,
+    "hipims_below_rates_validity_fraction": 0.8032786885245902,
+    "temperature_outside_validity_flagged": true,
+    "sign_convention_ok": true,
+    "waveform_import_deterministic": true,
+    "waveform_period_s": 0.001,
+    "waveform_hiPIMS_converged": true,
+    "waveform_hiPIMS_n_periods": 20,
+    "waveform_hiPIMS_max_closure_relative": 2.03577945955669e-06,
+    "waveform_roundtrip_ok": true,
+    "config_runs_count": 7,
+    "config_runs_all_valid": true,
+    "external_target_selection_status": "mixed_synthetic_external_sources",
+    "literature_benchmark_status": "blocked",
+    "physical_validation_performed": false,
+    "literature_blocking_reasons": 4,
+    "literature_synthetic_substitution_rejected": true,
+    "interop_schema_version": "0.1.0",
+    "interop_dcms_records": 1,
+    "interop_hipims_records": 122,
+    "interop_spectral_forward_included": false,
+    "interop_ar_star_excluded_from_spectroscopic": true,
+    "ui_workbench_passed": true,
+    "ui_operations": [
+      "btn_unified_dcms_steady",
+      "btn_unified_hipims_run",
+      "btn_unified_berg_branch",
+      "btn_unified_berg_coupled",
+      "btn_unified_validate_export"
+    ],
+    "ui_errors": 0,
+    "software_version": "0.2.0",
+    "ci_matrix_3_11_3_12_3_13": true,
+    "cli_smoke_ok": true,
+    "license_review_present": true,
+    "license_file_added": false
+  },
+  "finite_domain_registry": {
+    "registry_domains": 5,
+    "registry_exclusions": 4
+  },
+  "work_package_matrix": {
+    "W6.1_data_assets": "IMPLEMENTED: requirement registry (27 items), 6-class source classification + conservative mixed credibility, explicit external rate/target manifests, local-only license gate; no real external data bundled",
+    "W6.2_physics_audit": "IMPLEMENTED: audit report + machine-readable capability manifest; Mode B/IRM consistency checks and sign/afterglow/double-counting checks; closure limitation documented",
+    "W6.3_configs_validation": "IMPLEMENTED: device/condition configs, CSV waveform import policies, run records, numerical vs physical validation regimes; independent literature benchmark BLOCKED with evidence",
+    "W6.4_workbench": "IMPLEMENTED: unified Streamlit workbench calling backend APIs for pure Ar, DCMS, HiPIMS (trapezoid/CSV), Berg, evolution, inversion/UQ, data/applicability, export/validation",
+    "W6.5_arspec_interop": "IMPLEMENTED: standalone versioned arspec_cr_request v0.1 file adapter + sample + validation tests; no runtime dependency",
+    "W6.6_engineering": "IMPLEMENTED: README/roadmap/architecture/version consistency fixes, CI 3.11-3.13 matrix + rules/build/compile/CLI smoke, Phase 6 script/report, license review recommendation only"
+  },
+  "artifacts": {
+    "tables": [
+      "results/phase6/tables/data_asset_inventory.csv",
+      "results/phase6/tables/data_requirement_registry.csv",
+      "results/phase6/tables/data_requirement_summary.json",
+      "results/phase6/tables/engineering_checks.json",
+      "results/phase6/tables/literature_benchmark_blockers.csv",
+      "results/phase6/tables/literature_benchmark_status.json",
+      "results/phase6/tables/model_capability_matrix.csv",
+      "results/phase6/tables/phase6_finite_domain_registry.csv",
+      "results/phase6/tables/physics_audit_checks.csv",
+      "results/phase6/tables/physics_audit_details.json",
+      "results/phase6/tables/ui_apptest_summary.json",
+      "results/phase6/tables/validation_regimes.json"
+    ],
+    "states": [
+      "results/phase6/states/ar_al_hipims_csv_state.json"
+    ],
+    "interop": [
+      "results/phase6/interop/interop_summary.json",
+      "results/phase6/interop/sample_arspec_cr_request_v0.1.json"
+    ],
+    "config_runs": [
+      "results/phase6/configs/berg_branch/run_record.json",
+      "results/phase6/configs/berg_coupled/run_record.json",
+      "results/phase6/configs/dcms_scan/run_record.json",
+      "results/phase6/configs/dcms_steady/run_record.json",
+      "results/phase6/configs/dcms_transient/run_record.json",
+      "results/phase6/configs/hipims_csv/run_record.json",
+      "results/phase6/configs/pure_ar_steady/run_record.json"
+    ],
+    "waveforms": [
+      "results/phase6/waveforms/hipims_synthetic_waveform_v0.1.csv",
+      "results/phase6/waveforms/waveform_import_summary.json"
+    ],
+    "report": "phase6_report.md",
+    "run_script": "scripts/run_phase6_validation.py"
+  },
+  "open_items": [
+    "Physical/experimental validation is BLOCKED: no independently licensed device-complete Ar-Al/Cu DCMS/HiPIMS benchmark dataset is in the repository; all bundled material/rate/target/surface parameters remain synthetic.",
+    "Real Ar/Al/Cu cross sections, target sputter/SEE closures and AlN surface parameters must be sourced, license-checked, locally ingested and hashed before real use; restricted raw data must stay outside the public repo.",
+    "Mode B target current is imposed from I/(e A_t (1+gamma)); the Bohm target current is diagnostic only and not forced equal to input current (closure limitation).",
+    "HiPIMS afterglow Te below the synthetic rate validity marker is extrapolated and flagged; non-Maxwellian/time-zone-resolved EEDF is not stored in PlasmaState v0.1.",
+    "Unified workbench uses synthetic benchmark defaults in public CI; real OES/spectral forward calibration, device control/closed-loop, PIC-MCC and detailed N2/metal CR remain future tasks.",
+    "License choice remains an owner decision; docs/license_review.md provides options (MIT vs Apache-2.0) and does not unilaterally add a LICENSE file."
+  ],
+  "elapsed_s": 22.62
+}

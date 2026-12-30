@@ -5,7 +5,6 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from pvdplasmatwin.constants import ELEMENTARY_CHARGE_C
 from pvdplasmatwin.data import RateDataset, RateProcess, load_bundled_synthetic_dataset
 from pvdplasmatwin.discharge import (
     ArGlobalModel,

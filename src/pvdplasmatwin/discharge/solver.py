@@ -362,7 +362,6 @@ def solve_steady(
             best = (float("inf"), guess, f"attempt failed: {exc}") if best is None else best
             continue
         if np.all(np.isfinite(y)) and relative <= tol:
-            rhs = model.rhs(0.0, y)
             jac = model.jacobian(0.0, y)
             eigenvalues = np.linalg.eigvals(jac)
             max_real = float(np.max(eigenvalues.real))

@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T04:01:59Z",
+  "written_utc": "2026-12-30T07:42:01Z",
   "state_id": "phase1_ar_global_steady_lumped_pool_synthetic",
   "mode": "A",
   "arrays_file": "ar_global_steady_lumped_pool.npz",
@@ -112,6 +112,84 @@
   "applicability": {
     "status": "synthetic_benchmark",
     "model": "pure_ar_0d_global_model",
+    "data_credibility": {
+      "schema_version": "0.1.0",
+      "components": [
+        {
+          "component": "rate_dataset",
+          "dataset_id": "phase1_constant_step_test_dataset",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "redistributable": true,
+          "license": {
+            "name": "synthetic-internal"
+          },
+          "manifest_path": null,
+          "manifest_sha256": null,
+          "files": [],
+          "validity": {
+            "electron_temperature_eV": [
+              1.0,
+              5.0
+            ]
+          },
+          "sources": []
+        }
+      ],
+      "source_classes": [
+        "synthetic"
+      ],
+      "contains_synthetic": true,
+      "contains_unclassified_external": false,
+      "mixed_sources": false,
+      "all_synthetic": true,
+      "status": "synthetic_benchmark",
+      "support_level": "synthetic_only",
+      "validated_domain": null,
+      "notes": [
+        "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation."
+      ]
+    },
+    "model_capability": {
+      "model_id": "pure_ar_0d_global_model",
+      "manifest_version": "0.1.0",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "steady",
+        "transient",
+        "parameter_scan",
+        "plasma_state_export"
+      ],
+      "operating_envelope": {
+        "electron_temperature_eV_synthetic_rates": [
+          1,
+          5
+        ],
+        "geometry": "0D well-mixed",
+        "eedf": "Maxwellian"
+      },
+      "numerical_validation": "Phase 1 9/9 + Phase 6 closure audit",
+      "physical_validation": "not_validated (no real Ar data/device)",
+      "known_limitations": [
+        "0D no spatial transport",
+        "Maxwellian EEDF only",
+        "effective wall loss closure",
+        "synthetic bundled Ar rates",
+        "Ar* is effective lumped pool not spectroscopic level"
+      ],
+      "excluded_features": [
+        "non-Maxwellian EEDF",
+        "gas heating",
+        "2D/3D/PIC",
+        "Ar III/CR spectra"
+      ]
+    },
+    "physical_validation": {
+      "status": "not_validated",
+      "validated_domain": null,
+      "note": "not_validated (no real Ar data/device)"
+    },
+    "uncertainty_status": "not_calibrated_no_measurement_uncertainty",
     "chemistry": "Ar/Ar+/e + effective_lumped_Ar*",
     "eedf": "maxwellian",
     "rates_origin": "synthetic",
@@ -130,8 +208,8 @@
   },
   "provenance": {
     "producer": "pvdplasmatwin",
-    "producer_version": "0.1.0",
-    "created_utc": "2026-12-30T04:01:59Z",
+    "producer_version": "0.2.0",
+    "created_utc": "2026-12-30T07:42:01Z",
     "model": "pure_ar_0d_global_model",
     "model_kind": "steady",
     "mode": "A",
@@ -164,7 +242,11 @@
     "rates": {
       "dataset_id": "phase1_constant_step_test_dataset",
       "origin": "synthetic",
+      "source_class": "synthetic",
       "redistributable": true,
+      "license": {
+        "name": "synthetic-internal"
+      },
       "manifest_path": null,
       "files": [],
       "validity": {
@@ -172,7 +254,80 @@
           1.0,
           5.0
         ]
-      }
+      },
+      "sources": []
+    },
+    "data_credibility": {
+      "schema_version": "0.1.0",
+      "components": [
+        {
+          "component": "rate_dataset",
+          "dataset_id": "phase1_constant_step_test_dataset",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "redistributable": true,
+          "license": {
+            "name": "synthetic-internal"
+          },
+          "manifest_path": null,
+          "manifest_sha256": null,
+          "files": [],
+          "validity": {
+            "electron_temperature_eV": [
+              1.0,
+              5.0
+            ]
+          },
+          "sources": []
+        }
+      ],
+      "source_classes": [
+        "synthetic"
+      ],
+      "contains_synthetic": true,
+      "contains_unclassified_external": false,
+      "mixed_sources": false,
+      "all_synthetic": true,
+      "status": "synthetic_benchmark",
+      "support_level": "synthetic_only",
+      "validated_domain": null,
+      "notes": [
+        "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation."
+      ]
+    },
+    "model_capability": {
+      "model_id": "pure_ar_0d_global_model",
+      "manifest_version": "0.1.0",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "steady",
+        "transient",
+        "parameter_scan",
+        "plasma_state_export"
+      ],
+      "operating_envelope": {
+        "electron_temperature_eV_synthetic_rates": [
+          1,
+          5
+        ],
+        "geometry": "0D well-mixed",
+        "eedf": "Maxwellian"
+      },
+      "numerical_validation": "Phase 1 9/9 + Phase 6 closure audit",
+      "physical_validation": "not_validated (no real Ar data/device)",
+      "known_limitations": [
+        "0D no spatial transport",
+        "Maxwellian EEDF only",
+        "effective wall loss closure",
+        "synthetic bundled Ar rates",
+        "Ar* is effective lumped pool not spectroscopic level"
+      ],
+      "excluded_features": [
+        "non-Maxwellian EEDF",
+        "gas heating",
+        "2D/3D/PIC",
+        "Ar III/CR spectra"
+      ]
     },
     "solution": {
       "solver_kind": "steady",

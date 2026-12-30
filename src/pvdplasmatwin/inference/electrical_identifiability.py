@@ -36,7 +36,6 @@ from pvdplasmatwin.discharge.metal_solver import (
     solve_steady_metal,
 )
 from pvdplasmatwin.inference.least_squares import (
-    LeastSquaresResult,
     least_squares_identifiability,
     profile_interval,
     profile_likelihood,

@@ -52,6 +52,20 @@
       "gamma_see_ref": 0.1,
       "gamma_see_max": 0.5,
       "origin": "synthetic",
+      "source_class": "synthetic",
+      "dataset_id": "ar_metal_synthetic_targets_v0.1",
+      "license": {
+        "name": "synthetic-internal",
+        "notes": "Generated in-repository for Phase 2 numerical validation; not real material constants."
+      },
+      "sources": [
+        {
+          "source_id": "pvdplasmatwin-phase2-synthetic-targets",
+          "version": "0.1",
+          "access_date": "2026-12-30",
+          "notes": "Physically motivated thresholds and synthetic linear yield/SEE coefficients; real target data must be entered explicitly with provenance."
+        }
+      ],
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "Cu": {
@@ -69,6 +83,20 @@
       "gamma_see_ref": 0.12,
       "gamma_see_max": 0.5,
       "origin": "synthetic",
+      "source_class": "synthetic",
+      "dataset_id": "ar_metal_synthetic_targets_v0.1",
+      "license": {
+        "name": "synthetic-internal",
+        "notes": "Generated in-repository for Phase 2 numerical validation; not real material constants."
+      },
+      "sources": [
+        {
+          "source_id": "pvdplasmatwin-phase2-synthetic-targets",
+          "version": "0.1",
+          "access_date": "2026-12-30",
+          "notes": "Physically motivated thresholds and synthetic linear yield/SEE coefficients; real target data must be entered explicitly with provenance."
+        }
+      ],
       "notes": "Synthetic Cu target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     }
   },

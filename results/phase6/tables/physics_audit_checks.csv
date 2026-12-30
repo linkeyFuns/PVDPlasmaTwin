@@ -1,0 +1,7 @@
+﻿check,max_residual,passed,notes
+mode_b_operating_point_identities,0.0,True,"I=eA(1+gamma)Gamma_t, P_abs=eta|V|I, E_i=|V|-V_p, see/sputter closures"
+mode_b_solution_closure_and_diagnostics,1.6535295446976985e-16,True,particle/energy/sputter closure; Bohm/input current diagnostic ratio=1.0000
+hipims_waveform_electrical_partition,1.5158245029548803e-16,True,P_elec=ion+SEE_sheath+plasma_potential; P_abs=SEE_heat+other_heat<=P_elec; zone split; I closure
+hipims_periodic_solution_closure_and_extrapolation,3.639154533251062e-07,True,zone power rel=0.00e+00; below-validity fraction=0.803 (flagged=True)
+voltage_plasma_potential_sign_convention,0.0,True,"E_i=max(0,|V|-V_p); negative V_p rejected; target voltage sign preserved in provenance"
+see_heating_no_double_counting,0.0,True,P_abs<=P_elec and SEE/other heating partition identity verified per waveform sample

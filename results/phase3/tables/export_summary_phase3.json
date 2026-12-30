@@ -46,6 +46,161 @@
     "applicability": {
       "status": "synthetic_benchmark",
       "model": "ar_metal_hipims_irm_0d_two_zone",
+      "data_credibility": {
+        "schema_version": "0.1.0",
+        "components": [
+          {
+            "component": "rate_dataset",
+            "dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+            "origin": "synthetic",
+            "source_class": "synthetic",
+            "redistributable": true,
+            "license": {
+              "name": "synthetic-internal",
+              "redistributable": true,
+              "notes": "Generated in-repository by scripts/build_synthetic_rate_dataset.py; not physical data."
+            },
+            "manifest_path": "package://pvdplasmatwin/data/manifests/ar_synthetic_rate_benchmark_v0.1.manifest.json",
+            "manifest_sha256": "694fcb0002b6ab0023cbd204fb19bae0b64e4b69350dad7b520299c306c9370b",
+            "files": [
+              {
+                "path": "..\\rates\\ar_synthetic_rate_benchmark_v0.1.data.json",
+                "sha256": "bbce961b20e9997b9a3adcebaec93ecb592ffe3a80ad1f1d8d8038a784f6c565",
+                "redistributable": true
+              }
+            ],
+            "validity": {
+              "electron_temperature_eV": [
+                1.0,
+                5.0
+              ],
+              "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+            },
+            "sources": [
+              {
+                "source_id": "pvdplasmatwin-builtin-synthetic",
+                "version": "0.1",
+                "access_date": "2026-12-30",
+                "notes": "Synthetic analytic shapes; see docs/rate_data.md. No external atomic data are bundled."
+              }
+            ]
+          },
+          {
+            "component": "rate_dataset",
+            "dataset_id": "ar_metal_synthetic_rate_benchmark_v0.1",
+            "origin": "synthetic",
+            "source_class": "synthetic",
+            "redistributable": true,
+            "license": {
+              "name": "synthetic-internal",
+              "redistributable": true,
+              "notes": "Generated in-repository by scripts/build_synthetic_metal_rate_dataset.py; not physical data."
+            },
+            "manifest_path": "package://pvdplasmatwin/data/manifests/ar_metal_synthetic_rate_benchmark_v0.1.manifest.json",
+            "manifest_sha256": "1e2b6e69f316ec2ede60f80aa2622623da0dff064b2e3caf8db2662b06f2ad48",
+            "files": [
+              {
+                "path": "..\\rates\\ar_metal_synthetic_rate_benchmark_v0.1.data.json",
+                "sha256": "50de6537032fecf68abbf2835dbdd0b11fb4c05d918e0dab5bd0c19e16dafb37",
+                "redistributable": true
+              }
+            ],
+            "validity": {
+              "electron_temperature_eV": [
+                1.0,
+                5.0
+              ],
+              "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+            },
+            "sources": [
+              {
+                "source_id": "pvdplasmatwin-builtin-synthetic-metal",
+                "version": "0.1",
+                "access_date": "2026-12-30",
+                "notes": "Synthetic analytic shapes with physically motivated first-ionization thresholds; no external atomic data are bundled."
+              }
+            ]
+          },
+          {
+            "component": "metal_target",
+            "dataset_id": "ar_metal_synthetic_targets_v0.1",
+            "element": "Al",
+            "origin": "synthetic",
+            "source_class": "synthetic",
+            "license": {
+              "name": "synthetic-internal",
+              "notes": "Generated in-repository for Phase 2 numerical validation; not real material constants."
+            },
+            "sources": [
+              {
+                "source_id": "pvdplasmatwin-phase2-synthetic-targets",
+                "version": "0.1",
+                "access_date": "2026-12-30",
+                "notes": "Physically motivated thresholds and synthetic linear yield/SEE coefficients; real target data must be entered explicitly with provenance."
+              }
+            ],
+            "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
+          }
+        ],
+        "source_classes": [
+          "synthetic"
+        ],
+        "contains_synthetic": true,
+        "contains_unclassified_external": false,
+        "mixed_sources": false,
+        "all_synthetic": true,
+        "status": "synthetic_benchmark",
+        "support_level": "synthetic_only",
+        "validated_domain": null,
+        "notes": [
+          "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation."
+        ]
+      },
+      "model_capability": {
+        "model_id": "ar_metal_hipims_irm_0d_two_zone",
+        "manifest_version": "0.1.0",
+        "status": "synthetic_benchmark_validated",
+        "capabilities": [
+          "periodic_waveform_trapezoidal",
+          "periodic_waveform_csv_import",
+          "time_resolved_two_zone_state",
+          "power_partition_diagnostics"
+        ],
+        "operating_envelope": {
+          "electron_temperature_eV_rate_table": [
+            0.03,
+            15
+          ],
+          "electron_temperature_eV_synthetic_rates": [
+            1,
+            5
+          ],
+          "geometry": "reduced two-zone IR/bulk 0D",
+          "eedf": "Maxwellian (not stored for multi-time/zone state; eedf=None)"
+        },
+        "numerical_validation": "Phase 3 8/8 + Phase 6 closure audit + CSV waveform validation",
+        "physical_validation": "not_validated (synthetic waveform/rates/target; no real device)",
+        "known_limitations": [
+          "reduced two-zone closure not spatial/PIC",
+          "afterglow Te below synthetic validity marker [1,5] eV is extrapolated and flagged",
+          "SEE/other heating efficiencies and rarefaction coupling are effective parameters",
+          "no per-time/per-zone EEDF in PlasmaState v0.1",
+          "no metal CR/spectra"
+        ],
+        "excluded_features": [
+          "first-principles gas heating/expansion",
+          "N2 chemistry",
+          "self-sputter ion energy deposition",
+          "arbitrary nonperiodic waveforms"
+        ]
+      },
+      "physical_validation": {
+        "status": "not_validated",
+        "validated_domain": null,
+        "note": "not_validated (synthetic waveform/rates/target; no real device)"
+      },
+      "uncertainty_status": "not_calibrated_no_measurement_uncertainty",
+      "afterglow_extrapolation_flagged": true,
       "chemistry": "Ar/Ar+/Al/Al+/e",
       "zones": [
         "IR",

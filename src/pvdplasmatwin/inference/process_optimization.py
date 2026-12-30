@@ -47,7 +47,6 @@ def optimize_nitride_process_window(
             out = derived_outputs(params, state.p_Pa, state.theta_target, state.theta_collector)
             compound_fraction = float(out["film_compound_fraction_proxy"])
             compound_flux = float(out["collector_compound_deposition_flux_m2_s"])
-            objective = compound_flux
             branch = "low_p" if stable_states and state.p_Pa == min(s.p_Pa for s in stable_states) else "high_p"
             feasible = bool(state.theta_target <= float(max_target_coverage))
             rows.append(

@@ -3,6 +3,7 @@
   "dataset_id": "ar_metal_synthetic_targets_v0.1",
   "description": "Synthetic Al/Cu target closure parameters (sputter yield, secondary-electron yield) for Phase 2 DCMS model/electrical-constraint validation. NOT evaluated material data.",
   "origin": "synthetic",
+  "source_class": "synthetic",
   "redistributable": true,
   "license": {
     "name": "synthetic-internal",
@@ -30,6 +31,7 @@
       "gamma_see_reference_energy_eV": 300.0,
       "gamma_see_ref": 0.1,
       "gamma_see_max": 0.5,
+      "source_class": "synthetic",
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "Cu": {
@@ -45,6 +47,7 @@
       "gamma_see_reference_energy_eV": 300.0,
       "gamma_see_ref": 0.12,
       "gamma_see_max": 0.5,
+      "source_class": "synthetic",
       "notes": "Synthetic Cu target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     }
   }

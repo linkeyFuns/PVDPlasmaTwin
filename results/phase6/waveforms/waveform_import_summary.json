@@ -1,0 +1,31 @@
+{
+  "source_file": "hipims_synthetic_waveform_v0.1.csv",
+  "source_is_synthetic_example": true,
+  "n_samples": 64,
+  "period_s": 0.001,
+  "time_unit": "us",
+  "time_unit_factor_s": 1e-06,
+  "voltage_polarity": "as_recorded",
+  "current_polarity": "as_recorded",
+  "endpoint_policy": "require",
+  "outlier_policy": "error",
+  "sampling": {
+    "n_samples_input": 64,
+    "dt_min_s": 3.333333299999999e-06,
+    "dt_max_s": 1.6666667000000024e-05,
+    "dt_mean_s": 1.5873015873015872e-05,
+    "uniform_input": false
+  },
+  "converted_voltage_range_V": [
+    -600.0,
+    -0.0
+  ],
+  "converted_current_range_A": [
+    0.0,
+    10.0
+  ],
+  "source_sha256": "5d072b4997cb446b3b167852c2d850461b9c704d37ab13c1142e26412576883a",
+  "deterministic_reimport": true,
+  "inverted_current_polarity_ok": true,
+  "notes": "CSV import handles explicit time units, polarity, endpoint/outlier policies, resampling and metadata hashing."
+}

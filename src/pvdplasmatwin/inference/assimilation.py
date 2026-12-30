@@ -17,16 +17,15 @@ fit is run for comparison (error/speed evidence).
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, replace
-import json
+from dataclasses import dataclass, replace
 import math
-from pathlib import Path
 import time
 from typing import Any, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
 
+from pvdplasmatwin.capabilities import capability_reference
 from pvdplasmatwin.data.metal_targets import MetalTarget
 from pvdplasmatwin.data.rates import RateDataset
 from pvdplasmatwin.discharge.metal_solver import (
@@ -43,7 +42,6 @@ from pvdplasmatwin.inference.least_squares import (
 )
 from pvdplasmatwin.inference.surrogate import (
     ChebyshevResponseSurrogate,
-    SurrogateDomainError,
     SurrogateTrainingError,
     benchmark_surrogate_speed,
     evaluate_surrogate_errors,
@@ -712,10 +710,11 @@ def surrogate_assisted_fit(
         lb,
         ub,
     )
-    surrogate_predictor = lambda theta: {
-        name: float(v)
-        for name, v in zip(SURROGATE_OUTPUT_NAMES, surrogate.predict(theta))
-    }
+    def surrogate_predictor(theta):
+        return {
+            name: float(v)
+            for name, v in zip(SURROGATE_OUTPUT_NAMES, surrogate.predict(theta))
+        }
     sur_res_fn = make_residual_fn(surrogate_predictor, observed, config.channels, config.relative_sigma)
     phys_res_fn = make_residual_fn(
         lambda theta: model.predict(theta),
@@ -862,9 +861,10 @@ def profile_likelihood_study_with_observations(
     ub = [b[1] for b in config.parameter_bounds]
     x_fit_arr = np.asarray(x_fit, dtype=float)
     grid = np.linspace(lb[0], ub[0], int(config.profile_grid_points))
-    surrogate_predictor = lambda theta: {
-        name: float(v) for name, v in zip(SURROGATE_OUTPUT_NAMES, surrogate.predict(theta))
-    }
+    def surrogate_predictor(theta):
+        return {
+            name: float(v) for name, v in zip(SURROGATE_OUTPUT_NAMES, surrogate.predict(theta))
+        }
     subsets = [
         ("electrical_only", (OBSERVATION_CHANNELS[0],)),
         ("electrical_plus_oes", (OBSERVATION_CHANNELS[0], OBSERVATION_CHANNELS[1])),
@@ -971,7 +971,6 @@ def uncertainty_analysis(
         rel_sigma_linear[name] = math.sqrt(max(var, 0.0))
     # Linear relative sensitivity for derived metal-ion density and metal neutral density.
     # metal neutral density is directly an output; metal ion density = ne * fion => d ln(nMi) = d ln ne + d ln fion.
-    temp = fit.relative_sensitivity.loc["electron_temperature_eV"].to_numpy(dtype=float)
     # Monte Carlo from fitted Gaussian in parameter space, evaluated by surrogate (fast).
     rng = np.random.default_rng(int(seed))
     lb = np.array([b[0] for b in config.parameter_bounds])
@@ -1055,7 +1054,6 @@ def export_mode_c_state(
 ) -> PlasmaState:
     """Build physics state at fitted parameters and export as Mode C PlasmaState with UQ."""
     model_obj, params_obj, steady, cfg = model.build_steady(fit.x)
-    base = model.predict(fit.x)
     out_table = uq["output_table"].set_index("output")
     rel_ne = float(out_table.loc["electron_density_m3", "relative_sigma_linear"])
     rel_te = float(out_table.loc["electron_temperature_eV", "relative_sigma_linear"])
@@ -1114,6 +1112,7 @@ def export_mode_c_state(
         "observations_origin": "synthetic",
         "observation_channels": list(fit.config.channels),
         "surrogate_used": "bounded_domain_chebyshev_then_physics_refined",
+        "mode_c_capability": capability_reference("mode_c_assimilation_synthetic"),
         "notes": (
             "Mode C assimilated state from synthetic electrical + Ar OES + metal absorption observables; "
             "no real experiment or real device closed-loop control."

@@ -6,6 +6,28 @@ them locally under ``data_local/``; see ``docs/data_provenance.md`` and
 ``docs/rate_data.md``.
 """
 
+from pvdplasmatwin.data.benchmarks import (
+    BENCHMARK_REGISTRY_VERSION,
+    BenchmarkValidationError,
+    get_literature_benchmark,
+    load_benchmark_registry,
+    physical_validation_status,
+    validate_literature_benchmark_case,
+)
+from pvdplasmatwin.data.credibility import (
+    CREDIBILITY_SCHEMA_VERSION,
+    SOURCE_CLASSES,
+    UNCLASSIFIED_EXTERNAL,
+    combine_credibility,
+    merge_credibility,
+    portable_manifest_path,
+    rate_dataset_credential,
+    resolve_source_class,
+    source_class_from_origin,
+    surface_credential,
+    target_credential,
+    validate_source_class,
+)
 from pvdplasmatwin.data.ingest import INGEST_SPEC_VERSION, ingest_rate_dataset
 from pvdplasmatwin.data.metal_targets import (
     BUNDLED_SYNTHETIC_TARGETS_MANIFEST,
@@ -14,6 +36,7 @@ from pvdplasmatwin.data.metal_targets import (
     bundled_targets_manifest_path,
     get_bundled_synthetic_target,
     load_bundled_synthetic_targets,
+    load_target_manifest,
 )
 from pvdplasmatwin.data.rates import (
     ALLOWED_ENERGY_LOSS_RULES,
@@ -41,6 +64,13 @@ from pvdplasmatwin.data.rates import (
     rate_coefficient_from_eedf,
     sha256_file,
 )
+from pvdplasmatwin.data.requirements import (
+    REQUIREMENT_REGISTRY_VERSION,
+    RequirementRegistryError,
+    find_requirement,
+    load_data_requirement_registry,
+    requirement_summary,
+)
 
 __all__ = [
     "RATE_MANIFEST_VERSION",
@@ -52,6 +82,7 @@ __all__ = [
     "BUNDLED_SYNTHETIC_TARGETS_MANIFEST",
     "MetalTarget",
     "load_bundled_synthetic_targets",
+    "load_target_manifest",
     "bundled_targets_manifest_path",
     "get_bundled_synthetic_target",
     "ELECTRON_MASS_KG",
@@ -75,4 +106,27 @@ __all__ = [
     "bundled_manifest_path",
     "bundled_metal_manifest_path",
     "ingest_rate_dataset",
+    "SOURCE_CLASSES",
+    "UNCLASSIFIED_EXTERNAL",
+    "CREDIBILITY_SCHEMA_VERSION",
+    "validate_source_class",
+    "source_class_from_origin",
+    "resolve_source_class",
+    "portable_manifest_path",
+    "rate_dataset_credential",
+    "target_credential",
+    "surface_credential",
+    "combine_credibility",
+    "merge_credibility",
+    "REQUIREMENT_REGISTRY_VERSION",
+    "RequirementRegistryError",
+    "load_data_requirement_registry",
+    "find_requirement",
+    "requirement_summary",
+    "BENCHMARK_REGISTRY_VERSION",
+    "BenchmarkValidationError",
+    "load_benchmark_registry",
+    "get_literature_benchmark",
+    "validate_literature_benchmark_case",
+    "physical_validation_status",
 ]

@@ -1,0 +1,529 @@
+{
+  "registry_version": "0.1.0",
+  "description": "Traceable data and closure requirement registry for PVDPlasmaTwin Phase 0-6 models. status fields describe availability of real/evaluated physical data; bundled assets are synthetic unless explicitly stated.",
+  "status_vocabulary": {
+    "available": "physical constant or directly available/licensed data already present and traceable",
+    "acquirable": "public or user-authorized source known to exist, but requires local ingestion, license check and hashing",
+    "needs_theory": "effective closure or theoretical calculation required; no universal tabulated material value",
+    "missing": "no adequate verified value/data currently identified; must not be fabricated"
+  },
+  "source_class_vocabulary": [
+    "synthetic",
+    "evaluated",
+    "literature",
+    "theoretical",
+    "experimental",
+    "calibrated",
+    "unclassified_external"
+  ],
+  "requirements": [
+    {
+      "id": "DATA-AR-MOMENTUM",
+      "model_scope": [
+        "pure_ar_global",
+        "ar_metal_dcms",
+        "hipims_irm_periodic"
+      ],
+      "category": "electron_impact_cross_section",
+      "quantity": "Ar electron-impact momentum-transfer cross section",
+      "unit": "m^2",
+      "used_by": [
+        "ar_elastic_momentum_transfer"
+      ],
+      "real_data_status": "acquirable",
+      "evidence": "Low-temperature plasma cross-section compilations exist (e.g. LXCat-style collections; exact entry license must be checked per dataset). None bundled in public repo; local ingest supported.",
+      "current_asset": "ar_synthetic_rate_benchmark_v0.1",
+      "current_source_class": "synthetic",
+      "license_action": "local ingest under data_local/; record source, version, sha256; no restricted redistribution"
+    },
+    {
+      "id": "DATA-AR-EXCITATION",
+      "model_scope": [
+        "pure_ar_global",
+        "ar_metal_dcms",
+        "hipims_irm_periodic"
+      ],
+      "category": "electron_impact_cross_section",
+      "quantity": "Ar lumped electronic excitation cross section / effective energy loss",
+      "unit": "m^2; eV",
+      "used_by": [
+        "ar_excitation_lumped"
+      ],
+      "real_data_status": "acquirable",
+      "evidence": "Evaluated Ar excitation cross sections exist in public compilations; exact level lumping must be documented and licensed; not bundled.",
+      "current_asset": "ar_synthetic_rate_benchmark_v0.1",
+      "current_source_class": "synthetic",
+      "license_action": "local ingest; license verification per source"
+    },
+    {
+      "id": "DATA-AR-IONIZATION",
+      "model_scope": [
+        "pure_ar_global",
+        "ar_metal_dcms",
+        "hipims_irm_periodic"
+      ],
+      "category": "electron_impact_cross_section",
+      "quantity": "Ar electron-impact single ionization cross section",
+      "unit": "m^2",
+      "used_by": [
+        "ar_ionization"
+      ],
+      "real_data_status": "acquirable",
+      "evidence": "Ar ionization cross sections are available in public compilations such as LXCat/NIST-linked datasets; license/redistribution restrictions apply; not bundled.",
+      "current_asset": "ar_synthetic_rate_benchmark_v0.1",
+      "current_source_class": "synthetic",
+      "license_action": "local ingest; no raw redistribution"
+    },
+    {
+      "id": "DATA-AR-STEPWISE",
+      "model_scope": [
+        "pure_ar_global"
+      ],
+      "category": "effective_lumped_chemistry",
+      "quantity": "Ar* effective pool stepwise ionization and quenching closure",
+      "unit": "m^2; m^3/s",
+      "used_by": [
+        "include_excited_pool",
+        "star_quench_frequency_per_s"
+      ],
+      "real_data_status": "needs_theory",
+      "evidence": "Requires level-resolved CR or an explicitly documented reduced effective-pool model; no bundled real data. Ar* must never be treated as a spectroscopic level.",
+      "current_asset": null,
+      "current_source_class": null,
+      "license_action": "future CR/literature task; keep effective_lumped flag"
+    },
+    {
+      "id": "DATA-AL-IONIZATION",
+      "model_scope": [
+        "ar_metal_dcms",
+        "hipims_irm_periodic",
+        "berg_coupled"
+      ],
+      "category": "electron_impact_cross_section",
+      "quantity": "Al electron-impact ionization cross section",
+      "unit": "m^2",
+      "used_by": [
+        "al_ionization"
+      ],
+      "real_data_status": "acquirable",
+      "evidence": "Published/evaluated Al ionization cross sections exist but require license check and local ingestion; bundled benchmark is synthetic analytic.",
+      "current_asset": "ar_metal_synthetic_rate_benchmark_v0.1",
+      "current_source_class": "synthetic",
+      "license_action": "local ingest; record DOI/source and sha256"
+    },
+    {
+      "id": "DATA-CU-IONIZATION",
+      "model_scope": [
+        "ar_metal_dcms",
+        "hipims_irm_periodic"
+      ],
+      "category": "electron_impact_cross_section",
+      "quantity": "Cu electron-impact ionization cross section",
+      "unit": "m^2",
+      "used_by": [
+        "cu_ionization"
+      ],
+      "real_data_status": "acquirable",
+      "evidence": "Published/evaluated Cu ionization cross sections exist; not bundled due to license/verification requirements.",
+      "current_asset": "ar_metal_synthetic_rate_benchmark_v0.1",
+      "current_source_class": "synthetic",
+      "license_action": "local ingest; record source and sha256"
+    },
+    {
+      "id": "DATA-AL-EXCITATION",
+      "model_scope": [
+        "ar_metal_dcms",
+        "hipims_irm_periodic"
+      ],
+      "category": "omitted_process",
+      "quantity": "Al excitation / elastic / charge-exchange processes",
+      "unit": "m^2",
+      "used_by": [],
+      "real_data_status": "missing",
+      "evidence": "Omitted in Phase 2-5 reduced model; current model includes metal ionization energy loss only. If added, data and energy-loss rules must be sourced.",
+      "current_asset": null,
+      "current_source_class": null,
+      "license_action": "future scope extension; do not fabricate"
+    },
+    {
+      "id": "DATA-CU-EXCITATION",
+      "model_scope": [
+        "ar_metal_dcms",
+        "hipims_irm_periodic"
+      ],
+      "category": "omitted_process",
+      "quantity": "Cu excitation / elastic / charge-exchange processes",
+      "unit": "m^2",
+      "used_by": [],
+      "real_data_status": "missing",
+      "evidence": "Omitted in Phase 2-5 reduced model; only Cu ionization energy loss included.",
+      "current_asset": null,
+      "current_source_class": null,
+      "license_action": "future scope extension"
+    },
+    {
+      "id": "DATA-AL-SPUTTER",
+      "model_scope": [
+        "ar_metal_dcms",
+        "hipims_irm_periodic",
+        "berg_coupled"
+      ],
+      "category": "target_closure",
+      "quantity": "Al self-sputter yield versus Ar+/Al+ ion impact energy",
+      "unit": "atoms/ion",
+      "used_by": [
+        "sputter_yield_ref",
+        "sputter_threshold_eV",
+        "sputter_exponent"
+      ],
+      "real_data_status": "acquirable",
+      "evidence": "Published sputter-yield measurements/models exist for Al, but energy/angle/ion-species dependence and license vary; current linear closure is synthetic.",
+      "current_asset": "ar_metal_synthetic_targets_v0.1",
+      "current_source_class": "synthetic",
+      "license_action": "explicit target manifest in data_local/ or user-provided with source; do not invent constants"
+    },
+    {
+      "id": "DATA-CU-SPUTTER",
+      "model_scope": [
+        "ar_metal_dcms",
+        "hipims_irm_periodic"
+      ],
+      "category": "target_closure",
+      "quantity": "Cu self-sputter yield versus ion impact energy",
+      "unit": "atoms/ion",
+      "used_by": [
+        "sputter_yield_ref",
+        "sputter_threshold_eV",
+        "sputter_exponent"
+      ],
+      "real_data_status": "acquirable",
+      "evidence": "Published Cu sputter-yield data/models exist; discharge-specific effective closure still requires validation; bundled values are synthetic.",
+      "current_asset": "ar_metal_synthetic_targets_v0.1",
+      "current_source_class": "synthetic",
+      "license_action": "explicit external target manifest with provenance"
+    },
+    {
+      "id": "DATA-AL-SEE",
+      "model_scope": [
+        "ar_metal_dcms",
+        "hipims_irm_periodic",
+        "berg_coupled"
+      ],
+      "category": "target_closure",
+      "quantity": "Al effective secondary-electron yield versus ion impact energy",
+      "unit": "electrons/ion",
+      "used_by": [
+        "gamma_see_ref",
+        "gamma_see_max",
+        "secondary_electron_yield"
+      ],
+      "real_data_status": "acquirable",
+      "evidence": "Secondary-electron yields are surface-condition dependent and scattered in literature; no universal value; current coefficients are synthetic effective closures.",
+      "current_asset": "ar_metal_synthetic_targets_v0.1",
+      "current_source_class": "synthetic",
+      "license_action": "surface/condition-specific sourced target manifest; otherwise retain synthetic label"
+    },
+    {
+      "id": "DATA-CU-SEE",
+      "model_scope": [
+        "ar_metal_dcms",
+        "hipims_irm_periodic"
+      ],
+      "category": "target_closure",
+      "quantity": "Cu effective secondary-electron yield versus ion impact energy",
+      "unit": "electrons/ion",
+      "used_by": [
+        "gamma_see_ref",
+        "gamma_see_max",
+        "secondary_electron_yield"
+      ],
+      "real_data_status": "acquirable",
+      "evidence": "Cu SEE depends on surface state and ion species; no universal value; current coefficients synthetic.",
+      "current_asset": "ar_metal_synthetic_targets_v0.1",
+      "current_source_class": "synthetic",
+      "license_action": "sourced target manifest"
+    },
+    {
+      "id": "DATA-MOLAR-MASSES",
+      "model_scope": [
+        "ar_metal_dcms",
+        "hipims_irm_periodic",
+        "berg_coupled"
+      ],
+      "category": "physical_constant",
+      "quantity": "Molar mass of Ar, Al, Cu, N2, O2",
+      "unit": "kg/mol",
+      "used_by": [
+        "neutral_molar_mass_kg_mol",
+        "molar_mass_kg_mol",
+        "reactive_gas_molar_mass_kg_mol"
+      ],
+      "real_data_status": "available",
+      "evidence": "Standard atomic/molecular masses; values are physical constants embedded in target/surface parameter sets.",
+      "current_asset": "ar_metal_synthetic_targets_v0.1",
+      "current_source_class": "synthetic",
+      "license_action": "keep as physical constants separate from synthetic yield closures"
+    },
+    {
+      "id": "CLOSURE-WALL-LOSS",
+      "model_scope": [
+        "pure_ar_global",
+        "ar_metal_dcms",
+        "hipims_irm_periodic"
+      ],
+      "category": "transport_closure",
+      "quantity": "Effective wall-loss area, edge-to-center ratio h_l, target h_t, wall kinetic/sheath energy",
+      "unit": "m^2; 1; eV",
+      "used_by": [
+        "effective_wall_loss_area_m2",
+        "edge_to_center_ratio",
+        "target_edge_to_center_ratio",
+        "wall_kinetic_energy_factor",
+        "wall_sheath_energy_eV"
+      ],
+      "real_data_status": "needs_theory",
+      "evidence": "Geometry/transport-dependent effective closure; cannot be replaced by a universal material constant; must be declared or calibrated per device.",
+      "current_asset": "synthetic_case_parameters",
+      "current_source_class": "synthetic",
+      "license_action": "record device geometry/calibration assumptions; keep effective flag"
+    },
+    {
+      "id": "CLOSURE-GAS-EXCHANGE",
+      "model_scope": [
+        "pure_ar_global",
+        "ar_metal_dcms",
+        "hipims_irm_periodic"
+      ],
+      "category": "effective_closure",
+      "quantity": "Neutral gas reservoir exchange frequency and chamber transport closure",
+      "unit": "1/s",
+      "used_by": [
+        "gas_exchange_frequency_per_s"
+      ],
+      "real_data_status": "needs_theory",
+      "evidence": "Reduced gas-reservoir closure; needs device/flow calibration or transport model.",
+      "current_asset": "synthetic_case_parameters",
+      "current_source_class": "synthetic",
+      "license_action": "document closure; calibrate with experimental data if available"
+    },
+    {
+      "id": "CLOSURE-METAL-LOSS",
+      "model_scope": [
+        "ar_metal_dcms",
+        "hipims_irm_periodic"
+      ],
+      "category": "effective_closure",
+      "quantity": "Effective metal neutral loss frequency",
+      "unit": "1/s",
+      "used_by": [
+        "metal_loss_frequency_per_s"
+      ],
+      "real_data_status": "needs_theory",
+      "evidence": "Effective loss/sticking closure on walls/target; requires geometry/transport/sticking data not bundled.",
+      "current_asset": "synthetic_case_parameters",
+      "current_source_class": "synthetic",
+      "license_action": "document; calibrate or replace with transport model"
+    },
+    {
+      "id": "CLOSURE-ETA-ABS",
+      "model_scope": [
+        "pure_ar_global",
+        "ar_metal_dcms"
+      ],
+      "category": "effective_closure",
+      "quantity": "Effective power coupling efficiency eta_abs in P_abs = eta_abs |V| I",
+      "unit": "1",
+      "used_by": [
+        "power_coupling_efficiency"
+      ],
+      "real_data_status": "missing",
+      "evidence": "Device/operating-point dependent calibration parameter, not a universal material constant; no independent literature value.",
+      "current_asset": "user_or_assimilation_input",
+      "current_source_class": "calibrated",
+      "license_action": "treat as calibrated/assumed parameter with uncertainty; never report as measured unless calibrated"
+    },
+    {
+      "id": "CLOSURE-IR-EXCHANGE",
+      "model_scope": [
+        "hipims_irm_periodic"
+      ],
+      "category": "effective_closure",
+      "quantity": "IR-bulk heavy-particle exchange and electron thermal exchange frequencies",
+      "unit": "1/s",
+      "used_by": [
+        "ir_bulk_exchange_frequency_per_s",
+        "electron_energy_exchange_frequency_per_s"
+      ],
+      "real_data_status": "needs_theory",
+      "evidence": "Reduced two-zone closure; needs spatial/transport model or calibration.",
+      "current_asset": "synthetic_case_parameters",
+      "current_source_class": "synthetic",
+      "license_action": "document effective closure"
+    },
+    {
+      "id": "CLOSURE-RAREFACTION",
+      "model_scope": [
+        "hipims_irm_periodic"
+      ],
+      "category": "effective_closure",
+      "quantity": "Gas rarefaction coupling coefficient nu_rare = c * S_M / n_res",
+      "unit": "m^3",
+      "used_by": [
+        "rarefaction_coupling"
+      ],
+      "real_data_status": "needs_theory",
+      "evidence": "Reduced effective gas-rarefaction closure; not first-principles gas heating/expansion.",
+      "current_asset": "synthetic_case_parameters",
+      "current_source_class": "synthetic",
+      "license_action": "document; calibrate with rarefaction measurements if available"
+    },
+    {
+      "id": "CLOSURE-SELF-SPUTTER",
+      "model_scope": [
+        "hipims_irm_periodic"
+      ],
+      "category": "effective_closure",
+      "quantity": "Self-sputter yield ratio relative to Ar+ yield",
+      "unit": "1",
+      "used_by": [
+        "self_sputter_yield_ratio"
+      ],
+      "real_data_status": "needs_theory",
+      "evidence": "Effective closure; requires ion-species-resolved yield data or theory; not bundled for Al/Cu.",
+      "current_asset": "synthetic_case_parameters",
+      "current_source_class": "synthetic",
+      "license_action": "document effective closure"
+    },
+    {
+      "id": "CLOSURE-HEATING-SPLIT",
+      "model_scope": [
+        "hipims_irm_periodic"
+      ],
+      "category": "effective_closure",
+      "quantity": "SEE sheath heating efficiency, other heating efficiency and IR fraction",
+      "unit": "1",
+      "used_by": [
+        "see_heating_efficiency",
+        "other_heating_efficiency",
+        "other_heating_ir_fraction"
+      ],
+      "real_data_status": "missing",
+      "evidence": "Device/operating-point dependent effective energy-partition parameters; no universal tabulated values; default values synthetic.",
+      "current_asset": "synthetic_case_parameters",
+      "current_source_class": "synthetic",
+      "license_action": "treat as effective parameters with explicit assumptions/uncertainty"
+    },
+    {
+      "id": "CLOSURE-PLASMA-POTENTIAL",
+      "model_scope": [
+        "ar_metal_dcms",
+        "hipims_irm_periodic"
+      ],
+      "category": "electrical_boundary",
+      "quantity": "Plasma potential correction to ion impact energy E_i = |V_target| - V_plasma",
+      "unit": "V",
+      "used_by": [
+        "plasma_potential_V"
+      ],
+      "real_data_status": "acquirable",
+      "evidence": "Device-dependent; measurable with probe or model; not bundled; default 0 is a reduced assumption.",
+      "current_asset": "assumption_default_zero",
+      "current_source_class": "synthetic",
+      "license_action": "record explicit value/assumption; no claim of measurement"
+    },
+    {
+      "id": "DATA-BERG-N2-ALN",
+      "model_scope": [
+        "berg_branch",
+        "berg_coupled"
+      ],
+      "category": "surface_parameter",
+      "quantity": "N2/AlN sticking coefficients, compound yield, site densities, pumping speed",
+      "unit": "1; atoms/ion; m^-2; m^3/s",
+      "used_by": [
+        "alpha_target",
+        "alpha_collector",
+        "yield_metal",
+        "yield_compound",
+        "site_density_target_m2",
+        "site_density_collector_m2"
+      ],
+      "real_data_status": "missing",
+      "evidence": "No verified complete N2/AlN parameter set bundled; all default N2/AlN values are synthetic effective parameters. Legacy O2 literature case is regression-only.",
+      "current_asset": "al_n2_synthetic_case",
+      "current_source_class": "synthetic",
+      "license_action": "requires sourced surface experiments/theory before real use; keep synthetic label"
+    },
+    {
+      "id": "DATA-WAVEFORM",
+      "model_scope": [
+        "hipims_irm_periodic"
+      ],
+      "category": "electrical_input",
+      "quantity": "Time-resolved target voltage/current waveform V(t), I(t) with time unit, polarity, sampling period",
+      "unit": "s; V; A",
+      "used_by": [
+        "HipimsWaveform"
+      ],
+      "real_data_status": "acquirable",
+      "evidence": "Device-specific measurement; CSV import interface supports explicit time unit/polarity/period/resampling/outlier policy. Bundled waveform is synthetic trapezoidal.",
+      "current_asset": "synthetic_trapezoidal_waveform",
+      "current_source_class": "synthetic",
+      "license_action": "user-supplied local CSV; record sha256 and import metadata"
+    },
+    {
+      "id": "DATA-EEDF",
+      "model_scope": [
+        "pure_ar_global",
+        "ar_metal_dcms",
+        "hipims_irm_periodic"
+      ],
+      "category": "distribution_function",
+      "quantity": "Electron energy distribution function (Maxwellian assumed; tabulated EEDF possible via EEDF contract)",
+      "unit": "eV^-1",
+      "used_by": [
+        "EEDF"
+      ],
+      "real_data_status": "needs_theory",
+      "evidence": "Maxwellian EEDF assumption; measured/non-Maxwell EEDF requires diagnostics/kinetic model and schema evolution for time/zone-resolved storage.",
+      "current_asset": "maxwellian_eedf_assumption",
+      "current_source_class": "theoretical",
+      "license_action": "document assumption; future measured EEDF requires source/uncertainty"
+    },
+    {
+      "id": "DATA-OBS-MODEC",
+      "model_scope": [
+        "mode_c_assimilation_synthetic"
+      ],
+      "category": "observation",
+      "quantity": "Calibrated electrical/OES/metal-absorption observation channels and noise model",
+      "unit": "A; a.u.; m^-3",
+      "used_by": [
+        "ModeCObservationModel"
+      ],
+      "real_data_status": "missing",
+      "evidence": "All Phase 5 observations, OES calibration K_OES=1e-22 and noise sigmas are synthetic; no real calibration or experimental dataset.",
+      "current_asset": "phase5_synthetic_observation_model",
+      "current_source_class": "synthetic",
+      "license_action": "real OES/absorption/electrical campaign and calibration required before real assimilation"
+    },
+    {
+      "id": "DATA-LITERATURE-BENCHMARK",
+      "model_scope": [
+        "ar_metal_dcms",
+        "hipims_irm_periodic"
+      ],
+      "category": "validation_dataset",
+      "quantity": "Independent Ar-Al/Cu DCMS or HiPIMS benchmark with geometry, V/I, pressure, Te/ne (and source/license)",
+      "unit": "mixed",
+      "used_by": [
+        "literature_benchmark_registry"
+      ],
+      "real_data_status": "missing",
+      "evidence": "No open-licensed device-complete benchmark dataset verified/imported in this repository; documented as blocked in literature_benchmark_registry_v0.1.json.",
+      "current_asset": null,
+      "current_source_class": null,
+      "license_action": "user supplies/authorizes dataset; ingest locally, verify license and fields; never substitute synthetic data"
+    }
+  ]
+}

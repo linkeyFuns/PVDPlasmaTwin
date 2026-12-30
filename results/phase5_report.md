@@ -1,6 +1,6 @@
 # Phase 5 验证报告：模式 C 多观测同化、UQ、代理模型与工艺窗口优化
 
-生成时间：2026-12-30T05:53:04Z  
+生成时间：2026-12-30T07:43:51Z  
 命令：`python scripts/run_phase5_validation.py`  
 状态：**PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE**（仅限合成基准范围）
 
@@ -36,7 +36,7 @@
 - **真值恢复（噪声合成训练）**：估计值 eta_abs=0.69387, wall_loss_area_scale=0.99106, sputter_yield_ref_scale=0.99766；相对真值最大误差 `0.894%`；最大 |z| `0.251`；reduced χ² `0.559`（dof 6）；代理辅助/物理基线参数最大相对差 `2.78e-08`、χ² 相对差 `1.15e-12`。
 - **留出工况验证**：6 个未见 DC 工况×3 通道=18 残差；总体 RMSE/σ=`1.137`，MAE/σ=`0.984`，最大 |标准化残差| `2.01`；分工况 RMSE/σ 最大 `1.389`。
 - **UQ**：全融合参数 95% 线性区间均覆盖真值；完整融合 η_abs 95% 剖面区间 `[0.6571, 0.7214]`（有界，含真值 0.70）；电学单源剖面完全平坦（max Δχ² `1.11e-16`）且区间无界；输出线性 vs 代理 MC 相对 1σ 比值范围 `[0.965, 1.031]`，真值均落在 2σ 线性区间与 MC 90% 区间内。
-- **代理误差/加速**：独立内点测试最大相对误差 `0.42%`（各输出见 `surrogate_error_summary.csv`）；单次前向加速 `1379×`（物理 `148.1 ms` vs 代理 `107.4 µs`）；仅拟合耗时 `1.70 s` vs 物理基线 `7.03 s`（`4.14×`）；含 27 点训练 `5.98 s`（`1.18×`，重复反演摊销拐点约 `0.8` 次拟合）。
+- **代理误差/加速**：独立内点测试最大相对误差 `0.42%`（各输出见 `surrogate_error_summary.csv`）；单次前向加速 `2450×`（物理 `164.4 ms` vs 代理 `67.1 µs`）；仅拟合耗时 `1.71 s` vs 物理基线 `6.99 s`（`4.08×`）；含 27 点训练 `6.09 s`（`1.15×`，重复反演摊销拐点约 `0.8` 次拟合）。
 - **Mode C 状态导出**：`mode=C`、schema `0.1.0`、`power_input=mode_C_assimilated_absorbed_power`；不确定度键 `['electron_density_m3', 'electron_temperature_eV', 'species/Al', 'species/Al+']`；状态 Te=`2.4820 eV`、ne=`9.7249e+17 m⁻³`；保存/回读一致。
 - **仿真层工艺窗口优化**：Q 扫描 [0.50,1.20] sccm，约束 `θ_t≤0.5`、稳定态、最大化化合物沉积通量；最优 Q=`0.9463` sccm（`θ_t=0.464`、mode=transition、branch=low_p），化合物沉积通量 `4.634e+17` m⁻² s⁻¹，相对基线 Q=0.80 sccm 提升 `54.87%`。
 
@@ -45,7 +45,7 @@
 已登记 **6** 个验证域与 **8** 项排除；完整表：`phase5/tables/phase5_finite_domain_registry.csv`。
 - `D1_mode_c_multi_observation_fusion`（域）：Synthetic Ar-Al DCMS Mode C fusion of electrical current diagnostic + Ar OES proxy + metal absorption density。Observations are synthetic instrument proxies (OES calibration 1e-22 arbitrary units; no real OES calibration). Progressive rank 1->2->3 and condition ~5.2.
 - `D2_mode_c_assimilation_and_uq`（域）：Synthetic truth recovery, covariance/profile/Monte Carlo UQ and held-out operating-condition validation。Synthetic noise only; parameter truth recovered within ~1%, held-out RMSE/sigma ~1.14; linear and MC output UQ agree ~3%; no real experiment.
-- `D3_bounded_domain_chebyshev_surrogate`（域）：Bounded-domain 3D Chebyshev response surface for inference acceleration。Max relative error 0.42%; forward eval speedup ~1379x; used only for search/profile acceleration; final parameters/covariance/state are physics-refined; outside domain raises/falls back to physics.
+- `D3_bounded_domain_chebyshev_surrogate`（域）：Bounded-domain 3D Chebyshev response surface for inference acceleration。Max relative error 0.42%; forward eval speedup ~2450x; used only for search/profile acceleration; final parameters/covariance/state are physics-refined; outside domain raises/falls back to physics.
 - `D4_mode_c_plasma_state_export`（域）：Mode C assimilated PlasmaState v0.1 with propagated uncertainty and provenance。Schema v0.1 unchanged; mode_C_assimilated_absorbed_power; no new fields; synthetic observations.
 - `D5_simulation_process_optimization`（域）：Simulation-layer N2 flow optimization on synthetic Berg steady states。Optimum Q~0.946 sccm, theta_t~0.464, compound flux improvement ~55%; simulation-only no real device/closed-loop control.
 - `D6_unidentifiability_reporting`（域）：Weak/unidentifiable observation-subset reporting。Rank-deficient cases report NaN standard errors/infinite condition number; electrical-only profile flat/unbounded; no pseudo-unique solution issued.

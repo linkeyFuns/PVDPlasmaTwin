@@ -15,7 +15,7 @@ Phase 1 (W1) scope
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import hashlib
 import importlib.resources
 import json
@@ -27,6 +27,9 @@ import warnings
 import numpy as np
 
 from pvdplasmatwin.constants import ELECTRON_MASS_KG, ELEMENTARY_CHARGE_C
+from pvdplasmatwin.data.credibility import (
+    resolve_source_class,
+)
 from pvdplasmatwin.state import EEDF, canonical_species_id, maxwellian_eedf
 
 RATE_MANIFEST_VERSION = "0.1.0"
@@ -225,6 +228,14 @@ class RateDataset:
     manifest_path: Path | None = None
     files: tuple[Mapping[str, Any], ...] = ()
     manifest_version: str = RATE_MANIFEST_VERSION
+    source_class: str = ""
+
+    def __post_init__(self) -> None:
+        try:
+            resolved = resolve_source_class(self.source_class, origin=self.origin)
+        except ValueError as exc:
+            raise RateDataError(str(exc)) from exc
+        object.__setattr__(self, "source_class", resolved)
 
     def process(self, process_id: str) -> RateProcess:
         try:
@@ -389,6 +400,10 @@ def load_rate_dataset(
     origin = str(manifest["origin"]).strip()
     if origin not in {"synthetic", "external", "published_fit"}:
         raise RateDataError(f"origin must be synthetic/external/published_fit, got {origin!r}")
+    try:
+        source_class = resolve_source_class(manifest.get("source_class"), origin=origin)
+    except ValueError as exc:
+        raise RateDataError(str(exc)) from exc
     redistributable = manifest["redistributable"]
     if not isinstance(redistributable, bool):
         raise RateDataError("redistributable must be a JSON boolean")
@@ -481,6 +496,7 @@ def load_rate_dataset(
         manifest_path=manifest_path,
         files=tuple(verified_files),
         manifest_version=manifest_version,
+        source_class=source_class,
     )
 
 

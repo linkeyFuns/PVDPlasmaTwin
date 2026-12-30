@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 
 import numpy as np
 import pytest
@@ -205,7 +204,6 @@ def test_electrical_terms_identities_and_phase2_reduction(ar_rates, metal_rates,
         e["absorbed_heating_power_W"]
     )
 
-    e20 = model.electrical_terms(-600.0, 10.0)
     params_vp = _params(plasma_potential_V=20.0)
     model_vp = HipimsIrmModel(ar_rates, metal_rates, al_target, params_vp, _waveform())
     e = model_vp.electrical_terms(-600.0, 10.0)

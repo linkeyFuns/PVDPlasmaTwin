@@ -11,16 +11,26 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install package
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
+      - name: Code check (ruff)
+        run: python -m ruff check src tests scripts
+      - name: Compile check
+        run: python -m compileall -q src scripts
+      - name: Build wheel
+        run: python -m pip wheel . --no-deps -w dist-wheel
       - name: Run tests
         run: python -m pytest -q
       - name: CLI smoke check
@@ -35,16 +45,34 @@ jobs:
           python -m pvdplasmatwin.cli validate-state /tmp/metal_state.json
           python -m pvdplasmatwin.cli hipims-periodic --target Al --outputs-per-period 41 --state-out /tmp/hipims_state.json
           python -m pvdplasmatwin.cli validate-state /tmp/hipims_state.json
+          python -m pvdplasmatwin.cli hipims-periodic --target Al --waveform-csv examples/waveforms/hipims_synthetic_waveform_v0.1.csv --waveform-time-column time_us --waveform-voltage-column voltage_V --waveform-current-column current_A --waveform-time-unit us --waveform-period-s 0.001 --outputs-per-period 41 --state-out /tmp/hipims_csv_state.json
+          python -m pvdplasmatwin.cli validate-state /tmp/hipims_csv_state.json
           python -m pvdplasmatwin.cli berg-branch --case al_n2_synthetic --flow-sccm 0.8
           python -m pvdplasmatwin.cli berg-coupled --state-out /tmp/berg_coupled_state.json
           python -m pvdplasmatwin.cli validate-state /tmp/berg_coupled_state.json
+          python -m pvdplasmatwin.cli validate-config --device-config examples/configs/device_standard_dcms_v0.1.json --condition-config examples/configs/condition_ar_al_dcms_mode_b_v0.1.json
+          python -m pvdplasmatwin.cli run-case --config examples/configs/condition_ar_al_dcms_mode_b_v0.1.json --output-dir /tmp/phase6_dcms
+          python -m pvdplasmatwin.cli validate-state /tmp/phase6_dcms/plasma_state.json
+          python -m pvdplasmatwin.cli data-requirements
+          python -m pvdplasmatwin.cli model-capabilities --model ar_metal_0d_global_model
+          python -m pvdplasmatwin.cli literature-benchmarks
+          python -m pvdplasmatwin.cli arspec-request --input /tmp/metal_state.json --output /tmp/arspec_request.json
+          python -m pvdplasmatwin.cli validate-arspec-request /tmp/arspec_request.json
       - name: Run Phase 1 validation script
+        if: matrix.python-version == '3.13'
         run: python scripts/run_validation.py
       - name: Run Phase 2 validation script
+        if: matrix.python-version == '3.13'
         run: python scripts/run_phase2_validation.py
       - name: Run Phase 3 validation script
+        if: matrix.python-version == '3.13'
         run: python scripts/run_phase3_validation.py
       - name: Run Phase 4 validation script
+        if: matrix.python-version == '3.13'
         run: python scripts/run_phase4_validation.py
       - name: Run Phase 5 validation script
+        if: matrix.python-version == '3.13'
         run: python scripts/run_phase5_validation.py
+      - name: Run Phase 6 validation script
+        if: matrix.python-version == '3.13'
+        run: python scripts/run_phase6_validation.py

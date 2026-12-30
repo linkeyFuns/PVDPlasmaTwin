@@ -8,7 +8,7 @@ Real target data must be ingested/overridden explicitly with provenance.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import importlib.resources
 import json
 import math
@@ -17,6 +17,7 @@ from typing import Any, Mapping
 
 import numpy as np
 
+from pvdplasmatwin.data.credibility import resolve_source_class, validate_source_class
 from pvdplasmatwin.state import canonical_species_id
 
 BUNDLED_SYNTHETIC_TARGETS_MANIFEST = "ar_metal_synthetic_targets_v0.1.json"
@@ -40,6 +41,10 @@ class MetalTarget:
     gamma_see_max: float
     origin: str = "synthetic"
     notes: str = ""
+    source_class: str = ""
+    dataset_id: str | None = None
+    license: Mapping[str, Any] = field(default_factory=dict)
+    sources: tuple[Mapping[str, Any], ...] = ()
 
     def __post_init__(self) -> None:
         element = str(self.element).strip()
@@ -82,6 +87,22 @@ class MetalTarget:
             raise ValueError("gamma_see_ref must be <= gamma_see_max")
         object.__setattr__(self, "origin", str(self.origin).strip() or "unspecified")
         object.__setattr__(self, "notes", str(self.notes))
+        try:
+            resolved_class = resolve_source_class(self.source_class, origin=self.origin)
+        except ValueError as exc:
+            raise ValueError(str(exc)) from exc
+        object.__setattr__(self, "source_class", resolved_class)
+        object.__setattr__(
+            self,
+            "dataset_id",
+            None if self.dataset_id is None else str(self.dataset_id),
+        )
+        if not isinstance(self.license, Mapping):
+            raise ValueError("license must be a mapping")
+        object.__setattr__(self, "license", dict(self.license))
+        if not isinstance(self.sources, (list, tuple)):
+            raise ValueError("sources must be a sequence of mappings")
+        object.__setattr__(self, "sources", tuple(dict(item) for item in self.sources))
 
     def sputter_yield(self, ion_impact_energy_eV: float) -> float:
         """Effective metal atoms sputtered per incident ion (piecewise power closure).
@@ -131,6 +152,10 @@ class MetalTarget:
             "gamma_see_ref": self.gamma_see_ref,
             "gamma_see_max": self.gamma_see_max,
             "origin": self.origin,
+            "source_class": self.source_class,
+            "dataset_id": self.dataset_id,
+            "license": dict(self.license),
+            "sources": [dict(item) for item in self.sources],
             "notes": self.notes,
         }
 
@@ -142,29 +167,81 @@ def bundled_targets_manifest_path() -> Path:
     return Path(str(resource))
 
 
+def load_target_manifest(
+    manifest_path: str | Path,
+    *,
+    allow_restricted_local: bool = False,
+) -> dict[str, MetalTarget]:
+    """Load an explicit target-parameter manifest (bundled or user-provided).
+
+    Non-redistributable target manifests require ``allow_restricted_local=True``
+    and should live under ``data_local/``; raw restricted files never belong in
+    the public repository.
+    """
+    path = Path(manifest_path).resolve()
+    if not path.is_file():
+        raise FileNotFoundError(f"target manifest not found: {path}")
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(manifest, Mapping):
+        raise ValueError("target manifest root must be a JSON object")
+    version = str(manifest.get("manifest_version", ""))
+    if version != TARGET_MANIFEST_VERSION:
+        raise ValueError(
+            f"unsupported target manifest_version {version!r}; expected {TARGET_MANIFEST_VERSION!r}"
+        )
+    origin = str(manifest.get("origin", "")).strip()
+    if origin not in {"synthetic", "external", "published_fit"}:
+        raise ValueError(f"target manifest origin must be synthetic/external/published_fit, got {origin!r}")
+    redistributable = manifest.get("redistributable", origin == "synthetic")
+    if not isinstance(redistributable, bool):
+        raise ValueError("target manifest redistributable must be a boolean")
+    if not redistributable and not allow_restricted_local:
+        raise ValueError(
+            "target manifest is marked non-redistributable; load it from data_local/ with "
+            "allow_restricted_local=True and do not commit the raw data"
+        )
+    try:
+        top_source_class = resolve_source_class(manifest.get("source_class"), origin=origin)
+    except ValueError as exc:
+        raise ValueError(str(exc)) from exc
+    top_license = manifest.get("license", {})
+    if not isinstance(top_license, Mapping):
+        raise ValueError("target manifest license must be a JSON object")
+    top_sources = manifest.get("sources", [])
+    if not isinstance(top_sources, (list, tuple)):
+        raise ValueError("target manifest sources must be a list")
+    dataset_id = str(manifest.get("dataset_id", "")).strip() or None
+    raw_targets: Mapping[str, Mapping[str, Any]] = manifest.get("targets", {})
+    if not isinstance(raw_targets, Mapping) or not raw_targets:
+        raise ValueError("target manifest contains no targets")
+    targets: dict[str, MetalTarget] = {}
+    for key, raw in raw_targets.items():
+        if not isinstance(raw, Mapping):
+            raise ValueError(f"target entry {key!r} must be a JSON object")
+        payload = dict(raw)
+        payload.setdefault("element", key)
+        payload.setdefault("origin", origin)
+        payload.setdefault("source_class", top_source_class)
+        try:
+            validate_source_class(str(payload["source_class"]))
+        except ValueError as exc:
+            raise ValueError(str(exc)) from exc
+        payload.setdefault("dataset_id", dataset_id)
+        payload.setdefault("license", dict(top_license))
+        payload.setdefault("sources", [dict(item) for item in top_sources])
+        targets[str(key)] = MetalTarget(**payload)
+    return targets
+
+
 def load_bundled_synthetic_targets() -> dict[str, MetalTarget]:
     """Load bundled Al/Cu synthetic target closure parameters."""
     path = bundled_targets_manifest_path()
     if not path.is_file():
         raise FileNotFoundError(f"bundled target manifest not found: {path}")
     manifest = json.loads(path.read_text(encoding="utf-8"))
-    version = str(manifest.get("manifest_version", ""))
-    if version != TARGET_MANIFEST_VERSION:
-        raise ValueError(
-            f"unsupported target manifest_version {version!r}; expected {TARGET_MANIFEST_VERSION!r}"
-        )
     if manifest.get("origin") != "synthetic":
         raise ValueError("this loader only accepts the bundled synthetic target manifest")
-    targets: dict[str, MetalTarget] = {}
-    raw_targets: Mapping[str, Mapping[str, Any]] = manifest.get("targets", {})
-    if not raw_targets:
-        raise ValueError("target manifest contains no targets")
-    for key, raw in raw_targets.items():
-        payload = dict(raw)
-        payload.setdefault("element", key)
-        payload.setdefault("origin", "synthetic")
-        targets[str(key)] = MetalTarget(**payload)
-    return targets
+    return load_target_manifest(path)
 
 
 def get_bundled_synthetic_target(element: str) -> MetalTarget:

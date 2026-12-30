@@ -15,7 +15,6 @@ from pvdplasmatwin.data import (
 )
 from pvdplasmatwin.surface import (
     CoupledSolveError,
-    PlasmaBoundaryInputs,
     al_n2_synthetic_case,
     compute_steady_branch,
     effective_berg_parameters,

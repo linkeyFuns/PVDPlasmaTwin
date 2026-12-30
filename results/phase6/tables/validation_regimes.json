@@ -1,0 +1,42 @@
+{
+  "policy": "Numerical/synthetic benchmark passes never imply physical/experimental validation. Phase 6 physical validation is blocked until a licensed independent benchmark is supplied.",
+  "numerical_validation": {
+    "status": "PASS",
+    "scope": [
+      "equation/dimension/closure identities",
+      "solver convergence and tolerance sensitivity",
+      "export/schema roundtrip",
+      "mass/energy conservation",
+      "waveform parsing and determinism"
+    ],
+    "note": "Solver/closure/roundtrip/format/workflow checks only; does not establish physical accuracy."
+  },
+  "physical_validation": {
+    "status": "BLOCKED",
+    "physical_validation_performed": false,
+    "benchmark_status": {
+      "registry_version": "0.1.0",
+      "physical_validation_performed": false,
+      "status": "blocked",
+      "benchmarks": [
+        {
+          "benchmark_id": "ar_al_dcms_literature_v0.1",
+          "status": "blocked",
+          "physical_validation_performed": false,
+          "blocking_reasons": [
+            "No open-licensed, device-complete Ar-Al DCMS/HiPIMS dataset with geometry, V/I waveform, pressure and measured plasma observables has been verified and ingested in this repository.",
+            "Public low-temperature plasma cross-section collections have redistribution/license constraints and must be ingested locally under data_local/ after source verification; they are not bundled.",
+            "Al sputter/SEE target closures in the repository are explicitly synthetic; substituting synthetic values would violate the no-fake-validation rule.",
+            "The literature O2 Berg case in Phase 4 is legacy regression-only and does not provide independent plasma/device validation."
+          ]
+        }
+      ]
+    },
+    "scope": [
+      "independent literature/experimental device benchmark with licensed real data",
+      "comparison of quantitative plasma/electrical observables",
+      "calibration transfer and uncertainty validation"
+    ],
+    "note": "Independent licensed device/literature benchmark has not been ingested; see literature benchmark registry."
+  }
+}

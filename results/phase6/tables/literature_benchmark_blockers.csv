@@ -1,0 +1,5 @@
+﻿benchmark_id,status,physical_validation_performed,blocking_reasons
+ar_al_dcms_literature_v0.1,blocked,False,"No open-licensed, device-complete Ar-Al DCMS/HiPIMS dataset with geometry, V/I waveform, pressure and measured plasma observables has been verified and ingested in this repository."
+ar_al_dcms_literature_v0.1,blocked,False,Public low-temperature plasma cross-section collections have redistribution/license constraints and must be ingested locally under data_local/ after source verification; they are not bundled.
+ar_al_dcms_literature_v0.1,blocked,False,Al sputter/SEE target closures in the repository are explicitly synthetic; substituting synthetic values would violate the no-fake-validation rule.
+ar_al_dcms_literature_v0.1,blocked,False,The literature O2 Berg case in Phase 4 is legacy regression-only and does not provide independent plasma/device validation.
