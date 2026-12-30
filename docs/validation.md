@@ -48,7 +48,7 @@ python -m pvdplasmatwin.cli validate-state out/plasma_state.json
 - `AGENTS.md` 明确 Phase 1 不依赖 ArSpecTwin；`pyproject.toml` 中无 ArSpecTwin 依赖。
 - `legacy/pvdstatelab/` 不参与根 `pyproject.toml` 打包与 `tests/` 收集；根测试不 import `pvdstatelab`。
 - 无受限原子数据进入仓库；`data_local/` 已 gitignore；内置速率数据集为 `origin: synthetic`、`redistributable: true`。
-- `.github/workflows/ci.yml` 在 `main` push 与 PR 上执行安装、pytest 与 CLI smoke check（demo-state/validate-state/rates）；Phase 0 与 W1 提交的 GitHub Actions 运行均为成功。
+- `.github/workflows/ci.yml` 在 `main` push 与 PR 上执行安装、pytest 与 CLI smoke check（demo-state/validate-state/rates）。Phase 0 提交 `0bd8df3` CI 成功；W1 首个提交 `e365167` 因 Windows CRLF 写出的速率 JSON 哈希与 Git LF 规范化 blob 不一致而在 CI 失败，已由 `5f11c90`（显式 LF 写入 + 阈值分段积分）修复，最新 CI run `52671136541` 成功。
 
 ### 1.1 W1 专项实测（2026-12-30）
 
