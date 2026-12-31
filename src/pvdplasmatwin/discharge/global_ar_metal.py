@@ -367,6 +367,38 @@ class ArMetalGlobalModel:
             "metal_ion_fraction": n_iM / n_e,
         }
 
+    def collisional_energy_loss_per_ionization(self, electron_temperature_eV: float) -> dict[str, float]:
+        """Effective collisional energy loss per metal ionization [eV].
+
+        epsilon_c = E_iz + (sum_j k_exc,j E_exc,j + k_el E_el) / k_iz.
+        Current metal datasets provide ionization and lumped excitation; metal
+        elastic momentum-transfer data are absent and recorded as missing.
+        """
+        te = float(electron_temperature_eV)
+        if not math.isfinite(te) or te <= 0.0:
+            raise ValueError("electron_temperature_eV must be finite and > 0")
+        rates = self.rate_coefficients(te)
+        k_iz = rates["metal_ionization"]
+        if k_iz <= 0.0:
+            return {"te_eV": te, "k_ionization_m3_s": k_iz, "epsilon_c_eV": float("nan"), "excitation_power_per_ionization_eV": 0.0, "excitation_rate_ratio": 0.0}
+        e_iz = self._metal_ionization.energy_loss_at_temperature_eV(te)
+        k_exc = rates.get("metal_excitation", 0.0)
+        e_exc = self._metal_excitation.energy_loss_at_temperature_eV(te) if self._metal_excitation is not None else 0.0
+        exc_per_iz = k_exc * e_exc / k_iz
+        elastic_per_iz = 0.0
+        return {
+            "te_eV": te,
+            "k_ionization_m3_s": k_iz,
+            "k_excitation_m3_s": k_exc,
+            "E_ionization_eV": e_iz,
+            "E_excitation_eV": e_exc,
+            "excitation_rate_ratio": k_exc / k_iz,
+            "excitation_power_per_ionization_eV": exc_per_iz,
+            "elastic_power_per_ionization_eV": elastic_per_iz,
+            "metal_elastic_process_available": False,
+            "epsilon_c_eV": e_iz + exc_per_iz + elastic_per_iz,
+        }
+
     def rate_coefficients(self, electron_temperature_eV: float) -> dict[str, float]:
         te = float(electron_temperature_eV)
         if not math.isfinite(te) or te <= 0.0:
@@ -649,6 +681,7 @@ def dcms_electrical_operating_point(
     target_area_m2: float,
     power_coupling_efficiency: float = 1.0,
     plasma_potential_V: float = 0.0,
+    metal_ion_fraction_for_see: float = 0.0,
 ) -> dict[str, float]:
     """Map DCMS target voltage/current to effective plasma-boundary inputs (Mode B).
 
@@ -689,7 +722,7 @@ def dcms_electrical_operating_point(
     impact_energy = ion_impact_energy_eV(v, v_plasma)
     if impact_energy <= 0.0:
         raise ValueError("ion impact energy must be > 0 (plasma_potential_V must exceed voltage_V)")
-    gamma = target.secondary_electron_yield(impact_energy)
+    gamma, see_metadata = target.effective_secondary_electron_yield(impact_energy, metal_ion_fraction_for_see)
     sputter_yield = target.sputter_yield(impact_energy)
     target_flux = i / (ELEMENTARY_CHARGE_C * area * (1.0 + gamma))
     electrical_power = abs(v) * i
@@ -705,6 +738,8 @@ def dcms_electrical_operating_point(
         "ion_impact_energy_eV": impact_energy,
         "sputter_yield": sputter_yield,
         "secondary_electron_yield": gamma,
+        "see_metadata": see_metadata,
+        "metal_ion_fraction_for_see": float(metal_ion_fraction_for_see),
         "target_ion_flux_m2_s": target_flux,
         "electrical_power_W": electrical_power,
         "absorbed_power_W": absorbed_power,

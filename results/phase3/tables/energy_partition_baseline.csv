@@ -1,8 +1,8 @@
 ﻿quantity,value,fraction_of_electrical
 electrical_energy_per_pulse_J,0.47000299462112893,1.0
 ion_target_energy_per_pulse_J,0.39241394627807646,0.834917970244855
-see_sheath_energy_per_pulse_J,0.07758904834305244,0.16508202975514497
+see_sheath_energy_per_pulse_J,0.07758904834305247,0.16508202975514502
 plasma_potential_energy_per_pulse_J,0.0,0.0
 absorbed_heating_energy_per_pulse_J,0.09355372846794438,0.19904921785308702
 see_heating_energy_per_pulse_J,0.05431233384013671,0.5805469726281032
-pulse_energy_loss_J,0.09355299722679615,0.1990476620307697
+pulse_energy_loss_J,0.09355296335901823,0.1990475899721269

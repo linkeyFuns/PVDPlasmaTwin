@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T17:26:37Z",
+  "written_utc": "2026-12-31T04:43:35Z",
   "state_id": "phase7-dcms-al_real_puech_lit_target",
   "mode": "B",
   "arrays_file": "dcms_al_real_puech_lit_target_state.npz",
@@ -361,7 +361,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T17:26:37Z",
+    "created_utc": "2026-12-31T04:43:35Z",
     "model": "ar_metal_0d_global_model",
     "model_kind": "steady",
     "mode": "B",
@@ -441,6 +441,9 @@
       "see_model": "linear",
       "see_table_energy_eV": [],
       "see_table_yield": [],
+      "see_projectile_species": "Ar+",
+      "self_see_yield_ratio": null,
+      "self_see_note": "",
       "notes": "Ar+->Al sputter yield fit Y=0.0296 E^0.512 (Anders 2010 via Gudmundsson 2020 Table 1); self-sputter Al+->Al fit Y=0.1042 E^0.370."
     },
     "data_credibility": {

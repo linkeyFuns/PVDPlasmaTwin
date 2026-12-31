@@ -1,0 +1,435 @@
+{
+  "phase": "Phase 9",
+  "date": "2026-12-31",
+  "local_data_mode": "full_local_physical_data",
+  "gate_status": "PASS_FOR_PHASE9_MODULE_CREDIBILITY_AND_DIAGNOSTIC_SCOPE_DEVICE_VALIDATION_BLOCKED",
+  "checks": [
+    {
+      "id": "P9-POWER-01",
+      "name": "Low-target-voltage power conservation with external/plasma-potential separation",
+      "validation_type": "numerical_physics_consistency",
+      "status": "PASS",
+      "passed": true,
+      "value": {
+        "historical_case_V_minus0.1_Vp20_I1": {
+          "electrical_power_W": 0.1,
+          "absorbed_heating_power_W": 0.012307692307692308,
+          "see_heating_power_W": 0.002692307692307692,
+          "other_heating_power_W": 0.009615384615384616,
+          "plasma_potential_power_W": 20.0
+        },
+        "n_grid_points": 12,
+        "all_points_0_le_Pabs_le_Pelec_and_identities": true
+      },
+      "threshold": "0 <= P_abs <= P_elec and P_ion_ext+P_see_ext=P_elec, P_ion+P_see=P_elec+P_plasma_pot on all tested low-voltage/high-Vp points",
+      "evidence": "results/phase9/tables/power_closure_low_voltage_grid.csv"
+    },
+    {
+      "id": "P9-DATA-01",
+      "name": "Unified current data-status field with preserved Phase 7/8 status history",
+      "validation_type": "data_governance",
+      "status": "PASS",
+      "passed": true,
+      "value": {
+        "n_requirements": 27,
+        "current_status_counts": {
+          "acquired_callable": 9,
+          "source_found_license_pending": 0,
+          "theoretically_supplemented": 7,
+          "no_reliable_data": 6,
+          "partially_acquired_callable": 5
+        },
+        "phase7_status_counts": {
+          "acquired_callable": 9,
+          "source_found_license_pending": 2,
+          "theoretically_supplemented": 6,
+          "no_reliable_data": 10
+        },
+        "history_complete": true
+      },
+      "threshold": "current_status present for all 27 requirements; history retained; Phase 7 counts preserved (acquired_callable=9)",
+      "evidence": "src/pvdplasmatwin/data/manifests/data_requirement_registry_v0.1.json; src/pvdplasmatwin/data/requirements.py"
+    },
+    {
+      "id": "P9-ARSTAR-01",
+      "name": "Theoretical BEB Ar(3P2) stepwise-ionization dataset and optional Ar* pool contract",
+      "validation_type": "theoretical_atomic_data",
+      "status": "PASS",
+      "passed": true,
+      "value": {
+        "dataset_id": "ar_star_stepwise_beb_v0.1",
+        "source_class": "theoretical",
+        "threshold_eV": 4.2113,
+        "peak_cross_section_m2": 8.883332717533001e-20,
+        "k_stepwise_3eV_m3_s": 3.8708225688714796e-14,
+        "pool_model_residual": 4.454349688132464e-15,
+        "pool_state": [
+          5.049203192875815e+17,
+          1.2071617526733164e+20,
+          3.743056595155821e+17,
+          0.2757345654078078
+        ],
+        "quenching": "effective input star_quench_frequency_per_s=1000 (explicit assumption; no traceable Ar* quench dataset acquired)"
+      },
+      "threshold": "BEB source_class=theoretical; cross-section/rate positive; pure-Ar optional Ar* pool steady solve converges with explicit quench rate",
+      "evidence": "src/pvdplasmatwin/data/manifests/ar_star_stepwise_beb_v0.1.manifest.json; scripts/build_ar_star_beb_dataset.py"
+    },
+    {
+      "id": "P9-SEE-01",
+      "name": "Projectile-species-aware SEE yield and explicit self-ion assumption flag",
+      "validation_type": "surface_model_consistency",
+      "status": "PASS",
+      "passed": true,
+      "value": {
+        "experimental_Cu_target_see_projectile": "Ar+",
+        "Ar_plus_yield_200eV": 0.04,
+        "self_Cu_plus_yield_200eV_default": 0.04,
+        "default_self_assumption": "self_ion_see_assumed_equal_to_Ar_plus_unverified",
+        "explicit_self_ratio_0.5_mix_at_fM0.8": 0.024,
+        "IRM_electrical_see_assumption": "explicit_self_ion_see_ratio"
+      },
+      "threshold": "Ar+ anchor used for Ar+; self-ion yield uses explicit ratio when provided and otherwise is flagged as unverified equal-yield assumption; IRM uses composition-weighted gamma",
+      "evidence": "src/pvdplasmatwin/data/metal_targets.py; src/pvdplasmatwin/discharge/irm.py"
+    },
+    {
+      "id": "P9-ENERGYLOSS-01",
+      "name": "Independent collisional energy-loss per metal ionization benchmark and missing-channel audit",
+      "validation_type": "independent_physical_benchmark",
+      "status": "PASS",
+      "passed": true,
+      "value": {
+        "rows": [
+          {
+            "element": "Al",
+            "Te_eV": 1.0,
+            "k_ionization_m3_s": 5.39498236231021e-16,
+            "k_excitation_lumped_m3_s": 2.2844422833203915e-14,
+            "excitation_to_ionization_ratio": 42.34383228534152,
+            "E_ionization_eV": 6.0,
+            "E_excitation_eV": 3.9858964079215347,
+            "epsilon_c_model_eV": 174.77812900377467,
+            "epsilon_c_independent_eV": 174.77812900377467,
+            "independent_relative_difference": 0.0,
+            "metal_elastic_included": false,
+            "note": "Al ADF04 bound-level set; elastic momentum transfer missing."
+          },
+          {
+            "element": "Al",
+            "Te_eV": 2.0,
+            "k_ionization_m3_s": 1.2720445442637768e-14,
+            "k_excitation_lumped_m3_s": 1.3603274715640508e-13,
+            "excitation_to_ionization_ratio": 10.6940238665256,
+            "E_ionization_eV": 6.0,
+            "E_excitation_eV": 4.075025363142744,
+            "epsilon_c_model_eV": 49.57841849014566,
+            "epsilon_c_independent_eV": 49.57841849014566,
+            "independent_relative_difference": 0.0,
+            "metal_elastic_included": false,
+            "note": "Al ADF04 bound-level set; elastic momentum transfer missing."
+          },
+          {
+            "element": "Al",
+            "Te_eV": 3.0,
+            "k_ionization_m3_s": 3.708728475637809e-14,
+            "k_excitation_lumped_m3_s": 2.1121941171079434e-13,
+            "excitation_to_ionization_ratio": 5.6951975076706,
+            "E_ionization_eV": 6.0,
+            "E_excitation_eV": 4.0944485325407705,
+            "epsilon_c_model_eV": 29.31869307781174,
+            "epsilon_c_independent_eV": 29.31869307781174,
+            "independent_relative_difference": 0.0,
+            "metal_elastic_included": false,
+            "note": "Al ADF04 bound-level set; elastic momentum transfer missing."
+          },
+          {
+            "element": "Al",
+            "Te_eV": 5.0,
+            "k_ionization_m3_s": 8.872287418537449e-14,
+            "k_excitation_lumped_m3_s": 2.639212550905058e-13,
+            "excitation_to_ionization_ratio": 2.974669807687676,
+            "E_ionization_eV": 6.0,
+            "E_excitation_eV": 4.095592497618868,
+            "epsilon_c_model_eV": 18.183035347259008,
+            "epsilon_c_independent_eV": 18.183035347259008,
+            "independent_relative_difference": 0.0,
+            "metal_elastic_included": false,
+            "note": "Al ADF04 bound-level set; elastic momentum transfer missing."
+          },
+          {
+            "element": "Cu",
+            "Te_eV": 1.0,
+            "k_ionization_m3_s": 1.683257591284216e-17,
+            "k_excitation_lumped_m3_s": 2.2091243563806968e-14,
+            "excitation_to_ionization_ratio": 1312.410155058489,
+            "E_ionization_eV": 7.73,
+            "E_excitation_eV": 3.4889602699074427,
+            "epsilon_c_model_eV": 4586.676888822134,
+            "epsilon_c_independent_eV": 4586.676888822134,
+            "independent_relative_difference": 0.0,
+            "metal_elastic_included": false,
+            "note": "Cu ADF04 7-level set lacks the 1.39/1.64 eV 3d9 4s2 metastable excitation channels used in Gudmundsson 2022; literature Fig.1 numerical comparison not accessible in this environment."
+          },
+          {
+            "element": "Cu",
+            "Te_eV": 2.0,
+            "k_ionization_m3_s": 1.1354588970911793e-15,
+            "k_excitation_lumped_m3_s": 1.3183318989481874e-13,
+            "excitation_to_ionization_ratio": 116.10564700540834,
+            "E_ionization_eV": 7.73,
+            "E_excitation_eV": 3.550511827439152,
+            "epsilon_c_model_eV": 419.96447292517746,
+            "epsilon_c_independent_eV": 419.96447292517746,
+            "independent_relative_difference": 0.0,
+            "metal_elastic_included": false,
+            "note": "Cu ADF04 7-level set lacks the 1.39/1.64 eV 3d9 4s2 metastable excitation channels used in Gudmundsson 2022; literature Fig.1 numerical comparison not accessible in this environment."
+          },
+          {
+            "element": "Cu",
+            "Te_eV": 3.0,
+            "k_ionization_m3_s": 5.089372781707902e-15,
+            "k_excitation_lumped_m3_s": 2.385168552262437e-13,
+            "excitation_to_ionization_ratio": 46.865668021708906,
+            "E_ionization_eV": 7.73,
+            "E_excitation_eV": 3.5859617400647084,
+            "epsilon_c_model_eV": 175.78849244842223,
+            "epsilon_c_independent_eV": 175.78849244842223,
+            "independent_relative_difference": 0.0,
+            "metal_elastic_included": false,
+            "note": "Cu ADF04 7-level set lacks the 1.39/1.64 eV 3d9 4s2 metastable excitation channels used in Gudmundsson 2022; literature Fig.1 numerical comparison not accessible in this environment."
+          },
+          {
+            "element": "Cu",
+            "Te_eV": 5.0,
+            "k_ionization_m3_s": 1.873258995570211e-14,
+            "k_excitation_lumped_m3_s": 3.782382263723236e-13,
+            "excitation_to_ionization_ratio": 20.191453892214714,
+            "E_ionization_eV": 7.73,
+            "E_excitation_eV": 3.6192709454522856,
+            "epsilon_c_model_eV": 80.80834241853218,
+            "epsilon_c_independent_eV": 80.80834241853218,
+            "independent_relative_difference": 0.0,
+            "metal_elastic_included": false,
+            "note": "Cu ADF04 7-level set lacks the 1.39/1.64 eV 3d9 4s2 metastable excitation channels used in Gudmundsson 2022; literature Fig.1 numerical comparison not accessible in this environment."
+          }
+        ],
+        "cu_missing_low_metastable_eV": [
+          1.39,
+          1.64
+        ],
+        "literature_fig1_comparison": "blocked_text_not_machine_accessible_in_this_environment"
+      },
+      "threshold": "epsilon_c finite, > E_iz, decreases with Te for Al/Cu; independent recomputation matches model within 1e-12; missing Cu low metastable/elastic channels explicitly recorded",
+      "evidence": "results/phase9/tables/benchmark_metal_collisional_energy_loss.csv"
+    },
+    {
+      "id": "P9-ALSEE-01",
+      "name": "Local-only digitized Marcak 2015 Al Ar+ SEE anchors and DCMS integration",
+      "validation_type": "physical_surface_data",
+      "status": "PASS",
+      "passed": true,
+      "value": {
+        "source_class": "experimental",
+        "gamma_400eV": 0.053,
+        "gamma_1800eV": 0.131,
+        "uncertainty": "~25% paper-stated; Ei<250 eV excluded due oscillations",
+        "dcms_Te_eV": 2.5181058336568563,
+        "dcms_ne_m3": 7.642475248168326e+17,
+        "dcms_consistency_passed": true,
+        "license": "local-only AIP archive digitization; PDF/derived points under gitignored data_local/"
+      },
+      "threshold": "local target source_class=experimental with digitized anchors; DCMS converges and consistency passes; no redistribution of AIP figure",
+      "evidence": "data_local/rates/ar_al_marcak2015_see_target_v0.1.manifest.json; data_local/sources/marcak2015_al_see/"
+    },
+    {
+      "id": "P9-CUHIPIMS-01",
+      "name": "Actual Cu-HiPIMS periodic solve diagnostics, initial-state tests and excitation continuation",
+      "validation_type": "numerical_solver_diagnostics",
+      "status": "PASS",
+      "passed": true,
+      "value": {
+        "full_case_all_converged": false,
+        "full_case_outcomes": [
+          {
+            "initial_label": "standard",
+            "method": "BDF",
+            "status": "integration_failed",
+            "error_type": "HipimsPeriodicSolveError",
+            "error_message": "period 1/12: periodic integration failed: Required step size is less than spacing between numbers."
+          },
+          {
+            "initial_label": "high_density_cool",
+            "method": "BDF",
+            "status": "integration_failed",
+            "error_type": "HipimsPeriodicSolveError",
+            "error_message": "period 2/12: periodic integration failed: Required step size is less than spacing between numbers."
+          },
+          {
+            "initial_label": "low_density_cool",
+            "method": "BDF",
+            "status": "integration_failed",
+            "error_type": "HipimsPeriodicSolveError",
+            "error_message": "period 1/12: periodic integration failed: Required step size is less than spacing between numbers."
+          },
+          {
+            "initial_label": "standard",
+            "method": "Radau",
+            "status": "integration_failed",
+            "error_type": "HipimsPeriodicSolveError",
+            "error_message": "period 1/8: periodic integration failed: state must contain only finite values"
+          },
+          {
+            "initial_label": "standard",
+            "method": "LSODA",
+            "status": "integration_failed",
+            "error_type": "HipimsPeriodicSolveError",
+            "error_message": "period 1/8: periodic integration failed: state outside physical domain: ground Ar densities and electron energy densities must be strictly positive in both zones"
+          }
+        ],
+        "continuation_experimental_see_converged_by_factor": {
+          "0.0": false,
+          "0.25": false,
+          "0.5": false,
+          "0.75": false,
+          "1.0": false
+        },
+        "continuation_literature_see_converged_by_factor": {
+          "0.0": true,
+          "0.1": false,
+          "0.3": false,
+          "0.5": false,
+          "0.7": false,
+          "1.0": false
+        },
+        "initial_diagnostics": [
+          {
+            "initial_label": "standard",
+            "ne_guess_m3": 1e+18,
+            "Te_guess_eV": 3.0,
+            "Te_ir_eV": 3.0000000000000004,
+            "p_inelastic_ir_W_m3": 139289.7084895375,
+            "p_inelastic_bulk_W_m3": 139289.7084895375,
+            "p_wall_ir_W_m3": 56710.77504725899,
+            "f_w_ir": 317573.3044820835,
+            "f_w_bulk": -115048.5892883525,
+            "metal_excitation_rate_m3_s": 2.385291372033086e-13
+          },
+          {
+            "initial_label": "high_density_cool",
+            "ne_guess_m3": 1e+19,
+            "Te_guess_eV": 2.0,
+            "Te_ir_eV": 2.0,
+            "p_inelastic_ir_W_m3": 113904.6155049607,
+            "p_inelastic_bulk_W_m3": 113904.6155049607,
+            "p_wall_ir_W_m3": 37807.18336483932,
+            "f_w_ir": 361205.28524252353,
+            "f_w_bulk": -121596.80984674994,
+            "metal_excitation_rate_m3_s": 1.3183950817635904e-13
+          },
+          {
+            "initial_label": "low_density_cool",
+            "ne_guess_m3": 1e+18,
+            "Te_guess_eV": 1.5,
+            "Te_ir_eV": 1.5000000000000002,
+            "p_inelastic_ir_W_m3": 1066.972063038224,
+            "p_inelastic_bulk_W_m3": 1066.972063038224,
+            "p_wall_ir_W_m3": 28355.387523629495,
+            "f_w_ir": 484334.47842992045,
+            "f_w_bulk": 27907.556169593016,
+            "metal_excitation_rate_m3_s": 7.266109472086221e-14
+          }
+        ],
+        "solver_invoked": true
+      },
+      "threshold": "Actual periodic solver invoked for 3 initial states + 2 methods + 5 continuation factors; every outcome/error logged; convergence flagged only from solver result",
+      "evidence": "results/phase9/tables/cu_hipims_periodic_solve_attempts.csv; cu_hipims_excitation_continuation*.csv; cu_hipims_initial_state_diagnostics.csv"
+    },
+    {
+      "id": "P9-BENCH-REPORTED-01",
+      "name": "Reported-condition HiPIMS attempt with unresolved geometry/waveform explicitly logged",
+      "validation_type": "literature_condition_attempt",
+      "status": "PASS",
+      "passed": true,
+      "value": {
+        "cases": [
+          {
+            "case_id": "al_raadu2011_reported_attempt",
+            "target_material": "Al",
+            "proxy_status": "reported_conditions_attempt_with_unresolved_geometry_and_waveform",
+            "target_area_m2": 0.017671458676442587,
+            "peak_current_A": 100.0,
+            "peak_current_density_A_cm2": 0.5658842421045168,
+            "peak_voltage_V": -800.0,
+            "pressure_Pa": 0.5,
+            "period_s": 0.02,
+            "status": "integration_failed",
+            "converged": false,
+            "error_type": "HipimsPeriodicSolveError",
+            "error_message": "period 2/8: periodic integration failed: state must contain only finite values",
+            "unresolved_fields": "IR geometry; measured V(t),I(t) samples; power coupling/effective closure parameters"
+          },
+          {
+            "case_id": "cu_gudmundsson2022_reported_attempt_j0p9",
+            "target_material": "Cu",
+            "proxy_status": "reported_conditions_attempt_with_unresolved_geometry_and_waveform",
+            "target_area_m2": 0.00111,
+            "peak_current_A": 10.0,
+            "peak_current_density_A_cm2": 0.9009009009009008,
+            "peak_voltage_V": -600.0,
+            "pressure_Pa": 0.5,
+            "period_s": 0.001,
+            "status": "integration_failed",
+            "converged": false,
+            "error_type": "HipimsPeriodicSolveError",
+            "error_message": "period 1/8: periodic integration failed: Required step size is less than spacing between numbers.",
+            "unresolved_fields": "three historical discharge geometries/waveforms; pulse width/voltage setpoints; digitized result curves"
+          }
+        ],
+        "scope": "reported_condition_attempt_geometry_waveform_incomplete",
+        "not_claimed_as_full_reproduction": true
+      },
+      "threshold": "Both reported-condition attempts actually run and outcomes logged; unresolved geometry/waveform fields explicit; failures not hidden",
+      "evidence": "src/pvdplasmatwin/data/manifests/ar_al_cu_literature_hipims_benchmarks_v0.2.json; results/phase9/tables/benchmark_reported_condition_attempts.csv"
+    }
+  ],
+  "headline": {
+    "power_closure_ok": true,
+    "unified_data_status_ok": true,
+    "ar_star_beb_ok": true,
+    "see_projectile_species_ok": true,
+    "metal_energy_loss_benchmark_ok": true,
+    "al_see_local_ok": true,
+    "cu_hipims_diagnostics_ok": true,
+    "cu_hipims_full_converged": false,
+    "reported_condition_attempts_ok": true
+  },
+  "validation_regimes": {
+    "numerical_physics_consistency": {
+      "status": "PASS"
+    },
+    "independent_real_data_module_benchmark": {
+      "status": "PASS"
+    },
+    "literature_model_comparison_proxy": {
+      "status": "PROXY_ONLY_ATTEMPTS_LOGGED"
+    },
+    "cu_hipims_periodic_convergence": {
+      "status": "NOT_CONVERGED_DIAGNOSTICALLY_LOGGED"
+    },
+    "device_level_physical_validation": {
+      "status": "BLOCKED",
+      "performed": false
+    }
+  },
+  "limitations": [
+    "Cu periodic IRM with ADF04 excitation and experimental Cu SEE remains a reproducible failure/non-convergence case unless the actual solver log shows convergence; it is not hidden by falling back to old data.",
+    "Cu ADF04 7-level dataset lacks the 1.39/1.64 eV 3d9 4s2 metastable excitation channels used in Gudmundsson 2022; collisional energy-loss comparison with the paper Fig.1 is not completed because full text was not machine-accessible here.",
+    "Al SEE digitization is local-only from the university-archived AIP PDF; ~25% stated uncertainty and Ei<250 eV low-energy limitations apply; no redistribution.",
+    "Self-ion SEE yields (Cu+->Cu, Al+->Al) are not measured in the available experiments; composition-weighted use flags equal-to-Ar+ as an unverified assumption unless an explicit ratio is supplied.",
+    "Ar* BEB stepwise ionization is theoretical; Ar* quenching still requires an explicit effective quench rate and has no traceable acquired dataset.",
+    "Reported-condition HiPIMS attempts use synthetic trapezoidal waveforms and unresolved IR geometry; they are not full literature waveform/geometry reproductions."
+  ],
+  "reproduce": [
+    "python scripts/ingest_local_physical_data.py",
+    "python scripts/run_phase9_validation.py --require-local-data"
+  ]
+}

@@ -238,3 +238,15 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 - [x] **验证**：`scripts/run_phase8_validation.py` 6/6（本地模式）；`docs/phase8_physics_data_and_closure.md`、`docs/validation_phase8.md`、ADR-0010。
 
 **Phase 8 状态**：`PASS_FOR_PHASE8_MODULE_DATA_AND_LITERATURE_PROXY_SCOPE_DEVICE_VALIDATION_BLOCKED`；器件级验证、Al SEE、Ar* 速率、完整真实波形仍 BLOCKED。
+
+---
+
+## Phase 9：物理可信度收敛与 Cu-HiPIMS 诊断（已完成，模块/诊断范围；Cu 周期解未闭合、器件级验证 BLOCKED）
+
+- [x] **P0 功率闭合**：外部电源 `P_elec` 与等离子体势内部交换分离；低电压 `P_abs≤P_elec`；`V_p=0` 精确退化。
+- [x] **能量损失基准**：Al/Cu ε_c(Te) 独立重算；Cu ADF04 缺低能亚稳态/弹性通道明确记录；Cu 电子密度剧烈下降解释为强冷却敏感性而非调参修复。
+- [x] **Cu-HiPIMS 诊断**：实际周期求解（3 初值、Radau/LSODA、实验 SEE/文献 SEE 两套激发缩放延拓）完整记录失败/未收敛；移除硬编码收敛标志；修复速率表缓存键。
+- [x] **数据补全**：BEB Ar* 理论逐级电离公开数据集（猝灭仍缺）；本地 Marcak Al SEE 数字化；SEE 自离子假设显式标记；统一 `current_status`/`status_history`。
+- [x] **验证**：`scripts/run_phase9_validation.py` 8/8；`docs/phase9_physics_credibility_convergence.md`、`docs/validation_phase9.md`、ADR-0011。
+
+**Phase 9 状态**：`PASS_FOR_PHASE9_MODULE_CREDIBILITY_AND_DIAGNOSTIC_SCOPE_DEVICE_VALIDATION_BLOCKED`；器件级验证、Cu-HiPIMS 新数据周期闭合、文献完整几何/波形、自离子 SEE、Ar* 猝灭仍阻塞。

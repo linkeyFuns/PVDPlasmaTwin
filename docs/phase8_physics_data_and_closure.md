@@ -18,10 +18,10 @@
 
 ### 1.2 电学功率闭合
 
-`P_elec = |V_target| I` 为靶电源输入功率；`P_plasma_pot = V_p I` 为对地等离子体势额外鞘层加速功率；`P_sheath_total = I E_i = P_elec + P_plasma_pot`。IRM 逐样本满足：
+`P_elec = |V_target| I` 为靶电源输入功率；`P_plasma_pot = V_p I` 为对地等离子体势内部势能交换（**Phase 9 起不再作为额外电源**）。IRM 逐样本满足：
 
-- `P_ion_target + P_see_sheath = P_elec + P_plasma_pot`
-- `P_see_e = η_see P_see_sheath`，`P_other_e = η_other max(0, P_elec - P_see_sheath)`，`P_abs = P_see_e + P_other_e ≤ P_elec`
+- `P_ion_target + P_see_sheath = P_elec + P_plasma_pot = I E_i`，其中外电源通道 `P_ion_target_ext + P_see_sheath_ext = P_elec`
+- Phase 9 修正：`P_see_e = η_see P_see_sheath_ext`，`P_other_e = η_other (P_elec - P_see_sheath_ext)`，从而严格 `0 ≤ P_abs ≤ P_elec`；Phase 8 原始实现曾用完整 `P_see_sheath` 导致低靶电压下超额，已在 Phase 9 修复（ADR-0011）。
 - `hipims_electrical_consistency` 已按该恒等式更新；DCMS `operating_point_consistency` 同步使用 `E_i = V_p - V_target`。
 
 ## 2. 原子数据：OPEN-ADAS ADF04 Al I / Cu I 激发
@@ -36,7 +36,7 @@
 - **本地标准数据集**（`scripts/ingest_local_physical_data.py` 生成，`origin=external`、`source_class=evaluated`、`redistributable=false`）：
   - `ar_metal_al_real_20261231`：`al_ionization`（NIFS ALADDIN，能量分辨截面）+ `al_excitation_lumped`（OPEN-ADAS ADF04 直接 Maxwell 表，阈值 3.431 eV，Te=3 eV 有效损失 4.095 eV，k=2.11×10⁻¹³ m³/s）。
   - `ar_metal_cu_real_20261231`：`cu_ionization` + `cu_excitation_lumped`（阈值 3.450 eV，Te=3 eV 有效损失 3.586 eV，k=2.39×10⁻¹³ m³/s）。
-- **进入能量平衡**：`ArMetalGlobalModel` 与 `HipimsIrmModel` 在金属速率数据中存在约定过程 `<element>_excitation_lumped`（或靶 `excitation_process_id` 显式指定）时，把 `e n_e n_M (k_iz E_iz + k_exc E_exc(Te))` 计入电子能量方程；无该过程时保持旧行为。DCMS 实测（−350 V/2 A/Al 与 Cu 文献靶/实验 SEE 靶）：含激发时 `p_inelastic_metal` 显著增加且能量残差 <1×10⁻⁸；Al IRM 含激发周期解收敛；Cu IRM 含 ADF04 激发在测试闭合下未收敛，已记录为限制（RHS 能量汇已核验）。
+- **进入能量平衡**：`ArMetalGlobalModel` 与 `HipimsIrmModel` 在金属速率数据中存在约定过程 `<element>_excitation_lumped`（或靶 `excitation_process_id` 显式指定）时，把 `e n_e n_M (k_iz E_iz + k_exc E_exc(Te))` 计入电子能量方程；无该过程时保持旧行为。DCMS 实测（−350 V/2 A/Al 与 Cu 文献靶/实验 SEE 靶）：含激发时 `p_inelastic_metal` 显著增加且能量残差 <1×10⁻⁸；Al IRM 含激发周期解在最大 40 周期内收敛；Cu IRM 含 ADF04 激发在测试闭合下未收敛，已记录为限制（RHS 能量汇已核验）。
 
 ## 3. 表面数据：Cu 实验 Ar⁺ SEE
 

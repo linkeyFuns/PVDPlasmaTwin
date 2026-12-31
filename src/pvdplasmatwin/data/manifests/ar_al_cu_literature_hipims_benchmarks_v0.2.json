@@ -1,0 +1,104 @@
+{
+  "manifest_version": "0.1.0",
+  "benchmark_id": "ar_al_cu_literature_hipims_benchmarks_v0.2",
+  "description": "Phase 9 reported-condition attempts for Raadu 2011 Al and Gudmundsson 2022 Cu; separates reported values from still-unresolved geometry/waveform fields and records actual solver outcomes instead of assuming convergence.",
+  "scope": "reported_condition_attempt_geometry_waveform_incomplete",
+  "origin": "external",
+  "source_class": "literature",
+  "redistributable": true,
+  "license": {
+    "name": "Own attempt configurations with DOI citations; no publisher text/figures redistributed",
+    "redistributable": true
+  },
+  "sources": [
+    {
+      "source_id": "raadu2011-psst",
+      "citation": "M. A. Raadu et al., Plasma Sources Sci. Technol. 20 (2011) 065007",
+      "doi": "10.1088/0963-0252/20/6/065007",
+      "reported_conditions_source": "Phase 8 review summary of original article; publisher full text not machine-accessible in this environment",
+      "reported_conditions": {
+        "target_diameter_m": 0.15,
+        "pulse_duration_s": 0.0001,
+        "peak_current_A": 100.0,
+        "peak_voltage_V": -800.0,
+        "repetition_frequency_Hz": 50.0,
+        "period_s": 0.02
+      }
+    },
+    {
+      "source_id": "gudmundsson2022-sct",
+      "citation": "J. T. Gudmundsson et al., Surf. Coat. Technol. 442 (2022) 128189",
+      "doi": "10.1016/j.surfcoat.2022.128189",
+      "reported_conditions_source": "Abstract/accessible metadata plus Phase 8 review",
+      "reported_conditions": {
+        "gas_pressure_Pa": 0.5,
+        "peak_current_density_A_cm2": 0.9,
+        "target_material": "Cu"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "al_raadu2011_reported_attempt",
+      "target_material": "Al",
+      "source_id": "raadu2011-psst",
+      "reported_conditions": {
+        "target_diameter_m": 0.15,
+        "target_area_m2": 0.017671458676442587,
+        "pulse_duration_s": 0.0001,
+        "peak_current_A": 100.0,
+        "peak_voltage_V": -800.0,
+        "repetition_frequency_Hz": 50.0,
+        "period_s": 0.02
+      },
+      "assumed_unresolved_parameters": {
+        "gas_pressure_Pa": 0.5,
+        "volume_ir_m3": 0.002,
+        "volume_bulk_m3": 0.009,
+        "effective_wall_loss_area_bulk_m2": 0.05,
+        "gas_exchange_frequency_per_s": 1000.0,
+        "edge_to_center_ratio": 0.5,
+        "target_edge_to_center_ratio": 0.5,
+        "self_sputter_yield_ratio": 1.2,
+        "waveform": "synthetic trapezoid (measured waveform unavailable in this environment)"
+      },
+      "unresolved_fields": [
+        "IR geometry",
+        "measured V(t),I(t) samples",
+        "power coupling/effective closure parameters"
+      ],
+      "proxy_status": "reported_conditions_attempt_with_unresolved_geometry_and_waveform"
+    },
+    {
+      "case_id": "cu_gudmundsson2022_reported_attempt_j0p9",
+      "target_material": "Cu",
+      "source_id": "gudmundsson2022-sct",
+      "reported_conditions": {
+        "gas_pressure_Pa": 0.5,
+        "peak_current_density_A_cm2": 0.9,
+        "target_material": "Cu"
+      },
+      "assumed_unresolved_parameters": {
+        "target_area_m2": 0.00111,
+        "peak_current_A": 10.0,
+        "peak_voltage_V": -600.0,
+        "pulse_duration_s": 0.0001,
+        "period_s": 0.001,
+        "volume_ir_m3": 0.001,
+        "volume_bulk_m3": 0.009,
+        "effective_wall_loss_area_bulk_m2": 0.05,
+        "gas_exchange_frequency_per_s": 1000.0,
+        "edge_to_center_ratio": 0.5,
+        "target_edge_to_center_ratio": 0.5,
+        "self_sputter_yield_ratio": 1.2,
+        "waveform": "synthetic trapezoid (measured waveform unavailable in this environment)"
+      },
+      "unresolved_fields": [
+        "three historical discharge geometries/waveforms",
+        "pulse width/voltage setpoints",
+        "digitized result curves"
+      ],
+      "proxy_status": "reported_conditions_attempt_with_unresolved_geometry_and_waveform"
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import math
 from pathlib import Path
 import sys
 import warnings
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -402,7 +403,7 @@ def main(argv=None) -> int:
         al_irm = HipimsIrmModel(ar, al_metal, lit["Al"], irm_params, al_irm_wf)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            al_irm_sol = solve_periodic_hipims(al_irm, outputs_per_period=31, max_periods=20)
+            al_irm_sol = solve_periodic_hipims(al_irm, outputs_per_period=31, max_periods=40)
         al_irm_ok = bool(al_irm_sol.converged and hipims_solution_consistency(al_irm, al_irm_sol)["passed"] and "metal_excitation" in al_irm.rate_coefficients(3.0))
         cu_irm_wf = build_trapezoidal_pulse_waveform(
             period_s=1.0e-3,
@@ -420,6 +421,23 @@ def main(argv=None) -> int:
         rhs_old, _ = cu_irm_old.rhs_and_balance(5.0e-5, y0)
         rhs_new, _ = cu_irm_new.rhs_and_balance(5.0e-5, y0)
         cu_irm_rhs_ok = bool(rhs_new[4] < rhs_old[4] and rhs_new[9] < rhs_old[9])
+        cu_irm_attempt: dict[str, Any] = {"converged": False, "error_type": "", "error_message": ""}
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                cu_irm_sol = solve_periodic_hipims(cu_irm_new, initial_state=y0, outputs_per_period=21, max_periods=8)
+            cu_irm_attempt = {
+                "converged": bool(cu_irm_sol.converged),
+                "n_periods": int(cu_irm_sol.n_periods),
+                "error_type": "",
+                "error_message": "",
+            }
+        except Exception as exc:  # noqa: BLE001
+            cu_irm_attempt = {
+                "converged": False,
+                "error_type": type(exc).__name__,
+                "error_message": str(exc)[:400],
+            }
         exc_ok = bool(exc_ok and al_irm_ok and cu_irm_rhs_ok)
         add(
             "P8-EXC-01",
@@ -430,8 +448,9 @@ def main(argv=None) -> int:
                 "al_irm_converged_with_excitation": al_irm_ok,
                 "al_irm_peak_Te_ir_eV": al_irm_sol.summary.get("peak_Te_ir_eV"),
                 "cu_irm_rhs_excitation_cools_energy": cu_irm_rhs_ok,
-                "cu_irm_periodic_with_excitation_converged": False,
-                "cu_irm_note": "Cu periodic IRM with ADF04 excitation did not converge within tested closure; RHS energy-sink check and DCMS convergence are reported. Treated as a limitation, not silently ignored.",
+                "cu_irm_periodic_with_excitation_converged": bool(cu_irm_attempt["converged"]),
+                "cu_irm_periodic_attempt": cu_irm_attempt,
+                "cu_irm_note": "Cu periodic IRM with ADF04 excitation result is obtained from an actual solve_periodic_hipims call (not hardcoded); failure type/message is reported when it does not converge.",
             },
             "with-excitation p_inelastic_metal > without; DCMS convergence/residual<1e-8/consistency pass for Al and Cu; Al IRM periodic converges with excitation; Cu IRM RHS shows extra electron-energy sink",
             "results/phase8/tables/benchmark_metal_excitation_energy_balance.csv; docs/validation_phase8.md",
@@ -439,7 +458,7 @@ def main(argv=None) -> int:
         )
         headline["metal_excitation_energy_balance_ok"] = exc_ok
         headline["al_irm_with_excitation_converged"] = al_irm_ok
-        headline["cu_irm_with_excitation_periodic_converged"] = False
+        headline["cu_irm_with_excitation_periodic_converged"] = bool(cu_irm_attempt["converged"])
 
         # ------------------------------------------------------ P8-SEE-01
         cu_see_ok = (

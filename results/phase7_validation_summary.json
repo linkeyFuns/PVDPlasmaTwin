@@ -1,6 +1,6 @@
 {
   "phase": "Phase 7",
-  "generated_at": "2026-12-30T17:27:53Z",
+  "generated_at": "2026-12-31T04:44:41Z",
   "gate_status": "PASS_FOR_NUMERICAL_AND_INDEPENDENT_MODULE_BENCHMARK_SCOPE_DEVICE_VALIDATION_BLOCKED",
   "local_data_mode": "full_local_physical_data",
   "scope": "module-level independent physical data/model benchmarks with local-only real datasets; device-level physical validation remains BLOCKED; no real-device control",
@@ -198,17 +198,17 @@
       "status": "PASS",
       "value": {
         "baseline_ieej": {
-          "n_periods": 23,
-          "peak_Te_ir_eV": 3.1311158059837223,
-          "peak_ne_ir_m3": 8.567013852223674e+18,
-          "min_Te_ir_eV": 0.07079788368936359,
+          "n_periods": 21,
+          "peak_Te_ir_eV": 3.1311149386701453,
+          "peak_ne_ir_m3": 8.567024056114571e+18,
+          "min_Te_ir_eV": 0.07079833690378982,
           "validity_fraction": 1.0,
-          "max_closure_relative": 5.504932361923437e-07,
+          "max_closure_relative": 2.324541937046206e-07,
           "credibility": "mixed_synthetic_external_sources"
         },
         "baseline_puech_validity_fraction": 1.0,
         "synthetic_validity_fraction": 0.1951219512195122,
-        "initial_state_sensitivity_max_relative": 0.00014797292826895792,
+        "initial_state_sensitivity_max_relative": 0.00030141785764836726,
         "literature_check": {
           "reference": "J. T. Gudmundsson, Plasma Sources Sci. Technol. 29 (2020) 113001, DOI 10.1088/1361-6595/abb7bd (open access CC BY 4.0)",
           "reported_ir_peak_ne_m3_range": [
@@ -217,8 +217,8 @@
           ],
           "reported_condition": "peak ne 1e18-1e19 m^-3 within IR for discharge current densities 1-4 A/cm^2 at 0.5 and 2 Pa Ar; typical Te ~3 eV",
           "our_baseline_current_density_A_cm2": 0.2,
-          "our_baseline_peak_ne_ir_m3": 8.567013852223674e+18,
-          "our_baseline_peak_Te_ir_eV": 3.1311158059837223,
+          "our_baseline_peak_ne_ir_m3": 8.567024056114571e+18,
+          "our_baseline_peak_Te_ir_eV": 3.1311149386701453,
           "within_reported_ne_range": true,
           "within_expected_Te_2_5_eV": true,
           "digitalization_error": "not applicable: literature range from narrative/table-free text; no digitized curve",
@@ -247,8 +247,8 @@
         "all_scan_converged": true,
         "all_uncertainty_sweep_converged": true,
         "uncertainty_peak_ne_range_m3": [
-          7.684739702087301e+18,
-          9.45390118564014e+18
+          7.684721605941234e+18,
+          9.45394742963857e+18
         ],
         "min_validity_fraction": 1.0
       },
@@ -269,8 +269,8 @@
         "dcms_ratio_median": 0.7765159017397993,
         "irm_conditions": 7,
         "irm_median_ratio_range": [
-          0.5193783121617572,
-          1.5414007009247732
+          0.5193786281265148,
+          1.5413904289269937
         ],
         "note": "Target flux is imposed from I/(e A (1+gamma)); Bohm current is diagnostic only and not self-consistently equal to input current."
       },
@@ -394,7 +394,7 @@
         "dcms_metal_dataset_id": "ar_metal_nifs_aladdin_20261230",
         "dcms_target_source_class": "literature",
         "dcms_credibility": "mixed_synthetic_external_sources",
-        "elapsed_s": 2.78
+        "elapsed_s": 3.11
       },
       "threshold": "zero exceptions/errors; pure Ar and DCMS states use real local datasets; target source_class literature; preview/state credibility mixed_synthetic_external_sources",
       "evidence": "tables/ui_phase7_local_assets.json"
@@ -433,23 +433,23 @@
     "literature_target_formula_max_rel_error": 0.0,
     "literature_self_sputter_ratio_Al": 1.5661191129542242,
     "literature_self_sputter_ratio_Cu": 0.8032868173468181,
-    "hipims_real_ieeej_peak_Te_eV": 3.1311158059837223,
-    "hipims_real_ieeej_peak_ne_m3": 8.567013852223674e+18,
+    "hipims_real_ieeej_peak_Te_eV": 3.1311149386701453,
+    "hipims_real_ieeej_peak_ne_m3": 8.567024056114571e+18,
     "hipims_real_ieeej_validity_fraction": 1.0,
     "hipims_synthetic_validity_fraction": 0.1951219512195122,
-    "hipims_initial_state_max_rel_diff": 0.00014797292826895792,
+    "hipims_initial_state_max_rel_diff": 0.00030141785764836726,
     "hipims_literature_range_within_ne": true,
     "hipims_scan_cases_converged": true,
     "hipims_uncertainty_sweep_converged": true,
-    "hipims_uncertainty_peak_ne_min_m3": 7.684739702087301e+18,
-    "hipims_uncertainty_peak_ne_max_m3": 9.45390118564014e+18,
+    "hipims_uncertainty_peak_ne_min_m3": 7.684721605941234e+18,
+    "hipims_uncertainty_peak_ne_max_m3": 9.45394742963857e+18,
     "bohm_dcms_conditions": 6,
     "bohm_dcms_ratio_min": 0.6088835998328115,
     "bohm_dcms_ratio_max": 0.9580611991252124,
     "bohm_dcms_ratio_median": 0.7765159017397993,
     "bohm_irm_conditions": 7,
-    "bohm_irm_median_ratio_min": 0.5193783121617572,
-    "bohm_irm_median_ratio_max": 1.5414007009247732,
+    "bohm_irm_median_ratio_min": 0.5193786281265148,
+    "bohm_irm_median_ratio_max": 1.5413904289269937,
     "berg_independent_max_rel_state_error": 3.039815853544157e-11,
     "berg_independent_flux_rel_error": 0.0,
     "interop_pure_ar_records": 1,
@@ -460,7 +460,7 @@
     "ui_preview_credibility": "mixed_synthetic_external_sources",
     "ui_dcms_credibility": "mixed_synthetic_external_sources"
   },
-  "elapsed_s": 85.01,
+  "elapsed_s": 72.88,
   "artifacts": {
     "tables": [
       "results/phase7/tables/benchmark_bohm_current_distribution.csv",

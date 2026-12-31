@@ -462,6 +462,82 @@ def build_assets(source_root: dict[str, dict[str, Any]], output_dir: Path) -> di
                 "manifest_sha256": _sha256(path),
                 "validity": dict(dataset.validity),
             }
+    # Optional local-only Al SEE target from digitized Marcak 2015 anchors.
+    mar = source_root.get("marcak2015_al_see_pdf")
+    if mar is not None and mar.get("digitized_path"):
+        dig_path = ROOT / mar["digitized_path"]
+        pdf_path = ROOT / mar["local_path"]
+        if dig_path.is_file() and pdf_path.is_file():
+            if _sha256(dig_path) != mar.get("digitized_sha256") or _sha256(pdf_path) != mar["sha256"]:
+                raise ValueError("Marcak 2015 local PDF or digitized JSON sha256 mismatch")
+            digitized = json.loads(dig_path.read_text(encoding="utf-8"))
+            lit = json.loads(
+                (ROOT / "src" / "pvdplasmatwin" / "data" / "manifests" / "ar_al_cu_literature_targets_v0.1.json").read_text(encoding="utf-8")
+            )
+            target = dict(lit["targets"]["Al"])
+            points = digitized["points"]
+            target.update(
+                {
+                    "see_model": "table",
+                    "see_table_energy_eV": [float(p["energy_eV"]) for p in points],
+                    "see_table_yield": [float(p["gamma"]) for p in points],
+                    "gamma_see_threshold_eV": 0.0,
+                    "gamma_see_reference_energy_eV": float(points[0]["energy_eV"]),
+                    "gamma_see_ref": float(points[0]["gamma"]),
+                    "gamma_see_max": 0.3,
+                    "see_projectile_species": "Ar+",
+                    "self_see_yield_ratio": None,
+                    "self_see_note": "Al+->Al SEE not measured in Marcak 2015 (Ar+ beam only); equal-yield assumption is flagged unless explicit self_see_yield_ratio is supplied.",
+                    "see_fit_note": (
+                        "Local-only coarse digitization of Marcak et al. 2015 Fig.2(c) clean Al (400-1800 eV; ~25% stated error; "
+                        "Ei<250 eV excluded due oscillations). Linear interpolation/clamped endpoints; not Al2O3 and not a full curve."
+                    ),
+                    "origin": "external",
+                    "source_class": "experimental",
+                    "notes": (
+                        "Al target: literature sputter/self-sputter fits (CC BY 4.0) + local-only experimental Ar+ SEE anchors "
+                        "digitized from Marcak 2015 (AIP archive PDF; no redistribution)."
+                    ),
+                }
+            )
+            target_manifest = {
+                "manifest_version": "0.1.0",
+                "dataset_id": "ar_al_marcak2015_see_target_v0.1",
+                "description": (
+                    "LOCAL-ONLY Al target closure with experimental Ar+ SEE anchor points digitized from Marcak et al. 2015 "
+                    "Fig.2(c), plus literature sputter fits. PDF and digitization remain in gitignored data_local/."
+                ),
+                "origin": "external",
+                "source_class": "experimental",
+                "redistributable": False,
+                "license": {
+                    "name": "Local research digitization of AIP-archived paper figure; not redistributable",
+                    "redistributable": False,
+                    "notes": "Marcak et al. 2015, Rev. Sci. Instrum. 86, 106102, DOI 10.1063/1.4932309; AIP copyright; local-only.",
+                },
+                "sources": [
+                    {"source_id": "literature-target-fits", "doi": "10.1088/1361-6595/abb7bd", "notes": "Al sputter fits, CC BY 4.0"},
+                    {
+                        "source_id": "marcak2015-al-see-digitized",
+                        "doi": "10.1063/1.4932309",
+                        "url": mar.get("url"),
+                        "pdf_sha256": mar["sha256"],
+                        "digitized_sha256": mar["digitized_sha256"],
+                        "notes": "Local-only Fig.2(c) digitization; ~25% error; 400-1800 eV used.",
+                    },
+                ],
+                "targets": {"Al": target},
+            }
+            target_out = output_dir / "ar_al_marcak2015_see_target_v0.1.manifest.json"
+            target_out.write_text(json.dumps(target_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            report["extension_targets"] = {
+                "ar_al_marcak2015_see_target_v0.1": {
+                    "manifest_path": str(target_out.relative_to(ROOT).as_posix()),
+                    "manifest_sha256": _sha256(target_out),
+                    "license": target_manifest["license"],
+                }
+            }
+
     for dataset_id, path in manifests.items():
         dataset = load_rate_dataset(path, allow_restricted_local=True)
         rates = dataset.maxwellian_rate_coefficients(3.0, n_points=500)

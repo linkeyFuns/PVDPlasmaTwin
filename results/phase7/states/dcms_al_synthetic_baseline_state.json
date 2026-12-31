@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T17:26:39Z",
+  "written_utc": "2026-12-31T04:43:37Z",
   "state_id": "phase7-dcms-al_synthetic_baseline",
   "mode": "B",
   "arrays_file": "dcms_al_synthetic_baseline_state.npz",
@@ -338,7 +338,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T17:26:39Z",
+    "created_utc": "2026-12-31T04:43:37Z",
     "model": "ar_metal_0d_global_model",
     "model_kind": "steady",
     "mode": "B",
@@ -414,6 +414,9 @@
       "see_model": "linear",
       "see_table_energy_eV": [],
       "see_table_yield": [],
+      "see_projectile_species": "Ar+",
+      "self_see_yield_ratio": null,
+      "self_see_note": "",
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "data_credibility": {

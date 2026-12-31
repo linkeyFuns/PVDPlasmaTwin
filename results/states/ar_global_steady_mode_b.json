@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T17:28:02Z",
+  "written_utc": "2026-12-31T04:46:39Z",
   "state_id": "phase1_ar_global_steady_mode_b",
   "mode": "B",
   "arrays_file": "ar_global_steady_mode_b.npz",
@@ -264,7 +264,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T17:28:02Z",
+    "created_utc": "2026-12-31T04:46:39Z",
     "model": "pure_ar_0d_global_model",
     "model_kind": "steady",
     "mode": "B",

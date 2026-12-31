@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T17:28:57Z",
+  "written_utc": "2026-12-31T04:46:54Z",
   "state_id": "phase2-synthetic-al-transient-relaxation",
   "mode": "B",
   "arrays_file": "ar_al_transient_relaxation.npz",
@@ -331,7 +331,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T17:28:57Z",
+    "created_utc": "2026-12-31T04:46:54Z",
     "model": "ar_metal_0d_global_model",
     "model_kind": "transient",
     "mode": "B",
@@ -407,6 +407,9 @@
       "see_model": "linear",
       "see_table_energy_eV": [],
       "see_table_yield": [],
+      "see_projectile_species": "Ar+",
+      "self_see_yield_ratio": null,
+      "self_see_note": "",
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "data_credibility": {

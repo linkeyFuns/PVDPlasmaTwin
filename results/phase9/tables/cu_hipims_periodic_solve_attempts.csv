@@ -1,0 +1,6 @@
+﻿status,converged,elapsed_s,n_periods,peak_Te_ir_eV,peak_ne_ir_m3,error_type,error_message,case,initial_label,method
+integration_failed,False,1.179096899999422,,,,HipimsPeriodicSolveError,period 1/12: periodic integration failed: Required step size is less than spacing between numbers.,full_cu_adf04_excitation_plus_experimental_see,standard,BDF
+integration_failed,False,1.6094248999870615,,,,HipimsPeriodicSolveError,period 2/12: periodic integration failed: Required step size is less than spacing between numbers.,full_cu_adf04_excitation_plus_experimental_see,high_density_cool,BDF
+integration_failed,False,1.0698871999920812,,,,HipimsPeriodicSolveError,period 1/12: periodic integration failed: Required step size is less than spacing between numbers.,full_cu_adf04_excitation_plus_experimental_see,low_density_cool,BDF
+integration_failed,False,0.052028600010089576,,,,HipimsPeriodicSolveError,period 1/8: periodic integration failed: state must contain only finite values,full_cu_adf04_excitation_plus_experimental_see,standard,Radau
+integration_failed,False,12.676361399993766,,,,HipimsPeriodicSolveError,period 1/8: periodic integration failed: state outside physical domain: ground Ar densities and electron energy densities must be strictly positive in both zones,full_cu_adf04_excitation_plus_experimental_see,standard,LSODA

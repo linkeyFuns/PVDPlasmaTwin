@@ -47,14 +47,15 @@
     "tolerance": 1e-09,
     "n_samples": 401,
     "max_residuals": {
-      "electrical_partition_relative": 1.5158245029548803e-16,
+      "electrical_partition_relative": 0.0,
+      "external_power_separation_relative": 0.0,
       "absorbed_definition_relative": 0.0,
       "zone_split_relative": 0.0,
       "target_current_closure_relative": 0.0
     },
     "max_absorbed_over_elec_W": 0.0,
     "min_partition_power_W": 0.0,
-    "power_identity": "P_elec + P_plasma_potential = P_ion_target + P_see_sheath; P_abs = P_see_heat + P_other_heat <= P_elec"
+    "power_identity": "P_ion_target + P_see_sheath = P_elec + P_plasma_potential; P_elec = P_ion_target_external + P_see_sheath_external; P_abs = P_see_heat + P_other_heat <= P_elec"
   },
   "hipims_solution": {
     "passed": true,
@@ -63,17 +64,18 @@
       "tolerance": 1e-08,
       "n_samples": 61,
       "max_residuals": {
-        "electrical_partition_relative": 1.1368683772161603e-16,
+        "electrical_partition_relative": 0.0,
+        "external_power_separation_relative": 0.0,
         "absorbed_definition_relative": 0.0,
-        "zone_split_relative": 0.0,
+        "zone_split_relative": 2.842170943040401e-17,
         "target_current_closure_relative": 0.0
       },
       "max_absorbed_over_elec_W": 0.0,
       "min_partition_power_W": 0.0,
-      "power_identity": "P_elec + P_plasma_potential = P_ion_target + P_see_sheath; P_abs = P_see_heat + P_other_heat <= P_elec"
+      "power_identity": "P_ion_target + P_see_sheath = P_elec + P_plasma_potential; P_elec = P_ion_target_external + P_see_sheath_external; P_abs = P_see_heat + P_other_heat <= P_elec"
     },
-    "zone_power_sum_relative": 0.0,
-    "period_max_closure_relative": 1.464132981188537e-07,
+    "zone_power_sum_relative": 1.4210854715202004e-16,
+    "period_max_closure_relative": 1.466281220940032e-07,
     "below_rates_validity_fraction": 0.8032786885245902,
     "rates_validity_Te_eV": [
       1.0,

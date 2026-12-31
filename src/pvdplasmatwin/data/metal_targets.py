@@ -58,6 +58,9 @@ class MetalTarget:
     see_model: str = "linear"
     see_table_energy_eV: tuple[float, ...] = ()
     see_table_yield: tuple[float, ...] = ()
+    see_projectile_species: str = "Ar+"
+    self_see_yield_ratio: float | None = None
+    self_see_note: str = ""
 
     def __post_init__(self) -> None:
         element = str(self.element).strip()
@@ -175,6 +178,15 @@ class MetalTarget:
             raise ValueError("see_table_* fields require see_model='table'")
         object.__setattr__(self, "see_table_energy_eV", table_e)
         object.__setattr__(self, "see_table_yield", table_y)
+        see_projectile = canonical_species_id(str(self.see_projectile_species))
+        object.__setattr__(self, "see_projectile_species", see_projectile)
+        if self.self_see_yield_ratio is not None:
+            ratio = float(self.self_see_yield_ratio)
+            if not math.isfinite(ratio) or ratio < 0.0:
+                raise ValueError("self_see_yield_ratio must be finite and >= 0 when set")
+            object.__setattr__(self, "self_see_yield_ratio", ratio)
+        if not isinstance(self.self_see_note, str):
+            raise ValueError("self_see_note must be a string")
 
     def sputter_yield(self, ion_impact_energy_eV: float) -> float:
         """Effective metal atoms sputtered per incident ion.
@@ -220,11 +232,7 @@ class MetalTarget:
             return None
         return float(self_yield / base)
 
-    def secondary_electron_yield(self, ion_impact_energy_eV: float) -> float:
-        """Effective secondary-electron yield gamma_see(E) clamped to [0, gamma_see_max]."""
-        energy = float(ion_impact_energy_eV)
-        if not math.isfinite(energy) or energy < 0.0:
-            raise ValueError("ion_impact_energy_eV must be finite and >= 0")
+    def _base_secondary_electron_yield(self, energy: float) -> float:
         if self.see_model == "table":
             # Anchor-point table: linear interpolation inside the reported range;
             # outside it, clamp to the nearest reported endpoint (documented
@@ -243,6 +251,57 @@ class MetalTarget:
             self.gamma_see_reference_energy_eV - self.gamma_see_threshold_eV
         )
         return float(np.clip(self.gamma_see_ref * scaled, 0.0, self.gamma_see_max))
+
+    def secondary_electron_yield(
+        self, ion_impact_energy_eV: float, projectile_species: str | None = None
+    ) -> float:
+        """Effective secondary-electron yield for Ar+ (base) or the target self-ion.
+
+        ``see_model``/``see_table_*`` are anchored to ``see_projectile_species``
+        (Ar+ for the available experiments).  A separate self-ion yield is only
+        used when ``self_see_yield_ratio`` is explicitly provided; otherwise the
+        model returns the Ar+ value and exposes the equal-yield assumption via
+        ``effective_secondary_electron_yield`` metadata.
+        """
+        energy = float(ion_impact_energy_eV)
+        if not math.isfinite(energy) or energy < 0.0:
+            raise ValueError("ion_impact_energy_eV must be finite and >= 0")
+        base = self._base_secondary_electron_yield(energy)
+        if projectile_species is None:
+            return base
+        projectile = canonical_species_id(str(projectile_species))
+        if projectile == self.see_projectile_species:
+            return base
+        if projectile == self.ion_species_id:
+            return float(np.clip(base * (1.0 if self.self_see_yield_ratio is None else self.self_see_yield_ratio), 0.0, self.gamma_see_max))
+        raise ValueError(
+            f"no SEE yield parameterization for projectile {projectile!r} on target {self.element!r} "
+            f"(measured/anchored projectile: {self.see_projectile_species!r})"
+        )
+
+    def effective_secondary_electron_yield(
+        self, ion_impact_energy_eV: float, metal_ion_fraction: float = 0.0
+    ) -> tuple[float, dict[str, Any]]:
+        """Composition-weighted SEE yield and explicit assumption metadata."""
+        f_m = float(metal_ion_fraction)
+        if not math.isfinite(f_m) or not 0.0 <= f_m <= 1.0:
+            raise ValueError("metal_ion_fraction must lie in [0, 1]")
+        gamma_ar = self.secondary_electron_yield(ion_impact_energy_eV, "Ar+")
+        gamma_self = self.secondary_electron_yield(ion_impact_energy_eV, self.ion_species_id)
+        gamma = (1.0 - f_m) * gamma_ar + f_m * gamma_self
+        assumption = (
+            "explicit_self_ion_see_ratio"
+            if self.self_see_yield_ratio is not None
+            else "self_ion_see_assumed_equal_to_Ar_plus_unverified"
+        )
+        return float(gamma), {
+            "argon_ion_yield": float(gamma_ar),
+            "self_ion_yield": float(gamma_self),
+            "metal_ion_fraction": f_m,
+            "self_ion_see_assumption": assumption,
+            "see_projectile_species": self.see_projectile_species,
+            "self_see_note": self.self_see_note,
+        }
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -277,6 +336,9 @@ class MetalTarget:
             "see_model": self.see_model,
             "see_table_energy_eV": list(self.see_table_energy_eV),
             "see_table_yield": list(self.see_table_yield),
+            "see_projectile_species": self.see_projectile_species,
+            "self_see_yield_ratio": self.self_see_yield_ratio,
+            "self_see_note": self.self_see_note,
             "notes": self.notes,
         }
 

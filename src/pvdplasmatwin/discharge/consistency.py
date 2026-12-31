@@ -53,7 +53,9 @@ def operating_point_consistency(
     efficiency = float(op["power_coupling_efficiency"])
     v_plasma = float(op["plasma_potential_V"])
     impact_expected = ion_impact_energy_eV(voltage, v_plasma)
-    gamma_expected = target.secondary_electron_yield(impact_expected)
+    gamma_expected, _ = target.effective_secondary_electron_yield(
+        impact_expected, float(op.get("metal_ion_fraction_for_see", 0.0))
+    )
     flux_expected = current / (ELEMENTARY_CHARGE_C * area * (1.0 + gamma_expected))
     power_expected = efficiency * abs(voltage) * current
     residuals = {
@@ -196,6 +198,7 @@ def hipims_electrical_consistency(
     area = model.params.target_area_m2
     max_residuals = {
         "electrical_partition_relative": 0.0,
+        "external_power_separation_relative": 0.0,
         "absorbed_definition_relative": 0.0,
         "zone_split_relative": 0.0,
         "target_current_closure_relative": 0.0,
@@ -211,6 +214,11 @@ def hipims_electrical_consistency(
             + float(terms["see_sheath_power_W"])
             - p_elec
             - float(terms["plasma_potential_power_W"])
+        )
+        external_sep = (
+            float(terms["ion_target_external_power_W"])
+            + float(terms["see_sheath_external_power_W"])
+            - p_elec
         )
         absorbed_def = (
             float(terms["see_heating_power_W"])
@@ -233,6 +241,7 @@ def hipims_electrical_consistency(
             ) / max(float(i), 1.0)
         values = {
             "electrical_partition_relative": _rel(partition, scale),
+            "external_power_separation_relative": _rel(external_sep, scale),
             "absorbed_definition_relative": _rel(absorbed_def, scale),
             "zone_split_relative": _rel(zone_split, scale),
             "target_current_closure_relative": abs(current_closure),
@@ -259,7 +268,7 @@ def hipims_electrical_consistency(
         "max_residuals": max_residuals,
         "max_absorbed_over_elec_W": float(max_overflow),
         "min_partition_power_W": float(min_power),
-        "power_identity": "P_elec + P_plasma_potential = P_ion_target + P_see_sheath; P_abs = P_see_heat + P_other_heat <= P_elec",
+        "power_identity": "P_ion_target + P_see_sheath = P_elec + P_plasma_potential; P_elec = P_ion_target_external + P_see_sheath_external; P_abs = P_see_heat + P_other_heat <= P_elec",
     }
 
 

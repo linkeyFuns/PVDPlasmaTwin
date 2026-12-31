@@ -52,3 +52,9 @@
 
 - OPEN-ADAS ADF04 Al/Cu 数据按 OPEN-ADAS Terms & Conditions 仅本地个人研究使用；原始和完整派生表不入公开仓库、不得再分发，见 `THIRD_PARTY_DATA.md`。
 - Buschhaus 2022 清洁 Cu SEE 锚点为 CC BY 4.0，公开 manifest 保留 DOI/归属/许可；Gudmundsson 2020 文献拟合继续 CC BY 4.0 归属；MIT 不覆盖第三方数据。
+
+## 7. Phase 9 新增数据许可边界
+
+- Ar* BEB 理论数据集由公开参数计算生成，按 `source_class=theoretical` 公开并保留 Ali & Stone 2008 DOI 引用；不重分发论文 PDF。
+- Marcak 2015 AIP 存档 PDF 与 Fig.2(c) 数字化点仅本地 `data_local/` 使用，不进入 MIT 公开仓库、不得再分发；公开仓库只保留元数据/哈希/重建脚本。
+- OPEN-ADAS 数据仍按个人研究使用、禁止再分发；`ar_al_cu_literature_hipims_benchmarks_v0.2.json` 仅含自有代理配置与 DOI。

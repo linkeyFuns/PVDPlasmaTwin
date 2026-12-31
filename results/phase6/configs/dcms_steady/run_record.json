@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2026-12-30T17:26:06Z",
+  "created_utc": "2026-12-31T04:43:09Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "ar_al_dcms_mode_b_example",
@@ -281,6 +281,9 @@
       "see_model": "linear",
       "see_table_energy_eV": [],
       "see_table_yield": [],
+      "see_projectile_species": "Ar+",
+      "self_see_yield_ratio": null,
+      "self_see_note": "",
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "operating_point": {
@@ -292,6 +295,15 @@
       "ion_impact_energy_eV": 350.0,
       "sputter_yield": 0.7090909090909091,
       "secondary_electron_yield": 0.11666666666666668,
+      "see_metadata": {
+        "argon_ion_yield": 0.11666666666666668,
+        "self_ion_yield": 0.11666666666666668,
+        "metal_ion_fraction": 0.0,
+        "self_ion_see_assumption": "self_ion_see_assumed_equal_to_Ar_plus_unverified",
+        "see_projectile_species": "Ar+",
+        "self_see_note": ""
+      },
+      "metal_ion_fraction_for_see": 0.0,
       "target_ion_flux_m2_s": 2.2357644445829596e+21,
       "electrical_power_W": 700.0,
       "absorbed_power_W": 489.99999999999994,
@@ -354,6 +366,15 @@
       "ion_impact_energy_eV": 350.0,
       "sputter_yield": 0.7090909090909091,
       "secondary_electron_yield": 0.11666666666666668,
+      "see_metadata": {
+        "argon_ion_yield": 0.11666666666666668,
+        "self_ion_yield": 0.11666666666666668,
+        "metal_ion_fraction": 0.0,
+        "self_ion_see_assumption": "self_ion_see_assumed_equal_to_Ar_plus_unverified",
+        "see_projectile_species": "Ar+",
+        "self_see_note": ""
+      },
+      "metal_ion_fraction_for_see": 0.0,
       "target_ion_flux_m2_s": 2.2357644445829596e+21,
       "electrical_power_W": 700.0,
       "absorbed_power_W": 489.99999999999994,
@@ -363,7 +384,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "844cf305a72f55f1f82d1f5ed66ac847de09c10defb5c9ff28ad259031043849",
+    "state_manifest_sha256": "9b06d6870ec3b849e7dd917cc03d1a031633828b3085ebb41ca022d1c538d6f5",
     "state_arrays_sha256": "7b8d544226867768be7e85d6c6320692be8d2f5d8280a6877032e96597ff30a3",
     "state_id": "phase6-ar-al-dcms-config",
     "state_summary": {

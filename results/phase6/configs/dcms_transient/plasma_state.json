@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T17:26:08Z",
+  "written_utc": "2026-12-31T04:43:10Z",
   "state_id": "phase6-ar-al-dcms-transient",
   "mode": "B",
   "arrays_file": "plasma_state.npz",
@@ -331,7 +331,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T17:26:08Z",
+    "created_utc": "2026-12-31T04:43:10Z",
     "model": "ar_metal_0d_global_model",
     "model_kind": "transient",
     "mode": "B",
@@ -407,6 +407,9 @@
       "see_model": "linear",
       "see_table_energy_eV": [],
       "see_table_yield": [],
+      "see_projectile_species": "Ar+",
+      "self_see_yield_ratio": null,
+      "self_see_note": "",
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "data_credibility": {
@@ -588,6 +591,15 @@
       "ion_impact_energy_eV": 350.0,
       "sputter_yield": 0.7090909090909091,
       "secondary_electron_yield": 0.11666666666666668,
+      "see_metadata": {
+        "argon_ion_yield": 0.11666666666666668,
+        "self_ion_yield": 0.11666666666666668,
+        "metal_ion_fraction": 0.0,
+        "self_ion_see_assumption": "self_ion_see_assumed_equal_to_Ar_plus_unverified",
+        "see_projectile_species": "Ar+",
+        "self_see_note": ""
+      },
+      "metal_ion_fraction_for_see": 0.0,
       "target_ion_flux_m2_s": 2.2357644445829596e+21,
       "electrical_power_W": 700.0,
       "absorbed_power_W": 489.99999999999994,

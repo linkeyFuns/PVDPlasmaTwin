@@ -94,3 +94,10 @@ Phase 3 未新增任何真实 HiPIMS 波形/材料数据：周期梯形脉冲由
 - **OPEN-ADAS ADF04**：Al I `ic#al0.dat`、Cu I `ls#cu0.dat` 仅本地 `data_local/sources/open_adas_al_cu_20261231/`（sha256 见 `local_physical_sources_v0.1.json`）；OPEN-ADAS 条款为个人研究使用，禁止再分发或未经书面许可纳入代码/系统；公开仓库只含解析器与元数据，原始/派生完整表不入库。
 - **CC BY 4.0 实验 Cu SEE 锚点**：Buschhaus et al. 2022, PSST 31 025017, DOI `10.1088/1361-6595/ac4c4c`；公开 manifest `ar_cu_buschhaus2022_see_target_v0.1.json` 保留归属/DOI；仅清洁 Cu 文本锚点（0.04<300 eV、0.07@800 eV），氧化/空气暴露 0.2/0.4 仅作敏感性上界。
 - **文献代理基准**：Raadu 2011（DOI `10.1088/0963-0252/20/6/065007`）与 Gudmundsson 2022（DOI `10.1016/j.surfcoat.2022.128189`）仅保存摘要可确认条件与显式代理假设，不复制受限图表；Marcak 2015（DOI `10.1063/1.4932309`）Al SEE 仍阻塞、未编造。
+
+## 8. Phase 9 理论与本地数据补充
+
+- **Ar* BEB 理论数据**：`ar_star_stepwise_beb_v0.1`（`source_class=theoretical`、`redistributable=true`）由 Ali & Stone 2008 Table 4 的 B/U/N/m 参数与 BEB Eq.(3) 生成，公开仓库仅保存派生理论表与出处；不包含 Ar* 猝灭速率。
+- **Marcak 2015 Al SEE 数字化**：AIP 版权/无再分发许可；PDF 与图 2(c) 数字化 JSON/本地 target manifest 仅存 `data_local/`，不入公开仓库；~25% 误差与 Ei<250 eV 测量限制已记录。
+- **OPEN-ADAS Cu 数据缺口**：7 能级 LS 集总激发缺 1.39/1.64 eV 3d9 4s2 亚稳态通道，且无金属弹性/电荷交换；`ε_c` 结果作为模型敏感性而非已验证物性；文献 Fig.1 对比待合法获取全文。
+- **上报条件尝试**：`ar_al_cu_literature_hipims_benchmarks_v0.2.json` 仅存我们自己的代理配置与 DOI 引用，不复制论文图表；未解析几何/波形字段显式标注，实际求解失败记录在 `results/phase9/`。

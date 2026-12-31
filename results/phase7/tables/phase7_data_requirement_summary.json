@@ -13,6 +13,13 @@
     "theoretically_supplemented": 6,
     "no_reliable_data": 10
   },
+  "current_status_counts": {
+    "acquired_callable": 9,
+    "source_found_license_pending": 0,
+    "theoretically_supplemented": 7,
+    "no_reliable_data": 6,
+    "partially_acquired_callable": 5
+  },
   "category_counts": {
     "electron_impact_cross_section": 5,
     "effective_lumped_chemistry": 1,
