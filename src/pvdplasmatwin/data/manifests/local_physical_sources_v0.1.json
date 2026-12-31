@@ -176,6 +176,28 @@
         "policy_url": "https://open.adas.ac.uk/terms-and-conditions",
         "notes": "Raw file kept under gitignored data_local only; not committed. OPEN-ADAS requires written agreement for incorporation into code/system or redistribution; this project does not redistribute ADF04 raw or derived full tables."
       }
+    },
+    {
+      "source_id": "marcak2015_al_see_pdf",
+      "dataset_id": "ar_al_marcak2015_see_target_v0.1",
+      "description": "Marcak et al. 2015 Rev. Sci. Instrum. 86 106102 archived PDF containing Fig.2(c) clean Al Ar+ SEE data; local-only digitization 400-1800 eV used with ~25% stated error.",
+      "origin": "external",
+      "source_class": "experimental",
+      "redistributable": false,
+      "local_only": true,
+      "local_path": "data_local/sources/marcak2015_al_see/marcak2015_RSICorbellaSEEC_2.pdf",
+      "sha256": "29f3ae3bfdffd06949fcf9879c054e4646dee94e9d39b8330de728254bc10a38",
+      "bytes": 405859,
+      "url": "https://ep2.ruhr-uni-bochum.de/files/paper/2015/RSICorbellaSEEC_2.pdf",
+      "reference": "A. Marcak, C. Corbella, T. de los Arcos, A. von Keudell, Rev. Sci. Instrum. 86, 106102 (2015), DOI 10.1063/1.4932309.",
+      "access_date": "2026-12-31",
+      "license": {
+        "name": "AIP archived paper PDF / local research digitization only; not redistributable",
+        "redistributable": false,
+        "notes": "PDF and digitized points remain in gitignored data_local/; no raw figures/data committed; ~25% experimental error and Ei<250 eV low-energy limitation recorded."
+      },
+      "digitized_path": "data_local/sources/marcak2015_al_see/al_see_digitized.json",
+      "digitized_sha256": "f8828ee07e8636b4208143280cdf35e72e6d683d1b8073cc22f5f58e9477888a"
     }
   ]
 }

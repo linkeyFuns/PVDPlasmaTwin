@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T17:30:15Z",
+  "written_utc": "2026-12-31T04:48:05Z",
   "state_id": "phase5-ar-al-assimilated-mode-c",
   "mode": "C",
   "arrays_file": "ar_al_assimilated_mode_c.npz",
@@ -408,7 +408,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T17:30:15Z",
+    "created_utc": "2026-12-31T04:48:05Z",
     "model": "ar_metal_0d_global_model",
     "model_kind": "steady",
     "mode": "C",
@@ -484,6 +484,9 @@
       "see_model": "linear",
       "see_table_energy_eV": [],
       "see_table_yield": [],
+      "see_projectile_species": "Ar+",
+      "self_see_yield_ratio": null,
+      "self_see_note": "",
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "data_credibility": {
@@ -916,17 +919,17 @@
         "node_count_per_dimension": 3,
         "n_training_nodes": 27,
         "log_outputs": true,
-        "training_time_s": 4.233826800002134,
+        "training_time_s": 2.8388042000005953,
         "trained": true,
         "usage_boundary": "bounded-domain physics-generated response surface for search/initialisation only; outside domain raises or falls back to physics; final reported results refined by physics model"
       },
       "timing": {
-        "surrogate_training_time_s": 4.233826800002134,
-        "surrogate_fit_time_s": 0.011509900003147777,
-        "refinement_time_s": 0.6563464999999269,
-        "physics_jacobian_time_s": 1.1024886999948649,
-        "assisted_fit_only_time_s": 1.7703450999979395,
-        "assisted_including_training_s": 6.004171900000074,
+        "surrogate_training_time_s": 2.8388042000005953,
+        "surrogate_fit_time_s": 0.006991200003540143,
+        "refinement_time_s": 0.46105749999696855,
+        "physics_jacobian_time_s": 0.7445494999992661,
+        "assisted_fit_only_time_s": 1.2125981999997748,
+        "assisted_including_training_s": 4.05140240000037,
         "physics_evaluations_refinement": 4,
         "physics_evaluations_jacobian": 6,
         "surrogate_training_nodes": 27

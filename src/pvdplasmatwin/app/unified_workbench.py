@@ -817,11 +817,20 @@ def _render_data_tab(assets: dict[str, Any]) -> None:
         f"support={assets['credibility']['support_level']}"
     )
     registry = load_data_requirement_registry()
-    st.write("**数据/闭合需求登记（Phase 6 W6.1）**")
+    st.write("**数据/闭合需求登记（统一当前状态 + 历史）**")
     summary = requirement_summary(registry)
     st.json(summary)
     frame = pd.DataFrame(registry["requirements"])
-    columns = ["id", "model_scope", "category", "quantity", "real_data_status", "current_asset", "current_source_class"]
+    columns = [
+        "id",
+        "model_scope",
+        "category",
+        "quantity",
+        "real_data_status",
+        "current_status",
+        "current_asset",
+        "current_source_class",
+    ]
     st.dataframe(frame[columns], width="stretch", hide_index=True, height=240)
     st.write("**模型能力与适用域声明（W6.2）**")
     capabilities = load_model_capabilities()

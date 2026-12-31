@@ -18,6 +18,7 @@ PHASE7_STATUSES = (
     "theoretically_supplemented",
     "no_reliable_data",
 )
+CURRENT_STATUSES = PHASE7_STATUSES + ("partially_acquired_callable",)
 
 
 class RequirementRegistryError(ValueError):
@@ -94,6 +95,23 @@ def validate_requirement_registry(payload: Mapping[str, Any]) -> None:
             raise RequirementRegistryError(
                 f"requirement {req_id}: invalid phase7_status {item['phase7_status']!r}"
             )
+        if "phase8_status" in item and str(item["phase8_status"]) not in CURRENT_STATUSES:
+            raise RequirementRegistryError(
+                f"requirement {req_id}: invalid phase8_status {item['phase8_status']!r}"
+            )
+        if "current_status" in item and str(item["current_status"]) not in CURRENT_STATUSES:
+            raise RequirementRegistryError(
+                f"requirement {req_id}: invalid current_status {item['current_status']!r}"
+            )
+        history = item.get("status_history")
+        if history is not None:
+            if not isinstance(history, list):
+                raise RequirementRegistryError(f"requirement {req_id}: status_history must be a list")
+            for entry in history:
+                if not isinstance(entry, Mapping) or str(entry.get("status")) not in CURRENT_STATUSES:
+                    raise RequirementRegistryError(
+                        f"requirement {req_id}: invalid status_history entry {entry!r}"
+                    )
 
 
 def find_requirement(requirement_id: str, registry: Mapping[str, Any] | None = None) -> dict[str, Any]:
@@ -108,6 +126,7 @@ def requirement_summary(registry: Mapping[str, Any] | None = None) -> dict[str, 
     data = load_data_requirement_registry() if registry is None else registry
     counts = {status: 0 for status in REQUIRED_STATUSES}
     phase7_counts = {status: 0 for status in PHASE7_STATUSES}
+    current_counts = {status: 0 for status in CURRENT_STATUSES}
     categories: dict[str, int] = {}
     for item in data["requirements"]:
         counts[item["real_data_status"]] += 1
@@ -115,11 +134,15 @@ def requirement_summary(registry: Mapping[str, Any] | None = None) -> dict[str, 
         phase7_status = item.get("phase7_status")
         if phase7_status in phase7_counts:
             phase7_counts[phase7_status] += 1
+        current_status = item.get("current_status", item.get("phase8_status", phase7_status))
+        if current_status in current_counts:
+            current_counts[current_status] += 1
     return {
         "registry_version": data["registry_version"],
         "n_requirements": len(data["requirements"]),
         "status_counts": counts,
         "phase7_status_counts": phase7_counts,
+        "current_status_counts": current_counts,
         "category_counts": categories,
         "synthetic_or_assumed_current_assets": sum(
             1

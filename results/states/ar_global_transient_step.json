@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T17:28:04Z",
+  "written_utc": "2026-12-31T04:46:41Z",
   "state_id": "phase1_ar_global_transient_step_synthetic",
   "mode": "A",
   "arrays_file": "ar_global_transient_step.npz",
@@ -241,7 +241,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T17:28:04Z",
+    "created_utc": "2026-12-31T04:46:41Z",
     "model": "pure_ar_0d_global_model",
     "model_kind": "transient",
     "mode": "A",

@@ -83,12 +83,12 @@
     "within_rates_validity": true
   },
   "timing": {
-    "surrogate_training_time_s": 4.233826800002134,
-    "surrogate_fit_time_s": 0.011509900003147777,
-    "refinement_time_s": 0.6563464999999269,
-    "physics_jacobian_time_s": 1.1024886999948649,
-    "assisted_fit_only_time_s": 1.7703450999979395,
-    "assisted_including_training_s": 6.004171900000074,
+    "surrogate_training_time_s": 2.8388042000005953,
+    "surrogate_fit_time_s": 0.006991200003540143,
+    "refinement_time_s": 0.46105749999696855,
+    "physics_jacobian_time_s": 0.7445494999992661,
+    "assisted_fit_only_time_s": 1.2125981999997748,
+    "assisted_including_training_s": 4.05140240000037,
     "physics_evaluations_refinement": 4,
     "physics_evaluations_jacobian": 6,
     "surrogate_training_nodes": 27
@@ -125,7 +125,7 @@
     "node_count_per_dimension": 3,
     "n_training_nodes": 27,
     "log_outputs": true,
-    "training_time_s": 4.233826800002134,
+    "training_time_s": 2.8388042000005953,
     "trained": true,
     "usage_boundary": "bounded-domain physics-generated response surface for search/initialisation only; outside domain raises or falls back to physics; final reported results refined by physics model"
   },
@@ -165,10 +165,10 @@
       0.9910629944254886,
       0.9976564186063824
     ],
-    "baseline_time_s": 7.126524899998913,
+    "baseline_time_s": 4.935016300005373,
     "max_relative_parameter_difference_vs_baseline": 2.779377096515117e-08,
     "chi2_relative_difference_vs_baseline": 1.1490016868521159e-12,
-    "assisted_fit_only_time_s": 1.7703450999979395,
-    "baseline_over_assisted_fit_only_speedup": 4.025500395378962
+    "assisted_fit_only_time_s": 1.2125981999997748,
+    "baseline_over_assisted_fit_only_speedup": 4.069786925303278
   }
 }

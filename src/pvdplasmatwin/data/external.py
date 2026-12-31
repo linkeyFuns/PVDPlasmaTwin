@@ -697,6 +697,88 @@ def parse_adf04_maxwellian_excitation(
     }
 
 
+# BEB parameters from Ali & Stone, Int. J. Mass Spectrom. 271 (2008) 51-57,
+# Table 4 (Ar 3p5 4s 3P2): orbital, B [eV], U [eV], N, m.
+_AR_STAR_3P2_BEB_ORBITALS = (
+    ("3p1/2", 22.7356, 87.4876, 2.0, 3.0),
+    ("3p3/2", 22.8087, 87.6014, 3.0, 3.0),
+    ("4s", 4.2113, 7.2572, 1.0, 4.0),
+)
+_BOHR_SQUARED_M2 = (0.529177210903e-10) ** 2
+_RYDBERG_EV = 13.605693122994
+
+
+def _beb_orbital_cross_section_m2(
+    incident_energy_eV: np.ndarray, *, binding_eV: float, kinetic_eV: float, n_electrons: float, m: float
+) -> np.ndarray:
+    t = incident_energy_eV / binding_eV
+    u = kinetic_eV / binding_eV
+    safe_t = np.where(t > 1.0, t, np.nan)
+    log_t = np.log(safe_t)
+    bracket = 0.5 * log_t * (1.0 - 1.0 / safe_t**2) + (1.0 - 1.0 / safe_t) - log_t / (safe_t + 1.0)
+    s_factor = 4.0 * _BOHR_SQUARED_M2 * n_electrons * (_RYDBERG_EV / binding_eV) ** 2
+    sigma = s_factor / (safe_t + (u + 1.0) / m) * bracket
+    return np.where(np.isfinite(sigma) & (sigma > 0.0), sigma, 0.0)
+
+
+def build_ar_star_beb_stepwise_process(
+    *,
+    level: str = "3P2",
+    process_id: str = "ar_star_stepwise_ionization",
+    max_energy_eV: float = 500.0,
+    n_points: int = 700,
+) -> dict[str, Any]:
+    """BEB theoretical electron-impact ionization cross section for Ar(3p5 4s 3P2).
+
+    Uses the Binary-Encounter-Bethe expression (Eq. 3) with B, U, N and m from
+    Table 4 of M. A. Ali and P. M. Stone, Int. J. Mass Spectrom. 271 (2008)
+    51-57, DOI 10.1016/j.ijms.2007.10.006 (NIST archived author copy).  This is
+    a traceable theoretical supplement for the Ar* stepwise-ionization channel;
+    it is not an evaluated experimental dataset and does not provide Ar*
+    quenching rates.
+    """
+    if level != "3P2":
+        raise ExternalDataParseError("only Ar 3p5 4s 3P2 BEB parameters are implemented")
+    threshold_eV = 4.2113
+    if max_energy_eV <= threshold_eV or n_points < 50:
+        raise ExternalDataParseError("invalid BEB energy grid request")
+    energy = np.concatenate(
+        [np.array([threshold_eV]), np.geomspace(threshold_eV * (1.0 + 1.0e-6), float(max_energy_eV), int(n_points))]
+    )
+    sigma = np.zeros(energy.size, dtype=float)
+    for _name, binding, kinetic, n_electrons, m in _AR_STAR_3P2_BEB_ORBITALS:
+        sigma += _beb_orbital_cross_section_m2(
+            energy, binding_eV=binding, kinetic_eV=kinetic, n_electrons=n_electrons, m=m
+        )
+    if not np.any(sigma > 0.0):
+        raise ExternalDataParseError("BEB cross section is empty")
+    peak_index = int(np.argmax(sigma))
+    return {
+        "process_id": process_id,
+        "kind": "stepwise_ionization",
+        "reaction": "e + Ar(3p5 4s 3P2) -> Ar+ + 2e (BEB theoretical cross section)",
+        "threshold_eV": threshold_eV,
+        "energy_loss_eV": threshold_eV,
+        "energy_loss_rule": "constant",
+        "interpolation": "log_log",
+        "energy_eV": [float(v) for v in energy],
+        "cross_section_m2": [float(v) for v in sigma],
+        "beb_metadata": {
+            "method": "Binary-Encounter-Bethe (Kim-Rudd), modified denominator Eq. (3)",
+            "source": "M. A. Ali, P. M. Stone, Int. J. Mass Spectrom. 271 (2008) 51-57, DOI 10.1016/j.ijms.2007.10.006, Table 4",
+            "level": "Ar 3p5 4s 3P2",
+            "threshold_eV": threshold_eV,
+            "orbitals": [
+                {"orbital": name, "B_eV": b, "U_eV": u, "N": n, "m": m}
+                for name, b, u, n, m in _AR_STAR_3P2_BEB_ORBITALS
+            ],
+            "peak_energy_eV": float(energy[peak_index]),
+            "peak_cross_section_m2": float(sigma[peak_index]),
+            "note": "Traceable theoretical supplement; does not supply Ar* quenching rates or claim experimental validation.",
+        },
+    }
+
+
 def process_payload_to_rate_process(payload: Mapping[str, Any]) -> RateProcess:
     return RateProcess(
         process_id=str(payload["process_id"]),

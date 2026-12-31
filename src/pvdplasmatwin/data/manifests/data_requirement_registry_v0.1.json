@@ -40,7 +40,19 @@
         "ar_nifs_ieej_20261224",
         "ar_lxcat_puech_20260911"
       ],
-      "phase7_evidence": "Real NIFS/IEEJ and LXCat Puech elastic momentum-transfer cross sections ingested locally (hashes verified); solver selects via --manifest data_local/rates/... with allow_restricted_local=True. Local-only license; no redistribution."
+      "phase7_evidence": "Real NIFS/IEEJ and LXCat Puech elastic momentum-transfer cross sections ingested locally (hashes verified); solver selects via --manifest data_local/rates/... with allow_restricted_local=True. Local-only license; no redistribution.",
+      "current_status": "acquired_callable",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "acquired_callable",
+          "assets": [
+            "ar_nifs_ieej_20261224",
+            "ar_lxcat_puech_20260911"
+          ],
+          "evidence": "Real NIFS/IEEJ and LXCat Puech elastic momentum-transfer cross sections ingested locally (hashes verified); solver selects via --manifest data_local/rates/... with allow_restricted_local=True. Local-only license; no redistribution."
+        }
+      ]
     },
     {
       "id": "DATA-AR-EXCITATION",
@@ -65,7 +77,19 @@
         "ar_nifs_ieej_20261224",
         "ar_lxcat_puech_20260911"
       ],
-      "phase7_evidence": "Real IEEJ 6-group and Puech 40-level excitation cross sections summed into lumped excitation process; effective constant energy loss rate-weighted at Te=3 eV (12.642 eV IEEJ / 12.938 eV Puech), approximation documented. Local-only."
+      "phase7_evidence": "Real IEEJ 6-group and Puech 40-level excitation cross sections summed into lumped excitation process; effective constant energy loss rate-weighted at Te=3 eV (12.642 eV IEEJ / 12.938 eV Puech), approximation documented. Local-only.",
+      "current_status": "acquired_callable",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "acquired_callable",
+          "assets": [
+            "ar_nifs_ieej_20261224",
+            "ar_lxcat_puech_20260911"
+          ],
+          "evidence": "Real IEEJ 6-group and Puech 40-level excitation cross sections summed into lumped excitation process; effective constant energy loss rate-weighted at Te=3 eV (12.642 eV IEEJ / 12.938 eV Puech), approximation documented. Local-only."
+        }
+      ]
     },
     {
       "id": "DATA-AR-IONIZATION",
@@ -91,7 +115,20 @@
         "ar_lxcat_puech_20260911",
         "ar_ionization_nifs_aladdin_20261224"
       ],
-      "phase7_evidence": "Real NIFS/IEEJ, LXCat Puech and NIFS ALADDIN (BELFAST) Ar I ionization cross sections ingested locally; benchmark spread ~26-65% in k_iz at Te=3 eV. Local-only; citations required."
+      "phase7_evidence": "Real NIFS/IEEJ, LXCat Puech and NIFS ALADDIN (BELFAST) Ar I ionization cross sections ingested locally; benchmark spread ~26-65% in k_iz at Te=3 eV. Local-only; citations required.",
+      "current_status": "acquired_callable",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "acquired_callable",
+          "assets": [
+            "ar_nifs_ieej_20261224",
+            "ar_lxcat_puech_20260911",
+            "ar_ionization_nifs_aladdin_20261224"
+          ],
+          "evidence": "Real NIFS/IEEJ, LXCat Puech and NIFS ALADDIN (BELFAST) Ar I ionization cross sections ingested locally; benchmark spread ~26-65% in k_iz at Te=3 eV. Local-only; citations required."
+        }
+      ]
     },
     {
       "id": "DATA-AR-STEPWISE",
@@ -114,7 +151,22 @@
       "phase7_assets": [],
       "phase7_evidence": "No verified Ar* stepwise/quenching dataset acquired; reduced model keeps optional effective lumped Ar* pool (not a spectroscopic level) with synthetic effective closure; no fabricated rates.",
       "phase8_status": "no_reliable_data",
-      "phase8_evidence": "Phase 8: pure-Ar model already supports optional lumped Ar* pool with stepwise ionization and quench closure, but no traceable stepwise-ionization/quenching rate dataset was acquired; remains an explicit blocker rather than a synthetic value."
+      "phase8_evidence": "Phase 8: pure-Ar model already supports optional lumped Ar* pool with stepwise ionization and quench closure, but no traceable stepwise-ionization/quenching rate dataset was acquired; remains an explicit blocker rather than a synthetic value.",
+      "current_status": "no_reliable_data",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "no_reliable_data",
+          "assets": [],
+          "evidence": "No verified Ar* stepwise/quenching dataset acquired; reduced model keeps optional effective lumped Ar* pool (not a spectroscopic level) with synthetic effective closure; no fabricated rates."
+        },
+        {
+          "phase": "phase8",
+          "status": "no_reliable_data",
+          "assets": [],
+          "evidence": "Phase 8: pure-Ar model already supports optional lumped Ar* pool with stepwise ionization and quench closure, but no traceable stepwise-ionization/quenching rate dataset was acquired; remains an explicit blocker rather than a synthetic value."
+        }
+      ]
     },
     {
       "id": "DATA-AL-IONIZATION",
@@ -138,7 +190,18 @@
       "phase7_assets": [
         "ar_metal_nifs_aladdin_20261230"
       ],
-      "phase7_evidence": "Real NIFS ALADDIN BELFAST Al I electron-impact ionization cross section ingested locally (threshold 6.0 eV as in table; NIST ASD 5.9858 eV); solver-callable with allow_restricted_local=True. Local-only."
+      "phase7_evidence": "Real NIFS ALADDIN BELFAST Al I electron-impact ionization cross section ingested locally (threshold 6.0 eV as in table; NIST ASD 5.9858 eV); solver-callable with allow_restricted_local=True. Local-only.",
+      "current_status": "acquired_callable",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "acquired_callable",
+          "assets": [
+            "ar_metal_nifs_aladdin_20261230"
+          ],
+          "evidence": "Real NIFS ALADDIN BELFAST Al I electron-impact ionization cross section ingested locally (threshold 6.0 eV as in table; NIST ASD 5.9858 eV); solver-callable with allow_restricted_local=True. Local-only."
+        }
+      ]
     },
     {
       "id": "DATA-CU-IONIZATION",
@@ -161,7 +224,18 @@
       "phase7_assets": [
         "ar_metal_nifs_aladdin_20261230"
       ],
-      "phase7_evidence": "Real NIFS ALADDIN LOTZ Cu I electron-impact ionization cross section ingested locally (threshold 7.73 eV as in table; NIST ASD 7.7264 eV); solver-callable local-only."
+      "phase7_evidence": "Real NIFS ALADDIN LOTZ Cu I electron-impact ionization cross section ingested locally (threshold 7.73 eV as in table; NIST ASD 7.7264 eV); solver-callable local-only.",
+      "current_status": "acquired_callable",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "acquired_callable",
+          "assets": [
+            "ar_metal_nifs_aladdin_20261230"
+          ],
+          "evidence": "Real NIFS ALADDIN LOTZ Cu I electron-impact ionization cross section ingested locally (threshold 7.73 eV as in table; NIST ASD 7.7264 eV); solver-callable local-only."
+        }
+      ]
     },
     {
       "id": "DATA-AL-EXCITATION",
@@ -185,7 +259,24 @@
       "phase8_assets": [
         "ar_metal_al_real_20261231:al_excitation_lumped"
       ],
-      "phase8_evidence": "Phase 8: OPEN-ADAS ADF04 Al I ic#al0.dat (cophps#al/dw, 294 levels, bound ground-term transitions) parsed locally into a direct Maxwellian excitation rate and energy-loss table (threshold ~3.431 eV, effective loss ~4.09 eV at Te=3 eV); enters Al-metal energy balance. Elastic and charge-exchange processes remain missing. OPEN-ADAS personal-use/no-redistribution; raw file local-only under data_local/, not committed."
+      "phase8_evidence": "Phase 8: OPEN-ADAS ADF04 Al I ic#al0.dat (cophps#al/dw, 294 levels, bound ground-term transitions) parsed locally into a direct Maxwellian excitation rate and energy-loss table (threshold ~3.431 eV, effective loss ~4.09 eV at Te=3 eV); enters Al-metal energy balance. Elastic and charge-exchange processes remain missing. OPEN-ADAS personal-use/no-redistribution; raw file local-only under data_local/, not committed.",
+      "current_status": "partially_acquired_callable",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "no_reliable_data",
+          "assets": [],
+          "evidence": "Al excitation/elastic/charge-exchange remain omitted; NIFS ALADDIN queries PR=EXC/ELAST/SPU/ELE for Al on 2026-12-30 returned \"No Record found\"; no verified dataset acquired; not fabricated."
+        },
+        {
+          "phase": "phase8",
+          "status": "partially_acquired_callable",
+          "assets": [
+            "ar_metal_al_real_20261231:al_excitation_lumped"
+          ],
+          "evidence": "Phase 8: OPEN-ADAS ADF04 Al I ic#al0.dat (cophps#al/dw, 294 levels, bound ground-term transitions) parsed locally into a direct Maxwellian excitation rate and energy-loss table (threshold ~3.431 eV, effective loss ~4.09 eV at Te=3 eV); enters Al-metal energy balance. Elastic and charge-exchange processes remain missing. OPEN-ADAS personal-use/no-redistribution; raw file local-only under data_local/, not committed."
+        }
+      ]
     },
     {
       "id": "DATA-CU-EXCITATION",
@@ -209,7 +300,24 @@
       "phase8_assets": [
         "ar_metal_cu_real_20261231:cu_excitation_lumped"
       ],
-      "phase8_evidence": "Phase 8: OPEN-ADAS ADF04 Cu I ls#cu0.dat (copmm#29, 7 low-lying levels) parsed locally into a direct Maxwellian excitation rate and energy-loss table (threshold ~3.450 eV, effective loss ~3.59 eV at Te=3 eV); enters Cu-metal energy balance. Dataset is limited to the 7-level ADF04 set; elastic/charge-exchange remain missing. OPEN-ADAS personal-use/no-redistribution; raw file local-only, not committed."
+      "phase8_evidence": "Phase 8: OPEN-ADAS ADF04 Cu I ls#cu0.dat (copmm#29, 7 low-lying levels) parsed locally into a direct Maxwellian excitation rate and energy-loss table (threshold ~3.450 eV, effective loss ~3.59 eV at Te=3 eV); enters Cu-metal energy balance. Dataset is limited to the 7-level ADF04 set; elastic/charge-exchange remain missing. OPEN-ADAS personal-use/no-redistribution; raw file local-only, not committed.",
+      "current_status": "partially_acquired_callable",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "no_reliable_data",
+          "assets": [],
+          "evidence": "Cu excitation/elastic/charge-exchange remain omitted; no verified dataset acquired via web/NIFS search; not fabricated."
+        },
+        {
+          "phase": "phase8",
+          "status": "partially_acquired_callable",
+          "assets": [
+            "ar_metal_cu_real_20261231:cu_excitation_lumped"
+          ],
+          "evidence": "Phase 8: OPEN-ADAS ADF04 Cu I ls#cu0.dat (copmm#29, 7 low-lying levels) parsed locally into a direct Maxwellian excitation rate and energy-loss table (threshold ~3.450 eV, effective loss ~3.59 eV at Te=3 eV); enters Cu-metal energy balance. Dataset is limited to the 7-level ADF04 set; elastic/charge-exchange remain missing. OPEN-ADAS personal-use/no-redistribution; raw file local-only, not committed."
+        }
+      ]
     },
     {
       "id": "DATA-AL-SPUTTER",
@@ -235,7 +343,18 @@
       "phase7_assets": [
         "ar_al_cu_literature_targets_v0.1"
       ],
-      "phase7_evidence": "Ar+->Al sputter yield fit Y=0.0296 E^0.512 and Al+->Al self-sputter fit Y=0.1042 E^0.370 (Anders 2010 TRIM fits via open-access Gudmundsson 2020 Table 1, CC BY 4.0) integrated in MetalTarget power_law_fit; local/non-local discrepancy vs synthetic closure quantified in Phase 7 benchmark."
+      "phase7_evidence": "Ar+->Al sputter yield fit Y=0.0296 E^0.512 and Al+->Al self-sputter fit Y=0.1042 E^0.370 (Anders 2010 TRIM fits via open-access Gudmundsson 2020 Table 1, CC BY 4.0) integrated in MetalTarget power_law_fit; local/non-local discrepancy vs synthetic closure quantified in Phase 7 benchmark.",
+      "current_status": "acquired_callable",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "acquired_callable",
+          "assets": [
+            "ar_al_cu_literature_targets_v0.1"
+          ],
+          "evidence": "Ar+->Al sputter yield fit Y=0.0296 E^0.512 and Al+->Al self-sputter fit Y=0.1042 E^0.370 (Anders 2010 TRIM fits via open-access Gudmundsson 2020 Table 1, CC BY 4.0) integrated in MetalTarget power_law_fit; local/non-local discrepancy vs synthetic closure quantified in Phase 7 benchmark."
+        }
+      ]
     },
     {
       "id": "DATA-CU-SPUTTER",
@@ -260,7 +379,18 @@
       "phase7_assets": [
         "ar_al_cu_literature_targets_v0.1"
       ],
-      "phase7_evidence": "Ar+->Cu fit Y=0.1421 E^0.468 and Cu+->Cu self-sputter fit Y=0.0691 E^0.556 (Anders 2010 via Gudmundsson 2020 Table 1, CC BY 4.0) integrated in MetalTarget power_law_fit."
+      "phase7_evidence": "Ar+->Cu fit Y=0.1421 E^0.468 and Cu+->Cu self-sputter fit Y=0.0691 E^0.556 (Anders 2010 via Gudmundsson 2020 Table 1, CC BY 4.0) integrated in MetalTarget power_law_fit.",
+      "current_status": "acquired_callable",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "acquired_callable",
+          "assets": [
+            "ar_al_cu_literature_targets_v0.1"
+          ],
+          "evidence": "Ar+->Cu fit Y=0.1421 E^0.468 and Cu+->Cu self-sputter fit Y=0.0691 E^0.556 (Anders 2010 via Gudmundsson 2020 Table 1, CC BY 4.0) integrated in MetalTarget power_law_fit."
+        }
+      ]
     },
     {
       "id": "DATA-AL-SEE",
@@ -287,8 +417,30 @@
         "ar_al_cu_literature_targets_v0.1"
       ],
       "phase7_evidence": "Generic clean/contaminated metal Ar+ SEE reference 0.07/0.16 at 400 eV (Phelps/Petrovic fits reported in Gudmundsson 2020 open-access Section 7.5) remains available as sensitivity range. Web search 2026-12-30 found no open Al/Cu ion-induced SEE dataset: Zenodo 10.5281/zenodo.3648704 (ONERA Cu TEEY, CC BY 4.0) is electron-induced rather than ion-induced; HPLPB 2026 DOI 10.11884/HPLPB202739.260248 reports metal-ion SEY for Ti/Gd on alloys, not Al/Cu and not an accessible dataset. Al-specific ion-induced SEE still requires licensed/authorized surface-condition data.",
-      "phase8_status": "source_found_license_pending",
-      "phase8_evidence": "Phase 8: Marcak et al. 2015 Rev. Sci. Instrum. 86 106102 (DOI 10.1063/1.4932309) identified as Al Ar+ SEE beam experiment up to 2 keV; publisher access closed/no open numeric table, so no values ingested or fabricated; remains blocked."
+      "phase8_status": "partially_acquired_callable",
+      "phase8_evidence": "Phase 9: archived Marcak et al. 2015 PDF obtained from Ruhr-University archive; clean Al Ar+ SEE Fig.2(c) anchors digitized locally (400-1800 eV; ~25% stated error; Ei<250 eV oscillatory region excluded) into local-only target manifest; AIP copyright/no redistribution, raw/digitized kept under data_local/.",
+      "current_status": "partially_acquired_callable",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "source_found_license_pending",
+          "assets": [
+            "ar_al_cu_literature_targets_v0.1"
+          ],
+          "evidence": "Generic clean/contaminated metal Ar+ SEE reference 0.07/0.16 at 400 eV (Phelps/Petrovic fits reported in Gudmundsson 2020 open-access Section 7.5) remains available as sensitivity range. Web search 2026-12-30 found no open Al/Cu ion-induced SEE dataset: Zenodo 10.5281/zenodo.3648704 (ONERA Cu TEEY, CC BY 4.0) is electron-induced rather than ion-induced; HPLPB 2026 DOI 10.11884/HPLPB202739.260248 reports metal-ion SEY for Ti/Gd on alloys, not Al/Cu and not an accessible dataset. Al-specific ion-induced SEE still requires licensed/authorized surface-condition data."
+        },
+        {
+          "phase": "phase8",
+          "status": "partially_acquired_callable",
+          "assets": [
+            "ar_al_marcak2015_see_target_v0.1 (local-only)"
+          ],
+          "evidence": "Phase 9: archived Marcak et al. 2015 PDF obtained from Ruhr-University archive; clean Al Ar+ SEE Fig.2(c) anchors digitized locally (400-1800 eV; ~25% stated error; Ei<250 eV oscillatory region excluded) into local-only target manifest; AIP copyright/no redistribution, raw/digitized kept under data_local/."
+        }
+      ],
+      "phase8_assets": [
+        "ar_al_marcak2015_see_target_v0.1 (local-only)"
+      ]
     },
     {
       "id": "DATA-CU-SEE",
@@ -318,7 +470,26 @@
       "phase8_assets": [
         "ar_cu_buschhaus2022_see_target_v0.1"
       ],
-      "phase8_evidence": "Phase 8: CC BY 4.0 experimental Ar+ SEE anchor points for clean polycrystalline Cu from Buschhaus et al. 2022 PSST 31 025017 (DOI 10.1088/1361-6595/ac4c4c): potential emission gamma~0.04+/-0.01 below 300 eV and clean Cu gamma=0.07 at 800 eV; oxidized 0.2 and air-exposed 0.4 at 800 eV recorded as sensitivity bounds. Coarse anchor interpolation/clamped outside 0-800 eV; not a full digitized curve."
+      "phase8_evidence": "Phase 8: CC BY 4.0 experimental Ar+ SEE anchor points for clean polycrystalline Cu from Buschhaus et al. 2022 PSST 31 025017 (DOI 10.1088/1361-6595/ac4c4c): potential emission gamma~0.04+/-0.01 below 300 eV and clean Cu gamma=0.07 at 800 eV; oxidized 0.2 and air-exposed 0.4 at 800 eV recorded as sensitivity bounds. Coarse anchor interpolation/clamped outside 0-800 eV; not a full digitized curve.",
+      "current_status": "partially_acquired_callable",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "source_found_license_pending",
+          "assets": [
+            "ar_al_cu_literature_targets_v0.1"
+          ],
+          "evidence": "Generic clean/contaminated metal Ar+ SEE reference 0.07/0.16 at 400 eV remains available as sensitivity range. Web search 2026-12-30 found no open Cu ion-induced SEE dataset: ONERA Cu TEEY Zenodo 10.5281/zenodo.3648704 is electron-induced; surface-specific Cu ion-induced SEE requires licensed/authorized data."
+        },
+        {
+          "phase": "phase8",
+          "status": "partially_acquired_callable",
+          "assets": [
+            "ar_cu_buschhaus2022_see_target_v0.1"
+          ],
+          "evidence": "Phase 8: CC BY 4.0 experimental Ar+ SEE anchor points for clean polycrystalline Cu from Buschhaus et al. 2022 PSST 31 025017 (DOI 10.1088/1361-6595/ac4c4c): potential emission gamma~0.04+/-0.01 below 300 eV and clean Cu gamma=0.07 at 800 eV; oxidized 0.2 and air-exposed 0.4 at 800 eV recorded as sensitivity bounds. Coarse anchor interpolation/clamped outside 0-800 eV; not a full digitized curve."
+        }
+      ]
     },
     {
       "id": "DATA-MOLAR-MASSES",
@@ -345,7 +516,19 @@
         "builtin_constants",
         "ar_al_cu_literature_targets_v0.1"
       ],
-      "phase7_evidence": "Standard molar masses retained as physical constants in built-in modules and literature target manifest; no fabricated material constants."
+      "phase7_evidence": "Standard molar masses retained as physical constants in built-in modules and literature target manifest; no fabricated material constants.",
+      "current_status": "acquired_callable",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "acquired_callable",
+          "assets": [
+            "builtin_constants",
+            "ar_al_cu_literature_targets_v0.1"
+          ],
+          "evidence": "Standard molar masses retained as physical constants in built-in modules and literature target manifest; no fabricated material constants."
+        }
+      ]
     },
     {
       "id": "CLOSURE-WALL-LOSS",
@@ -371,7 +554,16 @@
       "license_action": "record device geometry/calibration assumptions; keep effective flag",
       "phase7_status": "theoretically_supplemented",
       "phase7_assets": [],
-      "phase7_evidence": "Wall-loss closure uses explicit effective area/h_l/h_t and wall-energy assumptions; no real-device calibration data; included as synthetic effective closure component and uncertainty sensitivity, not claimed as measured data."
+      "phase7_evidence": "Wall-loss closure uses explicit effective area/h_l/h_t and wall-energy assumptions; no real-device calibration data; included as synthetic effective closure component and uncertainty sensitivity, not claimed as measured data.",
+      "current_status": "theoretically_supplemented",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "theoretically_supplemented",
+          "assets": [],
+          "evidence": "Wall-loss closure uses explicit effective area/h_l/h_t and wall-energy assumptions; no real-device calibration data; included as synthetic effective closure component and uncertainty sensitivity, not claimed as measured data."
+        }
+      ]
     },
     {
       "id": "CLOSURE-GAS-EXCHANGE",
@@ -393,7 +585,16 @@
       "license_action": "document closure; calibrate with experimental data if available",
       "phase7_status": "theoretically_supplemented",
       "phase7_assets": [],
-      "phase7_evidence": "Reservoir gas-exchange closure remains an effective model parameter; no real-device calibration available; treated as synthetic effective closure."
+      "phase7_evidence": "Reservoir gas-exchange closure remains an effective model parameter; no real-device calibration available; treated as synthetic effective closure.",
+      "current_status": "theoretically_supplemented",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "theoretically_supplemented",
+          "assets": [],
+          "evidence": "Reservoir gas-exchange closure remains an effective model parameter; no real-device calibration available; treated as synthetic effective closure."
+        }
+      ]
     },
     {
       "id": "CLOSURE-METAL-LOSS",
@@ -414,7 +615,16 @@
       "license_action": "document; calibrate or replace with transport model",
       "phase7_status": "theoretically_supplemented",
       "phase7_assets": [],
-      "phase7_evidence": "Effective metal-loss frequency closure remains assumed/effective; no validated surface-loss dataset; treated as synthetic effective closure."
+      "phase7_evidence": "Effective metal-loss frequency closure remains assumed/effective; no validated surface-loss dataset; treated as synthetic effective closure.",
+      "current_status": "theoretically_supplemented",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "theoretically_supplemented",
+          "assets": [],
+          "evidence": "Effective metal-loss frequency closure remains assumed/effective; no validated surface-loss dataset; treated as synthetic effective closure."
+        }
+      ]
     },
     {
       "id": "CLOSURE-ETA-ABS",
@@ -435,7 +645,16 @@
       "license_action": "treat as calibrated/assumed parameter with uncertainty; never report as measured unless calibrated",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "eta_abs is device/operating-point specific and uncalibrated; no independent real measurement; treated as assumption with explicit uncertainty."
+      "phase7_evidence": "eta_abs is device/operating-point specific and uncalibrated; no independent real measurement; treated as assumption with explicit uncertainty.",
+      "current_status": "no_reliable_data",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "no_reliable_data",
+          "assets": [],
+          "evidence": "eta_abs is device/operating-point specific and uncalibrated; no independent real measurement; treated as assumption with explicit uncertainty."
+        }
+      ]
     },
     {
       "id": "CLOSURE-IR-EXCHANGE",
@@ -456,7 +675,16 @@
       "license_action": "document effective closure",
       "phase7_status": "theoretically_supplemented",
       "phase7_assets": [],
-      "phase7_evidence": "IR-bulk particle/energy exchange frequencies are reduced-model effective closures; no real spatial transport calibration; treated as synthetic effective closure."
+      "phase7_evidence": "IR-bulk particle/energy exchange frequencies are reduced-model effective closures; no real spatial transport calibration; treated as synthetic effective closure.",
+      "current_status": "theoretically_supplemented",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "theoretically_supplemented",
+          "assets": [],
+          "evidence": "IR-bulk particle/energy exchange frequencies are reduced-model effective closures; no real spatial transport calibration; treated as synthetic effective closure."
+        }
+      ]
     },
     {
       "id": "CLOSURE-RAREFACTION",
@@ -476,7 +704,16 @@
       "license_action": "document; calibrate with rarefaction measurements if available",
       "phase7_status": "theoretically_supplemented",
       "phase7_assets": [],
-      "phase7_evidence": "Rarefaction coupling coefficient is an effective closure; no calibrated rarefaction dataset; uncertainty sweep performed in Phase 7."
+      "phase7_evidence": "Rarefaction coupling coefficient is an effective closure; no calibrated rarefaction dataset; uncertainty sweep performed in Phase 7.",
+      "current_status": "theoretically_supplemented",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "theoretically_supplemented",
+          "assets": [],
+          "evidence": "Rarefaction coupling coefficient is an effective closure; no calibrated rarefaction dataset; uncertainty sweep performed in Phase 7."
+        }
+      ]
     },
     {
       "id": "CLOSURE-SELF-SPUTTER",
@@ -498,7 +735,18 @@
       "phase7_assets": [
         "ar_al_cu_literature_targets_v0.1"
       ],
-      "phase7_evidence": "Literature self-sputter fits integrated in MetalTarget; IRM effective yield ratio derived at 300 eV (Al ~1.566, Cu ~0.803) from fits for literature-target sensitivity case; effective scalar ratio approximation documented."
+      "phase7_evidence": "Literature self-sputter fits integrated in MetalTarget; IRM effective yield ratio derived at 300 eV (Al ~1.566, Cu ~0.803) from fits for literature-target sensitivity case; effective scalar ratio approximation documented.",
+      "current_status": "acquired_callable",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "acquired_callable",
+          "assets": [
+            "ar_al_cu_literature_targets_v0.1"
+          ],
+          "evidence": "Literature self-sputter fits integrated in MetalTarget; IRM effective yield ratio derived at 300 eV (Al ~1.566, Cu ~0.803) from fits for literature-target sensitivity case; effective scalar ratio approximation documented."
+        }
+      ]
     },
     {
       "id": "CLOSURE-HEATING-SPLIT",
@@ -520,7 +768,16 @@
       "license_action": "treat as effective parameters with explicit assumptions/uncertainty",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "SEE/other heating efficiencies and IR fraction are device/operating-point effective parameters with no independent calibration; retained synthetic with explicit uncertainty bounds."
+      "phase7_evidence": "SEE/other heating efficiencies and IR fraction are device/operating-point effective parameters with no independent calibration; retained synthetic with explicit uncertainty bounds.",
+      "current_status": "no_reliable_data",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "no_reliable_data",
+          "assets": [],
+          "evidence": "SEE/other heating efficiencies and IR fraction are device/operating-point effective parameters with no independent calibration; retained synthetic with explicit uncertainty bounds."
+        }
+      ]
     },
     {
       "id": "CLOSURE-PLASMA-POTENTIAL",
@@ -543,7 +800,22 @@
       "phase7_assets": [],
       "phase7_evidence": "Vp default 0 is a reduced assumption; no device probe value supplied; sign/reference convention tested and documented.",
       "phase8_status": "theoretically_supplemented",
-      "phase8_evidence": "Phase 8: fixed to ground-referenced signed target potential V_target<0 and non-negative plasma potential V_p; E_i=V_p-V_target (e.g. -350 V target/+20 V plasma -> 370 eV), power identity P_ion+P_see=P_elec+V_p I. Vp remains an input effective parameter without device-specific probe data."
+      "phase8_evidence": "Phase 8: fixed to ground-referenced signed target potential V_target<0 and non-negative plasma potential V_p; E_i=V_p-V_target (e.g. -350 V target/+20 V plasma -> 370 eV), power identity P_ion+P_see=P_elec+V_p I. Vp remains an input effective parameter without device-specific probe data.",
+      "current_status": "theoretically_supplemented",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "no_reliable_data",
+          "assets": [],
+          "evidence": "Vp default 0 is a reduced assumption; no device probe value supplied; sign/reference convention tested and documented."
+        },
+        {
+          "phase": "phase8",
+          "status": "theoretically_supplemented",
+          "assets": [],
+          "evidence": "Phase 8: fixed to ground-referenced signed target potential V_target<0 and non-negative plasma potential V_p; E_i=V_p-V_target (e.g. -350 V target/+20 V plasma -> 370 eV), power identity P_ion+P_see=P_elec+V_p I. Vp remains an input effective parameter without device-specific probe data."
+        }
+      ]
     },
     {
       "id": "DATA-BERG-N2-ALN",
@@ -569,7 +841,16 @@
       "license_action": "requires sourced surface experiments/theory before real use; keep synthetic label",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "No verified complete N2/AlN parameter set acquired; default al_n2_synthetic case remains synthetic effective parameters. Web search 2026-12-30 found arXiv:2301.03524 / J. Phys. D 10.1088/1361-6463/acc07e (AlN sputtering ANN; reports Al sticking ~98-99% but arXiv non-exclusive license/no open dataset package confirmed) and MDPI review 10.3390/ma16083258 (open access background only); no full Berg parameter dataset with reusable license. Requires author/license data or experiments."
+      "phase7_evidence": "No verified complete N2/AlN parameter set acquired; default al_n2_synthetic case remains synthetic effective parameters. Web search 2026-12-30 found arXiv:2301.03524 / J. Phys. D 10.1088/1361-6463/acc07e (AlN sputtering ANN; reports Al sticking ~98-99% but arXiv non-exclusive license/no open dataset package confirmed) and MDPI review 10.3390/ma16083258 (open access background only); no full Berg parameter dataset with reusable license. Requires author/license data or experiments.",
+      "current_status": "no_reliable_data",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "no_reliable_data",
+          "assets": [],
+          "evidence": "No verified complete N2/AlN parameter set acquired; default al_n2_synthetic case remains synthetic effective parameters. Web search 2026-12-30 found arXiv:2301.03524 / J. Phys. D 10.1088/1361-6463/acc07e (AlN sputtering ANN; reports Al sticking ~98-99% but arXiv non-exclusive license/no open dataset package confirmed) and MDPI review 10.3390/ma16083258 (open access background only); no full Berg parameter dataset with reusable license. Requires author/license data or experiments."
+        }
+      ]
     },
     {
       "id": "DATA-WAVEFORM",
@@ -591,7 +872,22 @@
       "phase7_assets": [],
       "phase7_evidence": "CSV waveform import interface supports real data but no real measured Al/Cu HiPIMS waveform obtained. Web search 2026-12-30 found Zenodo 10.5281/zenodo.15044956 (CC BY 4.0; Farahani et al., PSST 2025, DOI 10.1088/1361-6595/adbdef; 77 MB waveform archive) but target is Ti (100 mm planar, 24.4 L, Ar 1 Pa 40 sccm, 500 W negative + 100 V positive), not Al/Cu, and file download returned HTTP 403/429 unusual-traffic restrictions from this network (not bypassed). No Al/Cu waveform dataset acquired.",
       "phase8_status": "no_reliable_data",
-      "phase8_evidence": "Phase 8: Raadu et al. 2011 and Gudmundsson et al. 2022 literature conditions inspected via accessible abstracts/metadata, but measured V(t)/I(t) waveform samples and figures could not be machine-accessed; HiPIMS proxy benchmarks use synthetic trapezoidal waveforms and are not digitized real waveforms."
+      "phase8_evidence": "Phase 8: Raadu et al. 2011 and Gudmundsson et al. 2022 literature conditions inspected via accessible abstracts/metadata, but measured V(t)/I(t) waveform samples and figures could not be machine-accessed; HiPIMS proxy benchmarks use synthetic trapezoidal waveforms and are not digitized real waveforms.",
+      "current_status": "no_reliable_data",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "no_reliable_data",
+          "assets": [],
+          "evidence": "CSV waveform import interface supports real data but no real measured Al/Cu HiPIMS waveform obtained. Web search 2026-12-30 found Zenodo 10.5281/zenodo.15044956 (CC BY 4.0; Farahani et al., PSST 2025, DOI 10.1088/1361-6595/adbdef; 77 MB waveform archive) but target is Ti (100 mm planar, 24.4 L, Ar 1 Pa 40 sccm, 500 W negative + 100 V positive), not Al/Cu, and file download returned HTTP 403/429 unusual-traffic restrictions from this network (not bypassed). No Al/Cu waveform dataset acquired."
+        },
+        {
+          "phase": "phase8",
+          "status": "no_reliable_data",
+          "assets": [],
+          "evidence": "Phase 8: Raadu et al. 2011 and Gudmundsson et al. 2022 literature conditions inspected via accessible abstracts/metadata, but measured V(t)/I(t) waveform samples and figures could not be machine-accessed; HiPIMS proxy benchmarks use synthetic trapezoidal waveforms and are not digitized real waveforms."
+        }
+      ]
     },
     {
       "id": "DATA-EEDF",
@@ -613,7 +909,16 @@
       "license_action": "document assumption; future measured EEDF requires source/uncertainty",
       "phase7_status": "theoretically_supplemented",
       "phase7_assets": [],
-      "phase7_evidence": "Maxwellian EEDF is a theoretical assumption; low-Te Maxwellian behavior is checked and flagged; no measured EEDF supplied. Time/zone-resolved EEDF still unsupported in PlasmaState v0.1."
+      "phase7_evidence": "Maxwellian EEDF is a theoretical assumption; low-Te Maxwellian behavior is checked and flagged; no measured EEDF supplied. Time/zone-resolved EEDF still unsupported in PlasmaState v0.1.",
+      "current_status": "theoretically_supplemented",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "theoretically_supplemented",
+          "assets": [],
+          "evidence": "Maxwellian EEDF is a theoretical assumption; low-Te Maxwellian behavior is checked and flagged; no measured EEDF supplied. Time/zone-resolved EEDF still unsupported in PlasmaState v0.1."
+        }
+      ]
     },
     {
       "id": "DATA-OBS-MODEC",
@@ -633,7 +938,16 @@
       "license_action": "real OES/absorption/electrical campaign and calibration required before real assimilation",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
-      "phase7_evidence": "No real calibrated electrical/OES/absorption observations supplied. Web search 2026-12-30 found no open calibrated low-pressure Ar/Al magnetron OES + absorption + electrical dataset with reusable license; generic OES papers are atmospheric/other systems or paywalled. Requires user-provided calibrated observations."
+      "phase7_evidence": "No real calibrated electrical/OES/absorption observations supplied. Web search 2026-12-30 found no open calibrated low-pressure Ar/Al magnetron OES + absorption + electrical dataset with reusable license; generic OES papers are atmospheric/other systems or paywalled. Requires user-provided calibrated observations.",
+      "current_status": "no_reliable_data",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "no_reliable_data",
+          "assets": [],
+          "evidence": "No real calibrated electrical/OES/absorption observations supplied. Web search 2026-12-30 found no open calibrated low-pressure Ar/Al magnetron OES + absorption + electrical dataset with reusable license; generic OES papers are atmospheric/other systems or paywalled. Requires user-provided calibrated observations."
+        }
+      ]
     },
     {
       "id": "DATA-LITERATURE-BENCHMARK",
@@ -659,7 +973,24 @@
       "phase8_assets": [
         "ar_al_cu_literature_hipims_benchmarks_v0.1"
       ],
-      "phase8_evidence": "Phase 8: literature-condition proxy benchmarks established for Al HiPIMS (Raadu 2011 DOI 10.1088/0963-0252/20/6/065007) and Cu HiPIMS (Gudmundsson 2022 DOI 10.1016/j.surfcoat.2022.128189). Abstract-reported conditions separated from assumed proxy parameters; convergent model comparison only, not full waveform/geometric reproduction or experimental validation."
+      "phase8_evidence": "Phase 8: literature-condition proxy benchmarks established for Al HiPIMS (Raadu 2011 DOI 10.1088/0963-0252/20/6/065007) and Cu HiPIMS (Gudmundsson 2022 DOI 10.1016/j.surfcoat.2022.128189). Abstract-reported conditions separated from assumed proxy parameters; convergent model comparison only, not full waveform/geometric reproduction or experimental validation.",
+      "current_status": "partially_acquired_callable",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "no_reliable_data",
+          "assets": [],
+          "evidence": "No complete licensed device dataset acquired; module-level independent benchmarks performed in Phase 7. Web search 2026-12-30 found no open complete Ar-Al/Cu DCMS/HiPIMS device dataset with geometry+V/I+measured plasma observables; open-access Gudmundsson 2020 provides narrative ranges only (already used for HiPIMS order-of-magnitude check); Acta Physica Sinica 2026 DOI 10.7498/aps.75.20251748 reports Ti HiPIMS probe/OES/IRM values in abstract but no open dataset/license. Device validation remains blocked."
+        },
+        {
+          "phase": "phase8",
+          "status": "partially_acquired_callable",
+          "assets": [
+            "ar_al_cu_literature_hipims_benchmarks_v0.1"
+          ],
+          "evidence": "Phase 8: literature-condition proxy benchmarks established for Al HiPIMS (Raadu 2011 DOI 10.1088/0963-0252/20/6/065007) and Cu HiPIMS (Gudmundsson 2022 DOI 10.1016/j.surfcoat.2022.128189). Abstract-reported conditions separated from assumed proxy parameters; convergent model comparison only, not full waveform/geometric reproduction or experimental validation."
+        }
+      ]
     }
   ],
   "phase7_status_vocabulary": {

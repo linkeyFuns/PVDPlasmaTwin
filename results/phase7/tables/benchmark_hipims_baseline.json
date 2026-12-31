@@ -1,32 +1,32 @@
 {
   "baseline_ieej": {
-    "n_periods": 23,
-    "peak_Te_ir_eV": 3.1311158059837223,
-    "peak_ne_ir_m3": 8.567013852223674e+18,
-    "min_Te_ir_eV": 0.07079788368936359,
+    "n_periods": 21,
+    "peak_Te_ir_eV": 3.1311149386701453,
+    "peak_ne_ir_m3": 8.567024056114571e+18,
+    "min_Te_ir_eV": 0.07079833690378982,
     "validity_fraction": 1.0,
-    "max_closure_relative": 5.504932361923437e-07,
-    "elapsed_s": 5.132298600001377
+    "max_closure_relative": 2.324541937046206e-07,
+    "elapsed_s": 3.268408299991279
   },
   "baseline_puech": {
-    "n_periods": 12,
-    "peak_Te_ir_eV": 3.159742626285278,
-    "peak_ne_ir_m3": 8.289775769004095e+18,
-    "min_Te_ir_eV": 0.07029023794582318,
+    "n_periods": 21,
+    "peak_Te_ir_eV": 3.1597333101396416,
+    "peak_ne_ir_m3": 8.289846502704089e+18,
+    "min_Te_ir_eV": 0.07028979376078238,
     "validity_fraction": 1.0,
-    "max_closure_relative": 4.27178946228339e-07,
-    "elapsed_s": 2.8523753000044962
+    "max_closure_relative": 4.560209244501973e-07,
+    "elapsed_s": 3.346352599997772
   },
   "baseline_synthetic": {
     "n_periods": 20,
-    "peak_Te_ir_eV": 3.127935237937742,
-    "peak_ne_ir_m3": 1.5752739064925145e+19,
-    "min_Te_ir_eV": 0.06467462135650119,
+    "peak_Te_ir_eV": 3.1279324938548982,
+    "peak_ne_ir_m3": 1.5752766133711794e+19,
+    "min_Te_ir_eV": 0.06467366840059689,
     "validity_fraction": 0.1951219512195122,
-    "max_closure_relative": 1.464132981188537e-07,
-    "elapsed_s": 4.035530099994503
+    "max_closure_relative": 1.466281220940032e-07,
+    "elapsed_s": 3.096907500002999
   },
-  "initial_state_sensitivity_max_relative": 0.00014797292826895792,
+  "initial_state_sensitivity_max_relative": 0.00030141785764836726,
   "low_te_rate_behavior": {
     "0.05": {
       "nifs_ieej": {
@@ -73,8 +73,8 @@
     ],
     "reported_condition": "peak ne 1e18-1e19 m^-3 within IR for discharge current densities 1-4 A/cm^2 at 0.5 and 2 Pa Ar; typical Te ~3 eV",
     "our_baseline_current_density_A_cm2": 0.2,
-    "our_baseline_peak_ne_ir_m3": 8.567013852223674e+18,
-    "our_baseline_peak_Te_ir_eV": 3.1311158059837223,
+    "our_baseline_peak_ne_ir_m3": 8.567024056114571e+18,
+    "our_baseline_peak_Te_ir_eV": 3.1311149386701453,
     "within_reported_ne_range": true,
     "within_expected_Te_2_5_eV": true,
     "digitalization_error": "not applicable: literature range from narrative/table-free text; no digitized curve",

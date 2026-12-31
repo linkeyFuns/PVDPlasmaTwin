@@ -119,6 +119,8 @@ Phase 7 在本地 `data_local/` 实际摄取了 5 个真实外部数据集（不
 
 27 项需求登记新增字段 `phase7_status`（取值 `acquired_callable` / `source_found_license_pending` / `theoretically_supplemented` / `no_reliable_data`）、`phase7_assets`、`phase7_evidence`，完整逐项证据：`results/phase7/tables/phase7_data_requirement_status.csv`。汇总：`acquired_callable=9`（Ar 弹性/激发/电离、Al/Cu 电离、Al/Cu 溅射与自溅射、标准摩尔质量）、`source_found_license_pending=2`（Al/Cu 表面专属 SEE）、`theoretically_supplemented=6`（壁损失/储气交换/金属损失/IR 交换/稀薄化/Maxwell EEDF 有效闭合或理论假设）、`no_reliable_data=10`（Ar* 步进、Al/Cu 激发/弹性/电荷交换、η_abs、SEE/加热拆分、等离子体势、N₂/AlN 表面参数、真实波形、真实 Mode C 观测、完整器件级基准）。
 
+**Phase 8–9 当前状态（统一字段 `current_status`，保留 `phase7_status`/`phase8_status` 历史）**：27 项当前计数为 `acquired_callable=9`、`partially_acquired_callable=5`（Al/Cu ADF04 激发、Cu 实验 SEE、Al 本地数字化 SEE、文献条件代理/尝试）、`theoretically_supplemented=7`、`no_reliable_data=6`、`source_found_license_pending=0`；逐项 `current_status`、`status_history` 与当前 UI/CLI 统计一致。详见 [phase9_physics_credibility_convergence.md](phase9_physics_credibility_convergence.md) 与 [validation_phase9.md](validation_phase9.md)。
+
 本地重建步骤：
 1. 将合法获得的 raw 文件放入 `data_local/sources/` 对应路径并核对 `src/pvdplasmatwin/data/manifests/local_physical_sources_v0.1.json` 中的 SHA256（raw 不入库）；
 2. 运行 `python scripts/ingest_local_physical_data.py` 生成 `data_local/rates/*.manifest.json`（`origin=external`、`source_class=evaluated/literature`、`redistributable=false`）与 `data_local/ingest_report_phase7.json`；

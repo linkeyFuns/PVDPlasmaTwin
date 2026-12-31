@@ -218,9 +218,14 @@ def test_electrical_terms_identities_and_phase2_reduction(ar_rates, metal_rates,
         e["ion_target_power_W"] + e["see_sheath_power_W"]
         - e["plasma_potential_power_W"]
     ) == pytest.approx(6000.0)
-    assert e["see_heating_power_W"] == pytest.approx(0.7 * e["see_sheath_power_W"])
-    assert e["other_heating_power_W"] == pytest.approx(0.1 * max(0.0, 6000.0 - e["see_sheath_power_W"]))
+    see_ext = 6000.0 * gamma_vp / (1.0 + gamma_vp)
+    assert e["see_sheath_external_power_W"] == pytest.approx(see_ext)
+    assert e["ion_target_external_power_W"] + e["see_sheath_external_power_W"] == pytest.approx(6000.0)
+    assert e["see_heating_power_W"] == pytest.approx(0.7 * see_ext)
+    assert e["other_heating_power_W"] == pytest.approx(0.1 * (6000.0 - see_ext))
     assert e["absorbed_heating_power_W"] <= e["electrical_power_W"]
+    # Internal plasma-potential exchange amounts cannot be used as an external heating source.
+    assert e["plasma_potential_ion_power_W"] + e["plasma_potential_see_power_W"] == pytest.approx(e["plasma_potential_power_W"])
 
     # Equal SEE/other efficiencies with zero plasma potential reduce exactly to Phase 2 eta*|V|I.
     model_reduced = HipimsIrmModel(

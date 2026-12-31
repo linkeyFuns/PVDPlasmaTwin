@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2026-12-30T17:26:13Z",
+  "created_utc": "2026-12-31T04:43:16Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "ar_al_berg_coupled_example",
@@ -307,6 +307,9 @@
       "see_model": "linear",
       "see_table_energy_eV": [],
       "see_table_yield": [],
+      "see_projectile_species": "Ar+",
+      "self_see_yield_ratio": null,
+      "self_see_note": "",
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "surface_case": "al_n2_synthetic"
@@ -395,7 +398,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "3669dacc501f7516a8d6a7ee7de071c1409fb53a20cdc0ba656c9b99ef7e3191",
+    "state_manifest_sha256": "0df0f153998c8ff3a41ec7b82dc26d5cd146fcb274c955b63ae1508f799272a5",
     "state_arrays_sha256": "11705f15f0ecdafb9342840e32e3cce2c48c7cd2eaf81c34f84333edd1ba5fd4",
     "state_id": "phase6-ar-al-berg-coupled",
     "state_summary": {

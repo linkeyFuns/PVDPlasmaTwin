@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2026-12-30T17:26:08Z",
+  "created_utc": "2026-12-31T04:43:10Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "ar_al_dcms_transient_example",
@@ -284,6 +284,9 @@
       "see_model": "linear",
       "see_table_energy_eV": [],
       "see_table_yield": [],
+      "see_projectile_species": "Ar+",
+      "self_see_yield_ratio": null,
+      "self_see_note": "",
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "operating_point": {
@@ -295,6 +298,15 @@
       "ion_impact_energy_eV": 350.0,
       "sputter_yield": 0.7090909090909091,
       "secondary_electron_yield": 0.11666666666666668,
+      "see_metadata": {
+        "argon_ion_yield": 0.11666666666666668,
+        "self_ion_yield": 0.11666666666666668,
+        "metal_ion_fraction": 0.0,
+        "self_ion_see_assumption": "self_ion_see_assumed_equal_to_Ar_plus_unverified",
+        "see_projectile_species": "Ar+",
+        "self_see_note": ""
+      },
+      "metal_ion_fraction_for_see": 0.0,
       "target_ion_flux_m2_s": 2.2357644445829596e+21,
       "electrical_power_W": 700.0,
       "absorbed_power_W": 489.99999999999994,
@@ -310,7 +322,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "44fd897f72a92fd2d7a05fd48f0d2e19bdb3333684c580076aa52de2eb1afcbb",
+    "state_manifest_sha256": "7e0b347c90e685100a9baef613e227a05cae58cf4c851ef4da089a4777f1b115",
     "state_arrays_sha256": "8518e08a1e948519d216873ba927d98c9be401415279da59a7748a6d32a0263b",
     "state_id": "phase6-ar-al-dcms-transient",
     "state_summary": {

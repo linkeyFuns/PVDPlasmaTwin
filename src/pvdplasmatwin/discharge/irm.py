@@ -27,13 +27,16 @@ the same DC-style target closure used in Phase 2:
 
 Power partition (explicit secondary-electron channel, no double counting):
 
-    P_elec         = |V(t)| I(t)
-    P_plasma_pot   = V_plasma I(t)                 (plasma-potential sheath supply)
+    P_elec         = |V(t)| I(t)                    (external target supply)
+    P_plasma_pot   = V_plasma I(t)                  (internal potential exchange, not an external source)
     P_sheath_total = I(t) E_i = P_elec + P_plasma_pot
     P_ion_target   = P_sheath_total / (1 + gamma)
     P_see_sheath   = P_sheath_total * gamma / (1 + gamma)
-    P_see_e        = eta_see * P_see_sheath
-    P_other_e      = eta_other * max(0, P_elec - P_see_sheath)
+    P_ion_target_ext = |V(t)| I(t) / (1 + gamma)
+    P_see_sheath_ext = |V(t)| I(t) * gamma / (1 + gamma)
+    P_elec         = P_ion_target_ext + P_see_sheath_ext
+    P_see_e        = eta_see * P_see_sheath_ext
+    P_other_e      = eta_other * (P_elec - P_see_sheath_ext)
     P_abs          = P_see_e + P_other_e <= P_elec
 
 ``P_see_e`` heats the IR electrons (secondary electrons accelerated across the
@@ -146,6 +149,8 @@ def _rate_table(
         float(process.energy_eV[-1]) if process.energy_eV.size else -1.0,
         process.rate_model,
         int(process.maxwellian_temperature_eV.size) if process.maxwellian_temperature_eV is not None else 0,
+        float(np.sum(process.maxwellian_rate_m3_s)) if process.maxwellian_rate_m3_s is not None else 0.0,
+        float(np.sum(process.maxwellian_energy_loss_eV)) if process.maxwellian_energy_loss_eV is not None else 0.0,
         n_points,
         te_min,
         te_max,
@@ -748,8 +753,15 @@ class HipimsIrmModel:
                 )
             return values
 
-    def electrical_terms(self, voltage_V: float, current_A: float) -> dict[str, float]:
-        """Mode-B waveform electrical partition at one time (no state dependence)."""
+    def electrical_terms(
+        self, voltage_V: float, current_A: float, *, metal_ion_fraction: float = 0.0
+    ) -> dict[str, float]:
+        """Mode-B waveform electrical partition at one time.
+
+        ``metal_ion_fraction`` is the target-incident metal-ion fraction used for
+        the composition-weighted SEE yield; the Ar+anchored yield is not silently
+        applied unchanged to a metal-ion-dominated flux.
+        """
         p = self.params
         target = self.target
         v = float(voltage_V)
@@ -768,7 +780,21 @@ class HipimsIrmModel:
                 raise ValueError("current_A > 0 requires positive ion impact energy plasma_potential_V - voltage_V")
         else:
             impact = max(0.0, -v) + p.plasma_potential_V if v < 0.0 else 0.0
-        gamma = target.secondary_electron_yield(impact) if impact > 0.0 else 0.0
+        if impact > 0.0:
+            gamma, gamma_info = target.effective_secondary_electron_yield(impact, metal_ion_fraction)
+        else:
+            gamma, gamma_info = 0.0, {
+                "argon_ion_yield": 0.0,
+                "self_ion_yield": 0.0,
+                "metal_ion_fraction": float(metal_ion_fraction),
+                "self_ion_see_assumption": (
+                    "explicit_self_ion_see_ratio"
+                    if target.self_see_yield_ratio is not None
+                    else "self_ion_see_assumed_equal_to_Ar_plus_unverified"
+                ),
+                "see_projectile_species": target.see_projectile_species,
+                "self_see_note": target.self_see_note,
+            }
         y_ar = target.sputter_yield(impact) if impact > 0.0 else 0.0
         gamma = float(min(max(gamma, 0.0), 1.0e6))
         target_flux = i / (ELEMENTARY_CHARGE_C * p.target_area_m2 * (1.0 + gamma)) if i > 0.0 else 0.0
@@ -776,10 +802,21 @@ class HipimsIrmModel:
         p_elec = abs(v) * i
         p_plasma_pot = p.plasma_potential_V * i
         p_sheath_total = i * impact
-        p_ion_target = p_sheath_total / (1.0 + gamma)
-        p_see_sheath = p_sheath_total * gamma / (1.0 + gamma)
-        p_see_e = p.see_heating_efficiency * p_see_sheath
-        p_other_e = p.other_heating_efficiency * max(0.0, p_elec - p_see_sheath)
+        ion_current_fraction = 1.0 / (1.0 + gamma)
+        see_current_fraction = gamma / (1.0 + gamma)
+        p_ion_target = p_sheath_total * ion_current_fraction
+        p_see_sheath = p_sheath_total * see_current_fraction
+        # Only the target-voltage part of the sheath energy is supplied by the
+        # external electrical source; the V_plasma part is an internal potential
+        # exchange.  Using the external SEE channel prevents P_abs > P_elec at
+        # low target voltage/high plasma potential while reducing exactly to the
+        # old formula when V_plasma = 0.
+        p_ion_target_ext = p_elec * ion_current_fraction
+        p_see_sheath_ext = p_elec * see_current_fraction
+        p_plasma_pot_ion = p.plasma_potential_V * i * ion_current_fraction
+        p_plasma_pot_see = p.plasma_potential_V * i * see_current_fraction
+        p_see_e = p.see_heating_efficiency * p_see_sheath_ext
+        p_other_e = p.other_heating_efficiency * (p_elec - p_see_sheath_ext)
         p_abs = p_see_e + p_other_e
         p_in_ir = p_see_e + p.other_heating_ir_fraction * p_other_e
         p_in_bulk = (1.0 - p.other_heating_ir_fraction) * p_other_e
@@ -789,13 +826,19 @@ class HipimsIrmModel:
             "current_A": i,
             "ion_impact_energy_eV": impact,
             "secondary_electron_yield": gamma,
+            "see_metadata": gamma_info,
+            "see_self_ion_assumption": gamma_info["self_ion_see_assumption"],
             "sputter_yield_ar": y_ar,
             "target_ion_flux_m2_s": target_flux,
             "target_ion_loss_per_volume_ir_m3_s": r_t,
             "electrical_power_W": p_elec,
             "ion_target_power_W": p_ion_target,
             "see_sheath_power_W": p_see_sheath,
+            "ion_target_external_power_W": p_ion_target_ext,
+            "see_sheath_external_power_W": p_see_sheath_ext,
             "plasma_potential_power_W": p_plasma_pot,
+            "plasma_potential_ion_power_W": p_plasma_pot_ion,
+            "plasma_potential_see_power_W": p_plasma_pot_see,
             "see_heating_power_W": p_see_e,
             "other_heating_power_W": p_other_e,
             "absorbed_heating_power_W": p_abs,
@@ -877,11 +920,11 @@ class HipimsIrmModel:
         rates_ir = {name: self._rate_value(name, te_ir) for name in names}
         rates_b = {name: self._rate_value(name, te_b) for name in names}
 
-        voltage, current = self.waveform.sample(t)
-        elec = self.electrical_terms(voltage, current)
-        r_t = elec["target_ion_loss_per_volume_ir_m3_s"]
         frac_ar_ir = n_iA_ir / n_e_ir
         frac_m_ir = n_iM_ir / n_e_ir
+        voltage, current = self.waveform.sample(t)
+        elec = self.electrical_terms(voltage, current, metal_ion_fraction=frac_m_ir)
+        r_t = elec["target_ion_loss_per_volume_ir_m3_s"]
         y_ar = elec["sputter_yield_ar"]
         self_ratio = p.self_sputter_yield_ratio
         y_self = self_ratio * y_ar

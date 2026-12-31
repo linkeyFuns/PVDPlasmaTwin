@@ -300,9 +300,12 @@ def solve_periodic_hipims(
     message = ""
 
     for period_index in range(1, max_p + 1):
-        states, cumulative, nfev, message = _integrate_one_period(
-            model, y, rtol=rtol_value, t_eval=None, method=method
-        )
+        try:
+            states, cumulative, nfev, message = _integrate_one_period(
+                model, y, rtol=rtol_value, t_eval=None, method=method
+            )
+        except HipimsPeriodicSolveError as exc:
+            raise HipimsPeriodicSolveError(f"period {period_index}/{max_p}: {exc}") from exc
         total_nfev += nfev
         y_end = states[-1]
         cum_end = cumulative[-1]
