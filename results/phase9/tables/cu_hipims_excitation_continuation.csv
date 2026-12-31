@@ -1,6 +1,6 @@
 ﻿status,converged,elapsed_s,n_periods,peak_Te_ir_eV,peak_ne_ir_m3,error_type,error_message,excitation_scale,method,target
-not_converged,False,1.7605875000008382,,,,HipimsPeriodicSolveError,"periodic IRM did not converge within 12 periods: last max log state change=1.592e-03 (tol 0.0001), max closure=8.628e-07 (tol 1e-05)",0.0,BDF,experimental_Cu_see
-not_converged,False,3.286165199999232,,,,HipimsPeriodicSolveError,"periodic IRM did not converge within 12 periods: last max log state change=3.508e-02 (tol 0.0001), max closure=2.024e-06 (tol 1e-05)",0.25,BDF,experimental_Cu_see
-integration_failed,False,2.2590961000096286,,,,HipimsPeriodicSolveError,period 8/12: periodic integration failed: Required step size is less than spacing between numbers.,0.5,BDF,experimental_Cu_see
-integration_failed,False,0.41946099999768194,,,,HipimsPeriodicSolveError,period 1/12: periodic integration failed: Required step size is less than spacing between numbers.,0.75,BDF,experimental_Cu_see
-integration_failed,False,0.9244601000100374,,,,HipimsPeriodicSolveError,period 1/12: periodic integration failed: Required step size is less than spacing between numbers.,1.0,BDF,experimental_Cu_see
+not_converged,False,1.9528630999993766,,,,HipimsPeriodicSolveError,"periodic IRM did not converge within 12 periods: last max log state change=1.592e-03 (tol 0.0001), max closure=8.628e-07 (tol 1e-05)",0.0,BDF,experimental_Cu_see
+not_converged,False,3.5572244999930263,,,,HipimsPeriodicSolveError,"periodic IRM did not converge within 12 periods: last max log state change=3.508e-02 (tol 0.0001), max closure=2.024e-06 (tol 1e-05)",0.25,BDF,experimental_Cu_see
+integration_failed,False,2.610270799996215,,,,HipimsPeriodicSolveError,period 8/12: periodic integration failed: Required step size is less than spacing between numbers.,0.5,BDF,experimental_Cu_see
+integration_failed,False,0.4348641999968095,,,,HipimsPeriodicSolveError,period 1/12: periodic integration failed: Required step size is less than spacing between numbers.,0.75,BDF,experimental_Cu_see
+integration_failed,False,1.1113206000009086,,,,HipimsPeriodicSolveError,period 1/12: periodic integration failed: Required step size is less than spacing between numbers.,1.0,BDF,experimental_Cu_see

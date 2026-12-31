@@ -10,6 +10,7 @@ from typing import Any, Sequence
 import numpy as np
 import pandas as pd
 from scipy.integrate import solve_ivp
+from scipy.interpolate import PchipInterpolator
 
 from pvdplasmatwin.discharge.irm import (
     IRM_CUMULATIVE_NAMES,
@@ -387,6 +388,17 @@ def solve_periodic_hipims(
     fine_points = 4001
     fine_times = np.linspace(0.0, period, fine_points + 1)
     fine_voltage, fine_current = model.waveform.sampled(fine_times)
+    # Use the solved IR ion composition for the composition-weighted SEE yield
+    # in the dense energy summary, matching the state-dependent RHS/cumulative terms.
+    ir_ar = final_states[:, 1]
+    ir_metal = final_states[:, 3]
+    ir_total = ir_ar + ir_metal
+    ir_metal_fraction = np.where(ir_total > 0.0, ir_metal / ir_total, 0.0)
+    fine_metal_fraction = np.clip(
+        PchipInterpolator(times, ir_metal_fraction, extrapolate=True)(fine_times),
+        0.0,
+        1.0,
+    )
     fine_power = {
         "electrical_power_W": np.empty(fine_times.size),
         "ion_target_power_W": np.empty(fine_times.size),
@@ -397,7 +409,11 @@ def solve_periodic_hipims(
         "absorbed_heating_power_W": np.empty(fine_times.size),
     }
     for index in range(fine_times.size):
-        terms = model.electrical_terms(float(fine_voltage[index]), float(fine_current[index]))
+        terms = model.electrical_terms(
+            float(fine_voltage[index]),
+            float(fine_current[index]),
+            metal_ion_fraction=float(fine_metal_fraction[index]),
+        )
         for key in fine_power:
             fine_power[key][index] = terms[key]
 

@@ -716,7 +716,8 @@ def _beb_orbital_cross_section_m2(
     safe_t = np.where(t > 1.0, t, np.nan)
     log_t = np.log(safe_t)
     bracket = 0.5 * log_t * (1.0 - 1.0 / safe_t**2) + (1.0 - 1.0 / safe_t) - log_t / (safe_t + 1.0)
-    s_factor = 4.0 * _BOHR_SQUARED_M2 * n_electrons * (_RYDBERG_EV / binding_eV) ** 2
+    # BEB normalization S = 4 * pi * a0^2 * N * (R/B)^2 (Ali & Stone 2008, Sec. 2).
+    s_factor = 4.0 * math.pi * _BOHR_SQUARED_M2 * n_electrons * (_RYDBERG_EV / binding_eV) ** 2
     sigma = s_factor / (safe_t + (u + 1.0) / m) * bracket
     return np.where(np.isfinite(sigma) & (sigma > 0.0), sigma, 0.0)
 

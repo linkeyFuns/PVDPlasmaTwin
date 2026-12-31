@@ -59,7 +59,7 @@ Phase 8 的 `P_ion + P_see = P_elec + P_plasma_pot` 把等离子体势能量当�
 新增公开理论数据集 `ar_star_stepwise_beb_v0.1`（`origin=external`、`source_class=theoretical`、`redistributable=true`）：
 
 - 来源：M. A. Ali, P. M. Stone, *Int. J. Mass Spectrom.* **271** (2008) 51–57, DOI `10.1016/j.ijms.2007.10.006`，表 4 的 Ar 3p5 4s 3P2 轨道 B/U/N/m 参数与 BEB 公式（Eq. 3），由 `scripts/build_ar_star_beb_dataset.py` 生成；
-- 阈值 4.2113 eV，BEB 截面峰值 `2.83×10⁻²⁰ m²`（约 14.7 eV），Te=3 eV 速率 `1.23×10⁻¹⁴ m³/s`；
+- 阈值 4.2113 eV，BEB 截面峰值 `8.88×10⁻²⁰ m²`（约 14.7 eV），Te=3 eV 速率 `3.87×10⁻¹⁴ m³/s`；
 - 纯 Ar 可选 `include_excited_pool=True` 与 `stepwise_ionization_process_id="ar_star_stepwise_ionization"` 稳态收敛（残差 `1.33×10⁻¹⁴`）；
 - **限制**：这是理论补充而非实验评估数据；Ar* 猝灭仍仅支持显式有效 `star_quench_frequency_per_s` 输入，尚无已获取的可追溯猝灭速率数据集，不伪造。
 

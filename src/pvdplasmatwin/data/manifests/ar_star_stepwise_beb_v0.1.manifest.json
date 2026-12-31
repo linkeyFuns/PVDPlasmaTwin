@@ -34,7 +34,7 @@
   "files": [
     {
       "path": "../rates/ar_star_stepwise_beb_v0.1.data.json",
-      "sha256": "df11878f8c3920de67fef943e3948b52896fb5d1e929c4d9983602bfd40dc9fc",
+      "sha256": "970f8a49f3fa17997cd150d81bd0a269f7915500625e2424d3a4ed6ead01ecf3",
       "kind": "rate_data",
       "redistributable": true
     }
@@ -69,7 +69,7 @@
         }
       ],
       "peak_energy_eV": 14.7075398656061,
-      "peak_cross_section_m2": 2.827652626250674e-20,
+      "peak_cross_section_m2": 8.883332717533001e-20,
       "note": "Traceable theoretical supplement; does not supply Ar* quenching rates or claim experimental validation."
     }
   }

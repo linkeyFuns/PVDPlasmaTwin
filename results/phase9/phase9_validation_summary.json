@@ -60,14 +60,14 @@
         "dataset_id": "ar_star_stepwise_beb_v0.1",
         "source_class": "theoretical",
         "threshold_eV": 4.2113,
-        "peak_cross_section_m2": 2.827652626250674e-20,
-        "k_stepwise_3eV_m3_s": 1.2321210913351284e-14,
-        "pool_model_residual": 1.3321425832464027e-14,
+        "peak_cross_section_m2": 8.883332717533001e-20,
+        "k_stepwise_3eV_m3_s": 3.8708225688714796e-14,
+        "pool_model_residual": 4.454349688132464e-15,
         "pool_state": [
-          4.6473755914461037e+17,
+          5.049203192875815e+17,
           1.2071617526733164e+20,
-          1.0595637782697289e+18,
-          0.2590774790531066
+          3.743056595155821e+17,
+          0.2757345654078078
         ],
         "quenching": "effective input star_quench_frequency_per_s=1000 (explicit assumption; no traceable Ar* quench dataset acquired)"
       },
