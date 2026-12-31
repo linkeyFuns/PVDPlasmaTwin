@@ -54,6 +54,10 @@ class MetalTarget:
     self_sputter_fit_b: float | None = None
     self_sputter_ion: str | None = None
     see_fit_note: str = ""
+    excitation_process_id: str | None = None
+    see_model: str = "linear"
+    see_table_energy_eV: tuple[float, ...] = ()
+    see_table_yield: tuple[float, ...] = ()
 
     def __post_init__(self) -> None:
         element = str(self.element).strip()
@@ -147,6 +151,30 @@ class MetalTarget:
             raise ValueError("self_sputter_fit_a and self_sputter_fit_b must be provided together")
         object.__setattr__(self, "self_sputter_ion", None if self.self_sputter_ion is None else str(self.self_sputter_ion))
         object.__setattr__(self, "see_fit_note", str(self.see_fit_note))
+        if self.excitation_process_id is not None:
+            excitation_id = str(self.excitation_process_id).strip()
+            if not excitation_id:
+                raise ValueError("excitation_process_id must be None or a non-empty string")
+            object.__setattr__(self, "excitation_process_id", excitation_id)
+        see_model = str(self.see_model).strip()
+        if see_model not in {"linear", "table"}:
+            raise ValueError("see_model must be 'linear' or 'table'")
+        object.__setattr__(self, "see_model", see_model)
+        table_e = tuple(float(v) for v in self.see_table_energy_eV)
+        table_y = tuple(float(v) for v in self.see_table_yield)
+        if see_model == "table":
+            if len(table_e) < 2 or len(table_e) != len(table_y):
+                raise ValueError("see_model='table' requires equal-length see_table_energy_eV/see_table_yield with >=2 points")
+            if any((not math.isfinite(v) or v < 0.0) for v in table_e) or any(
+                b <= a for a, b in zip(table_e, table_e[1:])
+            ):
+                raise ValueError("see_table_energy_eV must be finite, non-negative and strictly increasing")
+            if any((not math.isfinite(v) or v < 0.0 or v > float(self.gamma_see_max)) for v in table_y):
+                raise ValueError("see_table_yield must be finite and lie in [0, gamma_see_max]")
+        elif table_e or table_y:
+            raise ValueError("see_table_* fields require see_model='table'")
+        object.__setattr__(self, "see_table_energy_eV", table_e)
+        object.__setattr__(self, "see_table_yield", table_y)
 
     def sputter_yield(self, ion_impact_energy_eV: float) -> float:
         """Effective metal atoms sputtered per incident ion.
@@ -197,6 +225,14 @@ class MetalTarget:
         energy = float(ion_impact_energy_eV)
         if not math.isfinite(energy) or energy < 0.0:
             raise ValueError("ion_impact_energy_eV must be finite and >= 0")
+        if self.see_model == "table":
+            # Anchor-point table: linear interpolation inside the reported range;
+            # outside it, clamp to the nearest reported endpoint (documented
+            # limited-domain approximation, not extrapolation to new data).
+            value = float(
+                np.interp(energy, np.asarray(self.see_table_energy_eV), np.asarray(self.see_table_yield), left=self.see_table_yield[0], right=self.see_table_yield[-1])
+            )
+            return float(np.clip(value, 0.0, self.gamma_see_max))
         if energy <= self.gamma_see_threshold_eV:
             return 0.0
         if self.gamma_see_threshold_eV >= self.gamma_see_reference_energy_eV:
@@ -237,6 +273,10 @@ class MetalTarget:
             "self_sputter_fit_b": self.self_sputter_fit_b,
             "self_sputter_ion": self.self_sputter_ion,
             "see_fit_note": self.see_fit_note,
+            "excitation_process_id": self.excitation_process_id,
+            "see_model": self.see_model,
+            "see_table_energy_eV": list(self.see_table_energy_eV),
+            "see_table_yield": list(self.see_table_yield),
             "notes": self.notes,
         }
 

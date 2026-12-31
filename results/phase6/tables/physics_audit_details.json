@@ -3,7 +3,7 @@
     "available": true,
     "passed": true,
     "tolerance": 1e-09,
-    "voltage_sign_convention": "V_target accepted either sign; E_i=max(0,|V|-V_plasma), V_plasma>=0",
+    "voltage_sign_convention": "ground-referenced signed V_target<0; E_i=max(0,V_plasma-V_target), V_plasma>=0",
     "input_voltage_V": -350.0,
     "input_current_A": 2.0,
     "model_target_flux_m2_s": 2.2357644445829596e+21,
@@ -54,7 +54,7 @@
     },
     "max_absorbed_over_elec_W": 0.0,
     "min_partition_power_W": 0.0,
-    "power_identity": "P_elec = P_ion_target + P_see_sheath + P_plasma_potential; P_abs = P_see_heat + P_other_heat <= P_elec"
+    "power_identity": "P_elec + P_plasma_potential = P_ion_target + P_see_sheath; P_abs = P_see_heat + P_other_heat <= P_elec"
   },
   "hipims_solution": {
     "passed": true,
@@ -70,10 +70,10 @@
       },
       "max_absorbed_over_elec_W": 0.0,
       "min_partition_power_W": 0.0,
-      "power_identity": "P_elec = P_ion_target + P_see_sheath + P_plasma_potential; P_abs = P_see_heat + P_other_heat <= P_elec"
+      "power_identity": "P_elec + P_plasma_potential = P_ion_target + P_see_sheath; P_abs = P_see_heat + P_other_heat <= P_elec"
     },
     "zone_power_sum_relative": 0.0,
-    "period_max_closure_relative": 3.639154533251062e-07,
+    "period_max_closure_relative": 1.464132981188537e-07,
     "below_rates_validity_fraction": 0.8032786885245902,
     "rates_validity_Te_eV": [
       1.0,
@@ -84,7 +84,7 @@
     "notes": "Below-validity Te values are evaluated by PCHIP extrapolation from the synthetic rate table (with a cold-limit 0 below the table floor) and are explicitly flagged as extrapolation."
   },
   "sign_convention": {
-    "impact_at_V_minus_350_Vp20": 330.0,
-    "impact_at_V_plus_350_Vp20": 330.0
+    "impact_at_V_minus_350_Vp20": 370.0,
+    "impact_at_V_plus_350_Vp20": 350.0
   }
 }

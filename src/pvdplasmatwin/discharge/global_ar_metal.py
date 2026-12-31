@@ -32,6 +32,7 @@ from pvdplasmatwin.constants import (
     KB_J_PER_K,
 )
 from pvdplasmatwin.data.metal_targets import MetalTarget
+from pvdplasmatwin.discharge.power import ion_impact_energy_eV
 from pvdplasmatwin.data.rates import RateDataset, RateProcess, maxwellian_rate_coefficient
 from pvdplasmatwin.state import canonical_species_id, get_species_spec
 
@@ -229,10 +230,24 @@ class ArMetalGlobalModel:
         self._metal_ionization = self._require_process(
             metal_rates, target.ionization_process_id, "ionization"
         )
+        self._metal_excitation: RateProcess | None = None
+        excitation_id = target.excitation_process_id or f"{target.element.lower()}_excitation_lumped"
+        if excitation_id in metal_rates.processes:
+            self._metal_excitation = self._require_process(
+                metal_rates, excitation_id, "excitation_lumped"
+            )
+        elif target.excitation_process_id is not None:
+            raise ValueError(
+                f"rate dataset {metal_rates.dataset_id!r} lacks explicitly requested metal excitation process "
+                f"{target.excitation_process_id!r}"
+            )
         self._energy_loss_eV = {
             "ar_ionization": self._ar_processes["ionization"].energy_loss_eV,
             "ar_excitation": self._ar_processes["excitation"].energy_loss_eV,
             "metal_ionization": self._metal_ionization.energy_loss_eV,
+            "metal_excitation": (
+                self._metal_excitation.energy_loss_eV if self._metal_excitation is not None else 0.0
+            ),
         }
 
         self._metal_mass_kg = target.molar_mass_kg_mol / AVOGADRO_PER_MOL
@@ -360,7 +375,7 @@ class ArMetalGlobalModel:
 
     def _rate_values(self, te: float) -> dict[str, float]:
         n_points = self.params.eedf_n_points
-        return {
+        values = {
             "ar_elastic": maxwellian_rate_coefficient(
                 self._ar_processes["elastic"], te, n_points=n_points
             ),
@@ -374,6 +389,11 @@ class ArMetalGlobalModel:
                 self._metal_ionization, te, n_points=n_points
             ),
         }
+        if self._metal_excitation is not None:
+            values["metal_excitation"] = maxwellian_rate_coefficient(
+                self._metal_excitation, te, n_points=n_points
+            )
+        return values
 
     def _evaluate_unpacked(
         self,
@@ -394,6 +414,7 @@ class ArMetalGlobalModel:
         k_iz_ar = rates["ar_ionization"]
         k_exc = rates["ar_excitation"]
         k_iz_m = rates["metal_ionization"]
+        k_exc_m = rates.get("metal_excitation", 0.0)
 
         u_b_ar = self._bohm_ar * math.sqrt(te)
         u_b_m = self._bohm_metal * math.sqrt(te)
@@ -428,7 +449,13 @@ class ArMetalGlobalModel:
             k_iz_ar * self._energy_loss_eV["ar_ionization"]
             + k_exc * self._energy_loss_eV["ar_excitation"]
         )
-        p_inelastic_m = e * n_e * n_m * k_iz_m * self._energy_loss_eV["metal_ionization"]
+        metal_ion_loss = self._metal_ionization.energy_loss_at_temperature_eV(te)
+        metal_exc_loss = (
+            self._metal_excitation.energy_loss_at_temperature_eV(te)
+            if self._metal_excitation is not None
+            else 0.0
+        )
+        p_inelastic_m = e * n_e * n_m * (k_iz_m * metal_ion_loss + k_exc_m * metal_exc_loss)
         p_elastic_ar = self._alpha_elastic_ar * k_el * n_g * w
         p_wall = e * eps_wall * total_ion_loss
         total_loss = p_inelastic_ar + p_inelastic_m + p_elastic_ar + p_wall
@@ -626,15 +653,19 @@ def dcms_electrical_operating_point(
     """Map DCMS target voltage/current to effective plasma-boundary inputs (Mode B).
 
     Assumptions (effective DC closure, no waveform decomposition):
-      E_i   = max(0, |V| - V_plasma) [eV]
+      V_target is the signed target potential relative to grounded walls
+      (negative for a sputtering cathode); V_plasma >= 0 is the plasma
+      potential on the same ground reference.
+      E_i   = max(0, V_plasma - V_target) [eV]
       gamma = gamma_see(E_i)
       Gamma_t = I / (e * A_t * (1 + gamma))       [ions m^-2 s^-1]
       Y     = Y_sputter(E_i)
-      P_abs = eta_abs * |V| * I                   [W]
+      P_abs = eta_abs * |V_target| * I            [W]
 
     Target current is treated as ion-dominated with secondary-electron
     multiplication (1 + gamma).  This is an explicit closure assumption, not a
-    measured current decomposition.
+    measured current decomposition.  The plasma-potential contribution to E_i
+    is recorded explicitly; it is not silently folded into |V_target|.
     """
     if not isinstance(target, MetalTarget):
         raise TypeError("target must be a MetalTarget")
@@ -653,9 +684,11 @@ def dcms_electrical_operating_point(
         raise ValueError("power_coupling_efficiency must lie in [0, 1]")
     if v_plasma < 0.0:
         raise ValueError("plasma_potential_V must be >= 0")
-    impact_energy = max(0.0, abs(v) - v_plasma)
+    if v >= 0.0:
+        raise ValueError("voltage_V must be < 0 for a negatively biased sputtering target")
+    impact_energy = ion_impact_energy_eV(v, v_plasma)
     if impact_energy <= 0.0:
-        raise ValueError("ion impact energy must be > 0 (|voltage_V| must exceed plasma_potential_V)")
+        raise ValueError("ion impact energy must be > 0 (plasma_potential_V must exceed voltage_V)")
     gamma = target.secondary_electron_yield(impact_energy)
     sputter_yield = target.sputter_yield(impact_energy)
     target_flux = i / (ELEMENTARY_CHARGE_C * area * (1.0 + gamma))

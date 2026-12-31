@@ -168,8 +168,7 @@ def extract_plasma_boundary_inputs(
         if np.any(flux < 0.0):
             raise ValueError("ion_flux_m2_s must be >= 0")
     elif current is not None and voltage is not None and target_obj is not None and target_area is not None and target_area > 0.0:
-        abs_v = np.abs(voltage)
-        impact = np.maximum(0.0, abs_v - v_plasma)
+        impact = np.where(voltage < 0.0, v_plasma - voltage, 0.0)
         gamma = np.array(
             [target_obj.secondary_electron_yield(float(e)) if e > 0.0 else 0.0 for e in impact],
             dtype=float,
@@ -196,8 +195,8 @@ def extract_plasma_boundary_inputs(
         energy = _series(ion_impact_energy_eV, n_times, "ion_impact_energy_eV")
         energy_source = "explicit_override"
     elif voltage is not None:
-        energy = np.maximum(0.0, np.abs(voltage) - v_plasma)
-        energy_source = "voltage_minus_plasma_potential"
+        energy = np.where(voltage < 0.0, v_plasma - voltage, 0.0)
+        energy_source = "plasma_potential_minus_target_voltage"
     elif op_prov.get("ion_impact_energy_eV") is not None:
         energy = _series(op_prov["ion_impact_energy_eV"], n_times, "provenance ion_impact_energy_eV")
         energy_source = "provenance_electrical_operating_point"

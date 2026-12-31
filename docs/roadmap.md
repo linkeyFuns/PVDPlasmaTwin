@@ -77,7 +77,7 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 
 - [x] **P2-1 数据资产**：`ar_metal_synthetic_rate_benchmark_v0.1`（Al/Cu 电离，LF sha256 `50de6537…`）与 `ar_metal_synthetic_targets_v0.1.json`（Al/Cu 产额/SEE 闭合，显式 `synthetic`）；加载器/测试。
 - [x] **P2-2 模型核心**：`discharge/global_ar_metal.py`：状态 `[n_Ar, n_Ar+, n_M, n_M+, w_e]`，准中性 `n_e=n_Ar+ + n_M+`，双离子 Bohm 壁面损失，靶离子通量/溅射源，金属电离损失与金属损失闭合，逐点守恒诊断，有限差分 Jacobian。
-- [x] **P2-3 模式 B 与求解**：`dcms_electrical_operating_point`（`E_i=|V|-V_p`、`γ_se`、`Γ_t=I/[eA_t(1+γ)]`、`P_abs=η_abs|V|I`）；`discharge/metal_solver.py`（对数稳态、电压扫描、BDF 瞬态+7 累计闭合状态）。
+- [x] **P2-3 模式 B 与求解**：`dcms_electrical_operating_point`（`E_i=V_p-V_target`（对地参考）、`γ_se`、`Γ_t=I/[eA_t(1+γ)]`、`P_abs=η_abs|V|I`）；`discharge/metal_solver.py`（对数稳态、电压扫描、BDF 瞬态+7 累计闭合状态）。
 - [x] **P2-4 导出与 CLI**：`metal_steady_to_plasma_state`、`metal_transient_to_plasma_state`（`Ar/Ar+/M/M+`，模式 B 双恒等式校验，provenance）；CLI `metal-steady`/`metal-transient`/`metal-scan`。
 - [x] **P2-5 推理/UQ**：`inference/least_squares.py`（有界 NLS、SVD 秩/条件数/相关、轮廓似然）、`uq.py`（局部弹性/一阶传播）、`electrical_identifiability.py`（电学单源反例与 Te 恢复秩 2）。
 - [x] **P2-6 验证与闸门**：`scripts/run_phase2_validation.py` 8/8 PASS、`results/phase2_report.md`、`phase2_validation_summary.json`、4 图、表、3 导出状态、6 域 + 7 排除有限域登记；`docs/metal_model.md`、`docs/inference_uq.md`、`docs/validation_phase2.md`、ADR-0004、CI/治理测试。
@@ -122,7 +122,7 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 ### 暂定验收阈值（Phase 3 冻结）
 
 - 周期收敛：最终周期最大对数状态变化 ≤ `1e-4`；累计电子/Ar/金属/能量闭合 ≤ `1e-5`；脉冲能量不平衡 ≤ `1e-5`；
-- 波形/电学拆分：`P_elec=P_ion_target+P_see_sheath+P_plasma_pot`、`P_abs=P_see_heat+P_other_heat≤P_elec`、`I=eA_t(1+γ)Γ_t` 相对误差 `<1e-12`；`η_see=η_other=η_abs, V_p=0` 退化为 `η_abs|V|I`；
+- 波形/电学拆分：`P_ion_target+P_see_sheath=P_elec+P_plasma_pot`（`P_plasma_pot=V_p I`）、`P_abs=P_see_heat+P_other_heat≤P_elec`、`I=eA_t(1+γ)Γ_t` 相对误差 `<1e-12`；`η_see=η_other=η_abs, V_p=0` 退化为 `η_abs|V|I`；
 - 双区导出：`PlasmaState v0.1` 往返校验通过，IR/bulk 两区、`eedf=None`、两区准中性与吸收功率之和闭合 `<1e-9`；
 - 物理签名（合成基准）：IR 氩耗损、自溅射份额、SEE 加热份额为正且有界；IR 金属离子份额高于合成 DCMS Al 参考的 1.5 倍；峰值 Te 在合成 [1,5] eV 标记内；
 - 趋势/文献：低/基准/高功率三工况全部收敛且峰值 ne、IR 耗损、有效产额、脉冲电学/吸收/SEE 能量单调增加；宽泛文献量级/趋势核对无矛盾，不宣称真实装置验证；
@@ -222,3 +222,19 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 - 不引入数据库、微服务、FastAPI/React 平台；界面保持轻量；
 - 不伪造材料常数、不把合成/文献结果说成真实实验验证；
 - 不在用户未确认时自动启动新阶段、真实数据接入或设备闭环；当前 Phase 0–7 交付已完成，器件级物理验证与后续扩展需另行确认。
+
+---
+
+## Phase 8：物理数据补全与文献工况代理基准（已完成，模块/代理范围；器件级验证 BLOCKED）
+
+**定位**：修复 P0 电势/功率一致性与统计语义；接入本地 OPEN-ADAS ADF04 Al/Cu 激发到电子能量方程；新增 CC BY 4.0 实验 Cu SEE 锚点；建立显式假设的 Al/Cu HiPIMS 文献工况代理基准；不修改 ArSpecTwin、不提交受限 raw、不声称器件级验证。
+
+### 交付清单
+
+- [x] **P0 一致性**：对地参考 `E_i=V_plasma−V_target`（−350 V 靶/+20 V 等离子体→370 eV）；IRM `P_ion+P_see=P_elec+V_plasma*I`；拒绝正靶偏压与负 Vp；统计字段 `max_over_min_ratio` 与 `spread_relative` 分开（1.37–2.49 vs 149%）。
+- [x] **ADF04 激发**：`RateProcess.rate_model="maxwellian_table"` 直接 Maxwell 速率/能量损失表；OPEN-ADAS Al I/Cu I 本地解析；`ar_metal_{al,cu}_real_20261231` 组合数据集；Al/Cu 激发在 DCMS 能量方程生效，Al IRM 收敛；Cu IRM 含激发未收敛登记为限制。
+- [x] **实验 SEE**：CC BY 4.0 Cu SEE 锚点 manifest（Buschhaus 2022：0.04<300 eV、0.07@800 eV）与 DCMS 接入；Al SEE（Marcak 2015 闭源）保持阻塞。
+- [x] **文献基准**：`ar_al_cu_literature_hipims_benchmarks_v0.1.json`（Raadu 2011 Al、Gudmundsson 2022 Cu 代理；摘要条件/假设分离；非完整波形复现）。
+- [x] **验证**：`scripts/run_phase8_validation.py` 6/6（本地模式）；`docs/phase8_physics_data_and_closure.md`、`docs/validation_phase8.md`、ADR-0010。
+
+**Phase 8 状态**：`PASS_FOR_PHASE8_MODULE_DATA_AND_LITERATURE_PROXY_SCOPE_DEVICE_VALIDATION_BLOCKED`；器件级验证、Al SEE、Ar* 速率、完整真实波形仍 BLOCKED。

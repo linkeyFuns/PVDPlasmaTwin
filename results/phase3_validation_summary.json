@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T09:22:08Z",
+  "generated_at": "2026-12-30T17:28:39Z",
   "phase": "Phase 3",
   "scope": "Two-zone HiPIMS IRM, periodic V(t)/I(t) waveform, SEE heating partition, gas rarefaction, self-sputtering, periodic steady convergence and time-resolved two-zone PlasmaState export (synthetic benchmark scope)",
   "gate_status": "PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE",
@@ -25,12 +25,12 @@
       "status": "PASS",
       "value": {
         "n_periods": 20,
-        "final_log_state_change": 5.32413571363895e-05,
-        "max_closure_relative": 3.0753420666862966e-07,
-        "electron_particle": 7.753073174362744e-08,
-        "argon_nuclei": 7.2227832562569074e-09,
-        "metal_nuclei": 3.0753420666862966e-07,
-        "electron_energy": 1.2247230200026342e-07
+        "final_log_state_change": 5.340002309847553e-05,
+        "max_closure_relative": 1.2160876557784933e-07,
+        "electron_particle": 6.065240647393557e-09,
+        "argon_nuclei": 5.412955287269788e-09,
+        "metal_nuclei": 1.2160876557784933e-07,
+        "electron_energy": 1.1013283706252586e-07
       },
       "threshold": "converged; log state change <= 1e-4; closures <= 1e-5; pulse energy imbalance <= 1e-5",
       "evidence": "tables/period_convergence_baseline.csv; tables/period_metrics_baseline.json"
@@ -40,14 +40,14 @@
       "description": "Pulse energy input equals losses with closed electric/SEE/heating partition",
       "status": "PASS",
       "value": {
-        "pulse_energy_input_J": 0.09355297355344007,
-        "pulse_energy_loss_J": 0.09355298509897526,
-        "pulse_energy_closure_relative": 1.2247230200026342e-07,
-        "pulse_energy_imbalance_relative": 1.2341172419396692e-07,
+        "pulse_energy_input_J": 0.09355298731026744,
+        "pulse_energy_loss_J": 0.09355299722679615,
+        "pulse_energy_closure_relative": 1.1013283706252586e-07,
+        "pulse_energy_imbalance_relative": 1.0599904870238514e-07,
         "absorbed_fraction_of_electrical": 0.19904921785308702,
         "see_fraction_of_absorbed": 0.5805469726281032,
         "energy_identity_rel_error": 0.0,
-        "fine_grid_vs_ode_input_relative_difference": 8.069314998705436e-06
+        "fine_grid_vs_ode_input_relative_difference": 7.922267653858927e-06
       },
       "threshold": "pulse energy closure/imbalance <= 1e-5; partition identity < 1e-12; fine-grid vs ODE energy < 1e-5; SEE fraction in (0,1)",
       "evidence": "tables/energy_partition_baseline.csv; tables/period_metrics_baseline.json"
@@ -58,15 +58,15 @@
       "status": "PASS",
       "value": {
         "dcms_metal_ion_fraction_reference": 0.08526778014036139,
-        "peak_metal_ion_fraction_ir": 0.3407725251660943,
-        "max_ir_argon_depletion_fraction": 0.5125759859418699,
-        "min_ir_argon_depletion_fraction": 0.20786651979538195,
-        "peak_self_sputter_fraction": 0.38148738444088753,
-        "peak_effective_sputter_yield": 1.339728875097698,
+        "peak_metal_ion_fraction_ir": 0.34077220109063,
+        "max_ir_argon_depletion_fraction": 0.5125761756931851,
+        "min_ir_argon_depletion_fraction": 0.2078668455956899,
+        "peak_self_sputter_fraction": 0.3814862733595837,
+        "peak_effective_sputter_yield": 1.3397286101593635,
         "sputter_yield_ar_at_600V": 1.2545454545454544,
         "see_heating_fraction_of_absorbed": 0.5805469726281032,
-        "peak_Te_ir_eV": 3.1279312487012687,
-        "peak_ne_ir_m3": 1.5819247939261526e+19
+        "peak_Te_ir_eV": 3.1279315614825247,
+        "peak_ne_ir_m3": 1.581924401196861e+19
       },
       "threshold": "depletion in [0.05,0.90]; self-sputter fraction in (0.1,1); effective yield > Y_Ar; SEE in (0,1); IR metal fraction > 1.5x DCMS; peaks in [1,5] eV",
       "evidence": "tables/summary_baseline.json; tables/dcms_reference_al.json"
@@ -105,19 +105,19 @@
           "high_power"
         ],
         "peak_ne_ir_m3": [
-          4.654689885874007e+18,
-          1.5819247939261526e+19,
-          2.6323341563076043e+19
+          4.654685416633217e+18,
+          1.581924401196861e+19,
+          2.6323331119398388e+19
         ],
         "max_ir_depletion": [
-          0.26034117044988103,
-          0.5125759859418699,
-          0.6389319952939418
+          0.2603412014145413,
+          0.5125761756931851,
+          0.6389315573264305
         ],
         "peak_effective_sputter_yield": [
-          1.095464961815424,
-          1.339728875097698,
-          1.5684802326747056
+          1.095464979705416,
+          1.3397286101593635,
+          1.568480482942018
         ],
         "absorbed_energy_per_pulse_J": [
           0.036206840621343564,
@@ -125,14 +125,14 @@
           0.13979479672905723
         ],
         "peak_metal_ion_fraction_ir": [
-          0.286332092127677,
-          0.3407725251660943,
-          0.326300578948257
+          0.2863320983573467,
+          0.34077220109063,
+          0.32630085736484665
         ],
         "peak_self_sputter_fraction": [
-          0.3237045268885687,
-          0.38148738444088753,
-          0.36628125043264853
+          0.32370461969399345,
+          0.3814862733595837,
+          0.3662821493989013
         ]
       },
       "threshold": "all converge/closures <=1e-5; six metrics strictly increase low->baseline->high; metal fraction >1.5x DCMS; self-sputter >0.1",
@@ -149,19 +149,19 @@
           0.24
         ],
         "peak_IR_Te_eV": [
-          3.1279312487012687,
-          3.185831148875109
+          3.1279315614825247,
+          3.1858325102163096
         ],
         "peak_IR_ne_m3": [
-          4.654689885874007e+18,
-          2.6323341563076043e+19
+          4.654685416633217e+18,
+          2.6323331119398388e+19
         ],
         "IR_depletion_max": [
-          0.26034117044988103,
-          0.6389319952939418
+          0.2603412014145413,
+          0.6389315573264305
         ],
         "metal_ion_fraction_vs_dcms": [
-          0.3407725251660943,
+          0.34077220109063,
           0.08526778014036139
         ]
       },
@@ -183,18 +183,18 @@
   "headline": {
     "baseline": {
       "n_periods": 20,
-      "peak_Te_ir_eV": 3.1279312487012687,
-      "peak_Te_bulk_eV": 2.9077742232831576,
-      "peak_ne_ir_m3": 1.5819247939261526e+19,
-      "peak_metal_ion_fraction_ir": 0.3407725251660943,
-      "max_ir_argon_depletion_fraction": 0.5125759859418699,
-      "peak_self_sputter_fraction": 0.38148738444088753,
-      "peak_effective_sputter_yield": 1.339728875097698,
-      "pulse_energy_input_J": 0.09355297355344007,
-      "pulse_energy_loss_J": 0.09355298509897526,
-      "pulse_energy_imbalance_relative": 1.2341172419396692e-07,
-      "max_closure_relative": 3.0753420666862966e-07,
-      "final_resolved_max_log_state_change": 5.32413571363895e-05,
+      "peak_Te_ir_eV": 3.1279315614825247,
+      "peak_Te_bulk_eV": 2.907775261438908,
+      "peak_ne_ir_m3": 1.581924401196861e+19,
+      "peak_metal_ion_fraction_ir": 0.34077220109063,
+      "max_ir_argon_depletion_fraction": 0.5125761756931851,
+      "peak_self_sputter_fraction": 0.3814862733595837,
+      "peak_effective_sputter_yield": 1.3397286101593635,
+      "pulse_energy_input_J": 0.09355298731026744,
+      "pulse_energy_loss_J": 0.09355299722679615,
+      "pulse_energy_imbalance_relative": 1.0599904870238514e-07,
+      "max_closure_relative": 1.2160876557784933e-07,
+      "final_resolved_max_log_state_change": 5.340002309847553e-05,
       "absorbed_fraction_of_electrical_energy": 0.19904921785308702,
       "see_heating_fraction_of_absorbed_energy": 0.5805469726281032,
       "electrical_energy_per_pulse_J": 0.47000299462112893,
@@ -208,10 +208,10 @@
         "case": "low_power",
         "on_voltage_V": -500.0,
         "on_current_A": 5.0,
-        "peak_ne_ir_m3": 4.654689885874007e+18,
-        "max_ir_argon_depletion_fraction": 0.26034117044988103,
-        "peak_metal_ion_fraction_ir": 0.286332092127677,
-        "peak_self_sputter_fraction": 0.3237045268885687,
+        "peak_ne_ir_m3": 4.654685416633217e+18,
+        "max_ir_argon_depletion_fraction": 0.2603412014145413,
+        "peak_metal_ion_fraction_ir": 0.2863320983573467,
+        "peak_self_sputter_fraction": 0.32370461969399345,
         "absorbed_heating_energy_per_pulse_J": 0.036206840621343564,
         "see_heating_energy_per_pulse_J": 0.019393946264151495
       },
@@ -219,10 +219,10 @@
         "case": "baseline",
         "on_voltage_V": -600.0,
         "on_current_A": 10.0,
-        "peak_ne_ir_m3": 1.5819247939261526e+19,
-        "max_ir_argon_depletion_fraction": 0.5125759859418699,
-        "peak_metal_ion_fraction_ir": 0.3407725251660943,
-        "peak_self_sputter_fraction": 0.38148738444088753,
+        "peak_ne_ir_m3": 1.581924401196861e+19,
+        "max_ir_argon_depletion_fraction": 0.5125761756931851,
+        "peak_metal_ion_fraction_ir": 0.34077220109063,
+        "peak_self_sputter_fraction": 0.3814862733595837,
         "absorbed_heating_energy_per_pulse_J": 0.09355372846794438,
         "see_heating_energy_per_pulse_J": 0.05431233384013671
       },
@@ -230,10 +230,10 @@
         "case": "high_power",
         "on_voltage_V": -700.0,
         "on_current_A": 12.0,
-        "peak_ne_ir_m3": 2.6323341563076043e+19,
-        "max_ir_argon_depletion_fraction": 0.6389319952939418,
-        "peak_metal_ion_fraction_ir": 0.326300578948257,
-        "peak_self_sputter_fraction": 0.36628125043264853,
+        "peak_ne_ir_m3": 2.6323331119398388e+19,
+        "max_ir_argon_depletion_fraction": 0.6389315573264305,
+        "peak_metal_ion_fraction_ir": 0.32630085736484665,
+        "peak_self_sputter_fraction": 0.3662821493989013,
         "absorbed_heating_energy_per_pulse_J": 0.13979479672905723,
         "see_heating_energy_per_pulse_J": 0.08632677372911568
       }
@@ -290,12 +290,12 @@
         "Al+"
       ],
       "electron_density_m3_range": [
-        2.417910467494389e+17,
-        1.5819247939261526e+19
+        2.4179080604572656e+17,
+        1.581924401196861e+19
       ],
       "electron_temperature_eV_range": [
-        0.06283033412046213,
-        3.1279312487012687
+        0.06282982560787193,
+        3.1279315614825247
       ],
       "gas_pressure_Pa_range": [
         0.5,
@@ -306,8 +306,8 @@
         300.0
       ],
       "total_argon_density_m3_range": [
-        6.94375043047359e+19,
-        1.2308191887659352e+20
+        6.943748609861657e+19,
+        1.2308191403769358e+20
       ],
       "has_eedf": false,
       "eedf_source": null,
@@ -535,8 +535,8 @@
           5.0
         ],
         "electron_temperature_eV_range": [
-          0.06283033412046213,
-          3.1279312487012687
+          0.06282982560787193,
+          3.1279315614825247
         ],
         "validated_domain": null,
         "metal_spectra_or_cr_included": false,

@@ -22,7 +22,7 @@ bulk : [n_g, n_iA, n_m, n_iM, w_e]   (索引 5..9)
 在任一时间采样点，靶闭合与 Phase 2 一致（离子主导 DC 有效闭合）：
 
 ```text
-E_i(t)         = max(0, |V(t)| - V_plasma)
+E_i(t)         = max(0, V_plasma - V_target(t))   # V_target<0 对地参考；= |V_target|+V_plasma
 gamma(t)       = gamma_see(E_i)
 Y_Ar(t)        = Y_M(E_i)
 Gamma_t(t)     = I(t) / [e A_t (1 + gamma)]        (I=0 时为 0)
@@ -33,7 +33,8 @@ R_t(t)         = (A_t / V_ir) Gamma_t              [m^-3 s^-1]
 
 ```text
 P_elec          = |V| I
-P_sheath_total  = I E_i
+P_plasma_pot    = V_plasma I
+P_sheath_total  = I E_i = P_elec + P_plasma_pot
 P_ion_target    = P_sheath_total / (1 + gamma)
 P_see_sheath    = P_sheath_total * gamma / (1 + gamma)
 P_plasma_pot    = P_elec - P_sheath_total
@@ -42,7 +43,7 @@ P_other_heat    = eta_other * (P_elec - P_see_sheath)    -> split f_ir: IR, (1-f
 P_abs           = P_see_heat + P_other_heat = eta_see P_see_sheath + eta_other (P_elec - P_see_sheath) <= P_elec
 ```
 
-其中 `P_elec = P_ion_target + P_see_sheath + P_plasma_pot`。`P_other_heat` 的可用功率池是 `P_elec - P_see_sheath`（离子靶功率 + 等离子体势功率 + 其他有效耦合）；当 `eta_see = eta_other = eta_abs` 且 `V_plasma=0` 时 `P_abs = eta_abs |V| I`，与 Phase 2 完全一致。
+其中 `P_ion_target + P_see_sheath = P_elec + P_plasma_pot`（`P_elec=|V|I`，`P_plasma_pot=V_plasma I`）。`P_other_heat` 的可用功率池是 `P_elec - P_see_sheath`（离子靶功率 + 等离子体势功率 + 其他有效耦合）；当 `eta_see = eta_other = eta_abs` 且 `V_plasma=0` 时 `P_abs = eta_abs |V| I`，与 Phase 2 完全一致。
 
 显式 SEE 项只表示“二次电子跨鞘层获得的能量按有效效率热化到 IR 电子”的降阶闭合；未解析鞘层输运、背散射能谱、电子电流分解，也不在电子能量方程中重复叠加 SEE 功率。
 

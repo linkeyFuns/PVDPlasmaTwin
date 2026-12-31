@@ -2,7 +2,7 @@
   "schema": "arspec_cr_request",
   "schema_version": "0.1.0",
   "request_id": "phase7-ar-al-dcms-real-ieeej",
-  "created_utc": "2026-12-30T14:17:01Z",
+  "created_utc": "2026-12-30T17:27:49Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "source_state": {
@@ -1380,11 +1380,11 @@
             "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
           },
           "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
-          "manifest_sha256": "d2f228e3c85256dd6f9a189191806c1a7e3a24a0faa9f70d6adb54bc29cb9c3b",
+          "manifest_sha256": "3ced8df22af64f2dd4efe6bb2b29486c9bac234a920e9c0b82360611d7dbfd79",
           "files": [
             {
               "path": "ar_nifs_ieej_20261224.data.json",
-              "sha256": "3625924ddb1aa75627917d8e17e3ae80e16aa030c8430ae2997f93fcac0d7eeb",
+              "sha256": "e142a49e3326999c4dc8d137fc7972ff03a83c6ab4fe1f6e503b030e693a4f6c",
               "redistributable": false
             }
           ],
@@ -1419,11 +1419,11 @@
             "notes": "Raw HTML remains local-only; no explicit redistribution license found on page."
           },
           "manifest_path": "local://ar_metal_nifs_aladdin_20261230.manifest.json",
-          "manifest_sha256": "8410b21e85c8456195f464c37e62e290b75c025e5b36b15e1a8a736c886bac97",
+          "manifest_sha256": "6f57d487dd95b203095b6904ad48f3f18f9979eea3871e9715e196ae29fef229",
           "files": [
             {
               "path": "ar_metal_nifs_aladdin_20261230.data.json",
-              "sha256": "038546af2ed12ccdfb6f57f23bb14bb818da5a453925b3b3790fe65596391fbf",
+              "sha256": "577cd0e93ed2654db66da180e5dc2eb44a4299eb1abccc5fd351d294dc11e881",
               "redistributable": false
             }
           ],

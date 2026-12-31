@@ -16,6 +16,7 @@ import numpy as np
 from pvdplasmatwin.constants import ELEMENTARY_CHARGE_C
 from pvdplasmatwin.discharge.global_ar_metal import ArMetalGlobalModel
 from pvdplasmatwin.discharge.irm import HipimsIrmModel
+from pvdplasmatwin.discharge.power import ion_impact_energy_eV
 from pvdplasmatwin.discharge.irm_solver import HipimsPeriodicSolution
 
 DEFAULT_CLOSURE_TOLERANCE = 1.0e-9
@@ -51,7 +52,7 @@ def operating_point_consistency(
     area = float(op["target_area_m2"])
     efficiency = float(op["power_coupling_efficiency"])
     v_plasma = float(op["plasma_potential_V"])
-    impact_expected = max(0.0, abs(voltage) - v_plasma)
+    impact_expected = ion_impact_energy_eV(voltage, v_plasma)
     gamma_expected = target.secondary_electron_yield(impact_expected)
     flux_expected = current / (ELEMENTARY_CHARGE_C * area * (1.0 + gamma_expected))
     power_expected = efficiency * abs(voltage) * current
@@ -88,7 +89,7 @@ def operating_point_consistency(
         "available": True,
         "passed": bool(passed),
         "tolerance": tol,
-        "voltage_sign_convention": "V_target accepted either sign; E_i=max(0,|V|-V_plasma), V_plasma>=0",
+        "voltage_sign_convention": "ground-referenced signed V_target<0; E_i=max(0,V_plasma-V_target), V_plasma>=0",
         "input_voltage_V": voltage,
         "input_current_A": current,
         "model_target_flux_m2_s": float(params.target_ion_flux_m2_s),
@@ -208,8 +209,8 @@ def hipims_electrical_consistency(
         partition = (
             float(terms["ion_target_power_W"])
             + float(terms["see_sheath_power_W"])
-            + float(terms["plasma_potential_power_W"])
             - p_elec
+            - float(terms["plasma_potential_power_W"])
         )
         absorbed_def = (
             float(terms["see_heating_power_W"])
@@ -258,7 +259,7 @@ def hipims_electrical_consistency(
         "max_residuals": max_residuals,
         "max_absorbed_over_elec_W": float(max_overflow),
         "min_partition_power_W": float(min_power),
-        "power_identity": "P_elec = P_ion_target + P_see_sheath + P_plasma_potential; P_abs = P_see_heat + P_other_heat <= P_elec",
+        "power_identity": "P_elec + P_plasma_potential = P_ion_target + P_see_sheath; P_abs = P_see_heat + P_other_heat <= P_elec",
     }
 
 

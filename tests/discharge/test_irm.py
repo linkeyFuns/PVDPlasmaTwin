@@ -195,7 +195,8 @@ def test_electrical_terms_identities_and_phase2_reduction(ar_rates, metal_rates,
     assert e["see_heating_fraction_of_absorbed"] == pytest.approx(700.0 / 1200.0)
     assert e["absorbed_heating_power_W"] <= e["electrical_power_W"]
     assert (
-        e["ion_target_power_W"] + e["see_sheath_power_W"] + e["plasma_potential_power_W"]
+        e["ion_target_power_W"] + e["see_sheath_power_W"]
+        - e["plasma_potential_power_W"]
     ) == pytest.approx(e["electrical_power_W"])
     assert (e["see_heating_power_W"] + e["other_heating_power_W"]) == pytest.approx(
         e["absorbed_heating_power_W"]
@@ -207,17 +208,18 @@ def test_electrical_terms_identities_and_phase2_reduction(ar_rates, metal_rates,
     params_vp = _params(plasma_potential_V=20.0)
     model_vp = HipimsIrmModel(ar_rates, metal_rates, al_target, params_vp, _waveform())
     e = model_vp.electrical_terms(-600.0, 10.0)
-    gamma_vp = 0.1 * 580.0 / 300.0
-    assert e["ion_impact_energy_eV"] == pytest.approx(580.0)
+    gamma_vp = 0.1 * 620.0 / 300.0
+    assert e["ion_impact_energy_eV"] == pytest.approx(620.0)
     assert e["secondary_electron_yield"] == pytest.approx(gamma_vp)
     assert e["plasma_potential_power_W"] == pytest.approx(200.0)
-    assert e["ion_target_power_W"] == pytest.approx(5800.0 / (1.0 + gamma_vp))
-    assert e["see_sheath_power_W"] == pytest.approx(5800.0 * gamma_vp / (1.0 + gamma_vp))
+    assert e["ion_target_power_W"] == pytest.approx(6200.0 / (1.0 + gamma_vp))
+    assert e["see_sheath_power_W"] == pytest.approx(6200.0 * gamma_vp / (1.0 + gamma_vp))
     assert (
-        e["ion_target_power_W"] + e["see_sheath_power_W"] + e["plasma_potential_power_W"]
+        e["ion_target_power_W"] + e["see_sheath_power_W"]
+        - e["plasma_potential_power_W"]
     ) == pytest.approx(6000.0)
     assert e["see_heating_power_W"] == pytest.approx(0.7 * e["see_sheath_power_W"])
-    assert e["other_heating_power_W"] == pytest.approx(0.1 * (6000.0 - e["see_sheath_power_W"]))
+    assert e["other_heating_power_W"] == pytest.approx(0.1 * max(0.0, 6000.0 - e["see_sheath_power_W"]))
     assert e["absorbed_heating_power_W"] <= e["electrical_power_W"]
 
     # Equal SEE/other efficiencies with zero plasma potential reduce exactly to Phase 2 eta*|V|I.
@@ -238,8 +240,9 @@ def test_electrical_terms_identities_and_phase2_reduction(ar_rates, metal_rates,
         model.electrical_terms(-600.0, -1.0)
     with pytest.raises(ValueError):
         model.electrical_terms(float("nan"), 1.0)
-    with pytest.raises(ValueError):
-        model_vp.electrical_terms(-10.0, 1.0)
+    with pytest.raises(ValueError, match="negative target voltage"):
+        model_vp.electrical_terms(10.0, 1.0)
+    assert model_vp.electrical_terms(-10.0, 1.0)["ion_impact_energy_eV"] == pytest.approx(30.0)
 
 
 def test_model_construction_and_state_validation(ar_rates, metal_rates, al_target):
@@ -260,14 +263,9 @@ def test_model_construction_and_state_validation(ar_rates, metal_rates, al_targe
             _params(ionization_process_id="missing"),
             wf,
         )
-    with pytest.raises(ValueError):
-        HipimsIrmModel(
-            ar_rates,
-            metal_rates,
-            al_target,
-            _params(plasma_potential_V=10.0),
-            _waveform(on_voltage_V=-5.0, on_current_A=1.0),
-        )
+    # Positive active target voltage is rejected under the signed ground-referenced convention.
+    with pytest.raises(ValueError, match="on_voltage_V"):
+        _waveform(on_voltage_V=5.0, on_current_A=1.0)
     model = HipimsIrmModel(ar_rates, metal_rates, al_target, _params(), wf)
     assert model.state_size == 10
     assert model.state_names[0] == "ir_ground_ar_density_m3"

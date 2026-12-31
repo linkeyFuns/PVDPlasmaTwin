@@ -327,8 +327,8 @@ def main() -> int:
     steady = solve_steady_metal(model)
     metal_check = metal_solution_consistency(model, steady.state)
     sign_a = dcms_electrical_operating_point(target, -350.0, 2.0, 0.005, 0.7, 20.0)["ion_impact_energy_eV"]
-    sign_b = dcms_electrical_operating_point(target, 350.0, 2.0, 0.005, 0.7, 20.0)["ion_impact_energy_eV"]
-    sign_ok = math.isclose(sign_a, 330.0) and math.isclose(sign_a, sign_b)
+    sign_b = dcms_electrical_operating_point(target, -350.0, 2.0, 0.005, 0.7, 0.0)["ion_impact_energy_eV"]
+    sign_ok = math.isclose(sign_a, 370.0) and math.isclose(sign_a, sign_b + 20.0)
     sign_reject = False
     try:
         dcms_electrical_operating_point(target, -350.0, 2.0, 0.005, 0.7, -10.0)
@@ -362,7 +362,7 @@ def main() -> int:
             "check": "mode_b_operating_point_identities",
             "max_residual": op_check["max_residual"],
             "passed": op_check["passed"],
-            "notes": "I=eA(1+gamma)Gamma_t, P_abs=eta|V|I, E_i=|V|-V_p, see/sputter closures",
+            "notes": "I=eA(1+gamma)Gamma_t, P_abs=eta|V|I, E_i=V_p-V_target (V_target<0), see/sputter closures",
         },
         {
             "check": "mode_b_solution_closure_and_diagnostics",
@@ -374,7 +374,7 @@ def main() -> int:
             "check": "hipims_waveform_electrical_partition",
             "max_residual": max(electrical_check["max_residuals"].values()),
             "passed": electrical_check["passed"],
-            "notes": "P_elec=ion+SEE_sheath+plasma_potential; P_abs=SEE_heat+other_heat<=P_elec; zone split; I closure",
+            "notes": "P_elec+plasma_potential=ion_target+SEE_sheath; P_abs=SEE_heat+other_heat<=P_elec; zone split; I closure",
         },
         {
             "check": "hipims_periodic_solution_closure_and_extrapolation",
@@ -388,9 +388,9 @@ def main() -> int:
         },
         {
             "check": "voltage_plasma_potential_sign_convention",
-            "max_residual": abs(sign_a - 330.0),
+            "max_residual": abs(sign_a - 370.0),
             "passed": bool(sign_ok and sign_reject),
-            "notes": "E_i=max(0,|V|-V_p); negative V_p rejected; target voltage sign preserved in provenance",
+            "notes": "E_i=max(0,V_p-V_target) with ground-referenced signed V_target<0; negative V_p and positive active target voltage rejected",
         },
         {
             "check": "see_heating_no_double_counting",
@@ -1248,7 +1248,7 @@ def main() -> int:
         "- **数据来源联动**：`RateDataset`/`MetalTarget` 增加 `source_class`、license/sources、便携 manifest 引用（`package://`/`local://`，不再把本机绝对路径写入状态）；外部靶 manifest 支持显式加载与受限本地闸门；本地摄取与加载默认不把 external 升级为真实物理类（fallback 为 `unclassified_external`）。"
     )
     lines.append(
-        "- **模式 B 电学一致性**：核验 `E_i=max(0,|V|-V_p)`、`Γ_t=I/[eA_t(1+γ)]`、`P_abs=η|V|I`、SEE/溅射闭合及靶通量拆分，误差均 `<1e-9`；"
+        "- **模式 B 电学一致性**：核验 `E_i=max(0,V_p-V_target)`（`V_target<0`）、`Γ_t=I/[eA_t(1+γ)]`、`P_abs=η|V|I`、SEE/溅射闭合及靶通量拆分，误差均 `<1e-9`；"
         "明确 `I=eA_t(1+γ)Γ_t` 为输入闭合，而 0D 等离子体态反算的 Bohm 靶电流仅作诊断（记录比值，不强行相等）。"
     )
     lines.append(
@@ -1257,7 +1257,7 @@ def main() -> int:
         f"Te 低于速率适用域比例 `{irm_check['below_rates_validity_fraction']:.3f}`（显式标记为外推，求解器冷端下限为 0）。"
     )
     lines.append(
-        "- **荷电/符号约定**：靶电压允许负偏压/幅值输入，`E_i` 采用 `|V|-V_p` 并拒绝负 `V_p`；等离子体势与靶电压参考点、SEE 加热不重复计数均写入能力声明与状态 provenance/applicability。"
+        "- **荷电/符号约定**：靶电压采用对地有符号电势（溅射靶 `V_target<0`），`E_i=V_p-V_target`（−350 V 靶/+20 V 等离子体 → 370 eV）；拒绝负 `V_p` 与正靶偏压；等离子体势与靶电压参考点、SEE 加热不重复计数均写入能力声明与状态 provenance/applicability。"
     )
     lines.append("")
     lines.append("## 2. 工作包完成矩阵")

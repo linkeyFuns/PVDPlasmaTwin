@@ -130,6 +130,52 @@
         "redistributable": false,
         "notes": "Raw HTML remains local-only; no explicit redistribution license found on page."
       }
+    },
+    {
+      "source_id": "open_adas_al1_ic_dw_20261231",
+      "dataset_id": "ar_metal_al_real_20261231",
+      "description": "OPEN-ADAS ADF04 Al I (neutral aluminium) intermediate-coupling distorted-wave level/collision-strength dataset ic#al0.dat (cophps#al/dw); 294 levels, Upsilon(T) tabulated 100 K-2e6 K.",
+      "origin": "external",
+      "source_class": "evaluated",
+      "redistributable": false,
+      "commercial_use_allowed": false,
+      "local_only": true,
+      "local_path": "data_local/sources/open_adas_al_cu_20261231/al_ic_al0.dat",
+      "sha256": "4cb60bdd6a86fa27ad32c069d7d421def3ae26ed31aeabc301c916d7d89bf861",
+      "bytes": 5602267,
+      "url": "https://open.adas.ac.uk/download/adf04/cophps%5D%5Bal/dw/ic%5D%5Bal0.dat",
+      "page_url": "https://open.adas.ac.uk/detail/adf04/cophps%5D%5Bal/dw/ic%5D%5Bal0.dat",
+      "reference": "OPEN-ADAS, The ADAS Project (University of Strathclyde), ADF04 ic#al0.dat, adf04/cophps#al/dw, accessed 2026-12-31.",
+      "access_date": "2026-12-31",
+      "license": {
+        "name": "OPEN-ADAS Terms and Conditions (personal research use only; no redistribution/incorporation without written permission)",
+        "redistributable": false,
+        "policy_url": "https://open.adas.ac.uk/terms-and-conditions",
+        "notes": "Raw file kept under gitignored data_local only; not committed. OPEN-ADAS requires written agreement for incorporation into code/system or redistribution; this project does not redistribute ADF04 raw or derived full tables."
+      }
+    },
+    {
+      "source_id": "open_adas_cu1_ls_copmm_20261231",
+      "dataset_id": "ar_metal_cu_real_20261231",
+      "description": "OPEN-ADAS ADF04 Cu I (neutral copper) LS-coupled Cowan collision-strength dataset ls#cu0.dat (copmm#29); 7 low-lying levels, Upsilon(T) tabulated 500 K-5e5 K.",
+      "origin": "external",
+      "source_class": "evaluated",
+      "redistributable": false,
+      "commercial_use_allowed": false,
+      "local_only": true,
+      "local_path": "data_local/sources/open_adas_al_cu_20261231/cu_ls_cu0.dat",
+      "sha256": "5d3047e42904b1f9d57e5ca6539274f408e9ae5fdbc78772ad66dff740840b65",
+      "bytes": 8037,
+      "url": "https://open.adas.ac.uk/download/adf04/copmm%5D%5B29/ls%5D%5Bcu0.dat",
+      "page_url": "https://open.adas.ac.uk/detail/adf04/copmm%5D%5B29/ls%5D%5Bcu0.dat",
+      "reference": "OPEN-ADAS, The ADAS Project (University of Strathclyde), ADF04 ls#cu0.dat, adf04/copmm#29, accessed 2026-12-31.",
+      "access_date": "2026-12-31",
+      "license": {
+        "name": "OPEN-ADAS Terms and Conditions (personal research use only; no redistribution/incorporation without written permission)",
+        "redistributable": false,
+        "policy_url": "https://open.adas.ac.uk/terms-and-conditions",
+        "notes": "Raw file kept under gitignored data_local only; not committed. OPEN-ADAS requires written agreement for incorporation into code/system or redistribution; this project does not redistribute ADF04 raw or derived full tables."
+      }
     }
   ]
 }

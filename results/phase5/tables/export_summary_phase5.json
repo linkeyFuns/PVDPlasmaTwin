@@ -20,12 +20,12 @@
       "Al+"
     ],
     "electron_density_m3_range": [
-      9.724877305840722e+17,
-      9.724877305840722e+17
+      9.724877305840717e+17,
+      9.724877305840717e+17
     ],
     "electron_temperature_eV_range": [
-      2.4819544022032742,
-      2.4819544022032742
+      2.481954402203276,
+      2.481954402203276
     ],
     "gas_pressure_Pa_range": [
       0.5,
@@ -156,7 +156,7 @@
             },
             "sources": [],
             "parameters": {
-              "power_coupling_efficiency_or_assumed_eta": 0.6938742057166865,
+              "power_coupling_efficiency_or_assumed_eta": 0.6938742057166949,
               "gas_exchange_frequency_per_s": 50.0,
               "metal_loss_frequency_per_s": 200.0,
               "edge_to_center_ratio": 0.5,
@@ -241,8 +241,8 @@
         5.0
       ],
       "electron_temperature_eV_range": [
-        2.4819544022032742,
-        2.4819544022032742
+        2.481954402203276,
+        2.481954402203276
       ],
       "validated_domain": null,
       "metal_spectra_or_cr_included": false,
@@ -294,16 +294,16 @@
     "species/Al+"
   ],
   "uncertainty": {
-    "electron_density_m3": 2.141697292499572e+16,
-    "electron_temperature_eV": 0.018909046315380106,
-    "species/Al": 1.5728847400629022e+16,
-    "species/Al+": 4815743975459271.0
+    "electron_density_m3": 2.1416972924935624e+16,
+    "electron_temperature_eV": 0.01890904631527772,
+    "species/Al": 1.572884740062902e+16,
+    "species/Al+": 4815743975773406.0
   },
   "provenance_model": "ar_metal_0d_global_model",
   "power_input": "mode_C_assimilated_absorbed_power",
   "mode_c_present": true,
-  "heldout_rmse_over_sigma": 1.1373760029151556,
+  "heldout_rmse_over_sigma": 1.1373760029151445,
   "roundtrip_electron_density_error": 0.0,
-  "physics_prediction_Te_eV": 2.4819544022032742,
-  "physics_prediction_ne_m3": 9.724877305840722e+17
+  "physics_prediction_Te_eV": 2.481954402203276,
+  "physics_prediction_ne_m3": 9.724877305840717e+17
 }

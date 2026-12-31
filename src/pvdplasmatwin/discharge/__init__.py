@@ -5,7 +5,7 @@ from pvdplasmatwin.discharge.global_ar import (
     ArGlobalParameters,
     GlobalModelDiagnostics,
 )
-from pvdplasmatwin.discharge.power import absorbed_power_from_electrical
+from pvdplasmatwin.discharge.power import absorbed_power_from_electrical, ion_impact_energy_eV
 from pvdplasmatwin.discharge.solver import (
     DEFAULT_STEADY_LOG_SPAN,
     DEFAULT_STEADY_MAX_NFEV,
@@ -85,6 +85,7 @@ __all__ = [
     "ArGlobalParameters",
     "GlobalModelDiagnostics",
     "absorbed_power_from_electrical",
+    "ion_impact_energy_eV",
     "SteadySolution",
     "SteadySolveError",
     "TransientSolution",

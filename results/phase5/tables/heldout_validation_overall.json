@@ -1,7 +1,7 @@
 {
   "n": 18,
-  "chi2": 23.285235096130613,
-  "rmse_over_sigma": 1.1373760029151556,
-  "mae_over_sigma": 0.9839079598322802,
-  "max_abs_standardized_residual": 2.0056404841722366
+  "chi2": 23.285235096130155,
+  "rmse_over_sigma": 1.1373760029151445,
+  "mae_over_sigma": 0.983907959832276,
+  "max_abs_standardized_residual": 2.005640484172058
 }

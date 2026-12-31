@@ -44,9 +44,9 @@
     }
   },
   "max_delta_chi2": {
-    "electrical_only": 1.1102230246251565e-16,
-    "electrical_plus_oes": 56.31907655939702,
-    "full_fusion": 58.073487029910964
+    "electrical_only": 0.0,
+    "electrical_plus_oes": 56.319076559397814,
+    "full_fusion": 58.073487029909955
   },
   "method": "surrogate response surface for fast profile sweep; final parameters/covariance/state are physics-based"
 }

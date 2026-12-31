@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2026-12-30T14:16:02Z",
+  "written_utc": "2026-12-30T17:26:33Z",
   "state_id": "phase7-pure-ar-nifs_ieej",
   "mode": "A",
   "arrays_file": "pure_ar_nifs_ieej_state.npz",
@@ -118,11 +118,11 @@
             "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
           },
           "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
-          "manifest_sha256": "d2f228e3c85256dd6f9a189191806c1a7e3a24a0faa9f70d6adb54bc29cb9c3b",
+          "manifest_sha256": "3ced8df22af64f2dd4efe6bb2b29486c9bac234a920e9c0b82360611d7dbfd79",
           "files": [
             {
               "path": "ar_nifs_ieej_20261224.data.json",
-              "sha256": "3625924ddb1aa75627917d8e17e3ae80e16aa030c8430ae2997f93fcac0d7eeb",
+              "sha256": "e142a49e3326999c4dc8d137fc7972ff03a83c6ab4fe1f6e503b030e693a4f6c",
               "redistributable": false
             }
           ],
@@ -253,7 +253,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2026-12-30T14:16:02Z",
+    "created_utc": "2026-12-30T17:26:33Z",
     "model": "pure_ar_0d_global_model",
     "model_kind": "steady",
     "mode": "A",
@@ -297,7 +297,7 @@
       "files": [
         {
           "path": "ar_nifs_ieej_20261224.data.json",
-          "sha256": "3625924ddb1aa75627917d8e17e3ae80e16aa030c8430ae2997f93fcac0d7eeb",
+          "sha256": "e142a49e3326999c4dc8d137fc7972ff03a83c6ab4fe1f6e503b030e693a4f6c",
           "redistributable": false
         }
       ],
@@ -335,11 +335,11 @@
             "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
           },
           "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
-          "manifest_sha256": "d2f228e3c85256dd6f9a189191806c1a7e3a24a0faa9f70d6adb54bc29cb9c3b",
+          "manifest_sha256": "3ced8df22af64f2dd4efe6bb2b29486c9bac234a920e9c0b82360611d7dbfd79",
           "files": [
             {
               "path": "ar_nifs_ieej_20261224.data.json",
-              "sha256": "3625924ddb1aa75627917d8e17e3ae80e16aa030c8430ae2997f93fcac0d7eeb",
+              "sha256": "e142a49e3326999c4dc8d137fc7972ff03a83c6ab4fe1f6e503b030e693a4f6c",
               "redistributable": false
             }
           ],

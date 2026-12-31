@@ -9,7 +9,7 @@
 | ID | 内容 | 实测关键值 | 判据/证据 |
 |---|---|---|---|
 | P2-DATA-01 | 合成金属速率/靶参数加载、哈希/适用域、`synthetic` 标记；产额/SEE 恒等式 | 数据集 `ar_metal_synthetic_rate_benchmark_v0.1`（sha256 `50de6537…`）；Al/Cu 目标 `origin=synthetic`；`Y(E_th)=0`、`Y(E_ref)=Y_ref` | `tables/metal_data_integrity.json`、`metal_rate_coefficients.csv`、`target_closure_samples.csv` |
-| P2-MODEB-01 | 模式 B DC 映射：`P_abs=η|V|I`、`I=e A_t(1+γ)Γ_t`、`E_i=|V|-V_p`、`Y`/`γ` 恒等式 | 最大相对误差 0.0 | `<1e-12`；`tables/mode_b_operating_points.csv` |
+| P2-MODEB-01 | 模式 B DC 映射：`P_abs=η|V|I`、`I=e A_t(1+γ)Γ_t`、`E_i=V_p-V_target`（对地参考，`V_target<0`）、`Y`/`γ` 恒等式 | 最大相对误差 0.0 | `<1e-12`；`tables/mode_b_operating_points.csv` |
 | P2-CLOSURE-01 | Al/Cu 稳态粒子/金属/Ar 核/能量闭合；PlasmaState 模式 B 导出往返 | Al：Te=2.4850 eV，ne=9.7394e17 m⁻³，金属离子份额 0.0853，最大缩放逐点闭合 1.65e-16；Cu：Te=2.4085 eV，ne=1.9538e18 m⁻³，份额 0.2194，闭合 8.15e-17；求解残差 <1e-14；均稳定且在 Te∈[1,5] eV 适用域 | 缩放闭合 <1e-12；求解残差 <1e-8；电学恒等式 <1e-12；`tables/steady_reference_metal.csv`、`metal_export_summary.json`、`states/ar_al_steady_mode_b.json`、`ar_cu_steady_mode_b.json` |
 | P2-STABILITY-01 | 5 态 Jacobian 步长一致性（1e-6 vs 5e-5）与线性稳定性 | 最大相对 Frobenius 差 4.12e-9；最大 Re(λ)=−50.03 s⁻¹ | 差 <1e-5，Re(λ)<0；`tables/jacobian_check_metal.csv` |
 | P2-CLOSURE-02 | Al 瞬态（0.1 s，BDF，初始扰动 ±2–3%）累计闭合与稳态一致性 | 最大相对闭合 1.03e-9；末态相对稳态最大偏差 4.78e-7；导出瞬态状态无 EEDF、含 Al/Al+ | 闭合 <1e-8；末态偏差 <1e-5；`tables/transient_closure_metal.json`、`transient_relaxation_timeseries.csv`、`states/ar_al_transient_relaxation.json` |

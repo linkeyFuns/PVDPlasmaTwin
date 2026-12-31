@@ -1,0 +1,3 @@
+﻿element,with_excitation_Te_eV,with_excitation_ne_m3,with_excitation_metal_fraction,with_excitation_p_inelastic_metal_W_m3,excitation_rate_at_Te_m3_s,without_excitation_Te_eV,without_excitation_ne_m3,without_excitation_p_inelastic_metal_W_m3,with_excitation_consistency_passed,without_excitation_consistency_passed,relative_residual
+Al,2.5177110580304705,7.655896530556269e+17,0.09993221708457972,3990.8225228240117,1.8044287922293444e-13,2.514509632037916,8.293846061053475e+17,665.2159024914498,True,True,6.76744652207437e-15
+Cu,2.5001019672597478,5.34539902612173e+16,0.7688074566615023,45131.21092086074,1.8850979440119963e-13,2.3650873210098697,1.1298052428369896e+18,3028.571151004422,True,True,4.107384412775505e-14
