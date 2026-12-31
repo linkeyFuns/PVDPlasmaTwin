@@ -1,6 +1,6 @@
 # 数据需求、来源分类与外部资产接入（Phase 6 W6.1）
 
-更新：2026-12-30。机器可读登记：`src/pvdplasmatwin/data/manifests/data_requirement_registry_v0.1.json`；验证表：`results/phase6/tables/data_requirement_registry.csv`、`data_asset_inventory.csv`。
+更新：2026-12-31。机器可读登记：`src/pvdplasmatwin/data/manifests/data_requirement_registry_v0.1.json`；验证表：`results/phase6/tables/data_requirement_registry.csv`、`data_asset_inventory.csv`。
 
 ## 1. 来源分类与可信度政策
 
@@ -29,19 +29,19 @@
 
 ## 2. 数据/闭合需求登记摘要
 
-登记覆盖 Ar、Al、Cu 电子碰撞过程、靶溅射产额/SEE、金属/Ar 输运有效闭合、HiPIMS 波形、EEDF、Berg N₂/AlN 表面参数、Mode C 观测及独立验证基准，共 **27 项**。状态定义：
+登记覆盖 Ar、Al、Cu 电子碰撞过程、靶溅射产额/SEE、金属/Ar 输运有效闭合、HiPIMS 波形、EEDF、Berg N₂/AlN 表面参数、Mode C 观测及独立验证基准，共 **28 项**（Phase 10 将原 `DATA-AR-STEPWISE` 拆分为 `DATA-AR-STEPWISE-IONIZATION` 与 `DATA-AR-QUENCHING`）。状态定义：
 
 - `available`：物理常数或已具备许可且可直接追溯的数据（当前仅标准摩尔质量等物理常数）；
 - `acquirable`：已知存在公开/可授权来源，但需本地摄取、许可核验与哈希；
 - `needs_theory`：需要理论/有效闭合模型，不能由通用材料表替代；
 - `missing`：当前没有充分验证的来源/数值，**不得伪造**。
 
-当前登记分布（实际以 `results/phase6/tables/data_requirement_summary.json` 为准）：`available` 1 项（标准摩尔质量物理常数）、`acquirable` 11 项、`needs_theory` 8 项、`missing` 7 项。所有内置速率/靶/表面/观测当前资产均显式 `synthetic`（除物理常数与有效闭合假设说明）。
+当前登记分布（实际以 `results/phase6/tables/data_requirement_summary.json` 为准）：`available` 1 项（标准摩尔质量物理常数）、`acquirable` 11 项、`needs_theory` 8 项、`missing` 8 项（Phase 10 拆分后）。所有内置速率/靶/表面/观测当前资产均显式 `synthetic`（除物理常数与有效闭合假设说明）。
 
 | 类别 | 代表条目 | 真实数据状态 | 当前资产 | 说明/边界 |
 |---|---|---|---|---|
 | Ar 碰撞 | `DATA-AR-MOMENTUM/EXCITATION/IONIZATION` | `acquirable` | `ar_synthetic_rate_benchmark_v0.1`（synthetic） | 公开低温等离子体数据库可获取，但需逐项核对许可并本地摄取；公开仓库不内置受限原始数据 |
-| Ar* 有效池 | `DATA-AR-STEPWISE` | `needs_theory` | — | 需能级分辨 CR 或显式有效池模型；`Ar*` 不得当光谱能级 |
+| Ar* 有效池 | `DATA-AR-STEPWISE-IONIZATION` / `DATA-AR-QUENCHING` | `needs_theory` / `missing` | BEB 理论逐级电离（`ar_star_stepwise_beb_v0.1`）；猝灭无资产 | Phase 10 拆分：电离为 theoretical_supplemented；猝灭仍 no_reliable_data，仅显式有效输入；`Ar*` 不得当光谱能级 |
 | Al/Cu 碰撞 | `DATA-AL/CU-IONIZATION`、`DATA-AL/CU-EXCITATION` | `acquirable`/`missing` | `ar_metal_synthetic_rate_benchmark_v0.1`（synthetic） | 当前仅含金属电离能量损失；激发/弹性/电荷交换显式未包含 |
 | 靶闭合 | `DATA-AL/CU-SPUTTER`、`DATA-AL/CU-SEE` | `acquirable` | `ar_metal_synthetic_targets_v0.1`（synthetic） | 溅射/SEE 依赖表面与离子条件；无通用常数；需带来源的外部靶 manifest |
 | 物理常数 | `DATA-MOLAR-MASSES` | `available` | 标准摩尔质量（物理常数） | 与合成产额/SEE 有效闭合分开记录 |
@@ -119,7 +119,9 @@ Phase 7 在本地 `data_local/` 实际摄取了 5 个真实外部数据集（不
 
 27 项需求登记新增字段 `phase7_status`（取值 `acquired_callable` / `source_found_license_pending` / `theoretically_supplemented` / `no_reliable_data`）、`phase7_assets`、`phase7_evidence`，完整逐项证据：`results/phase7/tables/phase7_data_requirement_status.csv`。汇总：`acquired_callable=9`（Ar 弹性/激发/电离、Al/Cu 电离、Al/Cu 溅射与自溅射、标准摩尔质量）、`source_found_license_pending=2`（Al/Cu 表面专属 SEE）、`theoretically_supplemented=6`（壁损失/储气交换/金属损失/IR 交换/稀薄化/Maxwell EEDF 有效闭合或理论假设）、`no_reliable_data=10`（Ar* 步进、Al/Cu 激发/弹性/电荷交换、η_abs、SEE/加热拆分、等离子体势、N₂/AlN 表面参数、真实波形、真实 Mode C 观测、完整器件级基准）。
 
-**Phase 8–9 当前状态（统一字段 `current_status`，保留 `phase7_status`/`phase8_status` 历史）**：27 项当前计数为 `acquired_callable=9`、`partially_acquired_callable=5`（Al/Cu ADF04 激发、Cu 实验 SEE、Al 本地数字化 SEE、文献条件代理/尝试）、`theoretically_supplemented=7`、`no_reliable_data=6`、`source_found_license_pending=0`；逐项 `current_status`、`status_history` 与当前 UI/CLI 统计一致。详见 [phase9_physics_credibility_convergence.md](phase9_physics_credibility_convergence.md) 与 [validation_phase9.md](validation_phase9.md)。
+**Phase 10 当前状态（统一字段 `current_status`，保留 `phase7_status`/`phase8_status` 历史）**：28 项当前计数为 `acquired_callable=8`、`partially_acquired_callable=7`（Al/Cu 激发、Al/Cu SEE、Cu 电离、波形、文献工况）、`theoretically_supplemented=8`、`no_reliable_data=5`、`source_found_license_pending=0`；Phase 7 历史 `acquired_callable=9` 保持不变（拆分出的两项均保留 no_reliable_data 历史，Phase 7 no_reliable_data=11、总数 28）。Ar* 理论电离归入 `DATA-AR-STEPWISE-IONIZATION`（`ar_star_stepwise_beb_v0.1:ar_star_stepwise_ionization`，来源类别 theoretical），猝灭归入 `DATA-AR-QUENCHING`（no_reliable_data）；Cu 电离/激发、波形、文献基准与加热拆分均追加 Phase 10 证据/历史。逐项 `current_status`、`status_history` 与当前 UI/CLI 统计一致。详见 [phase10_self_consistent_closure_and_cu_network.md](phase10_self_consistent_closure_and_cu_network.md) 与 [validation_phase10.md](validation_phase10.md)。
+
+Phase 8–9 历史状态：27 项口径下 Phase 9 当前计数曾为 `acquired_callable=9`、`partially_acquired_callable=5`、`theoretically_supplemented=7`、`no_reliable_data=6`；Phase 10 拆分与数据状态更新后以 28 项登记为准。详见 [phase9_physics_credibility_convergence.md](phase9_physics_credibility_convergence.md) 与 [validation_phase9.md](validation_phase9.md)。
 
 本地重建步骤：
 1. 将合法获得的 raw 文件放入 `data_local/sources/` 对应路径并核对 `src/pvdplasmatwin/data/manifests/local_physical_sources_v0.1.json` 中的 SHA256（raw 不入库）；

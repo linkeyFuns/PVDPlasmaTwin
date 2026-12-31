@@ -75,7 +75,7 @@ Phase 3 未新增任何真实 HiPIMS 波形/材料数据：周期梯形脉冲由
 - **保守组合**：导出时组合 Ar 速率、金属速率、靶闭合、表面参数全部组件；任一 `synthetic` 即 `synthetic_benchmark`（全合成）或 `mixed_synthetic_external_sources`（混合），绝不误标 `model_output`；`validated_domain` 恒为 null。`combine_credibility` 规则与测试见 `tests/data/test_credibility.py`。
 - **显式外部资产**：`RateDataset`/`MetalTarget` 增加 `source_class`、`license`、`sources`、`dataset_id` 等；外部速率通过 `load_rate_dataset`/CLI `--ar-manifest`/`--metal-manifest`，外部靶通过 `load_target_manifest`/`--target-manifest`/配置 `data.target_manifest` 显式选择；非再分发 manifest 需 `allow_restricted_local=True` 且应位于 `data_local/`。
 - **便携 provenance**：状态 provenance 的 `manifest_path` 采用 `package://pvdplasmatwin/data/...`（内置）或 `local://<文件名>`（外部本地），并记录 manifest SHA256、data sha256、license/source_class，不再写入本机绝对目录。
-- **数据需求登记**：27 项 `data_requirement_registry_v0.1.json`（available/acquirable/needs_theory/missing）见 `docs/data_requirements.md` 与 `results/phase6/tables/`；内置资产仍全部为合成基准（`origin=synthetic`、`source_class=synthetic`、`redistributable=true`），物理常数（摩尔质量）单独标注。
+- **数据需求登记**：Phase 10 起 28 项 `data_requirement_registry_v0.1.json`（Ar* 电离/猝灭拆分）（available/acquirable/needs_theory/missing）见 `docs/data_requirements.md` 与 `results/phase6/tables/`；内置资产仍全部为合成基准（`origin=synthetic`、`source_class=synthetic`、`redistributable=true`），物理常数（摩尔质量）单独标注。
 - **物理验证阻塞**：`literature_benchmark_registry_v0.1.json` 明确记录独立 Ar–Al/Cu 文献/装置基准 **BLOCKED**（无许可且字段完整的真实数据集入库），`validate_literature_benchmark_case` 拒绝任何 synthetic 组件冒充物理基准；Phase 6 未新增真实实验数据。
 - **许可**：项目代码采用 MIT License（`LICENSE`，所有者 2026-12-30 确认），仅覆盖原创代码与自制合成资产；第三方/本地受限数据边界见 `docs/license_review.md` 与 `THIRD_PARTY_DATA.md`。
 
@@ -101,3 +101,12 @@ Phase 3 未新增任何真实 HiPIMS 波形/材料数据：周期梯形脉冲由
 - **Marcak 2015 Al SEE 数字化**：AIP 版权/无再分发许可；PDF 与图 2(c) 数字化 JSON/本地 target manifest 仅存 `data_local/`，不入公开仓库；~25% 误差与 Ei<250 eV 测量限制已记录。
 - **OPEN-ADAS Cu 数据缺口**：7 能级 LS 集总激发缺 1.39/1.64 eV 3d9 4s2 亚稳态通道，且无金属弹性/电荷交换；`ε_c` 结果作为模型敏感性而非已验证物性；文献 Fig.1 对比待合法获取全文。
 - **上报条件尝试**：`ar_al_cu_literature_hipims_benchmarks_v0.2.json` 仅存我们自己的代理配置与 DOI 引用，不复制论文图表；未解析几何/波形字段显式标注，实际求解失败记录在 `results/phase9/`。
+
+
+## 9. Phase 10 新增本地来源、数字化波形与受阻访问记录
+
+- **Gudmundsson et al. 2022**（Surf. Coat. Technol. 442, 128189；CC BY-NC-ND 4.0）：开放 PDF 仅保存在 `data_local/sources/gudmundsson2022_cu_irm/`；提取 Table 1 Cu 速率与几何/工况的 JSON `gudmundsson2022_table1.json`、`gudmundsson2022_case1_fig2a_waveform.json` 均为本地研究使用、`redistributable=false`。公开仓库仅含引用/元数据/哈希/公式解析代码与公开文献工况 manifest。
+- **Bogaerts, Gijbels & Carman 1998**（Spectrochim. Acta B 53, 1679）：PDF 与 Table 1 能级方案提取 JSON 仅本地 `data_local/sources/bogaerts1998_cu_cr/`；无再分发许可。
+- **Raadu et al. 2011**（PSST 20, 065007）：KTH DiVA green OA PDF 与 Figure 4(a) 数字化波形 JSON 仅本地 `data_local/sources/raadu2011_al_irm/`；未发现明确再分发许可，不提交原始 PDF/图线数组。
+- **访问受阻未伪造**：Freund et al. 1990（APS PDF HTTP 401）、Zatsarinny et al. 2010（APS 订阅墙/无开放全文）、Shorifuddoza et al. 2021（Cloudflare 挑战）原始文件均未获取；`local_physical_sources_v0.1.json` 的 `access_blocked_sources` 记录状态与替代使用边界（Gudmundsson R20/ Eq.(3) 公式等），Cu 弹性动量转移仍缺失。
+- **公开 manifest**：`ar_al_cu_literature_hipims_benchmarks_v0.3.json` 只包含文献条件、几何/映射假设、数字化元数据与本地波形哈希，不含原始波形数组；实验 Cu Ar⁺ SEE 锚点（CC BY 4.0）与 BEB 理论 Ar* 公开数据集继续保留原许可/归属。

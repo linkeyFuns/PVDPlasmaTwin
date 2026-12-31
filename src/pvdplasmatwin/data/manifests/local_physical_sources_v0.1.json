@@ -198,6 +198,108 @@
       },
       "digitized_path": "data_local/sources/marcak2015_al_see/al_see_digitized.json",
       "digitized_sha256": "f8828ee07e8636b4208143280cdf35e72e6d683d1b8073cc22f5f58e9477888a"
+    },
+    {
+      "source_id": "gudmundsson2022_cu_irm",
+      "dataset_id": "ar_metal_cu_gudmundsson2022_reduced",
+      "description": "Gudmundsson et al. 2022 Cu HiPIMS ionization-region model paper (open access CC BY-NC-ND); Table 1 Cu cold/hot electron rate fits, Eq.(2)-(4), low-level excitation channels, Cu+->Cu SEE~0 statement and discharge conditions.",
+      "origin": "external",
+      "source_class": "literature",
+      "redistributable": false,
+      "commercial_use_allowed": false,
+      "local_only": true,
+      "local_path": "data_local/sources/gudmundsson2022_cu_irm/gudmundsson2022.pdf",
+      "sha256": "0cd587b1d2f634f8ea522003c10f4808070bf0fd513a3c9411b61a2c595d0672",
+      "bytes": 2641183,
+      "url": "https://doi.org/10.1016/j.surfcoat.2022.128189",
+      "page_url": "https://www.sciencedirect.com/science/article/pii/S0257897222001104",
+      "reference": "J.T. Gudmundsson, J. Fischer, B.P. Hinriksson, M. Rudolph, D. Lundin, Surf. Coat. Technol. 442 (2022) 128189, DOI 10.1016/j.surfcoat.2022.128189.",
+      "access_date": "2026-12-31",
+      "table_json_path": "data_local/sources/gudmundsson2022_cu_irm/gudmundsson2022_table1.json",
+      "table_json_sha256": "d6d5162d8a0a0dc480a475503744bb994ada1b671f9bae4e4e790df6dd2436a0",
+      "license": {
+        "name": "CC BY-NC-ND 4.0 open-access article; local research extraction only; repo distribution of derived full tables withheld",
+        "redistributable": false,
+        "policy_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "notes": "Article is open access CC BY-NC-ND 4.0. PDF and extracted Table 1 JSON stay in gitignored data_local/; public repo stores only provenance metadata, hash and parsing logic to respect NC/ND terms and avoid bulk table redistribution."
+      },
+      "waveform_json_path": "data_local/sources/gudmundsson2022_cu_irm/gudmundsson2022_case1_fig2a_waveform.json",
+      "waveform_json_sha256": "39ff16106fc70ff025040911183a66eb09ef7fdb83834c4ffffd7bfb60c5aee0"
+    },
+    {
+      "source_id": "bogaerts1998_cu_cr",
+      "dataset_id": "ar_metal_cu_gudmundsson2022_reduced",
+      "description": "Bogaerts, Gijbels & Carman 1998 Cu/Ar collisional-radiative model PDF (Table 1: 8 Cu atomic effective levels and 7 Cu+ levels + Cu2+; Table 2 process budget). Local research extraction only.",
+      "origin": "external",
+      "source_class": "literature",
+      "redistributable": false,
+      "commercial_use_allowed": false,
+      "local_only": true,
+      "local_path": "data_local/sources/bogaerts1998_cu_cr/sab98collisional.pdf",
+      "sha256": "a1bbf3e204590517e7892204b7168ff20c4b59b0924829f6cefeced1d6daa047",
+      "bytes": 592940,
+      "url": "https://medialibrary.uantwerpen.be/oldcontent/container2642/files/sab98collisional.pdf",
+      "reference": "A. Bogaerts, R. Gijbels, R.J. Carman, Spectrochimica Acta Part B 53 (1998) 1679-1703, DOI 10.1016/S0584-8547(98)00201-8.",
+      "access_date": "2026-12-31",
+      "levels_json_path": "data_local/sources/bogaerts1998_cu_cr/bogaerts1998_levels.json",
+      "levels_json_sha256": "2f0ca5b8f6b2bae14f12ab3e2ca6eb34da152873f5358854bb522b6c0cfcd6a8",
+      "license": {
+        "name": "Publisher-hosted PDF (Elsevier copyright); local research extraction only; raw PDF and level JSON not redistributed",
+        "redistributable": false,
+        "notes": "PDF downloaded from University of Antwerp media library; stored in gitignored data_local/ only. Public repo records citation/hash and generic parsing helpers, not the raw PDF/full table."
+      }
+    },
+    {
+      "source_id": "raadu2011_al_irm",
+      "dataset_id": "ar_al_raadu2011_literature_waveform_v0.1",
+      "description": "Raadu et al. 2011 ionization-region-model paper for Al HiPIMS (KTH DiVA green open-access copy): reference discharge conditions, IR geometry (r1=2 cm, r2=7 cm, z1=0.1 cm, z2=3 cm), analytical fit Figure 4(a), Table 1 reaction set and reported IRM results.",
+      "origin": "external",
+      "source_class": "literature",
+      "redistributable": false,
+      "local_only": true,
+      "local_path": "data_local/sources/raadu2011_al_irm/raadu2011.pdf",
+      "sha256": "2f8901d3ecc3f2059365637aa326675ae2930e00cf11f46980655ae05529d6d6",
+      "bytes": 704276,
+      "url": "https://kth.diva-portal.org/smash/get/diva2:483463/FULLTEXT01.pdf",
+      "page_url": "https://urn.kb.se/resolve?urn=urn:nbn:se:kth:diva-63269",
+      "reference": "M.A. Raadu, I. Axnas, J.T. Gudmundsson, C. Huo, N. Brenning, Plasma Sources Sci. Technol. 20 (2011) 065007, DOI 10.1088/0963-0252/20/6/065007.",
+      "access_date": "2026-12-31",
+      "license": {
+        "name": "KTH DiVA green open-access author copy; no explicit redistribution license found; local research use only",
+        "redistributable": false,
+        "notes": "PDF stored locally only; use for literature-condition validation with explicit digitization/provenance metadata; do not redistribute PDF."
+      },
+      "waveform_json_path": "data_local/sources/raadu2011_al_irm/raadu2011_fig4a_waveform.json",
+      "waveform_json_sha256": "4296f96d615cc3b5f3e053aa5fe1ecf927264b732133f58f5820f800c24d1088"
+    }
+  ],
+  "access_blocked_sources": [
+    {
+      "source_id": "freund1990_al_cu_ionization",
+      "doi": "10.1103/PhysRevA.41.3575",
+      "reference": "R.S. Freund, R.C. Wetzel, R.J. Shul, T.R. Hayes, Phys. Rev. A 41 (1990) 3575-3595.",
+      "status": "blocked_paywall_http_401",
+      "checked_on": "2026-12-31",
+      "notes": "APS abstract is public but full-text PDF returned HTTP 401 unauthorized; raw measurement table not acquired or fabricated. Cu ground ionization is instead represented by Gudmundsson 2022 Table 1 R20 fit derived from these Freund measurements; Al/Cu raw experimental cross sections remain an explicit gap.",
+      "used_via": "Gudmundsson 2022 Table 1 R20/R24 fits (Cu) only; no raw Freund tables"
+    },
+    {
+      "source_id": "zatsarinny2010_cu_metastable",
+      "doi": "10.1103/PhysRevA.81.062705",
+      "reference": "O. Zatsarinny, K. Bartschat, V. Suvorov, P.J.O. Teubner, M.J. Brunger, Phys. Rev. A 81 (2010) 062705.",
+      "status": "blocked_paywall_http_401_and_no_open_repository_copy",
+      "checked_on": "2026-12-31",
+      "notes": "APS full text paywalled; Flinders repository record exposes no full text; raw cross sections not fabricated. Low Cu metastable excitation is represented by Gudmundsson 2022 Eq.(3) formula, which the paper states is in good agreement with Zatsarinny et al. (2010), and independently evaluated from the published formula.",
+      "used_via": "Gudmundsson 2022 Eq.(3) cross section formula (cross-checked against Table 1 R10/R11 fits)"
+    },
+    {
+      "source_id": "shorifuddoza2021_cu_elastic",
+      "doi": "10.1002/qua.26460",
+      "reference": "M. Shorifuddoza, P.K. Das, R. Kabir, A.K.F. Haque, M.A. Uddin, Int. J. Quantum Chem. 121 (2021) e26460.",
+      "status": "blocked_publisher_cloudflare_challenge",
+      "checked_on": "2026-12-31",
+      "notes": "OpenAlex lists a CC BY Authorea preprint, but download was blocked by Cloudflare challenge in this environment; no raw elastic-scattering table acquired/fabricated. Cu elastic momentum-transfer energy loss remains an explicit missing channel.",
+      "used_via": "None (missing channel flagged in Cu network metadata and energy-loss benchmark)"
     }
   ]
 }

@@ -39,6 +39,14 @@ Power partition (explicit secondary-electron channel, no double counting):
     P_other_e      = eta_other * (P_elec - P_see_sheath_ext)
     P_abs          = P_see_e + P_other_e <= P_elec
 
+Phase 10 optional closures:
+    current_closure = "imposed" (default) | "bohm_limited"
+        bohm_limited clips the actual target current to I_supply = e A_t (1+gamma_eff) h_t (n_iA u_bA + n_iM u_bM)
+        and records current_limited/current_maintenance_ratio instead of draining plasma at imposed flux.
+    power_deposition_model = "simplified" (default) | "two_channel"
+        two_channel routes fast secondary electrons with explicit recapture and IR/bulk fractions separately
+        from the other thermal heating channel while preserving 0 <= P_abs <= P_elec.
+
 ``P_see_e`` heats the IR electrons (secondary electrons accelerated across the
 target sheath); ``P_other_e`` is split between IR and bulk by
 ``other_heating_ir_fraction``.  The available power is partitioned into the SEE
@@ -364,8 +372,12 @@ class IrmParameters:
     see_heating_efficiency: float = 0.7
     other_heating_efficiency: float = 0.1
     other_heating_ir_fraction: float = 0.5
+    power_deposition_model: str = "simplified"
+    fast_secondary_bulk_fraction: float = 0.0
+    fast_secondary_recapture_fraction: float = 0.0
     self_sputter_yield_ratio: float = 1.2
     plasma_potential_V: float = 0.0
+    current_closure: str = "imposed"
     edge_to_center_ratio: float = 0.5
     target_edge_to_center_ratio: float = 1.0
     wall_kinetic_energy_factor: float = 2.0
@@ -410,15 +422,37 @@ class IrmParameters:
             "other_heating_ir_fraction",
             "other_heating_efficiency",
             "see_heating_efficiency",
+            "fast_secondary_bulk_fraction",
+            "fast_secondary_recapture_fraction",
         )
         for name in nonnegative:
             value = float(getattr(self, name))
             if not math.isfinite(value) or value < 0.0:
                 raise ValueError(f"{name} must be finite and >= 0")
             object.__setattr__(self, name, value)
-        for name in ("see_heating_efficiency", "other_heating_efficiency", "other_heating_ir_fraction"):
+        for name in (
+            "see_heating_efficiency",
+            "other_heating_efficiency",
+            "other_heating_ir_fraction",
+            "fast_secondary_bulk_fraction",
+            "fast_secondary_recapture_fraction",
+        ):
             if getattr(self, name) > 1.0:
                 raise ValueError(f"{name} must lie in [0, 1]")
+        deposition_model = str(self.power_deposition_model).strip()
+        if deposition_model not in ("simplified", "two_channel"):
+            raise ValueError("power_deposition_model must be 'simplified' or 'two_channel'")
+        if deposition_model == "simplified" and (
+            self.fast_secondary_bulk_fraction != 0.0 or self.fast_secondary_recapture_fraction != 0.0
+        ):
+            raise ValueError(
+                "fast_secondary_bulk_fraction/recapture_fraction are only active with power_deposition_model='two_channel'"
+            )
+        object.__setattr__(self, "power_deposition_model", deposition_model)
+        closure = str(self.current_closure).strip()
+        if closure not in ("imposed", "bohm_limited"):
+            raise ValueError("current_closure must be 'imposed' or 'bohm_limited'")
+        object.__setattr__(self, "current_closure", closure)
         h_l = float(self.edge_to_center_ratio)
         if not math.isfinite(h_l) or not 0.0 < h_l <= 1.0:
             raise ValueError("edge_to_center_ratio must lie in (0, 1]")
@@ -488,8 +522,19 @@ class IrmDiagnostics:
     self_sputter_source_ir_m3_s: float
     self_sputter_fraction: float
     electrical_power_W: float
+    input_current_A: float
+    effective_current_A: float
+    bohm_supply_current_A: float
+    current_maintenance_ratio: float
+    current_limited: bool
     ion_target_power_W: float
     see_sheath_power_W: float
+    power_deposition_model: str
+    fast_secondary_recapture_power_W: float
+    fast_secondary_ir_power_W: float
+    fast_secondary_bulk_power_W: float
+    bulk_thermal_heating_power_W: float
+    ir_thermal_heating_power_W: float
     see_heating_power_W: float
     other_heating_power_W: float
     plasma_potential_power_W: float
@@ -815,11 +860,20 @@ class HipimsIrmModel:
         p_see_sheath_ext = p_elec * see_current_fraction
         p_plasma_pot_ion = p.plasma_potential_V * i * ion_current_fraction
         p_plasma_pot_see = p.plasma_potential_V * i * see_current_fraction
-        p_see_e = p.see_heating_efficiency * p_see_sheath_ext
+        two_channel = p.power_deposition_model == "two_channel"
+        recapture_fraction = p.fast_secondary_recapture_fraction if two_channel else 0.0
+        fast_bulk_fraction = p.fast_secondary_bulk_fraction if two_channel else 0.0
+        p_see_available = (1.0 - recapture_fraction) * p.see_heating_efficiency * p_see_sheath_ext
+        p_see_recapture = recapture_fraction * p_see_sheath_ext
         p_other_e = p.other_heating_efficiency * (p_elec - p_see_sheath_ext)
+        p_see_e = p_see_available
         p_abs = p_see_e + p_other_e
-        p_in_ir = p_see_e + p.other_heating_ir_fraction * p_other_e
-        p_in_bulk = (1.0 - p.other_heating_ir_fraction) * p_other_e
+        p_fast_ir = (1.0 - fast_bulk_fraction) * p_see_e
+        p_fast_bulk = fast_bulk_fraction * p_see_e
+        p_other_ir = p.other_heating_ir_fraction * p_other_e
+        p_other_bulk = (1.0 - p.other_heating_ir_fraction) * p_other_e
+        p_in_ir = p_fast_ir + p_other_ir
+        p_in_bulk = p_fast_bulk + p_other_bulk
         # Small negative from round-off is clamped only for diagnostics; identities are exact below.
         return {
             "voltage_V": v,
@@ -839,6 +893,14 @@ class HipimsIrmModel:
             "plasma_potential_power_W": p_plasma_pot,
             "plasma_potential_ion_power_W": p_plasma_pot_ion,
             "plasma_potential_see_power_W": p_plasma_pot_see,
+            "power_deposition_model": p.power_deposition_model,
+            "fast_secondary_recapture_fraction": recapture_fraction,
+            "fast_secondary_bulk_fraction": fast_bulk_fraction,
+            "fast_secondary_recapture_power_W": p_see_recapture,
+            "fast_secondary_ir_power_W": p_fast_ir,
+            "fast_secondary_bulk_power_W": p_fast_bulk,
+            "bulk_thermal_heating_power_W": p_other_bulk,
+            "ir_thermal_heating_power_W": p_other_ir,
             "see_heating_power_W": p_see_e,
             "other_heating_power_W": p_other_e,
             "absorbed_heating_power_W": p_abs,
@@ -894,6 +956,46 @@ class HipimsIrmModel:
             "metal_ion_fraction": np.array([n_iM_ir / n_e_ir, n_iM_b / n_e_b], dtype=float),
         }
 
+    def effective_target_current(
+        self,
+        voltage_V: float,
+        current_A: float,
+        *,
+        n_iA_ir: float,
+        n_iM_ir: float,
+        te_ir: float,
+        metal_ion_fraction: float | None = None,
+    ) -> tuple[float, float, float]:
+        """Return (effective target current, Bohm supply current, gamma_eff).
+
+        In ``imposed`` mode the waveform current is used unchanged (legacy
+        regression behavior).  In ``bohm_limited`` mode the target particle
+        loss cannot exceed the Bohm ion flux that the plasma state can deliver
+        to the target; current above that supply is clipped and flagged by the
+        caller as current-limited rather than draining the plasma unphysically.
+        """
+        current = float(current_A)
+        if metal_ion_fraction is None:
+            total = float(n_iA_ir) + float(n_iM_ir)
+            frac_m = float(n_iM_ir) / total if total > 0.0 else 0.0
+        else:
+            frac_m = float(metal_ion_fraction)
+        probe = self.electrical_terms(float(voltage_V), current, metal_ion_fraction=frac_m)
+        gamma = float(probe["secondary_electron_yield"])
+        if current <= 0.0:
+            return 0.0, 0.0, gamma
+        p = self.params
+        u_b = math.sqrt(max(float(te_ir), 0.0))
+        bohm_flux = p.target_edge_to_center_ratio * u_b * (
+            float(n_iA_ir) * self._bohm_ar + float(n_iM_ir) * self._bohm_metal
+        )
+        supply = ELEMENTARY_CHARGE_C * p.target_area_m2 * (1.0 + gamma) * bohm_flux
+        if p.current_closure == "bohm_limited":
+            effective = min(current, max(supply, 0.0))
+        else:
+            effective = current
+        return float(effective), float(supply), gamma
+
     def _evaluate(
         self,
         t: float,
@@ -923,7 +1025,15 @@ class HipimsIrmModel:
         frac_ar_ir = n_iA_ir / n_e_ir
         frac_m_ir = n_iM_ir / n_e_ir
         voltage, current = self.waveform.sample(t)
-        elec = self.electrical_terms(voltage, current, metal_ion_fraction=frac_m_ir)
+        effective_current, bohm_supply, _ = self.effective_target_current(
+            voltage, current, n_iA_ir=n_iA_ir, n_iM_ir=n_iM_ir, te_ir=te_ir, metal_ion_fraction=frac_m_ir
+        )
+        elec = self.electrical_terms(voltage, effective_current, metal_ion_fraction=frac_m_ir)
+        elec["input_current_A"] = float(current)
+        elec["effective_current_A"] = float(effective_current)
+        elec["bohm_supply_current_A"] = float(bohm_supply)
+        elec["current_limited"] = bool(current > 0.0 and effective_current < current - 1.0e-12 * max(current, 1.0))
+        elec["current_maintenance_ratio"] = float(bohm_supply / current) if current > 0.0 else float("nan")
         r_t = elec["target_ion_loss_per_volume_ir_m3_s"]
         y_ar = elec["sputter_yield_ar"]
         self_ratio = p.self_sputter_yield_ratio
@@ -1066,6 +1176,12 @@ class HipimsIrmModel:
             "rates_ir": rates_ir,
             "rates_bulk": rates_b,
             "electrical": elec,
+            "current_closure": str(p.current_closure),
+            "input_current_A": float(current),
+            "effective_current_A": float(effective_current),
+            "bohm_supply_current_A": float(bohm_supply),
+            "current_limited": bool(elec["current_limited"]),
+            "current_maintenance_ratio": float(elec["current_maintenance_ratio"]),
             "target_ion_loss_per_volume_ir": r_t,
             "target_loss_ar": target_loss_ar,
             "target_loss_m": target_loss_m,
@@ -1198,8 +1314,19 @@ class HipimsIrmModel:
             self_sputter_source_ir_m3_s=terms["self_sputter_source"],
             self_sputter_fraction=terms["self_sputter_fraction"],
             electrical_power_W=elec["electrical_power_W"],
+            input_current_A=terms["input_current_A"],
+            effective_current_A=terms["effective_current_A"],
+            bohm_supply_current_A=terms["bohm_supply_current_A"],
+            current_maintenance_ratio=terms["current_maintenance_ratio"],
+            current_limited=terms["current_limited"],
             ion_target_power_W=elec["ion_target_power_W"],
             see_sheath_power_W=elec["see_sheath_power_W"],
+            power_deposition_model=elec["power_deposition_model"],
+            fast_secondary_recapture_power_W=elec["fast_secondary_recapture_power_W"],
+            fast_secondary_ir_power_W=elec["fast_secondary_ir_power_W"],
+            fast_secondary_bulk_power_W=elec["fast_secondary_bulk_power_W"],
+            bulk_thermal_heating_power_W=elec["bulk_thermal_heating_power_W"],
+            ir_thermal_heating_power_W=elec["ir_thermal_heating_power_W"],
             see_heating_power_W=elec["see_heating_power_W"],
             other_heating_power_W=elec["other_heating_power_W"],
             plasma_potential_power_W=elec["plasma_potential_power_W"],

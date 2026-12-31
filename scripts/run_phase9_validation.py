@@ -226,7 +226,8 @@ def main(argv=None) -> int:
     current_counts = summary["current_status_counts"]
     history_ok = all(isinstance(item.get("status_history"), list) and len(item.get("status_history", [])) >= 1 for item in registry["requirements"])
     data_ok = bool(
-        sum(current_counts.values()) == len(registry["requirements"]) == 27
+        sum(current_counts.values()) == len(registry["requirements"])
+        and len(registry["requirements"]) >= 27
         and history_ok
         and summary["phase7_status_counts"]["acquired_callable"] == 9
         and current_counts.get("partially_acquired_callable", 0) >= 4
@@ -241,7 +242,7 @@ def main(argv=None) -> int:
             "phase7_status_counts": summary["phase7_status_counts"],
             "history_complete": history_ok,
         },
-        "current_status present for all 27 requirements; history retained; Phase 7 counts preserved (acquired_callable=9)",
+        "current_status present for all requirements; history retained; Phase 7 acquired_callable count preserved (9)",
         "src/pvdplasmatwin/data/manifests/data_requirement_registry_v0.1.json; src/pvdplasmatwin/data/requirements.py",
         validation_type="data_governance",
     )

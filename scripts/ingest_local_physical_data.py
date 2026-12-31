@@ -18,11 +18,18 @@ from pathlib import Path
 import sys
 from typing import Any
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+from pvdplasmatwin.data.cu_network import (  # noqa: E402
+    build_gudmundsson2022_process_payloads,
+    reduced_energy_loss_per_ionization,
+    validate_cross_section_formula_rates,
+)
 from pvdplasmatwin.data import (  # noqa: E402
     build_lumped_excitation_process,
     load_rate_dataset,
@@ -442,6 +449,105 @@ def build_assets(source_root: dict[str, dict[str, Any]], output_dir: Path) -> di
                     },
                 )
                 extension_manifests[dataset_id] = ext_manifest
+
+    gud_src = source_root.get("gudmundsson2022_cu_irm")
+    bog_src = source_root.get("bogaerts1998_cu_cr")
+    if gud_src is not None and bog_src is not None:
+        gud_pdf = ROOT / gud_src["local_path"]
+        gud_table_path = ROOT / gud_src["table_json_path"]
+        bog_pdf = ROOT / bog_src["local_path"]
+        bog_levels_path = ROOT / bog_src["levels_json_path"]
+        if gud_pdf.is_file() and gud_table_path.is_file() and bog_pdf.is_file() and bog_levels_path.is_file():
+            if _sha256(gud_pdf) != gud_src["sha256"] or _sha256(bog_pdf) != bog_src["sha256"]:
+                raise ValueError("Gudmundsson/Bogaerts local PDF sha256 mismatch")
+            if _sha256(gud_table_path) != gud_src["table_json_sha256"] or _sha256(bog_levels_path) != bog_src["levels_json_sha256"]:
+                raise ValueError("Gudmundsson/Bogaerts local extracted JSON sha256 mismatch")
+            table_payload = json.loads(gud_table_path.read_text(encoding="utf-8"))
+            levels_payload = json.loads(bog_levels_path.read_text(encoding="utf-8"))
+            temperatures = np.geomspace(0.05, 15.0, 301)
+            process_payloads, network_meta = build_gudmundsson2022_process_payloads(table_payload, temperatures)
+            cross_check = validate_cross_section_formula_rates(table_payload)
+            network_meta["level_scheme"] = levels_payload
+            network_meta["cross_section_formula_check"] = cross_check
+            network_meta["raw_source_sha256"] = {
+                "gudmundsson2022_pdf": gud_src["sha256"],
+                "gudmundsson2022_table1_json": gud_src["table_json_sha256"],
+                "bogaerts1998_pdf": bog_src["sha256"],
+                "bogaerts1998_levels_json": bog_src["levels_json_sha256"],
+            }
+            combined_license = {
+                "name": (
+                    "Local-only reduced Cu collision network derived from open-access Gudmundsson et al. 2022 "
+                    "(CC BY-NC-ND) Table 1 and Bogaerts et al. 1998 level scheme (local PDF); not redistributable"
+                ),
+                "redistributable": False,
+                "sources": [
+                    {
+                        "name": "Gudmundsson et al. 2022, Surf. Coat. Technol. 442, 128189 (CC BY-NC-ND 4.0)",
+                        "doi": "10.1016/j.surfcoat.2022.128189",
+                        "redistributable": False,
+                    },
+                    {
+                        "name": "Bogaerts, Gijbels & Carman 1998, Spectrochim. Acta B 53, 1679-1703 (local PDF)",
+                        "doi": "10.1016/S0584-8547(98)00201-8",
+                        "redistributable": False,
+                    },
+                ],
+            }
+            gud_manifest = write_local_rate_dataset(
+                output_dir,
+                dataset_id="ar_metal_cu_gudmundsson2022_reduced",
+                description=(
+                    "Cu local-only reduced collision dataset from Gudmundsson 2022 Table 1 cold-electron fits: "
+                    "low-level excitations (2D5/2 1.39 eV, 2D3/2 1.64 eV, 2P 3.79/3.81 eV combined), ground "
+                    "ionization (fit to Freund 1990 measurements), metastable stepwise-ionization channels, and "
+                    "lumped excitation/stepwise tables for the 10-state IRM. Not redistributable."
+                ),
+                origin="external",
+                source_class="literature",
+                processes=process_payloads,
+                license_info=combined_license,
+                sources=[
+                    _source_entry(gud_src),
+                    _source_entry(bog_src),
+                ],
+                validity={
+                    "electron_temperature_eV": [0.05, 15.0],
+                    "published_fit_range_eV": [1.0, 7.0],
+                    "notes": (
+                        "Table 1 cold-electron fits are stated for Te=1-7 eV; tables extend to 0.05-15 eV for the "
+                        "solver grid and extrapolate outside 1-7 eV. Maxwellian EEDF is assumed. Individual "
+                        "metastable stepwise-ionization processes are stored for network/benchmark use; the "
+                        "10-state IRM consumes the lumped excitation table and ground ionization."
+                    ),
+                },
+                species_ids=["Cu", "Cu+"],
+                redistributable=False,
+                metadata=network_meta,
+            )
+            extension_manifests["ar_metal_cu_gudmundsson2022_reduced"] = gud_manifest
+            report["cu_network_validation"] = {
+                "cross_section_formula_check": cross_check,
+                "energy_loss_per_ionization": [
+                    reduced_energy_loss_per_ionization(table_payload, te) for te in (1.0, 2.0, 3.0, 5.0, 7.0)
+                ],
+                "process_ids": [payload["process_id"] for payload in process_payloads],
+                "raw_source_sha256": network_meta["raw_source_sha256"],
+            }
+            report["sources"][gud_src["source_id"]] = {
+                "sha256": gud_src["sha256"],
+                "local_path": gud_src["local_path"],
+                "url": gud_src.get("url"),
+                "reference": gud_src.get("reference"),
+                "redistributable": False,
+            }
+            report["sources"][bog_src["source_id"]] = {
+                "sha256": bog_src["sha256"],
+                "local_path": bog_src["local_path"],
+                "url": bog_src.get("url"),
+                "reference": bog_src.get("reference"),
+                "redistributable": False,
+            }
     if extension_manifests:
         report["extension_datasets"] = {}
         for dataset_id, path in extension_manifests.items():

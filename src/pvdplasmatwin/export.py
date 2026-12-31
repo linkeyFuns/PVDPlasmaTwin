@@ -899,6 +899,10 @@ def hipims_periodic_to_plasma_state(
         "see_heating_efficiency": float(params.see_heating_efficiency),
         "other_heating_efficiency": float(params.other_heating_efficiency),
         "other_heating_ir_fraction": float(params.other_heating_ir_fraction),
+        "power_deposition_model": str(params.power_deposition_model),
+        "fast_secondary_recapture_fraction": float(params.fast_secondary_recapture_fraction),
+        "fast_secondary_bulk_fraction": float(params.fast_secondary_bulk_fraction),
+        "current_closure": str(params.current_closure),
         "self_sputter_yield_ratio": float(params.self_sputter_yield_ratio),
         "plasma_potential_V": float(params.plasma_potential_V),
         "edge_to_center_ratio": float(params.edge_to_center_ratio),
@@ -971,23 +975,48 @@ def hipims_periodic_to_plasma_state(
         "zone_ids": ["IR", "bulk"],
         "wall_loss_closure": "bohm_flux_with_explicit_effective_areas_and_edge_to_center_ratio",
         "transport_closure": "ir_bulk_density_exchange_conserving_particles_and_electron_energy",
-        "target_closure": "imposed_periodic_target_ion_flux_from_I(t)/(e A_t (1+gamma_see(E_i(t))))",
-        "target_current_closure": "I = e * A_t * (1 + gamma_see) * Gamma_t per waveform sample (ion-dominated)",
+        "target_closure": (
+            "bohm_limited_effective_target_ion_flux: I_eff=min(I_input, e A_t (1+gamma) h_t (n_iA u_bA + n_iM u_bM))"
+            if params.current_closure == "bohm_limited"
+            else "imposed_periodic_target_ion_flux_from_I(t)/(e A_t (1+gamma_see(E_i(t))))"
+        ),
+        "target_current_closure": (
+            "I_eff = min(I_input, I_Bohm_supply) with current-limited flag per sample (Phase 10)"
+            if params.current_closure == "bohm_limited"
+            else "I = e * A_t * (1 + gamma_see) * Gamma_t per waveform sample (ion-dominated)"
+        ),
+        "current_closure": {
+            "mode": str(params.current_closure),
+            "current_limited_any": summary.get("current_limited_any"),
+            "current_limited_fraction_during_active_current": summary.get(
+                "current_limited_fraction_during_active_current"
+            ),
+            "mean_current_maintenance_ratio_during_active_current": summary.get(
+                "mean_current_maintenance_ratio_during_active_current"
+            ),
+            "peak_bohm_supply_current_A": summary.get("peak_bohm_supply_current_A"),
+            "current_maintained_full_waveform": summary.get("current_maintained_full_waveform"),
+        },
         "power_input": "mode_B_periodic_waveform_eta_see_eta_other",
+        "power_deposition_model": str(params.power_deposition_model),
         "heating_partition": {
-            "P_elec": "abs(V) I",
-            "P_sheath_total": "I * E_i",
-            "P_ion_target": "I * E_i / (1 + gamma)",
-            "P_see_sheath": "I * E_i * gamma / (1 + gamma)",
-            "P_plasma_potential": "V_plasma * I",
-            "P_see_heating": "eta_see * P_see_sheath (deposited in IR electrons)",
-            "P_other_heating": "eta_other * (P_elec - P_see_sheath), split by other_heating_ir_fraction",
-            "P_abs": "P_see_heating + P_other_heating = eta_see*P_see_sheath + eta_other*(P_elec-P_see_sheath) <= P_elec",
+            "P_elec": "abs(V) I_eff",
+            "P_sheath_total": "I_eff * E_i",
+            "P_ion_target": "I_eff * E_i / (1 + gamma)",
+            "P_see_sheath": "I_eff * E_i * gamma / (1 + gamma)",
+            "P_plasma_potential": "V_plasma * I_eff",
+            "P_fast_secondary_recapture": "r_recapture * P_see_sheath_external (two_channel only)",
+            "P_see_heating": "(1-r_recapture) * eta_see * P_see_sheath_external; split fast_ir/fast_bulk (simplified: all IR)",
+            "P_other_heating": "eta_other * (P_elec - P_see_sheath_external), split by other_heating_ir_fraction",
+            "P_abs": "P_see_heating + P_other_heating <= P_elec",
         },
         "secondary_electron_heating": {
+            "power_deposition_model": str(params.power_deposition_model),
             "see_heating_efficiency": float(params.see_heating_efficiency),
             "other_heating_efficiency": float(params.other_heating_efficiency),
             "other_heating_ir_fraction": float(params.other_heating_ir_fraction),
+            "fast_secondary_recapture_fraction": float(params.fast_secondary_recapture_fraction),
+            "fast_secondary_bulk_fraction": float(params.fast_secondary_bulk_fraction),
             "plasma_potential_V": float(params.plasma_potential_V),
         },
         "gas_rarefaction_closure": {

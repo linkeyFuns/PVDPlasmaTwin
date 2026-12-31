@@ -192,9 +192,9 @@ def test_literature_target_manifest_fits_match_published_formula():
 def test_requirement_registry_phase7_statuses_complete():
     registry = load_data_requirement_registry()
     summary = requirement_summary(registry)
-    assert len(registry["requirements"]) == 27
+    assert len(registry["requirements"]) == 28
     assert all(item.get("phase7_status") in PHASE7_STATUSES for item in registry["requirements"])
-    assert sum(summary["phase7_status_counts"].values()) == 27
+    assert sum(summary["phase7_status_counts"].values()) == 28
     assert summary["phase7_status_counts"]["acquired_callable"] >= 7
     # Ar data acquired locally; target fits literature; waveform still missing.
     by_id = {item["id"]: item for item in registry["requirements"]}
