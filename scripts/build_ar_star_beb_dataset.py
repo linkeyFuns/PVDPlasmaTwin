@@ -40,7 +40,8 @@ def main() -> int:
         "processes": [process_payload],
         "source_metadata": {"beb": process["beb_metadata"], "note": "Theoretical BEB calculation; no experimental claim."},
     }
-    DATA_PATH.write_text(json.dumps(data_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with DATA_PATH.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(data_payload, ensure_ascii=False, indent=2) + "\n")
     data_sha = hashlib.sha256(DATA_PATH.read_bytes()).hexdigest()
     manifest = {
         "manifest_version": RATE_MANIFEST_VERSION,
@@ -84,7 +85,8 @@ def main() -> int:
         ],
         "source_metadata": {"beb": process["beb_metadata"]},
     }
-    MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with MANIFEST_PATH.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({"data": str(DATA_PATH), "manifest": str(MANIFEST_PATH), "sha256": data_sha}, indent=2))
     return 0
 

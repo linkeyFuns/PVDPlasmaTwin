@@ -34,7 +34,7 @@
   "files": [
     {
       "path": "../rates/ar_star_stepwise_beb_v0.1.data.json",
-      "sha256": "12f8f6458f434229e71bce2104d8b85e201a0ccc9469e99742eebe8822fc9aab",
+      "sha256": "df11878f8c3920de67fef943e3948b52896fb5d1e929c4d9983602bfd40dc9fc",
       "kind": "rate_data",
       "redistributable": true
     }
