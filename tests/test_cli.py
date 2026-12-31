@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 
@@ -413,8 +412,8 @@ def test_cli_metal_transient_and_scan(tmp_path, capsys):
                 "--gas-exchange-per-s",
                 "50",
                 "--voltages",
-                "300",
-                "400",
+                "-300",
+                "-400",
                 "--csv-out",
                 str(csv_path),
             ]

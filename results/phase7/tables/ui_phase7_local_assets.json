@@ -1,0 +1,14 @@
+{
+  "exceptions": [],
+  "errors": [],
+  "preview_credibility": "mixed_synthetic_external_sources",
+  "ar_state_present": true,
+  "ar_dataset_id": "ar_nifs_ieej_20261224",
+  "ar_credibility": "mixed_synthetic_external_sources",
+  "dcms_state_present": true,
+  "dcms_ar_dataset_id": "ar_nifs_ieej_20261224",
+  "dcms_metal_dataset_id": "ar_metal_nifs_aladdin_20261230",
+  "dcms_target_source_class": "literature",
+  "dcms_credibility": "mixed_synthetic_external_sources",
+  "elapsed_s": 2.78
+}

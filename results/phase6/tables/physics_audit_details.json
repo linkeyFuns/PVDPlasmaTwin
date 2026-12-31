@@ -1,0 +1,90 @@
+{
+  "mode_b_operating_point": {
+    "available": true,
+    "passed": true,
+    "tolerance": 1e-09,
+    "voltage_sign_convention": "ground-referenced signed V_target<0; E_i=max(0,V_plasma-V_target), V_plasma>=0",
+    "input_voltage_V": -350.0,
+    "input_current_A": 2.0,
+    "model_target_flux_m2_s": 2.2357644445829596e+21,
+    "model_diagnostic_target_current_A": 2.0,
+    "see_yield": 0.11666666666666668,
+    "bohm_current_is_diagnostic_only": true,
+    "residuals": {
+      "impact_energy_relative": 0.0,
+      "see_yield_relative": 0.0,
+      "target_ion_flux_relative": 0.0,
+      "target_current_from_flux_relative": 0.0,
+      "absorbed_power_relative": 0.0,
+      "model_power_vs_operating_point_relative": 0.0,
+      "model_flux_vs_operating_point_relative": 0.0,
+      "model_impact_energy_vs_operating_point_relative": 0.0,
+      "model_target_current_vs_input_relative": 0.0,
+      "model_see_vs_target_closure_relative": 0.0
+    },
+    "max_residual": 0.0,
+    "notes": "Mode B imposes I = e A_t (1+gamma_see) Gamma_t and P_abs=eta|V|I. The Bohm target current from the 0D plasma state is an independent diagnostic; its ratio to input current is reported by ArMetalDiagnostics and is a closure limitation."
+  },
+  "mode_b_solution": {
+    "passed": true,
+    "tolerance": 1e-08,
+    "residuals": {
+      "target_sputter_source_relative": 0.0,
+      "target_flux_split_relative": 1.172502768058368e-16,
+      "electron_particle_residual_relative": 9.110720908734131e-18,
+      "argon_nuclei_residual_relative": 2.7332162726202392e-17,
+      "metal_nuclei_residual_relative": 1.6535295446976985e-16,
+      "energy_residual_relative": 0.0
+    },
+    "max_residual": 1.6535295446976985e-16,
+    "diagnostic_bohm_current_A": 1.9999850528174605,
+    "input_equivalent_target_current_A": 2.0,
+    "bohm_to_input_current_ratio": 0.9999925264087303,
+    "bohm_current_is_diagnostic_only": true
+  },
+  "hipims_electrical": {
+    "passed": true,
+    "tolerance": 1e-09,
+    "n_samples": 401,
+    "max_residuals": {
+      "electrical_partition_relative": 1.5158245029548803e-16,
+      "absorbed_definition_relative": 0.0,
+      "zone_split_relative": 0.0,
+      "target_current_closure_relative": 0.0
+    },
+    "max_absorbed_over_elec_W": 0.0,
+    "min_partition_power_W": 0.0,
+    "power_identity": "P_elec + P_plasma_potential = P_ion_target + P_see_sheath; P_abs = P_see_heat + P_other_heat <= P_elec"
+  },
+  "hipims_solution": {
+    "passed": true,
+    "electrical_consistency": {
+      "passed": true,
+      "tolerance": 1e-08,
+      "n_samples": 61,
+      "max_residuals": {
+        "electrical_partition_relative": 1.1368683772161603e-16,
+        "absorbed_definition_relative": 0.0,
+        "zone_split_relative": 0.0,
+        "target_current_closure_relative": 0.0
+      },
+      "max_absorbed_over_elec_W": 0.0,
+      "min_partition_power_W": 0.0,
+      "power_identity": "P_elec + P_plasma_potential = P_ion_target + P_see_sheath; P_abs = P_see_heat + P_other_heat <= P_elec"
+    },
+    "zone_power_sum_relative": 0.0,
+    "period_max_closure_relative": 1.464132981188537e-07,
+    "below_rates_validity_fraction": 0.8032786885245902,
+    "rates_validity_Te_eV": [
+      1.0,
+      5.0
+    ],
+    "within_rates_validity": false,
+    "afterglow_extrapolation_flagged": true,
+    "notes": "Below-validity Te values are evaluated by PCHIP extrapolation from the synthetic rate table (with a cold-limit 0 below the table floor) and are explicitly flagged as extrapolation."
+  },
+  "sign_convention": {
+    "impact_at_V_minus_350_Vp20": 370.0,
+    "impact_at_V_plus_350_Vp20": 350.0
+  }
+}

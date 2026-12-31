@@ -3,6 +3,7 @@
   "dataset_id": "ar_metal_synthetic_rate_benchmark_v0.1",
   "description": "Synthetic Al/Cu electron-impact ionization benchmark dataset with simple analytic cross-section shapes. For Phase 2 numerical tests only; not evaluated metal collision data.",
   "origin": "synthetic",
+  "source_class": "synthetic",
   "redistributable": true,
   "license": {
     "name": "synthetic-internal",

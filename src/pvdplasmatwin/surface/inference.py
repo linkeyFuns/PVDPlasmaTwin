@@ -23,7 +23,7 @@ from pvdplasmatwin.inference.least_squares import (
 from pvdplasmatwin.surface.berg import theta_target_steady_at_pressure
 from pvdplasmatwin.surface.parameters import BergParameters
 from pvdplasmatwin.surface.protocols import Protocol
-from pvdplasmatwin.surface.solver import DEFAULT_ATOL, SimulationResult, _atol_vector, simulate_protocol
+from pvdplasmatwin.surface.solver import SimulationResult, _atol_vector, simulate_protocol
 
 ALL_CHANNELS = ("p_Pa", "rel_flux", "oes")
 CHANNEL_INFO: dict[str, dict[str, str]] = {

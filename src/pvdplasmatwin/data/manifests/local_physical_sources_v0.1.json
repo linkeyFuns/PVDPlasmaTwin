@@ -1,0 +1,181 @@
+{
+  "manifest_version": "0.1.0",
+  "manifest_id": "local-physical-sources-v0.1",
+  "policy": "Raw physical datasets are local-only (data_local/, gitignored) due to redistribution/license constraints. The public repository stores only metadata, URLs, citations, hashes, parsers and ingestion scripts; never commit raw files or derived full cross-section tables.",
+  "sources": [
+    {
+      "source_id": "lxcat_puech_ar_complete_20260911",
+      "dataset_id": "ar_lxcat_puech_20260911",
+      "description": "LXCat Puech database Ar complete cross-section set (1 elastic momentum transfer, 40 excitation, 1 ionization).",
+      "origin": "external",
+      "source_class": "literature",
+      "redistributable": false,
+      "commercial_use_allowed": false,
+      "local_only": true,
+      "local_path": "data_local/sources/lxcat_puech_20260911/lxcat_puech_ar_complete_20260911.txt",
+      "sha256": "8d46eb21c505edba1c30010cd5bfe99f8d456b94f589d57d59effd9b38bec918",
+      "bytes": 124298,
+      "url": "https://master.lxcat.net/data/",
+      "permalink": "www.lxcat.net/Puech",
+      "reference": "V. Puech and L. Torchin, Collision cross sections and electron swarm parameters in argon, J. Phys. D: Appl. Phys. 19, 2309 (1986); Puech database, www.lxcat.net, retrieved 2026-09-11.",
+      "access_date": "2026-09-11",
+      "license": {
+        "name": "LXCat Puech database (local research only; redistribution and commercial use not allowed)",
+        "redistributable": false,
+        "policy_url": "https://master.lxcat.net/instructions/how_reference.php",
+        "notes": "Acquired as a local copy from the user's ArSpecTwin local-only data directory for Phase 7 local ingestion; do not commit raw data."
+      }
+    },
+    {
+      "source_id": "nifs_ieej_ar_20261224",
+      "dataset_id": "ar_nifs_ieej_20261224",
+      "description": "NIFS/IEEJ recommended electron collision cross-section set for Ar (elastic momentum transfer, 6 excitation groups, ionization).",
+      "origin": "external",
+      "source_class": "evaluated",
+      "redistributable": false,
+      "local_only": true,
+      "local_path": "data_local/sources/nifs_ieej_ar_20261224/Ar.dat",
+      "sha256": "286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934",
+      "bytes": 5674,
+      "url": "http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.dat",
+      "page_url": "http://dpc.nifs.ac.jp/DB/IEEJ/",
+      "reference": "The Institute of Electrical Engineers of Japan, Technical Report #853 (September 2001); NIFS recommended data set.",
+      "access_date": "2026-12-24",
+      "license": {
+        "name": "NIFS/IEEJ public scientific dataset (local research use with citation; redistribution review required)",
+        "redistributable": false,
+        "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
+      }
+    },
+    {
+      "source_id": "nifs_aladdin_ar1_ionization_20261224",
+      "dataset_id": "ar_ionization_nifs_aladdin_20261224",
+      "description": "NIFS ALADDIN evaluated electron-impact ionization cross section for Ar I ground state (BELFAST evaluation).",
+      "origin": "external",
+      "source_class": "evaluated",
+      "redistributable": false,
+      "local_only": true,
+      "local_path": "data_local/sources/nifs_aladdin_ar_20261224/aladdin_ar1_ground_ionization_20707.html",
+      "sha256": "0ace0088eda1a7cc4ae671b1bd0cca5c5787c90eda9a02169b035f84feee1938",
+      "bytes": 4363,
+      "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?20707+BELI",
+      "query_url": "http://dpc.nifs.ac.jp/cgi-bin/ala_srch2.cgi?PR=ION&ELEM=Ar",
+      "reference": "NIFS ALADDIN database (free access); evaluation BELFAST, JPCRD-17/88 (1988) per page metadata.",
+      "access_date": "2026-12-24",
+      "license": {
+        "name": "NIFS ALADDIN free public access with citation; redistribution review required",
+        "redistributable": false,
+        "notes": "Raw HTML remains local-only; NIFS requests acknowledgement and citation."
+      }
+    },
+    {
+      "source_id": "nifs_aladdin_ar2_ionization_20261224",
+      "dataset_id": "ar_plus_ionization_nifs_aladdin_20261224",
+      "description": "NIFS ALADDIN evaluated electron-impact ionization cross section for Ar II ground state (BELFAST evaluation).",
+      "origin": "external",
+      "source_class": "evaluated",
+      "redistributable": false,
+      "local_only": true,
+      "local_path": "data_local/sources/nifs_aladdin_ar_20261224/aladdin_ar2_ground_ionization_20842.html",
+      "sha256": "283d3ccf001e692aeacab690fc141c154e8fd5d22c7935efda90b129ab7b0342",
+      "bytes": 4176,
+      "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?20842+BELI",
+      "query_url": "http://dpc.nifs.ac.jp/cgi-bin/ala_srch2.cgi?PR=ION&ELEM=Ar",
+      "reference": "NIFS ALADDIN database (free access); evaluation BELFAST, JPCRD-17/88 (1988) per page metadata.",
+      "access_date": "2026-12-24",
+      "license": {
+        "name": "NIFS ALADDIN free public access with citation; redistribution review required",
+        "redistributable": false,
+        "notes": "Raw HTML remains local-only."
+      }
+    },
+    {
+      "source_id": "nifs_aladdin_al1_ionization_20261230",
+      "dataset_id": "ar_metal_nifs_aladdin_20261230",
+      "description": "NIFS ALADDIN evaluated electron-impact ionization cross section for Al I ground state (BELFAST evaluation).",
+      "origin": "external",
+      "source_class": "evaluated",
+      "redistributable": false,
+      "local_only": true,
+      "local_path": "data_local/sources/nifs_aladdin_al_cu_20261230/aladdin_al1_ion_10582.html",
+      "sha256": "1f54fa0d1dc4ff7c5f345ad96ed10fd1008904ce5e773ba68b63c974274a36d7",
+      "bytes": 4445,
+      "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?10582+BELI",
+      "query_url": "http://dpc.nifs.ac.jp/cgi-bin/ala_srch2.cgi?PR=ION&ELEM=Al",
+      "reference": "NIFS ALADDIN database (free access); evaluation BELFAST, JPCRD-17/88 (1988) per page metadata.",
+      "access_date": "2026-12-30",
+      "license": {
+        "name": "NIFS ALADDIN free public access with citation; redistribution review required",
+        "redistributable": false,
+        "notes": "Raw HTML remains local-only; no explicit redistribution license found on page."
+      }
+    },
+    {
+      "source_id": "nifs_aladdin_cu1_ionization_20261230",
+      "dataset_id": "ar_metal_nifs_aladdin_20261230",
+      "description": "NIFS ALADDIN evaluated electron-impact ionization cross section for Cu I ground state (LOTZ evaluation).",
+      "origin": "external",
+      "source_class": "evaluated",
+      "redistributable": false,
+      "local_only": true,
+      "local_path": "data_local/sources/nifs_aladdin_al_cu_20261230/aladdin_cu1_ion_77189.html",
+      "sha256": "8215ebb863f584114ce47b05f9e57d1d17580fb2cac56c8628fc9fc18673be73",
+      "bytes": 4433,
+      "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?77189+LOTZ",
+      "query_url": "http://dpc.nifs.ac.jp/cgi-bin/ala_srch2.cgi?PR=ION&ELEM=Cu",
+      "reference": "NIFS ALADDIN database (free access); evaluation RIC-NAGOYA/LOTZ (A.P.J.SUPP-14/67, 1990 per page metadata).",
+      "access_date": "2026-12-30",
+      "license": {
+        "name": "NIFS ALADDIN free public access with citation; redistribution review required",
+        "redistributable": false,
+        "notes": "Raw HTML remains local-only; no explicit redistribution license found on page."
+      }
+    },
+    {
+      "source_id": "open_adas_al1_ic_dw_20261231",
+      "dataset_id": "ar_metal_al_real_20261231",
+      "description": "OPEN-ADAS ADF04 Al I (neutral aluminium) intermediate-coupling distorted-wave level/collision-strength dataset ic#al0.dat (cophps#al/dw); 294 levels, Upsilon(T) tabulated 100 K-2e6 K.",
+      "origin": "external",
+      "source_class": "evaluated",
+      "redistributable": false,
+      "commercial_use_allowed": false,
+      "local_only": true,
+      "local_path": "data_local/sources/open_adas_al_cu_20261231/al_ic_al0.dat",
+      "sha256": "4cb60bdd6a86fa27ad32c069d7d421def3ae26ed31aeabc301c916d7d89bf861",
+      "bytes": 5602267,
+      "url": "https://open.adas.ac.uk/download/adf04/cophps%5D%5Bal/dw/ic%5D%5Bal0.dat",
+      "page_url": "https://open.adas.ac.uk/detail/adf04/cophps%5D%5Bal/dw/ic%5D%5Bal0.dat",
+      "reference": "OPEN-ADAS, The ADAS Project (University of Strathclyde), ADF04 ic#al0.dat, adf04/cophps#al/dw, accessed 2026-12-31.",
+      "access_date": "2026-12-31",
+      "license": {
+        "name": "OPEN-ADAS Terms and Conditions (personal research use only; no redistribution/incorporation without written permission)",
+        "redistributable": false,
+        "policy_url": "https://open.adas.ac.uk/terms-and-conditions",
+        "notes": "Raw file kept under gitignored data_local only; not committed. OPEN-ADAS requires written agreement for incorporation into code/system or redistribution; this project does not redistribute ADF04 raw or derived full tables."
+      }
+    },
+    {
+      "source_id": "open_adas_cu1_ls_copmm_20261231",
+      "dataset_id": "ar_metal_cu_real_20261231",
+      "description": "OPEN-ADAS ADF04 Cu I (neutral copper) LS-coupled Cowan collision-strength dataset ls#cu0.dat (copmm#29); 7 low-lying levels, Upsilon(T) tabulated 500 K-5e5 K.",
+      "origin": "external",
+      "source_class": "evaluated",
+      "redistributable": false,
+      "commercial_use_allowed": false,
+      "local_only": true,
+      "local_path": "data_local/sources/open_adas_al_cu_20261231/cu_ls_cu0.dat",
+      "sha256": "5d3047e42904b1f9d57e5ca6539274f408e9ae5fdbc78772ad66dff740840b65",
+      "bytes": 8037,
+      "url": "https://open.adas.ac.uk/download/adf04/copmm%5D%5B29/ls%5D%5Bcu0.dat",
+      "page_url": "https://open.adas.ac.uk/detail/adf04/copmm%5D%5B29/ls%5D%5Bcu0.dat",
+      "reference": "OPEN-ADAS, The ADAS Project (University of Strathclyde), ADF04 ls#cu0.dat, adf04/copmm#29, accessed 2026-12-31.",
+      "access_date": "2026-12-31",
+      "license": {
+        "name": "OPEN-ADAS Terms and Conditions (personal research use only; no redistribution/incorporation without written permission)",
+        "redistributable": false,
+        "policy_url": "https://open.adas.ac.uk/terms-and-conditions",
+        "notes": "Raw file kept under gitignored data_local only; not committed. OPEN-ADAS requires written agreement for incorporation into code/system or redistribution; this project does not redistribute ADF04 raw or derived full tables."
+      }
+    }
+  ]
+}

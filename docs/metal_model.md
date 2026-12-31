@@ -92,7 +92,7 @@ Y_M(E) = 0,                                                    E <= E_th
 `dcms_electrical_operating_point(target, voltage_V, current_A, target_area_m2, power_coupling_efficiency, plasma_potential_V)`：
 
 ```text
-E_i   = max(0, |V| - V_plasma)                         [eV]
+E_i   = max(0, V_plasma - V_target)                     [eV]   (V_target<0 ground-referenced; |V_target|+V_plasma)
 γ     = γ_se(E_i)
 Γ_t   = I / [e A_t (1 + γ)]                             [m^-2 s^-1]
 Y     = Y_M(E_i)
@@ -120,7 +120,7 @@ P_abs = η_abs |V| I                                     [W]
 - CLI：
   - `pvdplasmatwin.cli metal-steady --target Al --mode B --voltage-V -350 --current-A 2 --efficiency 0.7 --edge-to-center 0.5 --target-edge-to-center 0.92 --gas-exchange-per-s 50 --state-out out/al.json`
   - `pvdplasmatwin.cli metal-transient ... --duration-s 0.01 --n-times 5`
-  - `pvdplasmatwin.cli metal-scan --target Cu --mode B --voltages 300 400 500 --csv-out out/scan.csv`
+  - `pvdplasmatwin.cli metal-scan --target Cu --mode B --voltages -300 -400 -500 --csv-out out/scan.csv`
   - `--ar-manifest` / `--metal-manifest` / `--allow-restricted-local` 可替换为本地数据；自定义真实靶参数通过 Python API 构造 `MetalTarget`（带 `origin`/`notes` 与据来源）传入 `ArMetalGlobalModel`。
 - Streamlit 四标签工作区当前仍为 Phase 1 纯 Ar 案例；Phase 2 通过核心 API/CLI/导出/验证脚本交付（G2 无 UI 要求）。
 
@@ -137,3 +137,14 @@ P_abs = η_abs |V| I                                     [W]
 - 无金属弹性/激发损失、电荷交换、自溅射、表面返回；未与有效 Ar* 池组合。
 - 无金属 CR/光谱（另立任务）；无 ArSpecTwin 依赖或调用。
 - 溅射产额/SEE 为有效分段线性/幂律闭合，需真实数据替换/校准。
+
+## Phase 6 补充：模式 B 一致性与外部靶
+
+- 新增 `discharge/consistency.py::operating_point_consistency` 与 `metal_solution_consistency`，独立核验 `E_i=V_p-V_target`（对地参考、`V_target<0`、`V_p≥0`）、`Γ_t=I/[eA_t(1+γ)]`、`P_abs=η|V|I`、SEE/溅射闭合与粒子/能量/溅射源残差；验证脚本记录残差 `<1e-9`/`<1e-8`。
+- 明确闭合限制：模式 B 由输入电流与 SEE 施加靶通量；0D 状态反算的 Bohm 靶电流仅作诊断，记录 `target_current_ratio_bohm_to_measured`，不强制与输入电流相等。
+- 靶参数可通过 `load_target_manifest` / CLI `--target-manifest` 显式提供；状态可信度同时纳入 Ar 速率、金属速率与靶参数组件，混合来源标为 `mixed_synthetic_external_sources`。
+
+## Phase 7 文献靶闭合与真实金属电离
+
+- `MetalTarget` 新增可选 `sputter_model="power_law_fit"`（`Y=a E^b`，`sputter_fit_a/b`）与自溅射拟合（`self_sputter_fit_a/b`、`self_sputter_yield_ratio(E)`），原 `threshold_power` 合成闭合保持默认兼容。公开 CC BY 4.0 文献资产 `ar_al_cu_literature_targets_v0.1` 提供 Al/Cu Ar⁺ 与自离子拟合参数（Gudmundsson 2020/Anders 2010）及通用清洁/污染金属 SEE 参考；SEE 非材料专属。
+- 真实 Al/Cu 电离截面来自本地受限 NIFS ALADDIN（`ar_metal_nifs_aladdin_20261230`）；与真实 Ar 数据组合时 Module 级基准见 `results/phase7/tables/benchmark_dcms_real_and_synthetic.csv`。有效闭合参数未标定，状态可信度为 `mixed_synthetic_external_sources`。

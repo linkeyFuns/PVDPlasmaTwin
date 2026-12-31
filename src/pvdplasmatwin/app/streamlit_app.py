@@ -12,6 +12,7 @@ import pandas as pd
 import streamlit as st
 
 from pvdplasmatwin import __version__
+from pvdplasmatwin.app.unified_workbench import render_unified_workbench
 from pvdplasmatwin.data import load_bundled_synthetic_dataset, load_rate_dataset
 from pvdplasmatwin.discharge import (
     STEADY_SCAN_PARAMETERS,
@@ -68,9 +69,8 @@ def _parse_values(text: str) -> list[float]:
     return values
 
 
-def main() -> None:
-    st.set_page_config(page_title="PVDPlasmaTwin", layout="wide")
-    st.title("PVDPlasmaTwin — 纯 Ar 0D 全局模型（Phase 1 MVP）")
+def _render_pure_ar_workspace() -> None:
+    st.title("PVDPlasmaTwin — 纯 Ar 0D 全局模型（Phase 1 兼容工作区）")
     st.caption(
         "Phase 1 纯 Ar 放电解基准：工艺/电学输入 → 0D 全局模型 → 稳态/瞬态状态 → PlasmaState v0.1 导出。"
         "内置默认速率数据是明确标记的合成基准，不是真实 Ar 原子数据，也不是真实装置定量验证。"
@@ -352,6 +352,19 @@ def main() -> None:
                 "Te(t) 完整保留。Ar* 若存在为有效集总池（effective_lumped），不是光谱能级。"
                 "适用域与来源记录在 manifest 的 applicability/provenance 中。"
             )
+
+
+def main() -> None:
+    st.set_page_config(page_title="PVDPlasmaTwin — 科研工作台", layout="wide")
+    page = st.sidebar.radio(
+        "工作空间",
+        ["纯 Ar 全局模型（Phase 1 兼容）", "统一科研工作台（Phase 6）"],
+        key="workspace_page",
+    )
+    if page == "纯 Ar 全局模型（Phase 1 兼容）":
+        _render_pure_ar_workspace()
+    else:
+        render_unified_workbench()
 
 
 if __name__ == "__main__":

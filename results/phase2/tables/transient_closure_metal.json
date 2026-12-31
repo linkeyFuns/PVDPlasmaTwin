@@ -4,15 +4,15 @@
   "method": "BDF",
   "rtol": 1e-07,
   "nfev": 442,
-  "max_electron_particle_closure_relative": 1.4200457923075505e-10,
-  "max_argon_nuclei_closure_relative": 2.656072902429655e-11,
-  "max_metal_nuclei_closure_relative": 1.0269747916785743e-09,
-  "max_energy_closure_relative": 3.3845612164075763e-12,
+  "max_electron_particle_closure_relative": 1.419965457706043e-10,
+  "max_argon_nuclei_closure_relative": 2.6562079649872882e-11,
+  "max_metal_nuclei_closure_relative": 1.0269109111817109e-09,
+  "max_energy_closure_relative": 3.3826784136013403e-12,
   "final_relative_deviations_from_steady": {
-    "Te": 1.5503586540759652e-07,
-    "ne": 6.381094940967678e-08,
-    "n_metal": 4.782968482476672e-07,
-    "n_metal_ion": 1.9366943886642315e-08
+    "Te": 1.550358720197322e-07,
+    "ne": 6.381094231272941e-08,
+    "n_metal": 4.782968552625504e-07,
+    "n_metal_ion": 1.9366951015248206e-08
   },
   "state_manifest": "phase2\\states\\ar_al_transient_relaxation.json",
   "state_export_ok": true

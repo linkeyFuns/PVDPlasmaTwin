@@ -1,0 +1,25 @@
+{
+  "condition_config_version": "0.1.0",
+  "condition_id": "ar_cu_dcms_real_experimental_see_excitation",
+  "description": "Ar-Cu DCMS case using local-only real Ar(IEEJ), Cu ALADDIN ionization, OPEN-ADAS ADF04 excitation and CC BY 4.0 experimental Cu Ar+ SEE anchors from Buschhaus 2022; effective closures remain synthetic.",
+  "notes": "LOCAL-ONLY real-data case: requires prior run of scripts/ingest_local_physical_data.py with licensed raw files under data_local/sources/ (raw data are not committed). Do not redistribute raw data.",
+  "model": "ar_metal_dcms",
+  "task": "steady",
+  "device_config": "../device_standard_dcms_v0.1.json",
+  "surface_case": "al_n2_synthetic",
+  "data": {
+    "target_element": "Cu",
+    "ar_rate_manifest": "../../../data_local/rates/ar_nifs_ieej_20261224.manifest.json",
+    "metal_rate_manifest": "../../../data_local/rates/ar_metal_cu_real_20261231.manifest.json",
+    "target_manifest": "../../../src/pvdplasmatwin/data/manifests/ar_cu_buschhaus2022_see_target_v0.1.json",
+    "allow_restricted_local": true
+  },
+  "parameters": {
+    "mode": "B",
+    "voltage_V": -350.0,
+    "current_A": 2.0,
+    "efficiency": 0.7,
+    "state_id": "phase8-ar-cu-dcms-real-see"
+  },
+  "export": {}
+}

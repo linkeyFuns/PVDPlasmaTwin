@@ -10,7 +10,7 @@ Phase 1 已完成纯 Ar 0D 全局模型与 G1（合成/解析基准范围）。�
 ## 决策
 
 1. **模型范围**：新增独立 `ArMetalGlobalModel`，状态 `[n_Ar, n_Ar+, n_M, n_M+, w_e]`，准中性 `n_e = n_Ar+ + n_M+`，双离子 Bohm 壁面损失；不修改 Phase 1 `ArGlobalModel`，不与其 Ar* 池组合。
-2. **靶闭合**：模式 B 由 DC 平均 `V, I, η_abs` 计算 `E_i=|V|-V_p`、`γ_se(E_i)`、`Γ_t=I/[e A_t(1+γ)]`、`P_abs=η_abs|V|I`；靶按总离子通量施加损失并按体区离子份额分配，溅射源 `R_t Y_M(E_i)`；`P_abs` 不重复叠加二次电子加热。模式 A 接受直接吸收功率/靶通量/轰击能量。
+2. **靶闭合**：模式 B 由 DC 平均 `V, I, η_abs` 计算 `E_i=V_p-V_target`（对地参考，`V_target<0`）、`γ_se(E_i)`、`Γ_t=I/[e A_t(1+γ)]`、`P_abs=η_abs|V|I`；靶按总离子通量施加损失并按体区离子份额分配，溅射源 `R_t Y_M(E_i)`；`P_abs` 不重复叠加二次电子加热。模式 A 接受直接吸收功率/靶通量/轰击能量。
 3. **数据与合成标记**：新增内置 `ar_metal_synthetic_rate_benchmark_v0.1`（Al/Cu 电离，sha256 锁定 LF JSON）与 `ar_metal_synthetic_targets_v0.1.json`（Al/Cu 产额/SEE 闭合），全部 `origin="synthetic"`、可再分发、显式“非真实材料数据”。不改用真实受限数据；真实数据由本地摄取/自定义 `MetalTarget` 提供。
 4. **热化/能量闭合**：包含金属电离能量损失；Phase 2 不含金属弹性/激发损失、电荷交换、靶电子电流分解与波形。
 5. **可辨识性与 UQ**：`inference/` 提供通用有界 NLS、SVD 秩/条件数、相同伪协方差相关、轮廓似然、局部弹性与一阶传播；以合成单工况反例证明电学单源下 `η_abs` 与有效壁面损失面积结构不可辨识，并以 Te 观测展示秩恢复但弱约束。所有示例 sigma 显式标记为合成示例，不作实验误差表述。

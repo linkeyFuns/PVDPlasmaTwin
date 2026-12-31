@@ -1,0 +1,28 @@
+{
+  "condition_config_version": "0.1.0",
+  "condition_id": "ar_al_dcms_voltage_scan_example",
+  "description": "Synthetic standard example condition for Phase 6 reproducibility; not a real device experiment.",
+  "model": "ar_metal_dcms",
+  "task": "scan",
+  "device_config": "device_standard_dcms_v0.1.json",
+  "surface_case": "al_n2_synthetic",
+  "data": {
+    "target_element": "Al",
+    "ar_rate_manifest": null,
+    "metal_rate_manifest": null,
+    "target_manifest": null,
+    "allow_restricted_local": false
+  },
+  "parameters": {
+    "mode": "B",
+    "current_A": 2.0,
+    "efficiency": 0.7,
+    "voltages_V": [
+      -300.0,
+      -350.0,
+      -400.0
+    ]
+  },
+  "export": {},
+  "notes": "Bundled rate/target data are synthetic benchmarks; explicit external manifests may be supplied via data.* fields after local license verification."
+}

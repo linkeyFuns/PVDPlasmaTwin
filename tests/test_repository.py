@@ -291,3 +291,68 @@ def test_phase5_validation_summary_records_gate_and_scope():
     assert "synthetic" in summary["scope"].lower()
     assert any("real" in item.lower() for item in summary["open_items"])
     assert any("black-box" in item.lower() or "surrogate" in item.lower() for item in summary["open_items"])
+
+
+def test_phase6_validation_summary_records_numerical_scope_and_physical_block():
+    import json
+
+    summary = json.loads((ROOT / "results" / "phase6_validation_summary.json").read_text(encoding="utf-8"))
+    assert summary["phase"] == "Phase 6"
+    assert summary["gate_status"] == "PASS_FOR_NUMERICAL_AND_SOFTWARE_SCOPE_PHYSICAL_VALIDATION_BLOCKED"
+    checks = summary["checks"]
+    assert len(checks) == 9
+    assert all(check["status"] == "PASS" for check in checks)
+    assert {check["id"] for check in checks} == {
+        "P6-DATA-01",
+        "P6-AUDIT-01",
+        "P6-NUM-01",
+        "P6-WAVEFORM-01",
+        "P6-CONFIG-01",
+        "P6-LIT-01",
+        "P6-INTEROP-01",
+        "P6-UI-01",
+        "P6-ENG-01",
+    }
+    assert summary["validation_regimes"]["physical_validation"]["status"] == "BLOCKED"
+    assert summary["validation_regimes"]["physical_validation"]["physical_validation_performed"] is False
+    h = summary["headline"]
+    assert h["data_requirements"] >= 20
+    assert h["data_assets_all_synthetic"] is True
+    assert h["mixed_credibility_status"] == "mixed_synthetic_external_sources"
+    assert h["physical_validation_performed"] is False
+    assert h["literature_benchmark_status"] == "blocked"
+    assert h["literature_synthetic_substitution_rejected"] is True
+    assert h["waveform_import_deterministic"] is True
+    assert h["waveform_hiPIMS_converged"] is True
+    assert h["config_runs_all_valid"] is True
+    assert h["external_target_selection_status"] == "mixed_synthetic_external_sources"
+    assert h["interop_schema_version"] == "0.1.0"
+    assert h["interop_spectral_forward_included"] is False
+    assert h["interop_ar_star_excluded_from_spectroscopic"] is True
+    assert h["ui_workbench_passed"] is True
+    assert h["software_version"] == "0.2.0"
+    assert h["ci_matrix_3_11_3_12_3_13"] is True
+    assert h["license_file_added"] is True
+    assert h["license_decision"] == "MIT"
+    assert (ROOT / "LICENSE").is_file()
+    assert "MIT License" in (ROOT / "LICENSE").read_text(encoding="utf-8")
+    assert (ROOT / "THIRD_PARTY_DATA.md").is_file()
+    for relative in (
+        "docs/phase6_audit.md",
+        "docs/data_requirements.md",
+        "docs/validation_phase6.md",
+        "docs/workbench.md",
+        "docs/license_review.md",
+        "docs/interop/arspec_cr_request_v0.1.md",
+        "docs/interop/sample_arspec_cr_request_v0.1.json",
+        "docs/decisions/ADR-0008-phase6-data-provenance-audit-workflow-and-interop.md",
+        "results/phase6_report.md",
+        "results/phase6/tables/physics_audit_checks.csv",
+        "results/phase6/tables/literature_benchmark_status.json",
+        "results/phase6/tables/ui_apptest_summary.json",
+        "results/phase6/interop/sample_arspec_cr_request_v0.1.json",
+        "results/phase6/configs/config_runs_summary.json",
+        "examples/configs/condition_ar_al_dcms_mode_b_v0.1.json",
+        "examples/waveforms/hipims_synthetic_waveform_v0.1.csv",
+    ):
+        assert (ROOT / relative).is_file(), f"missing {relative}"

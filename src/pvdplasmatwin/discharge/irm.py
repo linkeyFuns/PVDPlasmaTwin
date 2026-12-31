@@ -17,7 +17,10 @@ Waveform and electrical closure
 A periodic target voltage/current waveform V(t), I(t) drives the model through
 the same DC-style target closure used in Phase 2:
 
-    E_i(t)  = max(0, |V(t)| - V_plasma)
+    V(t) is the signed target potential relative to grounded walls (negative
+    during the sputtering pulse); V_plasma >= 0 uses the same ground reference.
+
+    E_i(t)  = max(0, V_plasma - V(t))             (|V(t)| + V_plasma for V<0)
     gamma   = gamma_see(E_i)
     Gamma_t = I(t) / [e A_t (1 + gamma)]
     R_t     = (A_t / V_ir) Gamma_t                [m^-3 s^-1]
@@ -25,12 +28,12 @@ the same DC-style target closure used in Phase 2:
 Power partition (explicit secondary-electron channel, no double counting):
 
     P_elec         = |V(t)| I(t)
-    P_sheath_total = I(t) E_i
+    P_plasma_pot   = V_plasma I(t)                 (plasma-potential sheath supply)
+    P_sheath_total = I(t) E_i = P_elec + P_plasma_pot
     P_ion_target   = P_sheath_total / (1 + gamma)
     P_see_sheath   = P_sheath_total * gamma / (1 + gamma)
-    P_plasma_pot   = P_elec - P_sheath_total
     P_see_e        = eta_see * P_see_sheath
-    P_other_e      = eta_other * (P_elec - P_see_sheath)
+    P_other_e      = eta_other * max(0, P_elec - P_see_sheath)
     P_abs          = P_see_e + P_other_e <= P_elec
 
 ``P_see_e`` heats the IR electrons (secondary electrons accelerated across the
@@ -72,9 +75,9 @@ metal neutrals are removed in the bulk with ``metal_loss_frequency_per_s``.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
-from typing import Any
+from typing import Any, Mapping
 
 import numpy as np
 from scipy.interpolate import PchipInterpolator
@@ -87,6 +90,7 @@ from pvdplasmatwin.constants import (
     KB_J_PER_K,
 )
 from pvdplasmatwin.data.metal_targets import MetalTarget
+from pvdplasmatwin.discharge.power import ion_impact_energy_eV
 from pvdplasmatwin.data.rates import (
     RateDataset,
     RateProcess,
@@ -139,7 +143,9 @@ def _rate_table(
         float(process.threshold_eV),
         float(process.energy_loss_eV),
         int(process.energy_eV.size),
-        float(process.energy_eV[-1]),
+        float(process.energy_eV[-1]) if process.energy_eV.size else -1.0,
+        process.rate_model,
+        int(process.maxwellian_temperature_eV.size) if process.maxwellian_temperature_eV is not None else 0,
         n_points,
         te_min,
         te_max,
@@ -175,6 +181,7 @@ class HipimsWaveform:
     time_s: np.ndarray
     voltage_V: np.ndarray
     current_A: np.ndarray
+    metadata: Mapping[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         time = np.asarray(self.time_s, dtype=float).reshape(-1)
@@ -201,9 +208,12 @@ class HipimsWaveform:
             raise ValueError("waveform current_A must be periodic: current_A[0] == current_A[-1]")
         if not math.isfinite(period) or period <= 0.0:
             raise ValueError("waveform period must be finite and > 0")
+        if not isinstance(self.metadata, Mapping):
+            raise ValueError("waveform metadata must be a mapping")
         object.__setattr__(self, "time_s", time.copy())
         object.__setattr__(self, "voltage_V", voltage.copy())
         object.__setattr__(self, "current_A", current.copy())
+        object.__setattr__(self, "metadata", dict(self.metadata))
 
     @property
     def period_s(self) -> float:
@@ -236,7 +246,7 @@ class HipimsWaveform:
         v = self.voltage_V
         i = self.current_A
         power = np.abs(v) * i
-        return {
+        payload = {
             "period_s": self.period_s,
             "n_samples": self.n_samples,
             "peak_abs_voltage_V": float(np.max(np.abs(v))),
@@ -249,6 +259,9 @@ class HipimsWaveform:
                 np.trapezoid((i > 0.0).astype(float), self.time_s) / self.period_s
             ),
         }
+        if self.metadata:
+            payload["import_metadata"] = dict(self.metadata)
+        return payload
 
 
 def build_trapezoidal_pulse_waveform(
@@ -278,8 +291,8 @@ def build_trapezoidal_pulse_waveform(
         raise ValueError("require rise_s, fall_s >= 0 and rise_s + fall_s <= pulse_duration_s")
     if delay < 0.0 or delay + rise + fall > duration:
         raise ValueError("require current_delay_s >= 0 and current_delay_s + rise_s + fall_s <= pulse_duration_s")
-    if not math.isfinite(on_voltage_V) or abs(on_voltage_V) == 0.0:
-        raise ValueError("on_voltage_V must be finite and non-zero")
+    if not math.isfinite(on_voltage_V) or on_voltage_V >= 0.0:
+        raise ValueError("on_voltage_V must be finite and < 0 (ground-referenced target bias)")
     if not math.isfinite(on_current_A) or on_current_A <= 0.0:
         raise ValueError("on_current_A must be finite and > 0")
     if int(n_uniform) < 10:
@@ -314,12 +327,17 @@ def build_trapezoidal_pulse_waveform(
     phases = np.mod(times, period)
     v_shape = np.array([shape_scalar(float(p), start, duration) for p in phases], dtype=float)
     i_shape = np.array([shape_scalar(float(p), start + delay, current_duration) for p in phases], dtype=float)
-    voltage = -abs(float(on_voltage_V)) * v_shape
+    voltage = float(on_voltage_V) * v_shape
     current = float(on_current_A) * i_shape
     # Guarantee exact periodic endpoints against floating-point phase wrap.
     voltage[-1] = voltage[0]
     current[-1] = current[0]
-    return HipimsWaveform(time_s=times, voltage_V=voltage, current_A=current)
+    return HipimsWaveform(
+        time_s=times,
+        voltage_V=voltage,
+        current_A=current,
+        metadata={"kind": "trapezoidal", "source_class": "synthetic", "synthetic_example": True},
+    )
 
 
 @dataclass(frozen=True)
@@ -344,6 +362,7 @@ class IrmParameters:
     self_sputter_yield_ratio: float = 1.2
     plasma_potential_V: float = 0.0
     edge_to_center_ratio: float = 0.5
+    target_edge_to_center_ratio: float = 1.0
     wall_kinetic_energy_factor: float = 2.0
     wall_sheath_energy_eV: float = 0.0
     elastic_process_id: str = "ar_elastic_momentum_transfer"
@@ -399,6 +418,10 @@ class IrmParameters:
         if not math.isfinite(h_l) or not 0.0 < h_l <= 1.0:
             raise ValueError("edge_to_center_ratio must lie in (0, 1]")
         object.__setattr__(self, "edge_to_center_ratio", h_l)
+        h_t = float(self.target_edge_to_center_ratio)
+        if not math.isfinite(h_t) or not 0.0 < h_t <= 1.0:
+            raise ValueError("target_edge_to_center_ratio must lie in (0, 1]")
+        object.__setattr__(self, "target_edge_to_center_ratio", h_t)
         for key in ("elastic_process_id", "ionization_process_id", "excitation_process_id"):
             value = str(getattr(self, key)).strip()
             if not value:
@@ -453,6 +476,8 @@ class IrmDiagnostics:
     sputter_yield_effective: float
     secondary_electron_yield: float
     target_ion_flux_m2_s: float
+    target_bohm_current_A: float
+    target_bohm_to_input_current_ratio: float
     target_ion_loss_per_volume_m3_s: float
     sputtered_metal_source_ir_m3_s: float
     self_sputter_source_ir_m3_s: float
@@ -534,10 +559,24 @@ class HipimsIrmModel:
         self._metal_ionization = self._require_process(
             metal_rates, target.ionization_process_id, "ionization"
         )
+        self._metal_excitation: RateProcess | None = None
+        excitation_id = target.excitation_process_id or f"{target.element.lower()}_excitation_lumped"
+        if excitation_id in metal_rates.processes:
+            self._metal_excitation = self._require_process(
+                metal_rates, excitation_id, "excitation_lumped"
+            )
+        elif target.excitation_process_id is not None:
+            raise ValueError(
+                f"rate dataset {metal_rates.dataset_id!r} lacks explicitly requested metal excitation process "
+                f"{target.excitation_process_id!r}"
+            )
         self._energy_loss_eV = {
             "ar_ionization": self._ar_processes["ionization"].energy_loss_eV,
             "ar_excitation": self._ar_processes["excitation"].energy_loss_eV,
             "metal_ionization": self._metal_ionization.energy_loss_eV,
+            "metal_excitation": (
+                self._metal_excitation.energy_loss_eV if self._metal_excitation is not None else 0.0
+            ),
         }
         self._metal_mass_kg = target.molar_mass_kg_mol / AVOGADRO_PER_MOL
         self._mass_ar = params.neutral_mass_kg
@@ -597,14 +636,19 @@ class HipimsIrmModel:
         v = wf.voltage_V
         i = wf.current_A
         p = self.params
-        e_i = np.maximum(0.0, np.abs(v) - p.plasma_potential_V)
+        e_i = np.where(v < 0.0, p.plasma_potential_V - v, 0.0)
         active = i > 0.0
+        if np.any(active & (v >= 0.0)):
+            raise ValueError(
+                "waveform current_A > 0 requires negative target voltage relative to ground "
+                "(voltage_V < 0) at every active sample"
+            )
         if np.any(active & (e_i <= 0.0)):
             raise ValueError(
-                "waveform current_A > 0 requires ion impact energy > 0 "
-                "(abs(voltage_V) must exceed plasma_potential_V at every active sample)"
+                "waveform current_A > 0 requires finite positive ion impact energy "
+                "E_i = plasma_potential_V - voltage_V"
             )
-        if np.any(active & (np.abs(i) > 0.0) & (~np.isfinite(e_i))):
+        if np.any(active & (~np.isfinite(e_i))):
             raise ValueError("waveform ion impact energy must be finite")
 
     def _tables(self) -> dict[str, tuple[np.ndarray, np.ndarray, PchipInterpolator]]:
@@ -640,6 +684,14 @@ class HipimsIrmModel:
                     te_max=p.rate_table_te_max_eV,
                 ),
             }
+            if self._metal_excitation is not None:
+                self._rate_tables["metal_excitation"] = _rate_table(
+                    self.metal_rates.dataset_id,
+                    self._metal_excitation,
+                    n_points=p.rate_table_points,
+                    te_min=p.rate_table_te_min_eV,
+                    te_max=p.rate_table_te_max_eV,
+                )
         return self._rate_tables
 
     def _rate_value(self, name: str, te: float) -> float:
@@ -656,7 +708,10 @@ class HipimsIrmModel:
             "ar_ionization": self._ar_processes["ionization"],
             "ar_excitation": self._ar_processes["excitation"],
             "metal_ionization": self._metal_ionization,
+            "metal_excitation": self._metal_excitation,
         }[name]
+        if process is None:
+            return 0.0
         import warnings
 
         with warnings.catch_warnings():
@@ -670,10 +725,10 @@ class HipimsIrmModel:
         te = float(electron_temperature_eV)
         if not math.isfinite(te) or te <= 0.0:
             raise ValueError("electron_temperature_eV must be finite and > 0")
-        return {
-            name: self._rate_value(name, te)
-            for name in ("ar_elastic", "ar_ionization", "ar_excitation", "metal_ionization")
-        }
+        names = ["ar_elastic", "ar_ionization", "ar_excitation", "metal_ionization"]
+        if self._metal_excitation is not None:
+            names.append("metal_excitation")
+        return {name: self._rate_value(name, te) for name in names}
 
     def _rates_direct(self, te: float) -> dict[str, float]:
         import warnings
@@ -681,12 +736,17 @@ class HipimsIrmModel:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RateIntegrationWarning)
             n_points = self.params.eedf_n_points
-            return {
+            values = {
                 "ar_elastic": maxwellian_rate_coefficient(self._ar_processes["elastic"], te, n_points=n_points),
                 "ar_ionization": maxwellian_rate_coefficient(self._ar_processes["ionization"], te, n_points=n_points),
                 "ar_excitation": maxwellian_rate_coefficient(self._ar_processes["excitation"], te, n_points=n_points),
                 "metal_ionization": maxwellian_rate_coefficient(self._metal_ionization, te, n_points=n_points),
             }
+            if self._metal_excitation is not None:
+                values["metal_excitation"] = maxwellian_rate_coefficient(
+                    self._metal_excitation, te, n_points=n_points
+                )
+            return values
 
     def electrical_terms(self, voltage_V: float, current_A: float) -> dict[str, float]:
         """Mode-B waveform electrical partition at one time (no state dependence)."""
@@ -698,21 +758,28 @@ class HipimsIrmModel:
             raise ValueError("voltage_V and current_A must be finite")
         if i < 0.0:
             raise ValueError("current_A must be >= 0")
-        impact = max(0.0, abs(v) - p.plasma_potential_V)
-        if i > 0.0 and impact <= 0.0:
-            raise ValueError("current_A > 0 requires abs(voltage_V) > plasma_potential_V")
+        if i > 0.0:
+            if v >= 0.0:
+                raise ValueError(
+                    "current_A > 0 requires negative target voltage relative to ground (voltage_V < 0)"
+                )
+            impact = ion_impact_energy_eV(v, p.plasma_potential_V)
+            if impact <= 0.0:
+                raise ValueError("current_A > 0 requires positive ion impact energy plasma_potential_V - voltage_V")
+        else:
+            impact = max(0.0, -v) + p.plasma_potential_V if v < 0.0 else 0.0
         gamma = target.secondary_electron_yield(impact) if impact > 0.0 else 0.0
         y_ar = target.sputter_yield(impact) if impact > 0.0 else 0.0
         gamma = float(min(max(gamma, 0.0), 1.0e6))
         target_flux = i / (ELEMENTARY_CHARGE_C * p.target_area_m2 * (1.0 + gamma)) if i > 0.0 else 0.0
         r_t = (p.target_area_m2 / p.volume_ir_m3) * target_flux
         p_elec = abs(v) * i
+        p_plasma_pot = p.plasma_potential_V * i
         p_sheath_total = i * impact
         p_ion_target = p_sheath_total / (1.0 + gamma)
         p_see_sheath = p_sheath_total * gamma / (1.0 + gamma)
-        p_plasma_pot = p_elec - p_sheath_total
         p_see_e = p.see_heating_efficiency * p_see_sheath
-        p_other_e = p.other_heating_efficiency * (p_elec - p_see_sheath)
+        p_other_e = p.other_heating_efficiency * max(0.0, p_elec - p_see_sheath)
         p_abs = p_see_e + p_other_e
         p_in_ir = p_see_e + p.other_heating_ir_fraction * p_other_e
         p_in_bulk = (1.0 - p.other_heating_ir_fraction) * p_other_e
@@ -804,14 +871,11 @@ class HipimsIrmModel:
         n_e_b = n_iA_b + n_iM_b
         te_ir = _TE_FROM_W_FACTOR * w_ir / n_e_ir
         te_b = _TE_FROM_W_FACTOR * w_b / n_e_b
-        rates_ir = {
-            name: self._rate_value(name, te_ir)
-            for name in ("ar_elastic", "ar_ionization", "ar_excitation", "metal_ionization")
-        }
-        rates_b = {
-            name: self._rate_value(name, te_b)
-            for name in ("ar_elastic", "ar_ionization", "ar_excitation", "metal_ionization")
-        }
+        names = ["ar_elastic", "ar_ionization", "ar_excitation", "metal_ionization"]
+        if self._metal_excitation is not None:
+            names.append("metal_excitation")
+        rates_ir = {name: self._rate_value(name, te_ir) for name in names}
+        rates_b = {name: self._rate_value(name, te_b) for name in names}
 
         voltage, current = self.waveform.sample(t)
         elec = self.electrical_terms(voltage, current)
@@ -879,18 +943,36 @@ class HipimsIrmModel:
 
         eps_wall_ir = p.wall_kinetic_energy_factor * te_ir + p.wall_sheath_energy_eV
         eps_wall_b = p.wall_kinetic_energy_factor * te_b + p.wall_sheath_energy_eV
+        metal_ion_loss_ir = self._metal_ionization.energy_loss_at_temperature_eV(te_ir)
+        metal_exc_loss_ir = (
+            self._metal_excitation.energy_loss_at_temperature_eV(te_ir)
+            if self._metal_excitation is not None
+            else 0.0
+        )
         p_inelastic_ir = e * n_e_ir * n_g_ir * (
             rates_ir["ar_ionization"] * self._energy_loss_eV["ar_ionization"]
             + rates_ir["ar_excitation"] * self._energy_loss_eV["ar_excitation"]
-        ) + e * n_e_ir * n_m_ir * rates_ir["metal_ionization"] * self._energy_loss_eV["metal_ionization"]
+        ) + e * n_e_ir * n_m_ir * (
+            rates_ir["metal_ionization"] * metal_ion_loss_ir
+            + rates_ir.get("metal_excitation", 0.0) * metal_exc_loss_ir
+        )
         p_elastic_ir = self._alpha_elastic_ar * rates_ir["ar_elastic"] * n_g_ir * w_ir
         p_wall_ir = e * eps_wall_ir * (r_t + wall_ir_ar + wall_ir_m)
         loss_ir = p_inelastic_ir + p_elastic_ir + p_wall_ir
 
+        metal_ion_loss_b = self._metal_ionization.energy_loss_at_temperature_eV(te_b)
+        metal_exc_loss_b = (
+            self._metal_excitation.energy_loss_at_temperature_eV(te_b)
+            if self._metal_excitation is not None
+            else 0.0
+        )
         p_inelastic_b = e * n_e_b * n_g_b * (
             rates_b["ar_ionization"] * self._energy_loss_eV["ar_ionization"]
             + rates_b["ar_excitation"] * self._energy_loss_eV["ar_excitation"]
-        ) + e * n_e_b * n_m_b * rates_b["metal_ionization"] * self._energy_loss_eV["metal_ionization"]
+        ) + e * n_e_b * n_m_b * (
+            rates_b["metal_ionization"] * metal_ion_loss_b
+            + rates_b.get("metal_excitation", 0.0) * metal_exc_loss_b
+        )
         p_elastic_b = self._alpha_elastic_ar * rates_b["ar_elastic"] * n_g_b * w_b
         p_wall_b = e * eps_wall_b * (wall_b_ar + wall_b_m)
         loss_b = p_inelastic_b + p_elastic_b + p_wall_b
@@ -920,6 +1002,17 @@ class HipimsIrmModel:
         )
         energy_in_global = elec["heating_ir_power_W"] + elec["heating_bulk_power_W"]
         energy_loss_global = v_ir * loss_ir + v_b * loss_b
+        i_bohm = (
+            e
+            * p.target_area_m2
+            * (1.0 + elec["secondary_electron_yield"])
+            * p.target_edge_to_center_ratio
+            * (n_iA_ir * u_b_ar_ir + n_iM_ir * u_b_m_ir)
+        )
+        if elec["current_A"] > 0.0:
+            bohm_ratio = float(i_bohm / elec["current_A"])
+        else:
+            bohm_ratio = float("nan")
 
         return {
             "f": np.array([f_g_ir, f_iA_ir, f_m_ir, f_iM_ir, f_w_ir, f_g_b, f_iA_b, f_m_b, f_iM_b, f_w_b], dtype=float),
@@ -934,6 +1027,8 @@ class HipimsIrmModel:
             "target_loss_ar": target_loss_ar,
             "target_loss_m": target_loss_m,
             "target_flux": elec["target_ion_flux_m2_s"],
+            "target_bohm_current_A": float(i_bohm),
+            "target_bohm_to_input_current_ratio": bohm_ratio,
             "s_m": s_m,
             "self_sputter_source": self_sputter_source,
             "self_sputter_fraction": self_sputter_fraction,
@@ -1053,6 +1148,8 @@ class HipimsIrmModel:
             sputter_yield_effective=terms["sputter_yield_effective"],
             secondary_electron_yield=elec["secondary_electron_yield"],
             target_ion_flux_m2_s=terms["target_flux"],
+            target_bohm_current_A=terms["target_bohm_current_A"],
+            target_bohm_to_input_current_ratio=terms["target_bohm_to_input_current_ratio"],
             target_ion_loss_per_volume_m3_s=terms["target_ion_loss_per_volume_ir"],
             sputtered_metal_source_ir_m3_s=terms["s_m"],
             self_sputter_source_ir_m3_s=terms["self_sputter_source"],

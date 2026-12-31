@@ -1,0 +1,517 @@
+{
+  "phase": "Phase 7",
+  "generated_at": "2026-12-30T17:27:53Z",
+  "gate_status": "PASS_FOR_NUMERICAL_AND_INDEPENDENT_MODULE_BENCHMARK_SCOPE_DEVICE_VALIDATION_BLOCKED",
+  "local_data_mode": "full_local_physical_data",
+  "scope": "module-level independent physical data/model benchmarks with local-only real datasets; device-level physical validation remains BLOCKED; no real-device control",
+  "validation_regimes": {
+    "numerical_validation": {
+      "status": "PASS",
+      "scope": "solver/closure/identity/format/roundtrip/UI checks"
+    },
+    "independent_physical_data_validation": {
+      "status": "PASS",
+      "scope": "module-level real-data benchmarks: cross-section/rate integration, pure-Ar global model, Ar-Al/Cu DCMS, HiPIMS real-data/Literature range, sputter/SEE literature fits, independent surface ODE solver",
+      "caveats": "Data/model comparisons only; no complete device dataset; effective closures remain synthetic; HiPIMS literature check uses open-access range with condition mismatch; local-only raw data license restricts redistribution."
+    },
+    "device_level_physical_validation": {
+      "status": "BLOCKED",
+      "performed": false,
+      "reason": "No licensed device-complete dataset (geometry + V/I waveform + measured plasma observables); module-level benchmarks performed in Phase 7 do not replace device validation."
+    }
+  },
+  "checks": [
+    {
+      "id": "P7-CLOSEOUT-01",
+      "description": "Phase 6 closeout: nonzero Vp/polarity sign tests, origin/source_class consistency, waveform+effective-closure credibility coverage, CLI/config/export source consistency",
+      "validation_type": "closeout_governance",
+      "status": "PASS",
+      "value": {
+        "sign_and_vp_ok": true,
+        "origin_source_class_mismatch_rejected": true,
+        "synthetic_waveform_classes": [
+          "synthetic"
+        ],
+        "closure_classes": [
+          "synthetic"
+        ],
+        "external_waveform_enters_credibility": true,
+        "cli_export_credibility_match": true,
+        "config_run_record_credibility_match": true,
+        "waveform_config_record_consistency": true
+      },
+      "threshold": "ground-referenced E_i=Vp-V_target (V_target<0; -350 V/+20 V -> 370 eV) and Vp<0/positive active target rejected; inconsistent origin/source_class rejected; waveform and effective_closures present; CLI/config/run_record match exported state",
+      "evidence": "tests/discharge/test_phase7_sign_convention.py; results/phase7/configs (and temp CLI/config runs)"
+    },
+    {
+      "id": "P7-DATA-01",
+      "description": "Real external physical datasets ingested locally with verified raw hashes, explicit citations/local-only license flags, and all 27 requirement registry items updated with Phase 7 processing statuses",
+      "validation_type": "data_physical_ingestion",
+      "status": "PASS",
+      "value": {
+        "ingested_datasets": [
+          "ar_ionization_nifs_aladdin_20261224",
+          "ar_lxcat_puech_20260911",
+          "ar_metal_nifs_aladdin_20261230",
+          "ar_nifs_ieej_20261224",
+          "ar_plus_ionization_nifs_aladdin_20261224"
+        ],
+        "raw_hash_ok": true,
+        "tracked_data_local_files": "",
+        "phase7_status_counts": {
+          "acquired_callable": 9,
+          "source_found_license_pending": 2,
+          "theoretically_supplemented": 6,
+          "no_reliable_data": 10
+        },
+        "all_assets_local_only": true
+      },
+      "threshold": "5 local-only datasets hash-verified/loadable; no data_local tracked; all 27 registry items carry valid phase7_status",
+      "evidence": "tables/local_physical_assets.csv; tables/phase7_data_requirement_status.csv; tables/phase7_data_requirement_summary.json; data_local/ingest_report_phase7.json"
+    },
+    {
+      "id": "P7-RATE-01",
+      "description": "Independent numerical integration matches production Maxwell rate evaluation; real Ar/Al/Cu datasets compared; optional local ArSpecTwin software cross-check",
+      "validation_type": "independent_physical_benchmark_numerical_integration",
+      "status": "PASS",
+      "value": {
+        "max_integration_relative_error": 0.03468430592208293,
+        "ar_ionization_max_over_min_ratio": 2.4897470479278914,
+        "ar_ionization_max_relative_spread": 1.4897470479278911,
+        "arspectwin_local_crosscheck": {
+          "available": true,
+          "source_file": "ArSpecTwin/reports/p1-ar-i-lxcat-rates-20261223/ar_i_candidate_rates.csv (local, not committed)",
+          "matched_processes": 14,
+          "compared_points": 322,
+          "max_relative_difference": 0.05477494360338208,
+          "p95_relative_difference": 0.0089318660296125,
+          "median_relative_difference": 0.0007371863733365617
+        }
+      },
+      "threshold": "independent analytic-EEDF vs production 600-pt rate integration <5% (<=1% at Te>=2; ~3.5% at Te=1 near-threshold EEDF discretization); real Ar ionization dataset spread quantified; optional ArSpecTwin cross-check median<1%, p95<5%, max<10%",
+      "evidence": "tables/benchmark_rate_integration.csv; benchmark_ionization_dataset_comparison.csv; benchmark_rate_integration_summary.json"
+    },
+    {
+      "id": "P7-AR-01",
+      "description": "Pure-Ar global-model reference case using real NIFS/IEEJ and LXCat Puech Ar cross sections; independent direct solver and dataset-spread comparison",
+      "validation_type": "model_level_independent_physical_benchmark",
+      "status": "PASS",
+      "value": {
+        "production_nifs_ieej": {
+          "Te_eV": 2.760750201109656,
+          "ne_m3": 1.9855950855592982e+17,
+          "ng_m3": 1.2071617526733334e+20,
+          "relative_residual": 5.521744464685888e-15,
+          "stable": true,
+          "credibility_status": "mixed_synthetic_external_sources",
+          "rate_dataset_id": "ar_nifs_ieej_20261224",
+          "source_class": "evaluated",
+          "roundtrip_ok": true,
+          "within_rates_validity": true
+        },
+        "production_lxcat_puech": {
+          "Te_eV": 2.783879764941583,
+          "ne_m3": 1.909306194977777e+17,
+          "ng_m3": 1.2071617526733164e+20,
+          "relative_residual": 9.954371046935649e-15,
+          "stable": true,
+          "credibility_status": "mixed_synthetic_external_sources",
+          "rate_dataset_id": "ar_lxcat_puech_20260911",
+          "source_class": "literature",
+          "roundtrip_ok": true,
+          "within_rates_validity": true
+        },
+        "independent_solver_vs_ieej": {
+          "production_Te_eV": 2.760750201109656,
+          "production_ne_m3": 1.9855950855592982e+17,
+          "production_ng_m3": 1.2071617526733334e+20,
+          "independent_Te_eV": 2.761585999819001,
+          "independent_ne_m3": 1.9838022342842272e+17,
+          "independent_ng_m3": 1.2071617526727501e+20,
+          "relative_diff_Te": 0.0003027433300590854,
+          "relative_diff_ne": 0.0009029289446322863,
+          "relative_diff_ng": 4.831690603168681e-13,
+          "independent_converged": true,
+          "independent_max_residual": 1.826469546903871e-08
+        },
+        "dataset_Te_spread_eV": 0.023129563831927324
+      },
+      "threshold": "production steady states stable/residual<1e-8/roundtrip; independent solver Te/ne relative diff <1%; real-data states mixed credibility",
+      "evidence": "tables/benchmark_pure_ar_global_model.csv; benchmark_pure_ar_independent_solver.json; states/pure_ar_*_state.json"
+    },
+    {
+      "id": "P7-DCMS-01",
+      "description": "Ar-Al/Cu DCMS reference cases with real Ar (IEEJ/Puech), real Al/Cu ALADDIN ionisation and CC-BY literature sputter/SEE target fits; compared against synthetic baseline",
+      "validation_type": "model_level_independent_physical_benchmark",
+      "status": "PASS",
+      "value": {
+        "cases": {
+          "al_real_ieej_lit_target": {
+            "Te_eV": 2.514509632037916,
+            "ne_m3": 8.293846061053475e+17,
+            "metal_ion_fraction": 0.09359057667516547,
+            "bohm_ratio": 0.8155394449075475,
+            "credibility": "mixed_synthetic_external_sources"
+          },
+          "al_real_puech_lit_target": {
+            "Te_eV": 2.5349035974960854,
+            "ne_m3": 7.906659424217947e+17,
+            "metal_ion_fraction": 0.09706081339856876,
+            "bohm_ratio": 0.781189163915993,
+            "credibility": "mixed_synthetic_external_sources"
+          },
+          "cu_real_ieej_lit_target": {
+            "Te_eV": 2.3656274473682024,
+            "ne_m3": 1.947476701989847e+18,
+            "metal_ion_fraction": 0.3576992660686908,
+            "bohm_ratio": 1.132996103867167,
+            "credibility": "mixed_synthetic_external_sources"
+          },
+          "al_synthetic_baseline": {
+            "Te_eV": 2.4850217177966827,
+            "ne_m3": 9.739398700526998e+17,
+            "metal_ion_fraction": 0.08526778014036139,
+            "bohm_ratio": 0.9999925264087303,
+            "credibility": "synthetic_benchmark"
+          },
+          "cu_synthetic_baseline": {
+            "Te_eV": 2.40848344687023,
+            "ne_m3": 1.9537953565895296e+18,
+            "metal_ion_fraction": 0.2194108959917545,
+            "bohm_ratio": 1.281856741434601,
+            "credibility": "synthetic_benchmark"
+          }
+        },
+        "target_formula_max_relative_error": 0.0,
+        "self_sputter_ratio_at_300eV": {
+          "Al": 1.5661191129542242,
+          "Cu": 0.8032868173468181
+        }
+      },
+      "threshold": "all DCMS cases steady/stable/residual<1e-8, Mode B consistency passed, real cases mixed credibility; literature target formula agreement <1e-12",
+      "evidence": "tables/benchmark_dcms_real_and_synthetic.csv; benchmark_literature_target_closure.json; benchmark_literature_target_sputter.csv; states/dcms_*_state.json"
+    },
+    {
+      "id": "P7-HIPIMS-01",
+      "description": "HiPIMS real-data baseline (IEEJ/Puech + ALADDIN Al + literature target): low-Te validity coverage, periodic/electrical closure, initial-state sensitivity and Gudmundsson 2020 literature range check",
+      "validation_type": "literature_and_real_data_model_benchmark",
+      "status": "PASS",
+      "value": {
+        "baseline_ieej": {
+          "n_periods": 23,
+          "peak_Te_ir_eV": 3.1311158059837223,
+          "peak_ne_ir_m3": 8.567013852223674e+18,
+          "min_Te_ir_eV": 0.07079788368936359,
+          "validity_fraction": 1.0,
+          "max_closure_relative": 5.504932361923437e-07,
+          "credibility": "mixed_synthetic_external_sources"
+        },
+        "baseline_puech_validity_fraction": 1.0,
+        "synthetic_validity_fraction": 0.1951219512195122,
+        "initial_state_sensitivity_max_relative": 0.00014797292826895792,
+        "literature_check": {
+          "reference": "J. T. Gudmundsson, Plasma Sources Sci. Technol. 29 (2020) 113001, DOI 10.1088/1361-6595/abb7bd (open access CC BY 4.0)",
+          "reported_ir_peak_ne_m3_range": [
+            1e+18,
+            1e+19
+          ],
+          "reported_condition": "peak ne 1e18-1e19 m^-3 within IR for discharge current densities 1-4 A/cm^2 at 0.5 and 2 Pa Ar; typical Te ~3 eV",
+          "our_baseline_current_density_A_cm2": 0.2,
+          "our_baseline_peak_ne_ir_m3": 8.567013852223674e+18,
+          "our_baseline_peak_Te_ir_eV": 3.1311158059837223,
+          "within_reported_ne_range": true,
+          "within_expected_Te_2_5_eV": true,
+          "digitalization_error": "not applicable: literature range from narrative/table-free text; no digitized curve",
+          "missing_conditions": "exact published waveform, target geometry and device-specific effective closure parameters not matched; current density 0.2 vs reported 1-4 A/cm^2",
+          "assumption_differences": "reduced two-zone 0D IRM, effective SEE/other heating efficiencies and rarefaction closure; synthetic effective closures remain"
+        }
+      },
+      "threshold": "real-data baseline converges, closure<=1e-5, validity fraction>=0.95 (low-Te real data cover 0.03-5 eV), initial-state agreement<1e-3, peak ne in 1e18-1e19 m^-3 and Te in 2-5 eV with condition caveat",
+      "evidence": "tables/benchmark_hipims_baseline.json; benchmark_hipims_literature_check.json; states/ar_al_hipims_real_ieej_lit_target.json"
+    },
+    {
+      "id": "P7-HIPIMS-02",
+      "description": "HiPIMS multi-power/pressure/waveform scan and ±15% key effective-closure uncertainty sweep; cycle residual and validity-domain monitoring",
+      "validation_type": "numerical_stability_and_uncertainty",
+      "status": "PASS",
+      "value": {
+        "scan_cases": [
+          "power_550V_7A",
+          "baseline_ieej_lit_al",
+          "power_650V_11A",
+          "pressure_1Pa",
+          "pressure_2Pa",
+          "pulse_150us",
+          "pulse_200us"
+        ],
+        "all_scan_converged": true,
+        "all_uncertainty_sweep_converged": true,
+        "uncertainty_peak_ne_range_m3": [
+          7.684739702087301e+18,
+          9.45390118564014e+18
+        ],
+        "min_validity_fraction": 1.0
+      },
+      "threshold": "all power/pressure/waveform cases and ±15% closure perturbations converge with closure<=1e-5 and validity fraction>=0.95",
+      "evidence": "tables/benchmark_hipims_cases.csv; benchmark_hipims_cycle_residuals.csv; benchmark_hipims_closure_uncertainty.csv"
+    },
+    {
+      "id": "P7-BOHM-01",
+      "description": "Bohm target-current diagnostic vs input current across 6 DCMS voltage/pressure conditions and HiPIMS power/pressure/waveform conditions (imposed-flux limitation documented)",
+      "validation_type": "diagnostic_distribution_and_closure_audit",
+      "status": "PASS",
+      "value": {
+        "dcms_conditions": 6,
+        "dcms_ratio_range": [
+          0.6088835998328115,
+          0.9580611991252124
+        ],
+        "dcms_ratio_median": 0.7765159017397993,
+        "irm_conditions": 7,
+        "irm_median_ratio_range": [
+          0.5193783121617572,
+          1.5414007009247732
+        ],
+        "note": "Target flux is imposed from I/(e A (1+gamma)); Bohm current is diagnostic only and not self-consistently equal to input current."
+      },
+      "threshold": "DCMS >=6 and IRM >=5 conditions yield finite positive diagnostic ratios across operating conditions; distribution reported (not forced to unity)",
+      "evidence": "tables/benchmark_bohm_current_distribution.csv; benchmark_dcms_real_and_synthetic.csv; benchmark_hipims_cases.csv"
+    },
+    {
+      "id": "P7-SURFACE-01",
+      "description": "Independent Radau implementation of Berg equations matches production solver on legacy literature-traceable O2 protocol; independent sputter/SEE formula check",
+      "validation_type": "independent_program_benchmark",
+      "status": "PASS",
+      "value": {
+        "protocol": "train_step_up",
+        "independent_success": true,
+        "production_success": true,
+        "max_abs_state_error": 6.7625904875967535e-12,
+        "max_rel_state_error": 3.039815853544157e-11,
+        "collector_compound_flux_relative_error": 0.0,
+        "kappa_used": 2.689192127971118e+22,
+        "final_pressure_Pa": 0.17393002487842252,
+        "final_theta_target": 0.9868315026423663,
+        "final_theta_collector": 0.9999473273934077
+      },
+      "threshold": "independent vs production state relative error <1e-3; deposition flux formula <1e-9; literature target formula <1e-12; surface parameters legacy-traceable/synthetic-completed noted",
+      "evidence": "tables/benchmark_surface_independent_solver.json; benchmark_literature_target_closure.json"
+    },
+    {
+      "id": "P7-INTEROP-01",
+      "description": "ArSpec CR request closed-loop samples for real pure-Ar, Ar-Al DCMS and Ar-Al HiPIMS states: Ar/Ar+/total Ar, ne, Te, EEDF, time/zone semantics verified",
+      "validation_type": "interoperability_contract",
+      "status": "PASS",
+      "value": {
+        "pure_ar_request": {
+          "path": "results/phase7/interop/arspec_request_pure_ar_real_v0.1.json",
+          "records": 1,
+          "eedf_available": true,
+          "source_state": {
+            "state_id": "phase7-pure-ar-nifs_ieej",
+            "schema_version": "0.1.0",
+            "mode": "A",
+            "n_times": 1,
+            "n_zones": 1,
+            "zone_ids": [
+              "chamber"
+            ],
+            "time_s_range": [
+              0.0,
+              0.0
+            ],
+            "species_ids": [
+              "Ar",
+              "Ar+"
+            ]
+          },
+          "warnings": []
+        },
+        "ar_al_dcms_request": {
+          "path": "results/phase7/interop/arspec_request_ar_al_dcms_real_v0.1.json",
+          "records": 1,
+          "eedf_available": true,
+          "source_state": {
+            "state_id": "phase7-dcms-al_real_ieej_lit_target",
+            "schema_version": "0.1.0",
+            "mode": "B",
+            "n_times": 1,
+            "n_zones": 1,
+            "zone_ids": [
+              "chamber"
+            ],
+            "time_s_range": [
+              0.0,
+              0.0
+            ],
+            "species_ids": [
+              "Ar",
+              "Ar+",
+              "Al",
+              "Al+"
+            ]
+          }
+        },
+        "ar_al_hipims_request": {
+          "path": "results/phase7/interop/arspec_request_ar_al_hipims_real_v0.1.json",
+          "records": 82,
+          "eedf_available": false,
+          "handling": {
+            "time_zone_policy": "one_record_per_time_zone_no_silent_aggregation",
+            "n_records": 82,
+            "zone_ids": [
+              "IR",
+              "bulk"
+            ],
+            "time_resolved": true,
+            "multi_zone": true,
+            "eedf_policy": "not_available_choose_explicit_assumption",
+            "ar_star_policy": "not_present"
+          }
+        },
+        "docs_sample": "docs/interop/sample_arspec_cr_request_real_ar_v0.1.json",
+        "pure_semantics_ok": true,
+        "dcms_semantics_ok": true,
+        "hipims_semantics_ok": true
+      },
+      "threshold": "mapping values equal source states; EEDF present for steady states and unavailable for time/zone-resolved state; Ar* not spectroscopic; spectral_forward excluded",
+      "evidence": "interop/arspec_request_pure_ar_real_v0.1.json; interop/arspec_request_ar_al_dcms_real_v0.1.json; interop/interop_phase7_summary.json; docs/interop/sample_arspec_cr_request_real_ar_v0.1.json"
+    },
+    {
+      "id": "P7-UI-01",
+      "description": "Unified Streamlit workbench loads local real Ar/metal manifests and literature target manifest, runs pure-Ar and DCMS steady cases, and shows consistent mixed credibility",
+      "validation_type": "software_ui_integration",
+      "status": "PASS",
+      "value": {
+        "exceptions": [],
+        "errors": [],
+        "preview_credibility": "mixed_synthetic_external_sources",
+        "ar_state_present": true,
+        "ar_dataset_id": "ar_nifs_ieej_20261224",
+        "ar_credibility": "mixed_synthetic_external_sources",
+        "dcms_state_present": true,
+        "dcms_ar_dataset_id": "ar_nifs_ieej_20261224",
+        "dcms_metal_dataset_id": "ar_metal_nifs_aladdin_20261230",
+        "dcms_target_source_class": "literature",
+        "dcms_credibility": "mixed_synthetic_external_sources",
+        "elapsed_s": 2.78
+      },
+      "threshold": "zero exceptions/errors; pure Ar and DCMS states use real local datasets; target source_class literature; preview/state credibility mixed_synthetic_external_sources",
+      "evidence": "tables/ui_phase7_local_assets.json"
+    }
+  ],
+  "headline": {
+    "sign_and_vp_ok": true,
+    "origin_source_class_consistency_enforced": true,
+    "waveform_credibility_covered": true,
+    "effective_closure_credibility_covered": true,
+    "cli_config_export_source_consistent": true,
+    "real_datasets_ingested_locally": 5,
+    "all_ingested_local_only": true,
+    "phase7_status_counts": {
+      "acquired_callable": 9,
+      "source_found_license_pending": 2,
+      "theoretically_supplemented": 6,
+      "no_reliable_data": 10
+    },
+    "rate_integration_max_relative_error": 0.03468430592208293,
+    "ar_ionization_dataset_max_over_min_ratio": 2.4897470479278914,
+    "ar_ionization_dataset_max_relative_spread": 1.4897470479278911,
+    "arspectwin_local_crosscheck_available": true,
+    "arspectwin_local_crosscheck_max_rel_diff": 0.05477494360338208,
+    "pure_ar_real_ieeej_Te_eV": 2.760750201109656,
+    "pure_ar_real_ieeej_ne_m3": 1.9855950855592982e+17,
+    "pure_ar_puech_Te_eV": 2.783879764941583,
+    "pure_ar_puech_ne_m3": 1.909306194977777e+17,
+    "pure_ar_independent_rel_diff_Te": 0.0003027433300590854,
+    "pure_ar_independent_rel_diff_ne": 0.0009029289446322863,
+    "dcms_real_al_ieeej_Te_eV": 2.514509632037916,
+    "dcms_real_al_ieeej_ne_m3": 8.293846061053475e+17,
+    "dcms_real_al_ieeej_metal_frac": 0.09359057667516547,
+    "dcms_real_cu_ieeej_Te_eV": 2.3656274473682024,
+    "dcms_real_cu_ieeej_ne_m3": 1.947476701989847e+18,
+    "literature_target_formula_max_rel_error": 0.0,
+    "literature_self_sputter_ratio_Al": 1.5661191129542242,
+    "literature_self_sputter_ratio_Cu": 0.8032868173468181,
+    "hipims_real_ieeej_peak_Te_eV": 3.1311158059837223,
+    "hipims_real_ieeej_peak_ne_m3": 8.567013852223674e+18,
+    "hipims_real_ieeej_validity_fraction": 1.0,
+    "hipims_synthetic_validity_fraction": 0.1951219512195122,
+    "hipims_initial_state_max_rel_diff": 0.00014797292826895792,
+    "hipims_literature_range_within_ne": true,
+    "hipims_scan_cases_converged": true,
+    "hipims_uncertainty_sweep_converged": true,
+    "hipims_uncertainty_peak_ne_min_m3": 7.684739702087301e+18,
+    "hipims_uncertainty_peak_ne_max_m3": 9.45390118564014e+18,
+    "bohm_dcms_conditions": 6,
+    "bohm_dcms_ratio_min": 0.6088835998328115,
+    "bohm_dcms_ratio_max": 0.9580611991252124,
+    "bohm_dcms_ratio_median": 0.7765159017397993,
+    "bohm_irm_conditions": 7,
+    "bohm_irm_median_ratio_min": 0.5193783121617572,
+    "bohm_irm_median_ratio_max": 1.5414007009247732,
+    "berg_independent_max_rel_state_error": 3.039815853544157e-11,
+    "berg_independent_flux_rel_error": 0.0,
+    "interop_pure_ar_records": 1,
+    "interop_dcms_records": 1,
+    "interop_hipims_records": 82,
+    "interop_real_semantics_ok": true,
+    "ui_local_assets_passed": true,
+    "ui_preview_credibility": "mixed_synthetic_external_sources",
+    "ui_dcms_credibility": "mixed_synthetic_external_sources"
+  },
+  "elapsed_s": 85.01,
+  "artifacts": {
+    "tables": [
+      "results/phase7/tables/benchmark_bohm_current_distribution.csv",
+      "results/phase7/tables/benchmark_dcms_real_and_synthetic.csv",
+      "results/phase7/tables/benchmark_hipims_baseline.json",
+      "results/phase7/tables/benchmark_hipims_cases.csv",
+      "results/phase7/tables/benchmark_hipims_closure_uncertainty.csv",
+      "results/phase7/tables/benchmark_hipims_cycle_residuals.csv",
+      "results/phase7/tables/benchmark_hipims_literature_check.json",
+      "results/phase7/tables/benchmark_ionization_dataset_comparison.csv",
+      "results/phase7/tables/benchmark_literature_target_closure.json",
+      "results/phase7/tables/benchmark_literature_target_sputter.csv",
+      "results/phase7/tables/benchmark_metal_ionization_real_vs_synthetic.csv",
+      "results/phase7/tables/benchmark_pure_ar_global_model.csv",
+      "results/phase7/tables/benchmark_pure_ar_independent_solver.json",
+      "results/phase7/tables/benchmark_rate_integration.csv",
+      "results/phase7/tables/benchmark_rate_integration_summary.json",
+      "results/phase7/tables/benchmark_surface_independent_solver.json",
+      "results/phase7/tables/benchmark_synthetic_vs_literature_target.csv",
+      "results/phase7/tables/local_physical_assets.csv",
+      "results/phase7/tables/phase7_data_requirement_status.csv",
+      "results/phase7/tables/phase7_data_requirement_summary.json",
+      "results/phase7/tables/ui_phase7_local_assets.json"
+    ],
+    "states": [
+      "results/phase7/states/ar_al_hipims_real_ieej_lit_target.json",
+      "results/phase7/states/dcms_al_real_ieej_lit_target_state.json",
+      "results/phase7/states/dcms_al_real_puech_lit_target_state.json",
+      "results/phase7/states/dcms_al_synthetic_baseline_state.json",
+      "results/phase7/states/dcms_cu_real_ieej_lit_target_state.json",
+      "results/phase7/states/dcms_cu_synthetic_baseline_state.json",
+      "results/phase7/states/pure_ar_lxcat_puech_state.json",
+      "results/phase7/states/pure_ar_nifs_ieej_state.json",
+      "results/phase7/states/pure_ar_synthetic_state.json"
+    ],
+    "interop": [
+      "results/phase7/interop/arspec_request_ar_al_dcms_real_v0.1.json",
+      "results/phase7/interop/arspec_request_ar_al_hipims_real_v0.1.json",
+      "results/phase7/interop/arspec_request_pure_ar_real_v0.1.json",
+      "results/phase7/interop/interop_phase7_summary.json"
+    ],
+    "configs": [],
+    "report": "phase7_report.md",
+    "run_script": "scripts/run_phase7_validation.py"
+  },
+  "open_items": [
+    "Device-level physical validation remains BLOCKED: no complete licensed device dataset; current independent benchmarks are module-level.",
+    "All local-only physical datasets (LXCat Puech, NIFS/IEEJ, NIFS ALADDIN) require citation and license review before redistribution; raw files are not committed.",
+    "Effective transport/closure parameters (wall loss, gas exchange, metal loss, eta_abs, IRM heating split/rarefaction/self-sputter scalar ratio) remain uncalibrated model assumptions (synthetic closure component).",
+    "Al/Cu excitation/elastic/charge-exchange and surface-specific SEE curves are not included; SEE uses generic clean/contaminated metal range 0.07-0.16; no N2/AlN real surface data.",
+    "HiPIMS literature comparison uses open-access Gudmundsson 2020 range with condition mismatch (0.2 vs 1-4 A/cm^2) and no digitized curve; no device validation claim.",
+    "Mode B Bohm target current remains diagnostic only; IRM diagnostic uses approximate h_t; neither is forced equal to input current."
+  ]
+}

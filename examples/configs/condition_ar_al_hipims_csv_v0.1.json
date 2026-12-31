@@ -1,0 +1,44 @@
+{
+  "condition_config_version": "0.1.0",
+  "condition_id": "ar_al_hipims_csv_example",
+  "description": "Synthetic standard example condition for Phase 6 reproducibility; not a real device experiment.",
+  "model": "hipims_irm_periodic",
+  "task": "periodic",
+  "device_config": "device_standard_hipims_v0.1.json",
+  "surface_case": "al_n2_synthetic",
+  "data": {
+    "target_element": "Al",
+    "ar_rate_manifest": null,
+    "metal_rate_manifest": null,
+    "target_manifest": null,
+    "allow_restricted_local": false
+  },
+  "parameters": {
+    "outputs_per_period": 61,
+    "max_periods": 40,
+    "method": "BDF",
+    "state_id": "phase6-ar-al-hipims-csv",
+    "waveform": {
+      "kind": "csv",
+      "path": "../waveforms/hipims_synthetic_waveform_v0.1.csv",
+      "source_class": "synthetic",
+      "synthetic_example": true,
+      "import": {
+        "time_unit": "us",
+        "time_column": "time_us",
+        "voltage_column": "voltage_V",
+        "current_column": "current_A",
+        "voltage_polarity": "as_recorded",
+        "current_polarity": "as_recorded",
+        "period_s": 0.001,
+        "resample_n": null,
+        "endpoint_policy": "require",
+        "outlier_policy": "error",
+        "interpolation": "linear",
+        "notes": "Synthetic trapezoid converted to CSV to exercise format/unit/polarity import; not a real experimental waveform."
+      }
+    }
+  },
+  "export": {},
+  "notes": "Bundled rate/target data are synthetic benchmarks; explicit external manifests may be supplied via data.* fields after local license verification."
+}

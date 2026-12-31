@@ -15,7 +15,7 @@ Phase 1 (W1) scope
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import hashlib
 import importlib.resources
 import json
@@ -27,6 +27,9 @@ import warnings
 import numpy as np
 
 from pvdplasmatwin.constants import ELECTRON_MASS_KG, ELEMENTARY_CHARGE_C
+from pvdplasmatwin.data.credibility import (
+    resolve_source_class,
+)
 from pvdplasmatwin.state import EEDF, canonical_species_id, maxwellian_eedf
 
 RATE_MANIFEST_VERSION = "0.1.0"
@@ -41,8 +44,9 @@ ALLOWED_PROCESS_KINDS = (
     "stepwise_ionization",
     "custom",
 )
-ALLOWED_ENERGY_LOSS_RULES = ("elastic_mass_ratio", "constant", "none")
+ALLOWED_ENERGY_LOSS_RULES = ("elastic_mass_ratio", "constant", "none", "temperature_table")
 ALLOWED_INTERPOLATIONS = ("log_log", "linear")
+ALLOWED_RATE_MODELS = ("cross_section", "maxwellian_table")
 INELASTIC_KINDS = {"ionization", "excitation_lumped", "stepwise_ionization"}
 
 
@@ -101,6 +105,10 @@ class RateProcess:
     energy_eV: np.ndarray
     cross_section_m2: np.ndarray
     interpolation: str = "log_log"
+    rate_model: str = "cross_section"
+    maxwellian_temperature_eV: np.ndarray | None = None
+    maxwellian_rate_m3_s: np.ndarray | None = None
+    maxwellian_energy_loss_eV: np.ndarray | None = None
 
     def __post_init__(self) -> None:
         process_id = str(self.process_id).strip()
@@ -132,44 +140,91 @@ class RateProcess:
             raise RateDataError(
                 f"process {process_id!r}: energy_loss_rule must be one of {ALLOWED_ENERGY_LOSS_RULES}, got {rule!r}"
             )
-        if kind == "elastic_momentum_transfer":
-            if rule != "elastic_mass_ratio" or energy_loss != 0.0:
-                raise RateDataError(
-                    f"process {process_id!r}: elastic_momentum_transfer requires "
-                    "energy_loss_rule='elastic_mass_ratio' and energy_loss_eV=0"
-                )
-        elif kind in INELASTIC_KINDS:
-            if rule != "constant" or energy_loss <= 0.0:
-                raise RateDataError(
-                    f"process {process_id!r}: {kind} requires energy_loss_rule='constant' and energy_loss_eV > 0"
-                )
-        object.__setattr__(self, "energy_loss_rule", rule)
+        rate_model = str(self.rate_model).strip()
+        if rate_model not in ALLOWED_RATE_MODELS:
+            raise RateDataError(f"process {process_id!r}: rate_model must be one of {ALLOWED_RATE_MODELS}, got {rate_model!r}")
+        object.__setattr__(self, "rate_model", rate_model)
 
-        energy = np.asarray(self.energy_eV, dtype=float)
-        sigma = np.asarray(self.cross_section_m2, dtype=float)
-        if energy.ndim != 1 or sigma.ndim != 1 or energy.size != sigma.size:
-            raise RateDataError(f"process {process_id!r}: energy_eV and cross_section_m2 must be 1-D arrays of equal length")
-        if energy.size < 2:
-            raise RateDataError(f"process {process_id!r}: at least two table points are required")
-        if not np.all(np.isfinite(energy)) or not np.all(np.isfinite(sigma)):
-            raise RateDataError(f"process {process_id!r}: table values must be finite")
-        if np.any(energy < 0.0):
-            raise RateDataError(f"process {process_id!r}: table energy_eV must be non-negative")
-        if np.any(np.diff(energy) <= 0.0):
-            raise RateDataError(f"process {process_id!r}: table energy_eV must be strictly increasing")
-        if energy[-1] <= threshold:
-            raise RateDataError(f"process {process_id!r}: table must extend above threshold_eV={threshold}")
-        above = energy >= threshold
-        if not np.any(sigma[above] > 0.0):
-            raise RateDataError(f"process {process_id!r}: no positive cross section above threshold_eV")
-        interpolation = str(self.interpolation).strip()
-        _validate_interpolation_settings(energy, sigma, interpolation)
-        object.__setattr__(self, "energy_eV", energy.copy())
-        object.__setattr__(self, "cross_section_m2", sigma.copy())
-        object.__setattr__(self, "interpolation", interpolation)
+        if rate_model == "maxwellian_table":
+            if kind not in INELASTIC_KINDS:
+                raise RateDataError(
+                    f"process {process_id!r}: maxwellian_table rate model is only for inelastic processes, got {kind!r}"
+                )
+            if rule != "temperature_table":
+                raise RateDataError(
+                    f"process {process_id!r}: maxwellian_table requires energy_loss_rule='temperature_table'"
+                )
+            if energy_loss <= 0.0:
+                raise RateDataError(f"process {process_id!r}: nominal energy_loss_eV must be > 0")
+            temps = np.asarray(self.maxwellian_temperature_eV, dtype=float)
+            rates = np.asarray(self.maxwellian_rate_m3_s, dtype=float)
+            losses = np.asarray(self.maxwellian_energy_loss_eV, dtype=float)
+            if temps.ndim != 1 or rates.ndim != 1 or losses.ndim != 1 or temps.size != rates.size or temps.size != losses.size:
+                raise RateDataError(
+                    f"process {process_id!r}: maxwellian temperature, rate and energy-loss tables must be 1-D equal-length arrays"
+                )
+            if temps.size < 2:
+                raise RateDataError(f"process {process_id!r}: at least two Maxwellian temperature points are required")
+            if not (np.all(np.isfinite(temps)) and np.all(np.isfinite(rates)) and np.all(np.isfinite(losses))):
+                raise RateDataError(f"process {process_id!r}: Maxwellian rate table values must be finite")
+            if np.any(temps <= 0.0) or np.any(np.diff(temps) <= 0.0):
+                raise RateDataError(f"process {process_id!r}: maxwellian_temperature_eV must be positive and strictly increasing")
+            if np.any(rates < 0.0) or not np.any(rates > 0.0):
+                raise RateDataError(f"process {process_id!r}: maxwellian_rate_m3_s must be non-negative with at least one positive value")
+            if np.any(losses < 0.0) or not np.any(losses > 0.0):
+                raise RateDataError(f"process {process_id!r}: maxwellian_energy_loss_eV must be non-negative with at least one positive value")
+            object.__setattr__(self, "maxwellian_temperature_eV", temps.copy())
+            object.__setattr__(self, "maxwellian_rate_m3_s", rates.copy())
+            object.__setattr__(self, "maxwellian_energy_loss_eV", losses.copy())
+            object.__setattr__(self, "energy_loss_rule", rule)
+            object.__setattr__(self, "interpolation", str(self.interpolation).strip() or "log_log")
+            object.__setattr__(self, "energy_eV", np.asarray([], dtype=float))
+            object.__setattr__(self, "cross_section_m2", np.asarray([], dtype=float))
+        else:
+            if self.maxwellian_temperature_eV is not None or self.maxwellian_rate_m3_s is not None or self.maxwellian_energy_loss_eV is not None:
+                raise RateDataError(f"process {process_id!r}: Maxwellian rate tables require rate_model='maxwellian_table'")
+            if kind == "elastic_momentum_transfer":
+                if rule != "elastic_mass_ratio" or energy_loss != 0.0:
+                    raise RateDataError(
+                        f"process {process_id!r}: elastic_momentum_transfer requires "
+                        "energy_loss_rule='elastic_mass_ratio' and energy_loss_eV=0"
+                    )
+            elif kind in INELASTIC_KINDS:
+                if rule != "constant" or energy_loss <= 0.0:
+                    raise RateDataError(
+                        f"process {process_id!r}: {kind} requires energy_loss_rule='constant' and energy_loss_eV > 0"
+                    )
+            object.__setattr__(self, "energy_loss_rule", rule)
+
+            energy = np.asarray(self.energy_eV, dtype=float)
+            sigma = np.asarray(self.cross_section_m2, dtype=float)
+            if energy.ndim != 1 or sigma.ndim != 1 or energy.size != sigma.size:
+                raise RateDataError(f"process {process_id!r}: energy_eV and cross_section_m2 must be 1-D arrays of equal length")
+            if energy.size < 2:
+                raise RateDataError(f"process {process_id!r}: at least two table points are required")
+            if not np.all(np.isfinite(energy)) or not np.all(np.isfinite(sigma)):
+                raise RateDataError(f"process {process_id!r}: table values must be finite")
+            if np.any(energy < 0.0):
+                raise RateDataError(f"process {process_id!r}: table energy_eV must be non-negative")
+            if np.any(np.diff(energy) <= 0.0):
+                raise RateDataError(f"process {process_id!r}: table energy_eV must be strictly increasing")
+            if energy[-1] <= threshold:
+                raise RateDataError(f"process {process_id!r}: table must extend above threshold_eV={threshold}")
+            above = energy >= threshold
+            if not np.any(sigma[above] > 0.0):
+                raise RateDataError(f"process {process_id!r}: no positive cross section above threshold_eV")
+            interpolation = str(self.interpolation).strip()
+            _validate_interpolation_settings(energy, sigma, interpolation)
+            object.__setattr__(self, "energy_eV", energy.copy())
+            object.__setattr__(self, "cross_section_m2", sigma.copy())
+            object.__setattr__(self, "interpolation", interpolation)
 
     def cross_section_on_grid(self, energy_grid) -> np.ndarray:
         """Evaluate sigma(E) [m^2] on a query energy grid [eV]; zero below threshold/outside table."""
+        if self.rate_model != "cross_section":
+            raise RateDataError(
+                f"process {self.process_id!r} stores direct Maxwellian rates and has no energy-resolved cross section"
+            )
         query = np.asarray(energy_grid, dtype=float)
         if query.ndim != 1:
             raise RateDataError("energy query must be a 1-D array")
@@ -197,8 +252,39 @@ class RateProcess:
         sigma = np.where(query < self.threshold_eV, 0.0, sigma)
         return sigma
 
+    def rate_at_temperature_m3_s(self, electron_temperature_eV: float) -> float:
+        """Interpolate a direct Maxwellian rate coefficient table [m^3/s]."""
+        if self.rate_model != "maxwellian_table":
+            raise RateDataError(f"process {self.process_id!r} is not a Maxwellian-table process")
+        te = float(electron_temperature_eV)
+        if not math.isfinite(te) or te <= 0.0:
+            raise RateDataError("electron_temperature_eV must be finite and > 0")
+        temps = self.maxwellian_temperature_eV
+        rates = self.maxwellian_rate_m3_s
+        assert temps is not None and rates is not None
+        log_t = np.log(temps)
+        positive = rates > 0.0
+        if not np.any(positive):
+            return 0.0
+        log_r = np.log(np.maximum(rates, 1.0e-300))
+        log_tq = min(max(math.log(te), float(log_t[0])), float(log_t[-1]))
+        value = math.exp(float(np.interp(log_tq, log_t, log_r)))
+        return float(max(value, 0.0))
+
+    def energy_loss_at_temperature_eV(self, electron_temperature_eV: float) -> float:
+        """Energy loss per event [eV]; temperature table if present, else constant."""
+        if self.rate_model != "maxwellian_table":
+            return float(self.energy_loss_eV)
+        te = float(electron_temperature_eV)
+        if not math.isfinite(te) or te <= 0.0:
+            raise RateDataError("electron_temperature_eV must be finite and > 0")
+        temps = self.maxwellian_temperature_eV
+        losses = self.maxwellian_energy_loss_eV
+        assert temps is not None and losses is not None
+        return float(max(np.interp(min(max(te, temps[0]), temps[-1]), temps, losses), 0.0))
+
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload = {
             "process_id": self.process_id,
             "kind": self.kind,
             "reaction": self.reaction,
@@ -206,9 +292,18 @@ class RateProcess:
             "energy_loss_eV": self.energy_loss_eV,
             "energy_loss_rule": self.energy_loss_rule,
             "interpolation": self.interpolation,
+            "rate_model": self.rate_model,
             "energy_eV": [float(v) for v in self.energy_eV],
             "cross_section_m2": [float(v) for v in self.cross_section_m2],
         }
+        if self.rate_model == "maxwellian_table":
+            assert self.maxwellian_temperature_eV is not None
+            assert self.maxwellian_rate_m3_s is not None
+            assert self.maxwellian_energy_loss_eV is not None
+            payload["maxwellian_temperature_eV"] = [float(v) for v in self.maxwellian_temperature_eV]
+            payload["maxwellian_rate_m3_s"] = [float(v) for v in self.maxwellian_rate_m3_s]
+            payload["maxwellian_energy_loss_eV"] = [float(v) for v in self.maxwellian_energy_loss_eV]
+        return payload
 
 
 @dataclass(frozen=True)
@@ -225,6 +320,14 @@ class RateDataset:
     manifest_path: Path | None = None
     files: tuple[Mapping[str, Any], ...] = ()
     manifest_version: str = RATE_MANIFEST_VERSION
+    source_class: str = ""
+
+    def __post_init__(self) -> None:
+        try:
+            resolved = resolve_source_class(self.source_class, origin=self.origin)
+        except ValueError as exc:
+            raise RateDataError(str(exc)) from exc
+        object.__setattr__(self, "source_class", resolved)
 
     def process(self, process_id: str) -> RateProcess:
         try:
@@ -238,6 +341,11 @@ class RateDataset:
     def maxwellian_rate_coefficients(
         self, electron_temperature_eV: float, *, n_points: int = 600, e_max_eV: float | None = None
     ) -> dict[str, float]:
+        if any(proc.rate_model == "maxwellian_table" for proc in self.processes.values()):
+            return {
+                pid: maxwellian_rate_coefficient(proc, electron_temperature_eV, n_points=n_points, e_max_eV=e_max_eV)
+                for pid, proc in self.processes.items()
+            }
         eedf = maxwellian_eedf(electron_temperature_eV, n_points=n_points, e_max_eV=e_max_eV)
         return {pid: rate_coefficient_from_eedf(proc, eedf) for pid, proc in self.processes.items()}
 
@@ -261,6 +369,10 @@ def rate_coefficient_from_eedf(process: RateProcess, eedf: EEDF) -> float:
         raise TypeError("process must be a RateProcess")
     if not isinstance(eedf, EEDF):
         raise TypeError("eedf must be an EEDF")
+    if process.rate_model != "cross_section":
+        raise RateDataError(
+            f"process {process.process_id!r} has a direct Maxwellian rate table and cannot be integrated over an arbitrary EEDF"
+        )
     eedf_energy = eedf.energy_eV
     eedf_probability = eedf.probability_per_eV
     e_max = float(eedf_energy[-1])
@@ -307,6 +419,8 @@ def maxwellian_rate_coefficient(
     e_max_eV: float | None = None,
 ) -> float:
     """Maxwellian rate coefficient k(Te) [m^3/s] for one process."""
+    if process.rate_model == "maxwellian_table":
+        return process.rate_at_temperature_m3_s(electron_temperature_eV)
     eedf = maxwellian_eedf(electron_temperature_eV, n_points=n_points, e_max_eV=e_max_eV)
     return rate_coefficient_from_eedf(process, eedf)
 
@@ -341,7 +455,26 @@ def _parse_process(raw: Mapping[str, Any], *, where: str) -> RateProcess:
     process_id = _get(raw, "process_id", where=where)
     kind = _get(raw, "kind", where=where)
     reaction = _get(raw, "reaction", where=where)
+    rate_model = str(_get(raw, "rate_model", where=where, required=False, default="cross_section"))
     try:
+        if rate_model == "maxwellian_table":
+            energy = np.asarray(_get(raw, "energy_eV", where=where, required=False, default=[]), dtype=float)
+            sigma = np.asarray(_get(raw, "cross_section_m2", where=where, required=False, default=[]), dtype=float)
+            return RateProcess(
+                process_id=str(process_id),
+                kind=str(kind),
+                reaction=str(reaction),
+                threshold_eV=float(_get(raw, "threshold_eV", where=where)),
+                energy_loss_eV=float(_get(raw, "energy_loss_eV", where=where)),
+                energy_loss_rule=str(_get(raw, "energy_loss_rule", where=where)),
+                interpolation=str(_get(raw, "interpolation", where=where, required=False, default="log_log")),
+                energy_eV=energy,
+                cross_section_m2=sigma,
+                rate_model=rate_model,
+                maxwellian_temperature_eV=np.asarray(_get(raw, "maxwellian_temperature_eV", where=where), dtype=float),
+                maxwellian_rate_m3_s=np.asarray(_get(raw, "maxwellian_rate_m3_s", where=where), dtype=float),
+                maxwellian_energy_loss_eV=np.asarray(_get(raw, "maxwellian_energy_loss_eV", where=where), dtype=float),
+            )
         return RateProcess(
             process_id=str(process_id),
             kind=str(kind),
@@ -352,6 +485,7 @@ def _parse_process(raw: Mapping[str, Any], *, where: str) -> RateProcess:
             interpolation=str(_get(raw, "interpolation", where=where, required=False, default="log_log")),
             energy_eV=np.asarray(_get(raw, "energy_eV", where=where), dtype=float),
             cross_section_m2=np.asarray(_get(raw, "cross_section_m2", where=where), dtype=float),
+            rate_model=rate_model,
         )
     except (TypeError, ValueError) as exc:
         if isinstance(exc, RateDataError):
@@ -389,6 +523,10 @@ def load_rate_dataset(
     origin = str(manifest["origin"]).strip()
     if origin not in {"synthetic", "external", "published_fit"}:
         raise RateDataError(f"origin must be synthetic/external/published_fit, got {origin!r}")
+    try:
+        source_class = resolve_source_class(manifest.get("source_class"), origin=origin)
+    except ValueError as exc:
+        raise RateDataError(str(exc)) from exc
     redistributable = manifest["redistributable"]
     if not isinstance(redistributable, bool):
         raise RateDataError("redistributable must be a JSON boolean")
@@ -481,6 +619,7 @@ def load_rate_dataset(
         manifest_path=manifest_path,
         files=tuple(verified_files),
         manifest_version=manifest_version,
+        source_class=source_class,
     )
 
 

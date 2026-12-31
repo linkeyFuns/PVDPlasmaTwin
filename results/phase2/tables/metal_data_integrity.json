@@ -52,6 +52,33 @@
       "gamma_see_ref": 0.1,
       "gamma_see_max": 0.5,
       "origin": "synthetic",
+      "source_class": "synthetic",
+      "dataset_id": "ar_metal_synthetic_targets_v0.1",
+      "license": {
+        "name": "synthetic-internal",
+        "notes": "Generated in-repository for Phase 2 numerical validation; not real material constants."
+      },
+      "sources": [
+        {
+          "source_id": "pvdplasmatwin-phase2-synthetic-targets",
+          "version": "0.1",
+          "access_date": "2026-12-30",
+          "notes": "Physically motivated thresholds and synthetic linear yield/SEE coefficients; real target data must be entered explicitly with provenance."
+        }
+      ],
+      "sputter_model": "threshold_power",
+      "sputter_fit_a": null,
+      "sputter_fit_b": null,
+      "sputter_fit_min_energy_eV": 20.0,
+      "sputter_fit_max_energy_eV": 5000.0,
+      "self_sputter_fit_a": null,
+      "self_sputter_fit_b": null,
+      "self_sputter_ion": null,
+      "see_fit_note": "",
+      "excitation_process_id": null,
+      "see_model": "linear",
+      "see_table_energy_eV": [],
+      "see_table_yield": [],
       "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     },
     "Cu": {
@@ -69,6 +96,33 @@
       "gamma_see_ref": 0.12,
       "gamma_see_max": 0.5,
       "origin": "synthetic",
+      "source_class": "synthetic",
+      "dataset_id": "ar_metal_synthetic_targets_v0.1",
+      "license": {
+        "name": "synthetic-internal",
+        "notes": "Generated in-repository for Phase 2 numerical validation; not real material constants."
+      },
+      "sources": [
+        {
+          "source_id": "pvdplasmatwin-phase2-synthetic-targets",
+          "version": "0.1",
+          "access_date": "2026-12-30",
+          "notes": "Physically motivated thresholds and synthetic linear yield/SEE coefficients; real target data must be entered explicitly with provenance."
+        }
+      ],
+      "sputter_model": "threshold_power",
+      "sputter_fit_a": null,
+      "sputter_fit_b": null,
+      "sputter_fit_min_energy_eV": 20.0,
+      "sputter_fit_max_energy_eV": 5000.0,
+      "self_sputter_fit_a": null,
+      "self_sputter_fit_b": null,
+      "self_sputter_ion": null,
+      "see_fit_note": "",
+      "excitation_process_id": null,
+      "see_model": "linear",
+      "see_table_energy_eV": [],
+      "see_table_yield": [],
       "notes": "Synthetic Cu target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
     }
   },

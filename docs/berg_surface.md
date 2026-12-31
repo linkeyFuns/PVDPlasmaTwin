@@ -64,8 +64,8 @@ dθ_s/dt = (1/n_s) [ (2/z) α_s Γ_RG (1-θ_s)
 
 - **子区**：默认选 `IR`（若存在）否则第一个 zone。
 - **靶离子通量**：若 state 有 `current_A`、`voltage_V`、provenance `target` 闭合参数与 zone `target_area_m2`，按与 Phase 2/3 一致的靶闭合重建：
-  `E_i=max(0,|V|-V_p)`，`γ=γ_se(E_i)`，`Φ_i(t)=|I(t)|/[e A_t (1+γ(t))]`（`I=0` 时为 0）；否则回退 provenance `electrical_operating_point.target_ion_flux_m2_s`，或使用显式 `ion_flux_m2_s` 覆盖；否则报错（不静默猜测）。
-- **离子轰击能量**：显式覆盖，或 `E_i(t)=max(0,|V(t)|-V_p)`，或 provenance 标量。
+  `E_i=max(0,V_p-V_target)`（`V_target<0` 对地参考），`γ=γ_se(E_i)`，`Φ_i(t)=|I(t)|/[e A_t (1+γ(t))]`（`I=0` 时为 0）；否则回退 provenance `electrical_operating_point.target_ion_flux_m2_s`，或使用显式 `ion_flux_m2_s` 覆盖；否则报错（不静默猜测）。
+- **离子轰击能量**：显式覆盖，或 `E_i(t)=max(0,V_p-V_target(t))`（对地参考，靶偏压 `V_target<0`；即 `|V_target|+V_p`），或 provenance 标量。
 - **气体稀薄化因子**：显式覆盖；若 state 同时含 `IR` 与 `bulk` 区且含 `Ar`，取 `f_rare(t)=clip(n_Ar(IR)/n_Ar(bulk), 1e-6, 1]`；单区状态取 1（注明无稀薄化参考）。该因子作为有效系数乘在 Berg 表面 Hertz–Knudsen 通量上（靶与收集面统一有效闭合）。
 - **有效聚合**（默认 `flux_weighted_mean`）：`Φ_eff = ∫Φ dt / T`（时间平均）；`E_eff = ∫Φ E dt / ∫Φ dt`；`f_eff = ∫Φ f_rare dt / ∫Φ dt`；稳态单点退化为其值。`aggregation="mean"` 或 `"peak"` 可选。该聚合把 Phase 3 脉冲状态降阶为稳态 Berg 的有效边界（未做脉冲分辨表面动力学，有限域 E5）。
 

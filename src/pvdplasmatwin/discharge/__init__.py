@@ -5,7 +5,7 @@ from pvdplasmatwin.discharge.global_ar import (
     ArGlobalParameters,
     GlobalModelDiagnostics,
 )
-from pvdplasmatwin.discharge.power import absorbed_power_from_electrical
+from pvdplasmatwin.discharge.power import absorbed_power_from_electrical, ion_impact_energy_eV
 from pvdplasmatwin.discharge.solver import (
     DEFAULT_STEADY_LOG_SPAN,
     DEFAULT_STEADY_MAX_NFEV,
@@ -50,6 +50,24 @@ from pvdplasmatwin.discharge.irm import (
     IrmParameters,
     build_trapezoidal_pulse_waveform,
 )
+from pvdplasmatwin.discharge.consistency import (
+    DEFAULT_CLOSURE_TOLERANCE,
+    hipims_electrical_consistency,
+    hipims_solution_consistency,
+    metal_solution_consistency,
+    operating_point_consistency,
+)
+from pvdplasmatwin.discharge.waveform_io import (
+    ENDPOINT_POLICIES,
+    OUTLIER_POLICIES,
+    POLARITY_FACTORS,
+    TIME_UNIT_FACTORS,
+    WAVEFORM_IMPORT_SPEC_VERSION,
+    WaveformImportError,
+    WaveformImportResult,
+    WaveformImportSpec,
+    import_waveform_csv,
+)
 from pvdplasmatwin.discharge.irm_solver import (
     DEFAULT_IRM_FINAL_RTOL,
     DEFAULT_IRM_OUTPUTS_PER_PERIOD,
@@ -67,6 +85,7 @@ __all__ = [
     "ArGlobalParameters",
     "GlobalModelDiagnostics",
     "absorbed_power_from_electrical",
+    "ion_impact_energy_eV",
     "SteadySolution",
     "SteadySolveError",
     "TransientSolution",
@@ -110,4 +129,18 @@ __all__ = [
     "DEFAULT_IRM_RTOL",
     "DEFAULT_IRM_FINAL_RTOL",
     "DEFAULT_IRM_OUTPUTS_PER_PERIOD",
+    "DEFAULT_CLOSURE_TOLERANCE",
+    "operating_point_consistency",
+    "metal_solution_consistency",
+    "hipims_electrical_consistency",
+    "hipims_solution_consistency",
+    "WAVEFORM_IMPORT_SPEC_VERSION",
+    "TIME_UNIT_FACTORS",
+    "POLARITY_FACTORS",
+    "ENDPOINT_POLICIES",
+    "OUTLIER_POLICIES",
+    "WaveformImportError",
+    "WaveformImportSpec",
+    "WaveformImportResult",
+    "import_waveform_csv",
 ]

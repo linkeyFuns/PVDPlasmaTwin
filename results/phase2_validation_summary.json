@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T04:34:34Z",
+  "generated_at": "2026-12-30T17:29:33Z",
   "phase": "Phase 2",
   "scope": "Ar-Al/Cu DCMS 0D global model, Mode B DC electrical constraints, UQ and electrical-only non-identifiability counterexample (synthetic benchmark scope)",
   "gate_status": "PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE",
@@ -71,8 +71,8 @@
       "description": "Ar-Al transient (0.1 s BDF) closes electron/Ar/metal particle and energy balances and relaxes to the steady state",
       "status": "PASS",
       "value": {
-        "max_closure_relative": 1.0269747916785743e-09,
-        "max_final_steady_deviation": 4.782968482476672e-07
+        "max_closure_relative": 1.0269109111817109e-09,
+        "max_final_steady_deviation": 4.782968552625504e-07
       },
       "threshold": "closure < 1e-8; final deviation from steady < 1e-5",
       "evidence": "tables/transient_closure_metal.json; tables/transient_relaxation_timeseries.csv; states/ar_al_transient_relaxation.json"
@@ -85,12 +85,12 @@
         "Al_points": 5,
         "Cu_points": 5,
         "Al_Te_range_eV": [
-          2.461778292567645,
+          2.4617782925676455,
           2.4990481988712245
         ],
         "Cu_Te_range_eV": [
-          2.3966147634128903,
-          2.4315581946565756
+          2.39661476341289,
+          2.4315581946565747
         ]
       },
       "threshold": "all rows success/stable/residual<1e-8/within Te validity [1,5] eV; identity rel errors <1e-12",
@@ -127,8 +127,8 @@
             false,
             false
           ],
-          "degenerate_pair_cost_max": 6.162975822039155e-29,
-          "Te_span_eV_between_pairs": 0.3501543700569041,
+          "degenerate_pair_cost_max": 5.546678239835239e-28,
+          "Te_span_eV_between_pairs": 0.35015437005690364,
           "metal_ion_fraction_span_between_pairs": 0.08783124019059717,
           "x_fit": [
             0.6667847130139999,
@@ -137,21 +137,21 @@
         },
         "electrical_plus_te": {
           "rank": 2,
-          "condition_number": 35.31532834538602,
+          "condition_number": 35.31532833494414,
           "x_fit": [
             0.6999999999999998,
-            0.9999999999999988
+            0.9999999999999998
           ],
           "standard_errors": [
-            0.19301739173383367,
-            0.3458911246146206
+            0.1930173916659367,
+            0.34589112452244136
           ],
           "interval_1sigma": [
             0.475,
             1.0
           ],
           "bounded_lower": true,
-          "profile_max_delta_cost": 3.6599307619628685
+          "profile_max_delta_cost": 3.659930761962993
         }
       },
       "threshold": "electrical-only rank 1, flat profile, unbounded interval, distinct states; electrical+Te rank 2 with finite lower bound",
@@ -173,14 +173,14 @@
       "absorbed_power_W": 840.0,
       "relative_residual": 1.4691749867376505e-14
     },
-    "transient_max_closure_relative": 1.0269747916785743e-09,
-    "transient_max_final_steady_deviation": 4.782968482476672e-07,
+    "transient_max_closure_relative": 1.0269109111817109e-09,
+    "transient_max_final_steady_deviation": 4.782968552625504e-07,
     "electrical_only_rank": 1,
     "electrical_only_correlation": -1.0,
     "electrical_only_profile_max_delta_cost": 7.888609052210118e-27,
     "electrical_plus_te_rank": 2,
-    "electrical_plus_te_condition_number": 35.31532834538602,
-    "degenerate_pairs_Te_span_eV": 0.3501543700569041,
+    "electrical_plus_te_condition_number": 35.31532833494414,
+    "degenerate_pairs_Te_span_eV": 0.35015437005690364,
     "degenerate_pairs_metal_ion_fraction_span": 0.08783124019059717,
     "uq_illustrative_ne_relative_sigma": 0.14627654773650345,
     "uq_illustrative_Te_relative_sigma": 0.015892161273913515,
@@ -271,9 +271,186 @@
         "applicability": {
           "status": "synthetic_benchmark",
           "model": "ar_metal_0d_global_model",
+          "data_credibility": {
+            "schema_version": "0.1.0",
+            "components": [
+              {
+                "component": "rate_dataset",
+                "dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+                "origin": "synthetic",
+                "source_class": "synthetic",
+                "redistributable": true,
+                "license": {
+                  "name": "synthetic-internal",
+                  "redistributable": true,
+                  "notes": "Generated in-repository by scripts/build_synthetic_rate_dataset.py; not physical data."
+                },
+                "manifest_path": "package://pvdplasmatwin/data/manifests/ar_synthetic_rate_benchmark_v0.1.manifest.json",
+                "manifest_sha256": "694fcb0002b6ab0023cbd204fb19bae0b64e4b69350dad7b520299c306c9370b",
+                "files": [
+                  {
+                    "path": "..\\rates\\ar_synthetic_rate_benchmark_v0.1.data.json",
+                    "sha256": "bbce961b20e9997b9a3adcebaec93ecb592ffe3a80ad1f1d8d8038a784f6c565",
+                    "redistributable": true
+                  }
+                ],
+                "validity": {
+                  "electron_temperature_eV": [
+                    1.0,
+                    5.0
+                  ],
+                  "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+                },
+                "sources": [
+                  {
+                    "source_id": "pvdplasmatwin-builtin-synthetic",
+                    "version": "0.1",
+                    "access_date": "2026-12-30",
+                    "notes": "Synthetic analytic shapes; see docs/rate_data.md. No external atomic data are bundled."
+                  }
+                ]
+              },
+              {
+                "component": "rate_dataset",
+                "dataset_id": "ar_metal_synthetic_rate_benchmark_v0.1",
+                "origin": "synthetic",
+                "source_class": "synthetic",
+                "redistributable": true,
+                "license": {
+                  "name": "synthetic-internal",
+                  "redistributable": true,
+                  "notes": "Generated in-repository by scripts/build_synthetic_metal_rate_dataset.py; not physical data."
+                },
+                "manifest_path": "package://pvdplasmatwin/data/manifests/ar_metal_synthetic_rate_benchmark_v0.1.manifest.json",
+                "manifest_sha256": "1e2b6e69f316ec2ede60f80aa2622623da0dff064b2e3caf8db2662b06f2ad48",
+                "files": [
+                  {
+                    "path": "..\\rates\\ar_metal_synthetic_rate_benchmark_v0.1.data.json",
+                    "sha256": "50de6537032fecf68abbf2835dbdd0b11fb4c05d918e0dab5bd0c19e16dafb37",
+                    "redistributable": true
+                  }
+                ],
+                "validity": {
+                  "electron_temperature_eV": [
+                    1.0,
+                    5.0
+                  ],
+                  "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+                },
+                "sources": [
+                  {
+                    "source_id": "pvdplasmatwin-builtin-synthetic-metal",
+                    "version": "0.1",
+                    "access_date": "2026-12-30",
+                    "notes": "Synthetic analytic shapes with physically motivated first-ionization thresholds; no external atomic data are bundled."
+                  }
+                ]
+              },
+              {
+                "component": "metal_target",
+                "dataset_id": "ar_metal_synthetic_targets_v0.1",
+                "element": "Al",
+                "origin": "synthetic",
+                "source_class": "synthetic",
+                "license": {
+                  "name": "synthetic-internal",
+                  "notes": "Generated in-repository for Phase 2 numerical validation; not real material constants."
+                },
+                "sources": [
+                  {
+                    "source_id": "pvdplasmatwin-phase2-synthetic-targets",
+                    "version": "0.1",
+                    "access_date": "2026-12-30",
+                    "notes": "Physically motivated thresholds and synthetic linear yield/SEE coefficients; real target data must be entered explicitly with provenance."
+                  }
+                ],
+                "notes": "Synthetic Al target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
+              },
+              {
+                "component": "effective_closures",
+                "dataset_id": "ar_metal_0d_global_model_effective_closures",
+                "model_id": "ar_metal_0d_global_model",
+                "origin": "synthetic",
+                "source_class": "synthetic",
+                "license": {
+                  "name": "model_effective_closure_assumption"
+                },
+                "sources": [],
+                "parameters": {
+                  "power_coupling_efficiency_or_assumed_eta": 0.7,
+                  "gas_exchange_frequency_per_s": 50.0,
+                  "metal_loss_frequency_per_s": 200.0,
+                  "edge_to_center_ratio": 0.5,
+                  "target_edge_to_center_ratio": 0.5,
+                  "wall_kinetic_energy_factor": 2.0,
+                  "wall_sheath_energy_eV": 0.0,
+                  "target_ion_flux_m2_s": 2.2357644445829596e+21,
+                  "ion_impact_energy_eV": 350.0
+                },
+                "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
+              }
+            ],
+            "source_classes": [
+              "synthetic"
+            ],
+            "contains_synthetic": true,
+            "contains_unclassified_external": false,
+            "mixed_sources": false,
+            "all_synthetic": true,
+            "status": "synthetic_benchmark",
+            "support_level": "synthetic_only",
+            "validated_domain": null,
+            "notes": [
+              "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation."
+            ]
+          },
+          "model_capability": {
+            "model_id": "ar_metal_0d_global_model",
+            "manifest_version": "0.1.0",
+            "status": "synthetic_benchmark_validated",
+            "capabilities": [
+              "mode_A",
+              "mode_B_dc",
+              "steady",
+              "transient",
+              "voltage_scan",
+              "plasma_state_export"
+            ],
+            "operating_envelope": {
+              "electron_temperature_eV_synthetic_rates": [
+                1,
+                5
+              ],
+              "geometry": "0D well-mixed",
+              "eedf": "Maxwellian",
+              "target_current": "ion-dominated DC closure"
+            },
+            "numerical_validation": "Phase 2 8/8 + Phase 6 Mode B consistency audit",
+            "physical_validation": "not_validated (synthetic metal rates/target closures; no real device)",
+            "known_limitations": [
+              "Bohm target current is diagnostic, not forced equal to imposed current",
+              "linear/power-law sputter yield and clipped linear SEE closure",
+              "metal elastic/excitation/charge exchange omitted",
+              "synthetic bundled target values",
+              "no metal CR/spectra"
+            ],
+            "excluded_features": [
+              "metal optical emission/CR",
+              "waveforms/PIC",
+              "gas heating",
+              "real target calibration"
+            ]
+          },
+          "physical_validation": {
+            "status": "not_validated",
+            "validated_domain": null,
+            "note": "not_validated (synthetic metal rates/target closures; no real device)"
+          },
+          "uncertainty_status": "not_calibrated_no_measurement_uncertainty",
           "chemistry": "Ar/Ar+/Al/Al+/e",
           "target_element": "Al",
           "target_closure_origin": "synthetic",
+          "target_source_class": "synthetic",
           "eedf": "maxwellian",
           "ar_rates_origin": "synthetic",
           "ar_rates_dataset_id": "ar_synthetic_rate_benchmark_v0.1",
@@ -346,9 +523,186 @@
         "applicability": {
           "status": "synthetic_benchmark",
           "model": "ar_metal_0d_global_model",
+          "data_credibility": {
+            "schema_version": "0.1.0",
+            "components": [
+              {
+                "component": "rate_dataset",
+                "dataset_id": "ar_synthetic_rate_benchmark_v0.1",
+                "origin": "synthetic",
+                "source_class": "synthetic",
+                "redistributable": true,
+                "license": {
+                  "name": "synthetic-internal",
+                  "redistributable": true,
+                  "notes": "Generated in-repository by scripts/build_synthetic_rate_dataset.py; not physical data."
+                },
+                "manifest_path": "package://pvdplasmatwin/data/manifests/ar_synthetic_rate_benchmark_v0.1.manifest.json",
+                "manifest_sha256": "694fcb0002b6ab0023cbd204fb19bae0b64e4b69350dad7b520299c306c9370b",
+                "files": [
+                  {
+                    "path": "..\\rates\\ar_synthetic_rate_benchmark_v0.1.data.json",
+                    "sha256": "bbce961b20e9997b9a3adcebaec93ecb592ffe3a80ad1f1d8d8038a784f6c565",
+                    "redistributable": true
+                  }
+                ],
+                "validity": {
+                  "electron_temperature_eV": [
+                    1.0,
+                    5.0
+                  ],
+                  "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+                },
+                "sources": [
+                  {
+                    "source_id": "pvdplasmatwin-builtin-synthetic",
+                    "version": "0.1",
+                    "access_date": "2026-12-30",
+                    "notes": "Synthetic analytic shapes; see docs/rate_data.md. No external atomic data are bundled."
+                  }
+                ]
+              },
+              {
+                "component": "rate_dataset",
+                "dataset_id": "ar_metal_synthetic_rate_benchmark_v0.1",
+                "origin": "synthetic",
+                "source_class": "synthetic",
+                "redistributable": true,
+                "license": {
+                  "name": "synthetic-internal",
+                  "redistributable": true,
+                  "notes": "Generated in-repository by scripts/build_synthetic_metal_rate_dataset.py; not physical data."
+                },
+                "manifest_path": "package://pvdplasmatwin/data/manifests/ar_metal_synthetic_rate_benchmark_v0.1.manifest.json",
+                "manifest_sha256": "1e2b6e69f316ec2ede60f80aa2622623da0dff064b2e3caf8db2662b06f2ad48",
+                "files": [
+                  {
+                    "path": "..\\rates\\ar_metal_synthetic_rate_benchmark_v0.1.data.json",
+                    "sha256": "50de6537032fecf68abbf2835dbdd0b11fb4c05d918e0dab5bd0c19e16dafb37",
+                    "redistributable": true
+                  }
+                ],
+                "validity": {
+                  "electron_temperature_eV": [
+                    1.0,
+                    5.0
+                  ],
+                  "notes": "Synthetic demonstration domain only; outside this range any evaluation is numerical extrapolation."
+                },
+                "sources": [
+                  {
+                    "source_id": "pvdplasmatwin-builtin-synthetic-metal",
+                    "version": "0.1",
+                    "access_date": "2026-12-30",
+                    "notes": "Synthetic analytic shapes with physically motivated first-ionization thresholds; no external atomic data are bundled."
+                  }
+                ]
+              },
+              {
+                "component": "metal_target",
+                "dataset_id": "ar_metal_synthetic_targets_v0.1",
+                "element": "Cu",
+                "origin": "synthetic",
+                "source_class": "synthetic",
+                "license": {
+                  "name": "synthetic-internal",
+                  "notes": "Generated in-repository for Phase 2 numerical validation; not real material constants."
+                },
+                "sources": [
+                  {
+                    "source_id": "pvdplasmatwin-phase2-synthetic-targets",
+                    "version": "0.1",
+                    "access_date": "2026-12-30",
+                    "notes": "Physically motivated thresholds and synthetic linear yield/SEE coefficients; real target data must be entered explicitly with provenance."
+                  }
+                ],
+                "notes": "Synthetic Cu target closure: linear threshold--reference sputter yield and SEE; not evaluated data."
+              },
+              {
+                "component": "effective_closures",
+                "dataset_id": "ar_metal_0d_global_model_effective_closures",
+                "model_id": "ar_metal_0d_global_model",
+                "origin": "synthetic",
+                "source_class": "synthetic",
+                "license": {
+                  "name": "model_effective_closure_assumption"
+                },
+                "sources": [],
+                "parameters": {
+                  "power_coupling_efficiency_or_assumed_eta": 0.7,
+                  "gas_exchange_frequency_per_s": 50.0,
+                  "metal_loss_frequency_per_s": 200.0,
+                  "edge_to_center_ratio": 0.5,
+                  "target_edge_to_center_ratio": 0.5,
+                  "wall_kinetic_energy_factor": 2.0,
+                  "wall_sheath_energy_eV": 0.0,
+                  "target_ion_flux_m2_s": 3.228366762652119e+21,
+                  "ion_impact_energy_eV": 400.0
+                },
+                "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
+              }
+            ],
+            "source_classes": [
+              "synthetic"
+            ],
+            "contains_synthetic": true,
+            "contains_unclassified_external": false,
+            "mixed_sources": false,
+            "all_synthetic": true,
+            "status": "synthetic_benchmark",
+            "support_level": "synthetic_only",
+            "validated_domain": null,
+            "notes": [
+              "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation."
+            ]
+          },
+          "model_capability": {
+            "model_id": "ar_metal_0d_global_model",
+            "manifest_version": "0.1.0",
+            "status": "synthetic_benchmark_validated",
+            "capabilities": [
+              "mode_A",
+              "mode_B_dc",
+              "steady",
+              "transient",
+              "voltage_scan",
+              "plasma_state_export"
+            ],
+            "operating_envelope": {
+              "electron_temperature_eV_synthetic_rates": [
+                1,
+                5
+              ],
+              "geometry": "0D well-mixed",
+              "eedf": "Maxwellian",
+              "target_current": "ion-dominated DC closure"
+            },
+            "numerical_validation": "Phase 2 8/8 + Phase 6 Mode B consistency audit",
+            "physical_validation": "not_validated (synthetic metal rates/target closures; no real device)",
+            "known_limitations": [
+              "Bohm target current is diagnostic, not forced equal to imposed current",
+              "linear/power-law sputter yield and clipped linear SEE closure",
+              "metal elastic/excitation/charge exchange omitted",
+              "synthetic bundled target values",
+              "no metal CR/spectra"
+            ],
+            "excluded_features": [
+              "metal optical emission/CR",
+              "waveforms/PIC",
+              "gas heating",
+              "real target calibration"
+            ]
+          },
+          "physical_validation": {
+            "status": "not_validated",
+            "validated_domain": null,
+            "note": "not_validated (synthetic metal rates/target closures; no real device)"
+          },
+          "uncertainty_status": "not_calibrated_no_measurement_uncertainty",
           "chemistry": "Ar/Ar+/Cu/Cu+/e",
           "target_element": "Cu",
           "target_closure_origin": "synthetic",
+          "target_source_class": "synthetic",
           "eedf": "maxwellian",
           "ar_rates_origin": "synthetic",
           "ar_rates_dataset_id": "ar_synthetic_rate_benchmark_v0.1",

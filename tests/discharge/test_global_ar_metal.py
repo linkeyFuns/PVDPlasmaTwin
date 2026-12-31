@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import replace
-import math
 
 import numpy as np
 import pytest
@@ -65,12 +64,12 @@ def test_dcms_mapping_identities_and_validation():
         power_coupling_efficiency=0.7,
         plasma_potential_V=20.0,
     )
-    assert op["ion_impact_energy_eV"] == pytest.approx(330.0)
+    assert op["ion_impact_energy_eV"] == pytest.approx(370.0)
     assert op["electrical_power_W"] == pytest.approx(700.0)
     assert op["absorbed_power_W"] == pytest.approx(490.0)
-    gamma = target.secondary_electron_yield(330.0)
+    gamma = target.secondary_electron_yield(370.0)
     assert op["secondary_electron_yield"] == pytest.approx(gamma)
-    assert op["sputter_yield"] == pytest.approx(target.sputter_yield(330.0))
+    assert op["sputter_yield"] == pytest.approx(target.sputter_yield(370.0))
     assert op["target_ion_flux_m2_s"] == pytest.approx(
         2.0 / (1.602176634e-19 * 0.005 * (1.0 + gamma))
     )
@@ -89,8 +88,12 @@ def test_dcms_mapping_identities_and_validation():
         dcms_electrical_operating_point(target, -350.0, 2.0, 0.005, plasma_potential_V=-1.0)
     with pytest.raises(TypeError):
         dcms_electrical_operating_point("Al", -350.0, 2.0, 0.005)
+    # Plasma potential is ground-referenced: -10 V target with +20 V plasma gives 30 eV.
+    assert dcms_electrical_operating_point(target, -10.0, 2.0, 0.005, plasma_potential_V=20.0)[
+        "ion_impact_energy_eV"
+    ] == pytest.approx(30.0)
     with pytest.raises(ValueError):
-        dcms_electrical_operating_point(target, -10.0, 2.0, 0.005, plasma_potential_V=20.0)
+        dcms_electrical_operating_point(target, 350.0, 2.0, 0.005, plasma_potential_V=20.0)
     with pytest.raises(ValueError):
         dcms_electrical_operating_point(target, -350.0, 2.0, 0.005, power_coupling_efficiency=0.0)
 

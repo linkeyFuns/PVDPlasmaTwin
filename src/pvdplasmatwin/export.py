@@ -25,11 +25,16 @@ from __future__ import annotations
 from dataclasses import asdict
 from datetime import datetime, timezone
 import math
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 
 from pvdplasmatwin import __version__
+from pvdplasmatwin.capabilities import capability_reference
+from pvdplasmatwin.data.credibility import (
+    assemble_model_credibility,
+    portable_manifest_path,
+)
 from pvdplasmatwin.discharge.global_ar import ArGlobalModel
 from pvdplasmatwin.discharge.global_ar_metal import ArMetalGlobalModel
 from pvdplasmatwin.discharge.irm import HipimsIrmModel
@@ -77,12 +82,20 @@ def _dataset_provenance(rates) -> dict[str, Any]:
     return {
         "dataset_id": rates.dataset_id,
         "origin": rates.origin,
+        "source_class": rates.source_class,
         "redistributable": bool(rates.redistributable),
-        "manifest_path": str(rates.manifest_path) if rates.manifest_path is not None else None,
+        "license": dict(rates.license),
+        "manifest_path": portable_manifest_path(rates.manifest_path),
         "files": [
-            {"path": entry["path"], "sha256": entry["sha256"]} for entry in rates.files
+            {
+                "path": entry["path"],
+                "sha256": entry["sha256"],
+                "redistributable": bool(entry.get("redistributable", rates.redistributable)),
+            }
+            for entry in rates.files
         ],
         "validity": dict(rates.validity),
+        "sources": [dict(source) for source in rates.sources],
     }
 
 
@@ -185,9 +198,27 @@ def _build_state(
     )
 
     within = _within_validity(model, te_arr[:, 0])
+    credibility = assemble_model_credibility(
+        ar_rates=model.rates,
+        closure_parameters=params_dict,
+        model_id="pure_ar_0d_global_model",
+    )
+    capability = capability_reference("pure_ar_0d_global_model")
     base_applicability: dict[str, Any] = {
-        "status": "synthetic_benchmark" if model.rates.origin == "synthetic" else "model_output",
+        "status": credibility["status"],
         "model": "pure_ar_0d_global_model",
+        "data_credibility": credibility,
+        "model_capability": capability,
+        "physical_validation": {
+            "status": "not_validated",
+            "validated_domain": None,
+            "note": capability["physical_validation"],
+        },
+        "uncertainty_status": (
+            "supplied_uncertainty_or_assimilation_1sigma"
+            if uncertainty
+            else "not_calibrated_no_measurement_uncertainty"
+        ),
         "chemistry": "Ar/Ar+/e + effective_lumped_Ar*" if model.include_excited_pool else "Ar/Ar+/e",
         "eedf": "maxwellian",
         "rates_origin": model.rates.origin,
@@ -231,6 +262,8 @@ def _build_state(
         "power_coupling_efficiency": eta if mode_norm == "B" else None,
         "parameters": params_dict,
         "rates": _rates_provenance(model),
+        "data_credibility": credibility,
+        "model_capability": capability,
         "solution": dict(solution_provenance),
         "assumptions": [
             "0D well-mixed plasma; quasineutrality n_i = n_e (Ar+ density equals electron density)",
@@ -444,6 +477,7 @@ def _build_metal_state(
     applicability: Mapping[str, Any] | None,
     provenance_extra: Mapping[str, Any] | None,
     solution_provenance: Mapping[str, Any],
+    additional_credibility_components: Sequence[Mapping[str, Any]] | None = None,
 ) -> PlasmaState:
     if not isinstance(model, ArMetalGlobalModel):
         raise TypeError("model must be an ArMetalGlobalModel")
@@ -488,16 +522,45 @@ def _build_metal_state(
     )
     within = _metal_within_validity(model, te_arr[:, 0])
     chemistry = f"Ar/Ar+/{target.element}/{target.ion_species_id}/e"
+    closure_parameters = {
+        "power_coupling_efficiency_or_assumed_eta": eta,
+        "gas_exchange_frequency_per_s": float(params.gas_exchange_frequency_per_s),
+        "metal_loss_frequency_per_s": float(params.metal_loss_frequency_per_s),
+        "edge_to_center_ratio": float(params.edge_to_center_ratio),
+        "target_edge_to_center_ratio": float(params.target_edge_to_center_ratio),
+        "wall_kinetic_energy_factor": float(params.wall_kinetic_energy_factor),
+        "wall_sheath_energy_eV": float(params.wall_sheath_energy_eV),
+        "target_ion_flux_m2_s": float(params.target_ion_flux_m2_s),
+        "ion_impact_energy_eV": float(params.ion_impact_energy_eV),
+    }
+    credibility = assemble_model_credibility(
+        ar_rates=model.ar_rates,
+        metal_rates=model.metal_rates,
+        target=target,
+        closure_parameters=closure_parameters,
+        model_id="ar_metal_0d_global_model",
+        extra_components=additional_credibility_components or (),
+    )
+    capability = capability_reference("ar_metal_0d_global_model")
     base_applicability: dict[str, Any] = {
-        "status": (
-            "synthetic_benchmark"
-            if model.ar_rates.origin == "synthetic" or model.metal_rates.origin == "synthetic"
-            else "model_output"
-        ),
+        "status": credibility["status"],
         "model": "ar_metal_0d_global_model",
+        "data_credibility": credibility,
+        "model_capability": capability,
+        "physical_validation": {
+            "status": "not_validated",
+            "validated_domain": None,
+            "note": capability["physical_validation"],
+        },
+        "uncertainty_status": (
+            "supplied_uncertainty_or_assimilation_1sigma"
+            if uncertainty
+            else "not_calibrated_no_measurement_uncertainty"
+        ),
         "chemistry": chemistry,
         "target_element": target.element,
         "target_closure_origin": target.origin,
+        "target_source_class": target.source_class,
         "eedf": "maxwellian",
         "ar_rates_origin": model.ar_rates.origin,
         "ar_rates_dataset_id": model.ar_rates.dataset_id,
@@ -546,6 +609,8 @@ def _build_metal_state(
         "power_coupling_efficiency": eta if mode_norm == "B" else None,
         "parameters": asdict(params),
         "target": target.to_dict(),
+        "data_credibility": credibility,
+        "model_capability": capability,
         "electrical_operating_point": {
             "ion_impact_energy_eV": float(params.ion_impact_energy_eV),
             "sputter_yield": float(model.sputter_yield),
@@ -553,6 +618,27 @@ def _build_metal_state(
             "target_ion_flux_m2_s": float(params.target_ion_flux_m2_s),
             "target_current_from_flux_A": float(model.target_current_from_flux_A),
             "target_bohm_current_A": float(model.diagnostics(states[0]).target_bohm_current_A),
+            "target_bohm_to_imposed_current_ratio": float(
+                model.diagnostics(states[0]).target_current_ratio_bohm_to_measured
+            ),
+            "input_voltage_V": None if v_arr is None else [float(x) for x in np.ravel(v_arr[:, 0])],
+            "input_current_A": None if i_arr is None else [float(x) for x in np.ravel(i_arr[:, 0])],
+            "consistency": {
+                "imposed_target_current_closure": "I = e * A_t * (1 + gamma_see) * Gamma_t",
+                "input_current_matches_implied_current": bool(
+                    i_arr is None
+                    or np.all(
+                        np.abs(i_arr[:, 0] - float(model.target_current_from_flux_A))
+                        <= 1.0e-9 * max(abs(float(model.target_current_from_flux_A)), 1.0)
+                    )
+                ),
+                "bohm_current_is_diagnostic_only": True,
+                "note": (
+                    "Mode B imposes Gamma_t from target current and SEE; the Bohm target current "
+                    "computed from the 0D plasma state is reported as a diagnostic ratio and is not "
+                    "forced equal to the imposed current."
+                ),
+            },
         },
         "rates": _metal_rates_provenance(model),
         "solution": dict(solution_provenance),
@@ -604,6 +690,7 @@ def metal_steady_to_plasma_state(
     uncertainty: Mapping[str, Any] | None = None,
     applicability: Mapping[str, Any] | None = None,
     provenance_extra: Mapping[str, Any] | None = None,
+    additional_credibility_components: Sequence[Mapping[str, Any]] | None = None,
 ) -> PlasmaState:
     """Export an Ar-metal steady solution (mode A or DCMS mode B) to PlasmaState v0.1."""
     if not isinstance(model, ArMetalGlobalModel):
@@ -638,6 +725,7 @@ def metal_steady_to_plasma_state(
         applicability=applicability,
         provenance_extra=provenance_extra,
         solution_provenance=solution_provenance,
+        additional_credibility_components=additional_credibility_components,
     )
 
 
@@ -653,6 +741,7 @@ def metal_transient_to_plasma_state(
     uncertainty: Mapping[str, Any] | None = None,
     applicability: Mapping[str, Any] | None = None,
     provenance_extra: Mapping[str, Any] | None = None,
+    additional_credibility_components: Sequence[Mapping[str, Any]] | None = None,
 ) -> PlasmaState:
     """Export an Ar-metal transient solution (mode A or DC mode B) to PlasmaState v0.1."""
     if not isinstance(model, ArMetalGlobalModel):
@@ -698,6 +787,7 @@ def metal_transient_to_plasma_state(
         applicability=applicability,
         provenance_extra=provenance_extra,
         solution_provenance=solution_provenance,
+        additional_credibility_components=additional_credibility_components,
     )
 
 
@@ -800,13 +890,51 @@ def hipims_periodic_to_plasma_state(
     within = solution.summary.get("within_rates_validity")
     summary = dict(solution.summary)
     period_metrics = dict(solution.period_metrics)
+    closure_parameters = {
+        "gas_exchange_frequency_per_s": float(params.gas_exchange_frequency_per_s),
+        "metal_loss_frequency_per_s": float(params.metal_loss_frequency_per_s),
+        "ir_bulk_exchange_frequency_per_s": float(params.ir_bulk_exchange_frequency_per_s),
+        "electron_energy_exchange_frequency_per_s": float(params.electron_energy_exchange_frequency_per_s),
+        "rarefaction_coupling": float(params.rarefaction_coupling),
+        "see_heating_efficiency": float(params.see_heating_efficiency),
+        "other_heating_efficiency": float(params.other_heating_efficiency),
+        "other_heating_ir_fraction": float(params.other_heating_ir_fraction),
+        "self_sputter_yield_ratio": float(params.self_sputter_yield_ratio),
+        "plasma_potential_V": float(params.plasma_potential_V),
+        "edge_to_center_ratio": float(params.edge_to_center_ratio),
+        "wall_kinetic_energy_factor": float(params.wall_kinetic_energy_factor),
+        "wall_sheath_energy_eV": float(params.wall_sheath_energy_eV),
+    }
+    credibility = assemble_model_credibility(
+        ar_rates=model.ar_rates,
+        metal_rates=model.metal_rates,
+        target=target,
+        waveform=model.waveform,
+        closure_parameters=closure_parameters,
+        model_id="ar_metal_hipims_irm_0d_two_zone",
+    )
+    capability = capability_reference("ar_metal_hipims_irm_0d_two_zone")
     base_applicability: dict[str, Any] = {
-        "status": "synthetic_benchmark",
+        "status": credibility["status"],
         "model": "ar_metal_hipims_irm_0d_two_zone",
+        "data_credibility": credibility,
+        "model_capability": capability,
+        "physical_validation": {
+            "status": "not_validated",
+            "validated_domain": None,
+            "note": capability["physical_validation"],
+        },
+        "uncertainty_status": (
+            "supplied_uncertainty" if uncertainty else "not_calibrated_no_measurement_uncertainty"
+        ),
+        "afterglow_extrapolation_flagged": bool(
+            float(summary.get("within_rates_validity_fraction_all_zones", 1.0)) < 1.0
+        ),
         "chemistry": chemistry,
         "zones": ["IR", "bulk"],
         "target_element": target.element,
         "target_closure_origin": target.origin,
+        "target_source_class": target.source_class,
         "eedf": "not_stored_for_time_and_zone_resolved_output",
         "ar_rates_origin": model.ar_rates.origin,
         "ar_rates_dataset_id": model.ar_rates.dataset_id,
@@ -851,7 +979,7 @@ def hipims_periodic_to_plasma_state(
             "P_sheath_total": "I * E_i",
             "P_ion_target": "I * E_i / (1 + gamma)",
             "P_see_sheath": "I * E_i * gamma / (1 + gamma)",
-            "P_plasma_potential": "P_elec - I * E_i",
+            "P_plasma_potential": "V_plasma * I",
             "P_see_heating": "eta_see * P_see_sheath (deposited in IR electrons)",
             "P_other_heating": "eta_other * (P_elec - P_see_sheath), split by other_heating_ir_fraction",
             "P_abs": "P_see_heating + P_other_heating = eta_see*P_see_sheath + eta_other*(P_elec-P_see_sheath) <= P_elec",
@@ -874,6 +1002,20 @@ def hipims_periodic_to_plasma_state(
         "parameters": asdict(params),
         "target": target.to_dict(),
         "waveform": model.waveform.to_dict(),
+        "data_credibility": credibility,
+        "model_capability": capability,
+        "rate_validity_and_extrapolation": {
+            "validity_electron_temperature_eV": list(validity) if validity is not None else None,
+            "within_rates_validity": within,
+            "within_rates_validity_fraction_all_zones": summary.get(
+                "within_rates_validity_fraction_all_zones"
+            ),
+            "note": (
+                "Te outside the declared rate validity range is evaluated by time/zone rate-table "
+                "extrapolation (cold-limit zero below the table floor) and flagged; it is not "
+                "supported by evaluated atomic data."
+            ),
+        },
         "rates": _metal_rates_provenance(model),
         "solution": {
             "converged": bool(solution.converged),

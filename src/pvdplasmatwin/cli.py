@@ -10,20 +10,44 @@ import math
 from pathlib import Path
 import subprocess
 import sys
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
 from pvdplasmatwin import __version__
+from pvdplasmatwin.capabilities import (
+    get_model_capability,
+    load_model_capabilities,
+)
 from pvdplasmatwin.data import (
     RATE_DATA_VERSION,
     RATE_MANIFEST_VERSION,
     get_bundled_synthetic_target,
+    get_literature_benchmark,
     ingest_rate_dataset,
     load_bundled_synthetic_dataset,
     load_bundled_synthetic_metal_dataset,
+    load_data_requirement_registry,
     load_rate_dataset,
+    load_target_manifest,
+    physical_validation_status,
+    requirement_summary,
     sha256_file,
+)
+from pvdplasmatwin.discharge.waveform_io import (
+    WaveformImportSpec,
+    import_waveform_csv,
+)
+from pvdplasmatwin.interop import (
+    build_arspec_cr_request,
+    load_arspec_cr_request,
+    write_arspec_cr_request,
+)
+from pvdplasmatwin.workflows import (
+    load_condition_config,
+    load_device_config,
+    run_condition_config,
 )
 from pvdplasmatwin.discharge import (
     ArGlobalModel,
@@ -40,7 +64,6 @@ from pvdplasmatwin.discharge import (
     TransientSolveError,
     absorbed_power_from_electrical,
     build_mode_b_model,
-    dcms_electrical_operating_point,
     run_metal_voltage_scan,
     run_steady_scan,
     simulate_metal_transient,
@@ -119,13 +142,14 @@ def cmd_info(args: argparse.Namespace) -> int:
         "plasma_state_schema": SCHEMA_VERSION,
         "rate_manifest_version": RATE_MANIFEST_VERSION,
         "rate_data_version": RATE_DATA_VERSION,
-        "phase": "Phase 1-3 complete (synthetic benchmark); Phase 4 Berg reactive-sputtering surface migration + two-way PlasmaState coupling implemented (synthetic benchmark scope); Phase 5 not started",
+        "phase": "Phase 0-6 complete (numerical/software and synthetic benchmark scope); physical validation blocked pending independent licensed benchmark data",
         "phase1_required_species": list(PHASE1_REQUIRED_SPECIES),
         "phase1_optional_species": list(PHASE1_OPTIONAL_SPECIES),
         "phase2_metal_species": ["Al", "Al+", "Cu", "Cu+"],
         "phase3_models": ["ar_metal_hipims_irm_0d_two_zone_periodic"],
         "phase4_models": ["berg_reactive_sputtering_surface", "plasma_surface_two_way_coupling"],
-        "arspec_dependency": "none (independent development)",
+        "phase6_models": ["model_capabilities_v0.1", "device_condition_config_runner", "csv_waveform_import", "arspec_cr_request_adapter_v0.1"],
+        "arspec_dependency": "none (independent development; versioned file adapter only)",
     }
     print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0
@@ -277,6 +301,7 @@ def cmd_global_steady(args: argparse.Namespace) -> int:
         "rates_dataset_id": rates.dataset_id,
         "rates_origin": rates.origin,
         "steady": steady.to_row(),
+        "data_credibility": state.applicability.get("data_credibility"),
         "state_id": state.state_id,
         "state_summary": state.summary(),
         "state_manifest": None,
@@ -341,6 +366,7 @@ def cmd_global_transient(args: argparse.Namespace) -> int:
         "max_energy_closure_relative": (
             None if transient.energy_closure_relative is None else float(np.max(transient.energy_closure_relative))
         ),
+        "data_credibility": state.applicability.get("data_credibility"),
         "state_id": state.state_id,
         "state_summary": state.summary(),
         "state_manifest": None,
@@ -391,7 +417,17 @@ def _load_cli_metal_sources(args: argparse.Namespace):
         metal_rates = load_rate_dataset(args.metal_manifest, allow_restricted_local=allow)
     else:
         metal_rates = load_bundled_synthetic_metal_dataset()
-    target = get_bundled_synthetic_target(args.target)
+    target_manifest = getattr(args, "target_manifest", None)
+    if target_manifest:
+        targets = load_target_manifest(target_manifest, allow_restricted_local=allow)
+        if args.target not in targets:
+            raise ValueError(
+                f"target manifest {Path(target_manifest).name} lacks target {args.target!r}; "
+                f"available: {sorted(targets)}"
+            )
+        target = targets[args.target]
+    else:
+        target = get_bundled_synthetic_target(args.target)
     return ar_rates, metal_rates, target
 
 
@@ -474,6 +510,7 @@ def cmd_metal_steady(args: argparse.Namespace) -> int:
         "mode": args.mode,
         "operating_point": operating_point,
         "steady": steady.to_row(),
+        "data_credibility": state.applicability.get("data_credibility"),
         "state_id": state.state_id,
         "state_summary": state.summary(),
         "state_manifest": None,
@@ -540,6 +577,7 @@ def cmd_metal_transient(args: argparse.Namespace) -> int:
             if transient.energy_closure_relative is None
             else float(np.max(transient.energy_closure_relative))
         ),
+        "data_credibility": state.applicability.get("data_credibility"),
         "state_id": state.state_id,
         "state_summary": state.summary(),
         "state_manifest": None,
@@ -600,16 +638,35 @@ def cmd_metal_scan(args: argparse.Namespace) -> int:
 
 def _hipims_model_from_args(args: argparse.Namespace):
     ar_rates, metal_rates, target = _load_cli_metal_sources(args)
-    waveform = build_trapezoidal_pulse_waveform(
-        period_s=args.period_us * 1.0e-6,
-        on_voltage_V=args.on_voltage_V,
-        on_current_A=args.on_current_A,
-        pulse_duration_s=args.pulse_us * 1.0e-6,
-        rise_s=args.rise_us * 1.0e-6,
-        fall_s=args.fall_us * 1.0e-6,
-        current_delay_s=args.current_delay_us * 1.0e-6,
-        n_uniform=args.n_uniform,
-    )
+    if getattr(args, "waveform_csv", None):
+        spec = WaveformImportSpec(
+            time_column=args.waveform_time_column,
+            voltage_column=args.waveform_voltage_column,
+            current_column=args.waveform_current_column,
+            time_unit=args.waveform_time_unit,
+            voltage_polarity=args.waveform_voltage_polarity,
+            current_polarity=args.waveform_current_polarity,
+            period_s=args.waveform_period_s,
+            resample_n=args.waveform_resample_n,
+            endpoint_policy=args.waveform_endpoint_policy,
+            outlier_policy=args.waveform_outlier_policy,
+            max_abs_voltage_V=args.waveform_max_abs_voltage_V,
+            max_abs_current_A=args.waveform_max_abs_current_A,
+            notes="Imported via CLI hipims-periodic --waveform-csv; source license/class must be tracked separately.",
+        )
+        wave_result = import_waveform_csv(args.waveform_csv, spec)
+        waveform = wave_result.waveform
+    else:
+        waveform = build_trapezoidal_pulse_waveform(
+            period_s=args.period_us * 1.0e-6,
+            on_voltage_V=args.on_voltage_V,
+            on_current_A=args.on_current_A,
+            pulse_duration_s=args.pulse_us * 1.0e-6,
+            rise_s=args.rise_us * 1.0e-6,
+            fall_s=args.fall_us * 1.0e-6,
+            current_delay_s=args.current_delay_us * 1.0e-6,
+            n_uniform=args.n_uniform,
+        )
     params = IrmParameters(
         volume_ir_m3=args.volume_ir_L * 1.0e-3,
         volume_bulk_m3=args.volume_bulk_L * 1.0e-3,
@@ -629,6 +686,7 @@ def _hipims_model_from_args(args: argparse.Namespace):
         self_sputter_yield_ratio=args.self_sputter_ratio,
         plasma_potential_V=args.plasma_potential_V,
         edge_to_center_ratio=args.edge_to_center,
+        target_edge_to_center_ratio=args.target_edge_to_center,
         wall_kinetic_energy_factor=args.wall_kinetic_factor,
         wall_sheath_energy_eV=args.wall_sheath_eV,
     )
@@ -659,8 +717,11 @@ def cmd_hipims_periodic(args: argparse.Namespace) -> int:
         "target": target.to_dict(),
         "ar_rates_dataset_id": ar_rates.dataset_id,
         "ar_rates_origin": ar_rates.origin,
+        "ar_rates_source_class": ar_rates.source_class,
         "metal_rates_dataset_id": metal_rates.dataset_id,
         "metal_rates_origin": metal_rates.origin,
+        "metal_rates_source_class": metal_rates.source_class,
+        "waveform": model.waveform.to_dict(),
         "periodic": {
             "converged": solution.converged,
             "n_periods_iterated": solution.n_periods,
@@ -669,6 +730,7 @@ def cmd_hipims_periodic(args: argparse.Namespace) -> int:
             "summary": solution.summary,
             "message": solution.message,
         },
+        "data_credibility": state.applicability.get("data_credibility"),
         "state_id": state.state_id,
         "state_summary": state.summary(),
         "state_manifest": None,
@@ -768,6 +830,7 @@ def cmd_berg_coupled(args: argparse.Namespace) -> int:
         "target": target.to_dict(),
         "summary": result.summary(),
         "iterations": result.iterations.to_dict(orient="records"),
+        "data_credibility": result.plasma_state.applicability.get("data_credibility"),
         "state_id": result.plasma_state.state_id,
         "state_summary": result.plasma_state.summary(),
         "state_manifest": None,
@@ -782,6 +845,102 @@ def cmd_berg_coupled(args: argparse.Namespace) -> int:
         manifest = save_plasma_state(result.plasma_state, Path(args.state_out))
         payload["state_manifest"] = str(manifest)
     print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_run_case(args: argparse.Namespace) -> int:
+    result = run_condition_config(
+        args.config,
+        output_dir=args.output_dir,
+        state_out=args.state_out,
+        run_record_out=args.record_out,
+        extra_csv_out=args.extra_csv_out,
+    )
+    print(json.dumps(to_jsonable(result), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_validate_config(args: argparse.Namespace) -> int:
+    payload: dict[str, Any] = {}
+    device = load_device_config(args.device_config)
+    payload["device_config"] = device.to_dict()
+    if args.condition_config:
+        condition = load_condition_config(args.condition_config)
+        payload["condition_config"] = condition.to_dict()
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_data_requirements(args: argparse.Namespace) -> int:
+    registry = load_data_requirement_registry()
+    payload = {
+        "registry_version": registry["registry_version"],
+        "summary": requirement_summary(registry),
+        "requirements": registry["requirements"],
+    }
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_model_capabilities(args: argparse.Namespace) -> int:
+    payload = load_model_capabilities()
+    if args.model:
+        payload = get_model_capability(args.model)
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_literature_benchmarks(args: argparse.Namespace) -> int:
+    payload = {
+        "physical_validation_status": physical_validation_status(),
+        "benchmark": get_literature_benchmark(args.benchmark_id),
+    }
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_arspec_request(args: argparse.Namespace) -> int:
+    if args.input == "demo":
+        state = make_demo_state()
+    else:
+        state = load_plasma_state(Path(args.input))
+    request = build_arspec_cr_request(state, request_id=args.request_id)
+    output_path = None
+    if args.output:
+        output_path = write_arspec_cr_request(request, Path(args.output))
+    payload = {
+        "schema": request["schema"],
+        "schema_version": request["schema_version"],
+        "request_id": request["request_id"],
+        "n_records": len(request["records"]),
+        "output": None if output_path is None else str(output_path),
+        "summary": {
+            "source_state": request["source_state"],
+            "handling": request["handling"],
+            "spectral_forward_included": request["spectral_forward"]["included"],
+            "warnings": request["warnings"],
+        },
+    }
+    print(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_validate_arspec_request(args: argparse.Namespace) -> int:
+    request = load_arspec_cr_request(Path(args.path))
+    print(
+        json.dumps(
+            {
+                "schema": request["schema"],
+                "schema_version": request["schema_version"],
+                "request_id": request["request_id"],
+                "source_state": request["source_state"],
+                "n_records": len(request["records"]),
+                "spectral_forward": request["spectral_forward"],
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
     return 0
 
 
@@ -826,7 +985,8 @@ def _add_global_model_args(parser: argparse.ArgumentParser) -> None:
 
 
 def _add_metal_model_args(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--target", choices=["Al", "Cu"], default="Al", help="Bundled synthetic metal target")
+    parser.add_argument("--target", choices=["Al", "Cu"], default="Al", help="Metal target element")
+    parser.add_argument("--target-manifest", default=None, help="Explicit target manifest JSON (default: bundled synthetic target manifest)")
     parser.add_argument("--ar-manifest", default=None, help="Ar rate manifest JSON (default: built-in synthetic benchmark)")
     parser.add_argument("--metal-manifest", default=None, help="Metal rate manifest JSON (default: built-in synthetic metal benchmark)")
     parser.add_argument("--allow-restricted-local", action="store_true", help="Allow loading non-redistributable manifests from data_local/")
@@ -855,10 +1015,24 @@ def _add_metal_model_args(parser: argparse.ArgumentParser) -> None:
 
 
 def _add_hipims_model_args(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--target", choices=["Al", "Cu"], default="Al", help="Bundled synthetic metal target")
+    parser.add_argument("--target", choices=["Al", "Cu"], default="Al", help="Metal target element")
+    parser.add_argument("--target-manifest", default=None, help="Explicit target manifest JSON (default: bundled synthetic target manifest)")
     parser.add_argument("--ar-manifest", default=None)
     parser.add_argument("--metal-manifest", default=None)
     parser.add_argument("--allow-restricted-local", action="store_true")
+    parser.add_argument("--waveform-csv", default=None, help="Use a CSV waveform (one period, voltage/current columns) instead of the synthetic trapezoid")
+    parser.add_argument("--waveform-time-column", default="time")
+    parser.add_argument("--waveform-voltage-column", default="voltage")
+    parser.add_argument("--waveform-current-column", default="current")
+    parser.add_argument("--waveform-time-unit", choices=["s", "ms", "us", "ns"], default="s")
+    parser.add_argument("--waveform-voltage-polarity", choices=["as_recorded", "invert"], default="as_recorded")
+    parser.add_argument("--waveform-current-polarity", choices=["as_recorded", "invert"], default="as_recorded")
+    parser.add_argument("--waveform-period-s", type=float, default=None)
+    parser.add_argument("--waveform-resample-n", type=int, default=None)
+    parser.add_argument("--waveform-endpoint-policy", choices=["require", "average"], default="require")
+    parser.add_argument("--waveform-outlier-policy", choices=["error", "clip"], default="error")
+    parser.add_argument("--waveform-max-abs-voltage-V", type=float, default=None)
+    parser.add_argument("--waveform-max-abs-current-A", type=float, default=None)
     parser.add_argument("--period-us", type=float, default=1000.0, help="Waveform period [us]")
     parser.add_argument("--pulse-us", type=float, default=100.0, help="Voltage pulse duration [us]")
     parser.add_argument("--rise-us", type=float, default=10.0, help="Rise time [us]")
@@ -885,6 +1059,7 @@ def _add_hipims_model_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--self-sputter-ratio", type=float, default=1.2)
     parser.add_argument("--plasma-potential-V", type=float, default=0.0)
     parser.add_argument("--edge-to-center", type=float, default=0.5)
+    parser.add_argument("--target-edge-to-center", type=float, default=1.0, help="Diagnostic target edge-to-center ratio h_t for Bohm target-current comparison")
     parser.add_argument("--wall-kinetic-factor", type=float, default=2.0)
     parser.add_argument("--wall-sheath-eV", type=float, default=0.0)
     parser.add_argument("--periodic-tolerance", type=float, default=1.0e-4)
@@ -911,6 +1086,7 @@ def _add_berg_branch_args(parser: argparse.ArgumentParser) -> None:
 
 def _add_berg_coupled_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--target", choices=["Al", "Cu"], default="Al")
+    parser.add_argument("--target-manifest", default=None)
     parser.add_argument("--ar-manifest", default=None)
     parser.add_argument("--metal-manifest", default=None)
     parser.add_argument("--allow-restricted-local", action="store_true")
@@ -1022,7 +1198,41 @@ def build_parser() -> argparse.ArgumentParser:
     _add_berg_coupled_args(p_berg_coupled)
     p_berg_coupled.set_defaults(func=cmd_berg_coupled)
 
-    p_app = sub.add_parser("app", help="Launch the minimal Streamlit interface")
+    p_run_case = sub.add_parser("run-case", help="Run a standardized device/condition config case with reproducible run record")
+    p_run_case.add_argument("--config", required=True, help="Condition config JSON")
+    p_run_case.add_argument("--output-dir", default=None)
+    p_run_case.add_argument("--state-out", default=None)
+    p_run_case.add_argument("--record-out", default=None)
+    p_run_case.add_argument("--extra-csv-out", default=None)
+    p_run_case.set_defaults(func=cmd_run_case)
+
+    p_validate_cfg = sub.add_parser("validate-config", help="Validate device/condition configuration JSON files")
+    p_validate_cfg.add_argument("--device-config", required=True)
+    p_validate_cfg.add_argument("--condition-config", default=None)
+    p_validate_cfg.set_defaults(func=cmd_validate_config)
+
+    p_req = sub.add_parser("data-requirements", help="Print the machine-readable data/closure requirement registry")
+    p_req.set_defaults(func=cmd_data_requirements)
+
+    p_caps = sub.add_parser("model-capabilities", help="Print model capability/applicability declarations")
+    p_caps.add_argument("--model", default=None)
+    p_caps.set_defaults(func=cmd_model_capabilities)
+
+    p_lit = sub.add_parser("literature-benchmarks", help="Print literature/physical benchmark status and blockers")
+    p_lit.add_argument("--benchmark-id", default="ar_al_dcms_literature_v0.1")
+    p_lit.set_defaults(func=cmd_literature_benchmarks)
+
+    p_arspec = sub.add_parser("arspec-request", help="Export a versioned PlasmaState->ArSpecTwin CR request JSON (file adapter only)")
+    p_arspec.add_argument("--input", default="demo", help="PlasmaState manifest path or 'demo'")
+    p_arspec.add_argument("--output", default=None)
+    p_arspec.add_argument("--request-id", default=None)
+    p_arspec.set_defaults(func=cmd_arspec_request)
+
+    p_arspec_val = sub.add_parser("validate-arspec-request", help="Validate a versioned ArSpecTwin CR request JSON")
+    p_arspec_val.add_argument("path")
+    p_arspec_val.set_defaults(func=cmd_validate_arspec_request)
+
+    p_app = sub.add_parser("app", help="Launch the Streamlit research workbench")
     p_app.set_defaults(func=cmd_app)
     return parser
 

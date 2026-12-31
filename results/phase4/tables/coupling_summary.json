@@ -52,7 +52,7 @@
       1.0
     ],
     "ion_flux_source": "target_closure_from_state_waveform_and_target_provenance",
-    "ion_energy_source": "voltage_minus_plasma_potential",
+    "ion_energy_source": "plasma_potential_minus_target_voltage",
     "rarefaction_source": "unity_single_zone_or_missing_dual_ar",
     "notes": [
       "target ion flux reconstructed as |I| / (e A_t (1 + gamma_see(E_i))) from PlasmaState current/voltage and target closure in provenance"

@@ -576,7 +576,7 @@ def main() -> int:
             ar_rates,
             metal_rates,
             targets[element],
-            [300.0, 350.0, 400.0, 450.0, 500.0],
+            [-300.0, -350.0, -400.0, -450.0, -500.0],
             current_A=cfg["current_A"],
             target_area_m2=cfg["target_area_m2"],
             volume_m3=cfg["volume_m3"],
@@ -828,7 +828,7 @@ def main() -> int:
             "id": "D5_mode_b_electrical_consistency",
             "kind": "domain",
             "scope": "DC mean electrical mapping to plasma boundary",
-            "condition": "P_abs=eta*abs(V)*I; I=e A_t (1+gamma_see) Gamma_t; E_i=abs(V)-V_plasma",
+            "condition": "P_abs=eta*abs(V)*I; I=e A_t (1+gamma_see) Gamma_t; E_i=V_plasma-V_target (V_target<0)",
             "evidence": "tables/mode_b_operating_points.csv; tables/steady_reference_metal.csv; states/*_mode_b.json",
             "notes": "Ion-dominated DC target current closure; no waveform or separate electron-current decomposition.",
         },
@@ -966,7 +966,7 @@ def main() -> int:
     lines.append("# Phase 2 验证报告：Ar–Al/Cu DCMS 与模式 B")
     lines.append("")
     lines.append(f"生成时间：{summary['generated_at']}  ")
-    lines.append(f"命令：`python scripts/run_phase2_validation.py`  ")
+    lines.append("命令：`python scripts/run_phase2_validation.py`  ")
     lines.append(f"闸门状态：**{gate}**（仅限合成基准范围）")
     lines.append("")
     lines.append("> **范围声明**：本报告全部验证使用仓库内置的合成 Ar 与 Al/Cu 速率数据、合成 Al/Cu 靶产额/二次电子产额闭合参数；未使用真实 Al/Cu 碰撞/材料数据，未进行真实装置定量验证。金属 CR/光谱不在范围内。所有 UQ 标准差为示例性合成不确定度，不是实验误差。")
@@ -974,7 +974,7 @@ def main() -> int:
     lines.append("## 1. 实现摘要")
     lines.append("")
     lines.append("- 五态 Ar–金属 0D DCMS 全局模型：`[n_Ar, n_Ar+, n_M, n_M+, w_e]`，代数准中性 `n_e = n_Ar+ + n_M+`，双离子种类 Bohm 壁面损失，靶离子通量/溅射源，金属电离能量损失与金属损失闭合。")
-    lines.append("- 模式 B 电学映射：`E_i = abs(V) - V_plasma`，`gamma_see(E_i)`，`Gamma_t = I / [e A_t (1 + gamma)]`，`P_abs = eta_abs abs(V) I`；导出与一致性检查使用 `P_abs` 与靶电流恒等式。")
+    lines.append("- 模式 B 电学映射：`E_i = V_plasma - V_target`（以地为参考，靶偏压 `V_target<0`，即 `|V_target|+V_plasma`），`gamma_see(E_i)`，`Gamma_t = I / [e A_t (1 + gamma)]`，`P_abs = eta_abs abs(V) I`；导出与一致性检查使用 `P_abs` 与靶电流恒等式。")
     lines.append("- 合成数据资产：`ar_metal_synthetic_rate_benchmark_v0.1`（Al/Cu 电离）与 `ar_metal_synthetic_targets_v0.1`（Al/Cu 溅射产额、二次电子产额闭合参数），全部显式标记 `synthetic`。")
     lines.append("- 推理层：有界非线性最小二乘、SVD 秩/条件数/相关性、轮廓似然、局部敏感性与一阶 UQ；电学单源不可辨识反例。")
     lines.append("- 导出/CLI：`metal_steady_to_plasma_state`、`metal_transient_to_plasma_state`；`metal-steady`、`metal-transient`、`metal-scan`。")
@@ -1001,7 +1001,7 @@ def main() -> int:
     lines.append(f"- **Al 稳态（模式 B，V=-350 V, I=2 A, eta=0.7）**：Te={al_h['Te_eV']:.4f} eV，ne={al_h['ne_m3']:.4e} m⁻³，金属离子份额={al_h['metal_ion_fraction']:.4f}，P_abs={al_h['absorbed_power_W']:.1f} W，求解相对残差={al_h['relative_residual']:.2e}。")
     lines.append(f"- **Cu 稳态（模式 B，V=-400 V, I=3 A, eta=0.7）**：Te={cu_h['Te_eV']:.4f} eV，ne={cu_h['ne_m3']:.4e} m⁻³，金属离子份额={cu_h['metal_ion_fraction']:.4f}，P_abs={cu_h['absorbed_power_W']:.1f} W，求解相对残差={cu_h['relative_residual']:.2e}。")
     lines.append(f"- **瞬态闭合（Al，0.1 s，BDF，初始扰动）**：最大相对闭合误差={summary['headline']['transient_max_closure_relative']:.2e}，末态相对稳态最大偏差={summary['headline']['transient_max_final_steady_deviation']:.2e}。")
-    lines.append(f"- **Mode B 电压扫描**：Al/Cu 各 5 点（300–500 V，2 A）全部成功、稳定、Te 在合成适用域内，电学恒等式相对误差 <1e-12。")
+    lines.append("- **Mode B 电压扫描**：Al/Cu 各 5 点（300–500 V，2 A）全部成功、稳定、Te 在合成适用域内，电学恒等式相对误差 <1e-12。")
     lines.append(f"- **局部 UQ（示例性合成 sigma）**：ne 相对不确定度={summary['headline']['uq_illustrative_ne_relative_sigma']:.3f}，Te 相对不确定度={summary['headline']['uq_illustrative_Te_relative_sigma']:.3f}；P_abs 对 eta_abs 弹性为 1。")
     lines.append(f"- **电学单源不可辨识反例**：单工况电学拟合秩={summary['headline']['electrical_only_rank']}（2 参数），参数相关系数={summary['headline']['electrical_only_correlation']:.6f}，轮廓似然最大 Δcost={summary['headline']['electrical_only_profile_max_delta_cost']:.2e}（完全平坦，区间无界）。两对简并参数 (eta_abs, wall_loss_scale) 分别为 {pairs['eta_abs'].iloc[0]:.3f}/{pairs['wall_loss_area_scale'].iloc[0]:.3f} 与 {pairs['eta_abs'].iloc[1]:.3f}/{pairs['wall_loss_area_scale'].iloc[1]:.3f}，均以 ~0 残差复现电学观测，但 Te 差异 {te_span:.3f} eV、金属离子份额差异 {fion_span:.3f}；对应 ne 分别为 {pairs['electron_density_m3'].iloc[0]:.3e} 与 {pairs['electron_density_m3'].iloc[1]:.3e} m⁻³。")
     lines.append(f"- **加入 Te 观测后**：拟合秩={summary['headline']['electrical_plus_te_rank']}，条件数={summary['headline']['electrical_plus_te_condition_number']:.2f}，轮廓似然下界有限（1σ 区间下界 {study['interval_electrical_plus_te']['lower']:.3f}，上端在参数上界内仍未闭合，说明电学+单一 Te 观测虽恢复满秩但条件数较大、对 eta_abs 的约束仍偏弱）。")

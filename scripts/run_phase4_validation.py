@@ -10,7 +10,6 @@ PlasmaState coupling.  No real-material or real-device validation is claimed.
 
 from __future__ import annotations
 
-from dataclasses import replace
 from datetime import datetime, timezone
 import json
 import math
@@ -30,11 +29,6 @@ from pvdplasmatwin.data import (  # noqa: E402
     load_bundled_synthetic_dataset,
     load_bundled_synthetic_metal_dataset,
 )
-from pvdplasmatwin.discharge import (  # noqa: E402
-    build_mode_b_model,
-    solve_steady_metal,
-)
-from pvdplasmatwin.export import metal_steady_to_plasma_state  # noqa: E402
 from pvdplasmatwin.state import load_plasma_state, save_plasma_state  # noqa: E402
 from pvdplasmatwin.state.io import to_jsonable  # noqa: E402
 from pvdplasmatwin.surface import (  # noqa: E402
@@ -61,12 +55,9 @@ from pvdplasmatwin.surface import (  # noqa: E402
     surface_response_from_plasma_state,
 )
 from pvdplasmatwin.surface.berg import (  # noqa: E402
-    classify_mode,
     derived_outputs,
-    theta_target_steady_at_pressure,
 )
 from pvdplasmatwin.surface.parameters import KB, SCCM_TO_PA_M3_S  # noqa: E402
-from pvdplasmatwin.surface.solver import steady_consistency_for_simulation, steady_state_at_q  # noqa: E402
 from pvdplasmatwin.visualization.phase4_figs import (  # noqa: E402
     plot_boundary_inputs,
     plot_coupling_convergence,
@@ -633,7 +624,7 @@ def main() -> int:
     _write_json(TABLES / "phase3_surface_response.json", phase3_response_payload)
     boundary_ok = bool(
         coupled_boundary.ion_flux_source == "target_closure_from_state_waveform_and_target_provenance"
-        and coupled_boundary.ion_energy_source == "voltage_minus_plasma_potential"
+        and coupled_boundary.ion_energy_source == "plasma_potential_minus_target_voltage"
         and coupled_boundary.rarefaction_source == "unity_single_zone_or_missing_dual_ar"
         and coupled_boundary.effective_rarefaction_factor == pytest_approx(1.0)
         and coupled_flux_identity < 1.0e-9
@@ -1015,7 +1006,7 @@ def main() -> int:
     lines.append("")
     lines.append("- 迁移 legacy PVDStateLab Berg 核心至 `src/pvdplasmatwin/surface/`：`parameters.py`（单位换算、O₂ 回归案例、N₂/AlN 合成默认案例）、`berg.py`（ODE、解析 Jacobian、派生通量、6 态守恒预算、模式分类、表面反馈描述符）、`solver.py`（稳态分支/折叠/根、解析稳定性、动态积分、双向扫描与跃迁分析）、`protocols.py`、`inference.py`（合成观测、有界 NLS 反演、轮廓似然、留出验证、OES-only 不可辨识基准）。")
     lines.append("- N₂ 降阶化学：反应气体为双原子 N₂（标准摩尔质量 0.0280134 kg/mol），化合物 AlN 取 `z=1`，每个化合物位点结合 `z/2=0.5` 个 N₂ 分子（1 个 N 原子）；仅解析分压 `p_RG` 与靶/收集面覆盖率 `θ_t, θ_s`；不解析 N/N₂⁺/N⁺、振动/电子激发态、N₂ CR/光谱与空间分布（有限域 E3/E4/E6）。")
-    lines.append("- 双向耦合 `surface/coupling.py`：从 `PlasmaState` 提取靶离子通量（由 state 电流/电压与 provenance 靶闭合重建）、离子轰击能量（`|V|-V_p`）和气体稀薄化因子（两区 IR/bulk 的 Ar 密度比，单区为 1）；通量加权时间平均得到有效边界；表面反馈为总金属溅射产额因子 `(1-θ_t)+(Y_c/Y_m)θ_t` 与 SEE 产额因子 `(1-θ_t)+r_see θ_t`，分别缩放靶金属产额与 SEE 闭合；表面气体通量乘以稀薄化因子。稳态迭代直至反馈与等离子体变化收敛；耦合结果记录迭代历史、守恒与完整 provenance；`PlasmaState v0.1` schema 不变（ADR-0006）。")
+    lines.append("- 双向耦合 `surface/coupling.py`：从 `PlasmaState` 提取靶离子通量（由 state 电流/电压与 provenance 靶闭合重建）、离子轰击能量（`V_p-V_target`（靶偏压 `V_target<0`））和气体稀薄化因子（两区 IR/bulk 的 Ar 密度比，单区为 1）；通量加权时间平均得到有效边界；表面反馈为总金属溅射产额因子 `(1-θ_t)+(Y_c/Y_m)θ_t` 与 SEE 产额因子 `(1-θ_t)+r_see θ_t`，分别缩放靶金属产额与 SEE 闭合；表面气体通量乘以稀薄化因子。稳态迭代直至反馈与等离子体变化收敛；耦合结果记录迭代历史、守恒与完整 provenance；`PlasmaState v0.1` schema 不变（ADR-0006）。")
     lines.append("- CLI：新增 `berg-branch`（分支/折叠/根）与 `berg-coupled`（Ar–N₂–Al 双向耦合，输出耦合状态与迭代表）。")
     lines.append("")
     lines.append("## 2. G4 验收检查")

@@ -135,3 +135,16 @@ python -m pytest tests/test_export.py tests/test_cli.py tests/test_app.py -q
 - 界面：AppTest 点击稳态/瞬态/扫描/Ar* 池/模式 B 全流程通过（实际运行约数秒；具体输出由 pytest 复现）。
 
 W5 将运行完整验证脚本、生成 Phase 1 图表/表格/`validation_summary.json`、完成有限域登记与 README 报告收口。
+
+## Phase 6 扩展：可信度/能力声明、统一工作台与 ArSpec 文件适配
+
+- **导出元数据**：所有模型导出经 `data/credibility.py` 组合数据/靶/表面组件，写入 `applicability.data_credibility`、`applicability.model_capability`、`applicability.physical_validation`、`applicability.uncertainty_status` 与 `provenance` 便携来源引用；混合来源不会误标 `model_output`，`PlasmaState v0.1` schema 不变（ADR-0008）。
+- **统一科研工作台**：`python -m pvdplasmatwin.cli app` 启动；侧栏“工作空间”切换 **Phase 1 兼容页** 与 **Phase 6 统一科研工作台**。统一工作台覆盖纯 Ar、DCMS（模式 A/B、稳态/瞬态/扫描）、HiPIMS（梯形/CSV 波形、周期求解）、Berg（分支/耦合）、时间/物种演化、合成反演/UQ、数据来源与适用域、PlasmaState 导出/回读校验与 ArSpec 请求下载；前端仅编排后端接口。详见 `docs/workbench.md`。
+- **ArSpecTwin 文件适配**：`pvdplasmatwin.interop` + `python -m pvdplasmatwin.cli arspec-request` 输出 `arspec_cr_request v0.1.0` JSON 文件；不导入/调用 ArSpecTwin，不包含光谱正演；`Ar*` 明确不作为真实能级。详见 `docs/interop/arspec_cr_request_v0.1.md`。
+- **外部数据/靶参数选择**：CLI `--ar-manifest`/`--metal-manifest`/`--target-manifest`/`--allow-restricted-local`、配置 `data.*` 与工作台本地 manifest 输入；受限数据只读本地 `data_local/`，不提交公开仓库。
+
+## Phase 7 补充
+
+- 导出可信度组件新增 `waveform` 与 `effective_closures`（详见 `data/credibility.py`）；`target_source_class` 记录在 Ar–金属/IRM/C 状态 applicability 中。真实数据与合成有效闭合混合时状态为 `mixed_synthetic_external_sources`，不因加载外部数据而标为已验证。
+- 统一工作台“本地 manifest”模式已验证可加载真实 Ar/金属速率与文献靶 manifest 并运行纯 Ar/DCMS（`results/phase7/tables/ui_phase7_local_assets.json`）；本地示例配置位于 `examples/configs/local_only/`（需先完成本地受限数据摄取）。
+- ArSpec 文件适配新增真实纯 Ar/Ar–Al DCMS/Ar–Al HiPIMS 样例：`docs/interop/sample_arspec_cr_request_real_ar_v0.1.json`、`results/phase7/interop/`；契约不变、无运行期依赖。

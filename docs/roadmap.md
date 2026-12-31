@@ -1,6 +1,6 @@
-# 开发路线图（Phase 0–5）
+# 开发路线图（Phase 0–6）
 
-更新：2026-12-30。当前状态：**Phase 0–5 主线规划均已完成（合成基准范围）：Phase 1 纯 Ar 0D 全局模型、Phase 2 Ar–Al/Cu DCMS + 模式 B、Phase 3 双区 HiPIMS IRM + 周期波形、Phase 4 Berg 反应溅射迁移与 PlasmaState 双向耦合、Phase 5 模式 C 合成多观测同化/UQ/受限域代理/工艺窗口优化；无下一阶段自动启动，真实数据与扩展需用户另行确认**。
+更新：2026-12-30。当前状态：**Phase 0–6 已交付（Phase 1–5 合成基准范围；Phase 6 数值/软件与合成基准范围、物理验证 BLOCKED）：Phase 1 纯 Ar 0D 全局模型、Phase 2 Ar–Al/Cu DCMS + 模式 B、Phase 3 双区 HiPIMS IRM + 周期波形、Phase 4 Berg 反应溅射迁移与 PlasmaState 双向耦合、Phase 5 模式 C 合成多观测同化/UQ/受限域代理/工艺窗口优化、Phase 6 数据可信度/物理审查/标准配置与 CSV 波形/统一科研工作台/ArSpec 文件适配/工程收口（软件版本 0.2.0）；无下一阶段自动启动，真实数据、物理验证与 Phase 7 需用户另行确认**。
 
 > **边界**：Phase 1–5 所有验证均使用内置**合成**速率/靶/表面/波形/观测数据、合成 Al/Cu 靶闭合参数与合成波形/解析参考；未使用真实 Ar/Al/Cu 数据、未使用真实 HiPIMS 波形、未进行真实装置定量验证；文献范围仅用于量级/趋势合理性核对。Phase 1 G1：合成/解析基准范围通过；Phase 2 G2：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（[validation_phase2.md](validation_phase2.md)）；Phase 3 G3：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（[validation_phase3.md](validation_phase3.md)）；Phase 4 G4：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（[validation_phase4.md](validation_phase4.md)）。Phase 4 默认 N₂–Al/AlN (z=1) 表面参数全部为合成有效值，legacy O₂ z=2 仅作迁移回归；Phase 5 全部观测（电学电流诊断、Ar OES 代理、金属吸收密度）、OES 任意单位标定、噪声、参数与留出工况均为合成基准，代理仅受限域搜索加速并物理精修，未训练端到端黑箱；未使用真实实验数据/真实 OES 标定/真实装置验证/闭环控制；Phase 3 余辉 Te 低于 W1 合成适用域标记 1 eV 的部分为数值外推并已显式标注。开放项：真实 Ar/Al/Cu/N₂ 数据与 OES 标定、真实 HiPIMS 波形与真实装置验证、详细 N₂ 化学、脉冲分辨表面耦合、脉冲/反应溅射 Mode C 同化、金属 CR/光谱（另立任务）。
 
@@ -23,8 +23,9 @@
 | Phase 1 | 纯 Ar 0D 全局模型 MVP | **完成（W1–W5；合成/解析基准范围）** | W1：速率数据/哈希/许可/摄取/Maxwell 积分；W2：模型核心、壁面闭合、Jacobian、守恒诊断；W3：稳态/瞬态求解、扫描、累计守恒追踪、一致性与容差/步长敏感性；W4：PlasmaState 导出（模式 A/B）、CLI 案例、最小 Streamlit 工作区与 AppTest；W5：`scripts/run_validation.py` 9/9 检查、4 图/表/4 导出状态、有限域登记、`validation_summary.json` 与 `results/phase1_report.md` |
 | Phase 2 | Ar–Al/Cu DCMS 与模式 B | **完成（合成基准范围；G2 `PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）** | 五态 Ar–金属 0D 模型；合成 Al/Cu 电离速率与靶产额/SEE 闭合；模式 B DC V/I 映射；稳态/瞬态/扫描；PlasmaState 金属导出与 CLI；有界 NLS/UQ/可辨识性与电学单源不可辨识反例；验证脚本/报告/有限域表；金属 CR/光谱另立任务 |
 | Phase 3 | HiPIMS IRM | **完成（合成基准范围；G3 `PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）** | 双区 0D IRM（IR/bulk）；周期 V(t)/I(t) 波形；显式二次电子鞘层加热拆分；气体稀薄化有效闭合；自溅射；周期稳态收敛与脉冲能量闭合；低/基准/高功率趋势与文献量级核对；时间分辨双区 PlasmaState v0.1 导出（`eedf=None`）；CLI `hipims-periodic` |
-| Phase 4 | Ar–N₂–Al 反应溅射 | 计划 | 迁入 Berg 表面模块、双向耦合、迟滞与工艺窗口、legacy 回归 |
+| Phase 4 | Ar–N₂–Al 反应溅射 | **完成（合成基准范围；G4 `PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）** | 迁入 Berg 表面模块、双向耦合、迟滞与工艺窗口、legacy 回归 |
 | Phase 5 | 模式 C 数据同化与代理/工艺窗口 | **完成（合成基准范围；`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）** | 电学电流 + Ar OES 代理 + 金属吸收密度渐进融合；真值恢复；留出 DC 工况验证；协方差/轮廓/MC UQ；电学单源平坦无界 vs 全融合有界；受限域 Chebyshev 代理误差/加速 + 物理精修；Mode C PlasmaState 导出（mode C/uncertainty/provenance，schema v0.1）；仿真层 N₂ 工艺窗口优化 |
+| Phase 6 | 物理可信度与软件可用性收敛 | **完成（数值/软件范围；物理验证 BLOCKED；`PASS_FOR_NUMERICAL_AND_SOFTWARE_SCOPE_PHYSICAL_VALIDATION_BLOCKED`）** | W6.1 数据需求/来源分类/混合可信度/外部资产显式选择；W6.2 物理审查/一致性检查/能力声明；W6.3 标准化配置/CSV 波形/运行记录/文献基准阻塞门；W6.4 统一 Streamlit 工作台；W6.5 ArSpec CR 文件适配规范与样例；W6.6 工程/CI/文档/版本收口与许可建议 |
 
 轮次估算（按 6–12 h 集中收口轮）：Phase 1 约 2–3 轮；Phase 2 约 2–3 轮；Phase 3 约 3–4 轮；之后各 2–3 轮。实际以阶段闸门为准。
 
@@ -76,7 +77,7 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 
 - [x] **P2-1 数据资产**：`ar_metal_synthetic_rate_benchmark_v0.1`（Al/Cu 电离，LF sha256 `50de6537…`）与 `ar_metal_synthetic_targets_v0.1.json`（Al/Cu 产额/SEE 闭合，显式 `synthetic`）；加载器/测试。
 - [x] **P2-2 模型核心**：`discharge/global_ar_metal.py`：状态 `[n_Ar, n_Ar+, n_M, n_M+, w_e]`，准中性 `n_e=n_Ar+ + n_M+`，双离子 Bohm 壁面损失，靶离子通量/溅射源，金属电离损失与金属损失闭合，逐点守恒诊断，有限差分 Jacobian。
-- [x] **P2-3 模式 B 与求解**：`dcms_electrical_operating_point`（`E_i=|V|-V_p`、`γ_se`、`Γ_t=I/[eA_t(1+γ)]`、`P_abs=η_abs|V|I`）；`discharge/metal_solver.py`（对数稳态、电压扫描、BDF 瞬态+7 累计闭合状态）。
+- [x] **P2-3 模式 B 与求解**：`dcms_electrical_operating_point`（`E_i=V_p-V_target`（对地参考）、`γ_se`、`Γ_t=I/[eA_t(1+γ)]`、`P_abs=η_abs|V|I`）；`discharge/metal_solver.py`（对数稳态、电压扫描、BDF 瞬态+7 累计闭合状态）。
 - [x] **P2-4 导出与 CLI**：`metal_steady_to_plasma_state`、`metal_transient_to_plasma_state`（`Ar/Ar+/M/M+`，模式 B 双恒等式校验，provenance）；CLI `metal-steady`/`metal-transient`/`metal-scan`。
 - [x] **P2-5 推理/UQ**：`inference/least_squares.py`（有界 NLS、SVD 秩/条件数/相关、轮廓似然）、`uq.py`（局部弹性/一阶传播）、`electrical_identifiability.py`（电学单源反例与 Te 恢复秩 2）。
 - [x] **P2-6 验证与闸门**：`scripts/run_phase2_validation.py` 8/8 PASS、`results/phase2_report.md`、`phase2_validation_summary.json`、4 图、表、3 导出状态、6 域 + 7 排除有限域登记；`docs/metal_model.md`、`docs/inference_uq.md`、`docs/validation_phase2.md`、ADR-0004、CI/治理测试。
@@ -121,7 +122,7 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 ### 暂定验收阈值（Phase 3 冻结）
 
 - 周期收敛：最终周期最大对数状态变化 ≤ `1e-4`；累计电子/Ar/金属/能量闭合 ≤ `1e-5`；脉冲能量不平衡 ≤ `1e-5`；
-- 波形/电学拆分：`P_elec=P_ion_target+P_see_sheath+P_plasma_pot`、`P_abs=P_see_heat+P_other_heat≤P_elec`、`I=eA_t(1+γ)Γ_t` 相对误差 `<1e-12`；`η_see=η_other=η_abs, V_p=0` 退化为 `η_abs|V|I`；
+- 波形/电学拆分：`P_ion_target+P_see_sheath=P_elec+P_plasma_pot`（`P_plasma_pot=V_p I`）、`P_abs=P_see_heat+P_other_heat≤P_elec`、`I=eA_t(1+γ)Γ_t` 相对误差 `<1e-12`；`η_see=η_other=η_abs, V_p=0` 退化为 `η_abs|V|I`；
 - 双区导出：`PlasmaState v0.1` 往返校验通过，IR/bulk 两区、`eedf=None`、两区准中性与吸收功率之和闭合 `<1e-9`；
 - 物理签名（合成基准）：IR 氩耗损、自溅射份额、SEE 加热份额为正且有界；IR 金属离子份额高于合成 DCMS Al 参考的 1.5 倍；峰值 Te 在合成 [1,5] eV 标记内；
 - 趋势/文献：低/基准/高功率三工况全部收敛且峰值 ne、IR 耗损、有效产额、脉冲电学/吸收/SEE 能量单调增加；宽泛文献量级/趋势核对无矛盾，不宣称真实装置验证；
@@ -175,6 +176,21 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 - 有限域登记完成；真实数据/OES 标定/设备、黑箱代理、全局/多目标优化、脉冲/反应溅射同化、金属 CR/ArSpecTwin 等显式排除。
 
 **Phase 5 状态**：`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`（2026-12-30，脚本 9/9）；开放项：真实 OES 标定/实验数据/装置验证/闭环、脉冲与反应溅射模式 C 同化、更广域/多保真代理、多目标鲁棒优化、`PlasmaState` 新字段（需升版 + ADR）、金属 CR/光谱与 ArSpecTwin 协作。**Phase 0–5 主线规划收口；无下一阶段自动启动。**
+---
+## Phase 6：物理可信度与软件可用性收敛（已完成，数值/软件范围；物理验证 BLOCKED）
+
+**定位**：不堆叠新模型，将现有软件从合成科研原型推进为具备可追溯来源、可信闭合审查与统一科研工作流的工具；不伪造来源/文献/许可，不把合成基准宣传为真实物理验证，不引入 PIC-MCC/复杂 N₂/金属 CR，不修改 ArSpecTwin。
+
+### 交付清单
+
+- [x] **W6.1 真实物理数据资产与来源管理**：27 项需求登记（available/acquirable/needs_theory/missing）；六类 `source_class`（synthetic/evaluated/literature/theoretical/experimental/calibrated）+ `unclassified_external` fallback；保守混合可信度（任一合成即 `synthetic_benchmark`/`mixed_synthetic_external_sources`）；`MetalTarget`/`RateDataset` 来源/许可/哈希字段；`load_target_manifest` 与 CLI/配置/工作台显式选择外部速率/靶参数；受限数据本地闸门；公开仓库仍仅合成资产。
+- [x] **W6.2 物理模型闭合审查**：`docs/phase6_audit.md`；`model_capabilities_v0.1.json`/`capabilities.py` 机器可读能力/适用域/验证声明；`discharge/consistency.py`（Mode B 输入电流/靶通量/SEE/功率、Bohm 诊断比、IRM 功率拆分/周期闭合/余辉外推标志、电压/等离子体势符号约定、无重复能量计数）；未改动物理方程范围。
+- [x] **W6.3 工况输入与独立验证**：`DeviceConfig`/`ConditionConfig` v0.1.0 + `run_condition_config` + run record（配置/设备/状态 SHA256）；CSV 波形导入（s/ms/us/ns、电压/电流极性、周期、端点 require/average、异常值 error/clip、线性插值/重采样、SHA256 元数据）；数值 vs 物理验证体制分离；`ar_al_dcms_literature_v0.1` 物理基准 **BLOCKED**（4 条阻塞理由，拒绝合成替代）。
+- [x] **W6.4 统一科研工作台**：`app/unified_workbench.py` + 路由保留 Phase 1 兼容页；纯 Ar、DCMS、HiPIMS（梯形/CSV）、Berg（分支/耦合）、时间/物种演化、合成反演/UQ、数据来源/适用域、导出/回读/ArSpec 请求下载；全部调用后端，无前端物理公式；AppTest 通过。
+- [x] **W6.5 ArSpecTwin 联通准备**：`arspec_cr_request v0.1.0` 独立文件适配器 + `docs/interop/` 规范与样例；Ar 基态/Ar⁺/总 Ar 映射，`Ar*` 仅作有效池且明确非光谱能级，时间/分区逐记录不静默平均，EEDF/单位/不确定度传播边界，`spectral_forward.included=false`；无运行期依赖。
+- [x] **W6.6 工程收口**：软件版本 0.2.0；README/AGENTS/architecture/data_provenance/validation/plasma_state_contract/export_and_ui 同步；CI Python 3.11/3.12/3.13 矩阵 + ruff + compileall + wheel build + Phase 6 CLI smoke；`scripts/run_phase6_validation.py` 9/9、`results/phase6_report.md`、`phase6_validation_summary.json`、`results/phase6/`；ADR-0008；`docs/license_review.md` 仅建议不添加 LICENSE。
+
+**Phase 6 状态**：`PASS_FOR_NUMERICAL_AND_SOFTWARE_SCOPE_PHYSICAL_VALIDATION_BLOCKED`；阻塞项：独立许可文献/装置基准、真实材料/表面/诊断数据、Mode B Bohm 电流非强制自洽/余辉外推/无逐时分区 EEDF 等闭合限制、许可证决定；Phase 7 需用户确认后另立。
 
 ## Phase 2–5 摘要
 
@@ -183,10 +199,42 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 - **Phase 4（Ar–N₂–Al 反应溅射，已完成，合成基准范围）**：见上方交付清单与 [docs/validation_phase4.md](validation_phase4.md)；legacy O₂ 回归与合成 N₂/AlN 边界已交付。
 - **Phase 5（模式 C 与代理/工艺窗口，已完成，合成基准范围）**：见上方交付清单与 [docs/validation_phase5.md](validation_phase5.md)；模式 C 合成多观测同化、UQ/不可辨识报告、受限域 Chebyshev 代理 + 物理精修、Mode C 导出与仿真层工艺优化；未使用真实数据/设备/闭环，无端到端黑箱。
 
+---
+## Phase 7：物理数据与独立基准（已完成，模块级真实数据/模型基准；器件级验证 BLOCKED）
+
+**定位**：在 Phase 6 架构上集中完成真实物理数据接入、独立基准验证与 PVD 工况可信计算闭环；不新增 PIC-MCC/复杂 CR/ML，不修改 ArSpecTwin，不提交受限 raw 数据。
+
+### 交付清单
+
+- [x] **Task 0 收口修复**：`origin/source_class` 一致性校验；波形与有效闭合参数可信度组件；非零 Vp 与 ±V 极性/IRM 电学测试；CLI/config/UI/导出来源一致。
+- [x] **Task 1 物理数据**：本地受限真实数据 5 个（NIFS/IEEJ、LXCat Puech、NIFS ALADDIN Ar I/II、Al/Cu I）；公开 CC BY 4.0 文献靶拟合；27 项处理状态（acquired=9/source_found=2/theory=6/missing=10）。
+- [x] **Task 2 独立基准**：速率积分独立对比（最大 3.47%，Te≥2 <1%）；纯 Ar 独立解 Te/ne 差 <0.1%；Ar–Al/Cu DCMS 真实数据基准；HiPIMS 真实数据+Gudmundsson 2020 开放范围；独立 Berg 求解器（差 3e-11）。
+- [x] **Task 3 HiPIMS**：真实数据有效域占比 1.000（合成 0.195）；多功率/气压/脉宽与 ±15% 闭合敏感性；初始态差 4e-5；DCMS/IRM Bohm 诊断分布。
+- [x] **Task 4 ArSpec 闭环**：真实状态 `arspec_cr_request v0.1` 样例与物理语义核对。
+- [x] **验证**：`scripts/run_phase7_validation.py` 11/11；`docs/phase7_data_and_benchmarks.md`、`docs/validation_phase7.md`、ADR-0009。
+
+**Phase 7 状态**：`PASS_FOR_NUMERICAL_AND_INDEPENDENT_MODULE_BENCHMARK_SCOPE_DEVICE_VALIDATION_BLOCKED`；器件级物理验证/许可表面数据/真实波形仍 BLOCKED。**无下一阶段自动启动。**
+
 ## 明确不做
 
 - 不在任何阶段引入 ArSpecTwin 运行期依赖或修改其代码（跨项目协作另立任务，仅版本化文件）；
-- 不把金属 CR/光谱、N₂ 详细 CR、空间流体/PIC、真实实验/OES 标定/装置验证/闭环、端到端黑箱代理混入当前主线；Phase 0–5 已在合成基准范围交付，后续扩展需用户确认；
+- 不把金属 CR/光谱、N₂ 详细 CR、空间流体/PIC、真实实验/OES 标定/装置验证/闭环、端到端黑箱代理混入当前主线；Phase 0–6 已在数值/软件/合成基准范围交付（物理验证 BLOCKED），后续扩展需用户确认；
 - 不引入数据库、微服务、FastAPI/React 平台；界面保持轻量；
 - 不伪造材料常数、不把合成/文献结果说成真实实验验证；
-- 不在用户未确认时自动启动新阶段、真实数据接入或设备闭环；当前 Phase 0–5 主线规划已收口。
+- 不在用户未确认时自动启动新阶段、真实数据接入或设备闭环；当前 Phase 0–7 交付已完成，器件级物理验证与后续扩展需另行确认。
+
+---
+
+## Phase 8：物理数据补全与文献工况代理基准（已完成，模块/代理范围；器件级验证 BLOCKED）
+
+**定位**：修复 P0 电势/功率一致性与统计语义；接入本地 OPEN-ADAS ADF04 Al/Cu 激发到电子能量方程；新增 CC BY 4.0 实验 Cu SEE 锚点；建立显式假设的 Al/Cu HiPIMS 文献工况代理基准；不修改 ArSpecTwin、不提交受限 raw、不声称器件级验证。
+
+### 交付清单
+
+- [x] **P0 一致性**：对地参考 `E_i=V_plasma−V_target`（−350 V 靶/+20 V 等离子体→370 eV）；IRM `P_ion+P_see=P_elec+V_plasma*I`；拒绝正靶偏压与负 Vp；统计字段 `max_over_min_ratio` 与 `spread_relative` 分开（1.37–2.49 vs 149%）。
+- [x] **ADF04 激发**：`RateProcess.rate_model="maxwellian_table"` 直接 Maxwell 速率/能量损失表；OPEN-ADAS Al I/Cu I 本地解析；`ar_metal_{al,cu}_real_20261231` 组合数据集；Al/Cu 激发在 DCMS 能量方程生效，Al IRM 收敛；Cu IRM 含激发未收敛登记为限制。
+- [x] **实验 SEE**：CC BY 4.0 Cu SEE 锚点 manifest（Buschhaus 2022：0.04<300 eV、0.07@800 eV）与 DCMS 接入；Al SEE（Marcak 2015 闭源）保持阻塞。
+- [x] **文献基准**：`ar_al_cu_literature_hipims_benchmarks_v0.1.json`（Raadu 2011 Al、Gudmundsson 2022 Cu 代理；摘要条件/假设分离；非完整波形复现）。
+- [x] **验证**：`scripts/run_phase8_validation.py` 6/6（本地模式）；`docs/phase8_physics_data_and_closure.md`、`docs/validation_phase8.md`、ADR-0010。
+
+**Phase 8 状态**：`PASS_FOR_PHASE8_MODULE_DATA_AND_LITERATURE_PROXY_SCOPE_DEVICE_VALIDATION_BLOCKED`；器件级验证、Al SEE、Ar* 速率、完整真实波形仍 BLOCKED。

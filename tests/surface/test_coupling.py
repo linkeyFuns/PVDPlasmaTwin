@@ -15,7 +15,6 @@ from pvdplasmatwin.data import (
 )
 from pvdplasmatwin.surface import (
     CoupledSolveError,
-    PlasmaBoundaryInputs,
     al_n2_synthetic_case,
     compute_steady_branch,
     effective_berg_parameters,
@@ -130,7 +129,7 @@ def test_boundary_extraction_from_coupled_and_phase3_states(coupled_case):
     assert boundary.zone_id == "chamber"
     assert boundary.n_times == 1
     assert boundary.ion_flux_source == "target_closure_from_state_waveform_and_target_provenance"
-    assert boundary.ion_energy_source == "voltage_minus_plasma_potential"
+    assert boundary.ion_energy_source == "plasma_potential_minus_target_voltage"
     assert boundary.rarefaction_source == "unity_single_zone_or_missing_dual_ar"
     assert boundary.effective_rarefaction_factor == pytest.approx(1.0)
     assert boundary.effective_ion_impact_energy_eV == pytest.approx(350.0)

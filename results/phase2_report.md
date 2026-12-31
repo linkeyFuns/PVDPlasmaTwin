@@ -1,6 +1,6 @@
 # Phase 2 验证报告：Ar–Al/Cu DCMS 与模式 B
 
-生成时间：2026-12-30T04:34:34Z  
+生成时间：2026-12-30T17:29:33Z  
 命令：`python scripts/run_phase2_validation.py`  
 闸门状态：**PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE**（仅限合成基准范围）
 
@@ -9,7 +9,7 @@
 ## 1. 实现摘要
 
 - 五态 Ar–金属 0D DCMS 全局模型：`[n_Ar, n_Ar+, n_M, n_M+, w_e]`，代数准中性 `n_e = n_Ar+ + n_M+`，双离子种类 Bohm 壁面损失，靶离子通量/溅射源，金属电离能量损失与金属损失闭合。
-- 模式 B 电学映射：`E_i = abs(V) - V_plasma`，`gamma_see(E_i)`，`Gamma_t = I / [e A_t (1 + gamma)]`，`P_abs = eta_abs abs(V) I`；导出与一致性检查使用 `P_abs` 与靶电流恒等式。
+- 模式 B 电学映射：`E_i = V_plasma - V_target`（以地为参考，靶偏压 `V_target<0`，即 `|V_target|+V_plasma`），`gamma_see(E_i)`，`Gamma_t = I / [e A_t (1 + gamma)]`，`P_abs = eta_abs abs(V) I`；导出与一致性检查使用 `P_abs` 与靶电流恒等式。
 - 合成数据资产：`ar_metal_synthetic_rate_benchmark_v0.1`（Al/Cu 电离）与 `ar_metal_synthetic_targets_v0.1`（Al/Cu 溅射产额、二次电子产额闭合参数），全部显式标记 `synthetic`。
 - 推理层：有界非线性最小二乘、SVD 秩/条件数/相关性、轮廓似然、局部敏感性与一阶 UQ；电学单源不可辨识反例。
 - 导出/CLI：`metal_steady_to_plasma_state`、`metal_transient_to_plasma_state`；`metal-steady`、`metal-transient`、`metal-scan`。
@@ -22,10 +22,10 @@
 | P2-MODEB-01 | Mode B DC mapping satisfies P_abs=eta*abs(V)*I and I=e A_t (1+gamma) Gamma_t with target closure identities | **PASS** | `{"max_power_rel_error": 0.0, "max_target_current_rel_error": 0.0}` | < 1e-12 relative；tables/mode_b_operating_points.csv |
 | P2-CLOSURE-01 | Ar-Al/Cu steady states close particle, metal, Ar nuclei and electron energy balances and export Mode B PlasmaState | **PASS** | `{"Al": {"Te_eV": 2.4850217177966827, "ne_m3": 9.739398700526998e+17, "metal_ion_fraction": 0.08526778014036139, "max_scaled_closure": 1.6535295446976985e-16}, "Cu": {"Te_eV": 2.40848344687023, "ne_m3": 1.9537953565895296e+18, "metal_ion_...` | mass/energy scaled residuals < 1e-12; solver residual < 1e-8; stable; within validity; Mode B identities < 1e-12；tables/steady_reference_metal.csv; states/ar_al_steady_mode_b.json; states/ar_cu_steady_mode_b.json; tables/metal_export_summary.json |
 | P2-STABILITY-01 | 5-state Ar-metal Jacobian is step-size consistent and steady reference states are linearly stable | **PASS** | `{"max_jacobian_rel_difference": 4.115972465756263e-09, "max_real_eigenvalue_per_s": -50.02642113524082}` | Jacobian step diff < 1e-5; max Re(eigenvalue) < 0；tables/jacobian_check_metal.csv |
-| P2-CLOSURE-02 | Ar-Al transient (0.1 s BDF) closes electron/Ar/metal particle and energy balances and relaxes to the steady state | **PASS** | `{"max_closure_relative": 1.0269747916785743e-09, "max_final_steady_deviation": 4.782968482476672e-07}` | closure < 1e-8; final deviation from steady < 1e-5；tables/transient_closure_metal.json; tables/transient_relaxation_timeseries.csv; states/ar_al_transient_relaxation.json |
-| P2-SCAN-01 | Mode B voltage scans (300-500 V, fixed 2 A) stay stable/within validity and preserve electrical identities | **PASS** | `{"Al_points": 5, "Cu_points": 5, "Al_Te_range_eV": [2.461778292567645, 2.4990481988712245], "Cu_Te_range_eV": [2.3966147634128903, 2.4315581946565756]}` | all rows success/stable/residual<1e-8/within Te validity [1,5] eV; identity rel errors <1e-12；tables/voltage_scan_al.csv; tables/voltage_scan_cu.csv; figures/phase2_voltage_scan.png |
+| P2-CLOSURE-02 | Ar-Al transient (0.1 s BDF) closes electron/Ar/metal particle and energy balances and relaxes to the steady state | **PASS** | `{"max_closure_relative": 1.0269109111817109e-09, "max_final_steady_deviation": 4.782968552625504e-07}` | closure < 1e-8; final deviation from steady < 1e-5；tables/transient_closure_metal.json; tables/transient_relaxation_timeseries.csv; states/ar_al_transient_relaxation.json |
+| P2-SCAN-01 | Mode B voltage scans (300-500 V, fixed 2 A) stay stable/within validity and preserve electrical identities | **PASS** | `{"Al_points": 5, "Cu_points": 5, "Al_Te_range_eV": [2.4617782925676455, 2.4990481988712245], "Cu_Te_range_eV": [2.39661476341289, 2.4315581946565747]}` | all rows success/stable/residual<1e-8/within Te validity [1,5] eV; identity rel errors <1e-12；tables/voltage_scan_al.csv; tables/voltage_scan_cu.csv; figures/phase2_voltage_scan.png |
 | P2-UQ-01 | Local Mode B sensitivity/UQ table is finite; P_abs has unit elasticity to eta_abs; illustrative sigmas propagate | **PASS** | `{"dlnPabs_dlnEta": 1.0000000000001348, "max_combined_relative_sigma": 0.19229646120778937, "ne_relative_sigma": 0.14627654773650345, "Te_relative_sigma": 0.015892161273913515}` | finite, non-negative; unit elasticity to eta_abs; illustrative uncertainty only；tables/uq_sensitivity_al.csv; tables/uq_summary_al.csv; figures/phase2_uq_sensitivity.png |
-| P2-IDENT-01 | Single electrical operating point is structurally non-identifiable for eta_abs vs wall-loss scale; Te observation restores rank 2 | **PASS** | `{"electrical_only": {"rank": 1, "n_parameters": 2, "correlation": -1.0, "profile_max_delta_cost": 7.888609052210118e-27, "interval": [0.3, 1.0], "bounded": [false, false], "degenerate_pair_cost_max": 6.162975822039155e-29, "Te_span_eV_be...` | electrical-only rank 1, flat profile, unbounded interval, distinct states; electrical+Te rank 2 with finite lower bound；tables/identifiability_summary.json; tables/identifiability_degenerate_pairs.csv; tables/identifiability_profile_electrical.csv; figures/phase2_identifiability_profiles.png |
+| P2-IDENT-01 | Single electrical operating point is structurally non-identifiable for eta_abs vs wall-loss scale; Te observation restores rank 2 | **PASS** | `{"electrical_only": {"rank": 1, "n_parameters": 2, "correlation": -1.0, "profile_max_delta_cost": 7.888609052210118e-27, "interval": [0.3, 1.0], "bounded": [false, false], "degenerate_pair_cost_max": 5.546678239835239e-28, "Te_span_eV_be...` | electrical-only rank 1, flat profile, unbounded interval, distinct states; electrical+Te rank 2 with finite lower bound；tables/identifiability_summary.json; tables/identifiability_degenerate_pairs.csv; tables/identifiability_profile_electrical.csv; figures/phase2_identifiability_profiles.png |
 
 ## 3. 关键数值
 
@@ -44,7 +44,7 @@
 - `D2_mode_b_dc_steady_cu`：Synthetic Cu Mode B DC steady state。条件：V=-400 V, I=3 A, eta=0.7, same geometry/gas as D1。证据：tables/steady_reference_metal.csv; states/ar_cu_steady_mode_b.json。
 - `D3_mode_b_voltage_scan`：Synthetic Al/Cu Mode B voltage scans at fixed 2 A。条件：|V|=300-500 V (5 points each), I=2 A, eta=0.7, same geometry/gas as D1。证据：tables/voltage_scan_al.csv; tables/voltage_scan_cu.csv; figures/phase2_voltage_scan.png。
 - `D4_transient_relaxation_al`：Synthetic Al transient relaxation to steady state。条件：0.1 s, 21 outputs, BDF rtol=1e-7, cumulative closure diagnostics enabled, initial perturbation +-2-3%。证据：tables/transient_closure_metal.json; tables/transient_relaxation_timeseries.csv; figures/phase2_transient_closure.png。
-- `D5_mode_b_electrical_consistency`：DC mean electrical mapping to plasma boundary。条件：P_abs=eta*abs(V)*I; I=e A_t (1+gamma_see) Gamma_t; E_i=abs(V)-V_plasma。证据：tables/mode_b_operating_points.csv; tables/steady_reference_metal.csv; states/*_mode_b.json。
+- `D5_mode_b_electrical_consistency`：DC mean electrical mapping to plasma boundary。条件：P_abs=eta*abs(V)*I; I=e A_t (1+gamma_see) Gamma_t; E_i=V_plasma-V_target (V_target<0)。证据：tables/mode_b_operating_points.csv; tables/steady_reference_metal.csv; states/*_mode_b.json。
 - `D6_uq_identifiability_synthetic_al`：Local UQ and electrical-only identifiability study。条件：Synthetic noise-free single DC operating point (V=-350 V, I=2 A), illustrative relative sigmas 10-20%。证据：tables/uq_summary_al.csv; tables/identifiability_summary.json; figures/phase2_identifiability_profiles.png。
 
 明确排除 **7** 项：

@@ -5,7 +5,7 @@
 1. **可追溯**：每条速率系数/截面/原子数据记录来源（文献/数据库/版本/访问日期）、适用域、单位、许可与文件哈希（sha256）。
 2. **不伪造**：不得凭记忆填写材料常数、产额、截面或文献数值；未找到可靠来源的数据必须标为 `synthetic` 并说明理由与适用边界。
 3. **公开仓库最小化**：仓库只放 manifest、元数据、可再分发的小表、明确标记的 `synthetic` 数据与本地摄取/校验脚本。受限原始数据只放本机 `data_local/`（已 gitignore）。
-4. **类型标记**：数据与案例必须区分 `synthetic` / `literature` / `experimental`；`synthetic` 仅用于数值与方法验证，不得表述为真实实验验证。
+4. **类型标记**：数据与案例必须按 Phase 6 六类 `source_class` 标记：`synthetic` / `evaluated` / `literature` / `theoretical` / `experimental` / `calibrated`（旧 manifest 仅 `origin=external` 时保守回退 `unclassified_external`）；`synthetic` 仅用于数值与方法验证，不得表述为真实实验验证。混合来源按保守规则组合（见 §6）。
 5. **模型与数据解耦**：状态/结果记录所用的 manifest 版本与哈希，使结果可复算；数据更新不静默改变基准。
 
 ## 2. 已知外部数据的许可边界（参考）
@@ -68,3 +68,29 @@ Phase 4 新增的 Ar–N₂–Al (AlN, z=1) 表面参数为显式标记的**合�
 Phase 3 未新增任何真实 HiPIMS 波形/材料数据：周期梯形脉冲由 `build_trapezoidal_pulse_waveform` 合成；速率/靶闭合沿用上述 `synthetic` 资产；文献（Raadu et al. 2011；Gudmundsson 2020 等）仅作为宽泛量级/趋势核对背景，不复制受限数据、不作参数标定。所有 Phase 3 产物的 `applicability.status` 为 `synthetic_benchmark`，真实波形/实验数据须由用户显式提供并标注来源/许可/适用域。
 
 非再分发真实数据的本地摄取流程：`python -m pvdplasmatwin.cli ingest-rates --spec ... --output-dir data_local/rates`；加载时必须显式 `allow_restricted_local=True`。`data_local/` 已 gitignore，任何情况下不得强制加入版本库。
+
+## 6. Phase 6 来源分类、混合可信度与外部资产
+
+- **六类来源**：`synthetic`、`evaluated`、`literature`、`theoretical`、`experimental`、`calibrated`（`pvdplasmatwin.data.credibility.SOURCE_CLASSES`）；`unclassified_external` 仅作旧 manifest 缺 `source_class` 的保守 fallback。
+- **保守组合**：导出时组合 Ar 速率、金属速率、靶闭合、表面参数全部组件；任一 `synthetic` 即 `synthetic_benchmark`（全合成）或 `mixed_synthetic_external_sources`（混合），绝不误标 `model_output`；`validated_domain` 恒为 null。`combine_credibility` 规则与测试见 `tests/data/test_credibility.py`。
+- **显式外部资产**：`RateDataset`/`MetalTarget` 增加 `source_class`、`license`、`sources`、`dataset_id` 等；外部速率通过 `load_rate_dataset`/CLI `--ar-manifest`/`--metal-manifest`，外部靶通过 `load_target_manifest`/`--target-manifest`/配置 `data.target_manifest` 显式选择；非再分发 manifest 需 `allow_restricted_local=True` 且应位于 `data_local/`。
+- **便携 provenance**：状态 provenance 的 `manifest_path` 采用 `package://pvdplasmatwin/data/...`（内置）或 `local://<文件名>`（外部本地），并记录 manifest SHA256、data sha256、license/source_class，不再写入本机绝对目录。
+- **数据需求登记**：27 项 `data_requirement_registry_v0.1.json`（available/acquirable/needs_theory/missing）见 `docs/data_requirements.md` 与 `results/phase6/tables/`；内置资产仍全部为合成基准（`origin=synthetic`、`source_class=synthetic`、`redistributable=true`），物理常数（摩尔质量）单独标注。
+- **物理验证阻塞**：`literature_benchmark_registry_v0.1.json` 明确记录独立 Ar–Al/Cu 文献/装置基准 **BLOCKED**（无许可且字段完整的真实数据集入库），`validate_literature_benchmark_case` 拒绝任何 synthetic 组件冒充物理基准；Phase 6 未新增真实实验数据。
+- **许可**：项目代码采用 MIT License（`LICENSE`，所有者 2026-12-30 确认），仅覆盖原创代码与自制合成资产；第三方/本地受限数据边界见 `docs/license_review.md` 与 `THIRD_PARTY_DATA.md`。
+
+## 7. Phase 7 真实物理数据与许可边界
+
+- **本地受限真实数据**（不提交）：LXCat Puech Ar（`redistribution_allowed=false`、`commercial_use_allowed=false`，Puech & Torchin 1986）、NIFS/IEEJ 推荐 Ar（IEEJ Technical Report #853, 2001；免费访问需引用、再分发需复核）、NIFS ALADDIN Ar I/II 与 Al/Cu I 电离（BELFAST/LOTZ；免费访问需引用、再分发需复核）。元数据登记：`src/pvdplasmatwin/data/manifests/local_physical_sources_v0.1.json`（URL/引用/许可/期望本地路径/SHA256）；raw 与摄取产物位于 gitignored `data_local/`，使用 `scripts/ingest_local_physical_data.py` 在本地重建并由 `--allow-restricted-local` 显式加载。
+- **公开可再分发文献拟合**：`src/pvdplasmatwin/data/manifests/ar_al_cu_literature_targets_v0.1.json` 的 Al/Cu 溅射/自溅射幂律拟合参数与通用清洁/污染金属 SEE 参考来自开放获取综述 J. T. Gudmundsson, *Plasma Sources Sci. Technol.* **29** (2020) 113001（DOI `10.1088/1361-6595/abb7bd`，CC BY 4.0；Table 1 转引 Anders 2010；§7.5 引 Phelps/Petrović 拟合），已在 manifest 中保留 CC BY 归属与引用，且 SEE 标注为非材料专属。
+- **可信度传播**：真实 rate_dataset（evaluated/literature）与仍为合成的 `effective_closures` 组件组合后，导出状态可信度为 `mixed_synthetic_external_sources`；`validated_domain=null`、`physical_validation.status=not_validated`。模块级独立基准结果见 `results/phase7/`，不改变器件级物理验证 BLOCKED 声明。
+
+## 8. 项目代码许可（2026-12-30 决定）
+
+项目原创代码与自制合成基准资产采用 MIT License（见根目录 `LICENSE` 与 `THIRD_PARTY_DATA.md`）；该许可不覆盖本地受限真实数据（LXCat Puech、NIFS/IEEJ、NIFS ALADDIN，raw 在 `data_local/` 不入库）及第三方文献/CC BY 4.0 参数归属。详见 `docs/license_review.md`。
+
+## 7. Phase 8 新增数据与边界
+
+- **OPEN-ADAS ADF04**：Al I `ic#al0.dat`、Cu I `ls#cu0.dat` 仅本地 `data_local/sources/open_adas_al_cu_20261231/`（sha256 见 `local_physical_sources_v0.1.json`）；OPEN-ADAS 条款为个人研究使用，禁止再分发或未经书面许可纳入代码/系统；公开仓库只含解析器与元数据，原始/派生完整表不入库。
+- **CC BY 4.0 实验 Cu SEE 锚点**：Buschhaus et al. 2022, PSST 31 025017, DOI `10.1088/1361-6595/ac4c4c`；公开 manifest `ar_cu_buschhaus2022_see_target_v0.1.json` 保留归属/DOI；仅清洁 Cu 文本锚点（0.04<300 eV、0.07@800 eV），氧化/空气暴露 0.2/0.4 仅作敏感性上界。
+- **文献代理基准**：Raadu 2011（DOI `10.1088/0963-0252/20/6/065007`）与 Gudmundsson 2022（DOI `10.1016/j.surfcoat.2022.128189`）仅保存摘要可确认条件与显式代理假设，不复制受限图表；Marcak 2015（DOI `10.1063/1.4932309`）Al SEE 仍阻塞、未编造。

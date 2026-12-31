@@ -11,9 +11,6 @@ from pvdplasmatwin.data import (
     load_bundled_synthetic_metal_dataset,
 )
 from pvdplasmatwin.discharge import (
-    ArMetalGlobalModel,
-    MetalSteadySolveError,
-    MetalTransientSolveError,
     build_mode_b_model,
     run_metal_voltage_scan,
     simulate_metal_transient,
@@ -80,7 +77,7 @@ def test_mode_b_voltage_scan_continuation(ar_rates, metal_rates):
         ar_rates,
         metal_rates,
         target,
-        [300.0, 350.0, 400.0, 500.0],
+        [-300.0, -350.0, -400.0, -500.0],
         current_A=2.0,
         target_area_m2=0.005,
         volume_m3=0.01,

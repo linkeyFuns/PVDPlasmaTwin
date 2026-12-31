@@ -1,0 +1,50 @@
+{
+  "registry_version": "0.1.0",
+  "policy": "A physical literature benchmark requires an independent, licensed dataset with complete device/operating observations and source citation. Synthetic data, synthetic calibration, or partially invented fill values are rejected. When no such dataset is available in-repo, the entry must remain blocked with explicit reasons rather than claiming validation.",
+  "benchmarks": [
+    {
+      "benchmark_id": "ar_al_dcms_literature_v0.1",
+      "type": "independent_literature_physical_benchmark",
+      "model_target": "ar_metal_0d_global_model / ar_metal_hipims_irm_0d_two_zone",
+      "status": "blocked",
+      "physical_validation_performed": false,
+      "required_observables": [
+        "target_voltage_V",
+        "target_current_A",
+        "target_area_m2",
+        "gas_pressure_Pa",
+        "gas_temperature_K",
+        "chamber_geometry_or_volume",
+        "Ar-Al collision data source/license",
+        "Al sputter_yield(E) source",
+        "Al SEE_yield(E) source",
+        "measured Te_eV or ne_m3 (or explicitly cited independent observable)"
+      ],
+      "required_data_assets": [
+        "locally ingested Ar electron-impact cross sections (licensed)",
+        "locally ingested Al ionization cross sections (licensed)",
+        "sourced Al target sputter/SEE closure manifest",
+        "device operating condition and geometry record"
+      ],
+      "blocking_reasons": [
+        "No open-licensed, device-complete Ar-Al DCMS/HiPIMS dataset with geometry, V/I waveform, pressure and measured plasma observables has been verified and ingested in this repository.",
+        "Public low-temperature plasma cross-section collections have redistribution/license constraints and must be ingested locally under data_local/ after source verification; they are not bundled.",
+        "Al sputter/SEE target closures in the repository are explicitly synthetic; substituting synthetic values would violate the no-fake-validation rule.",
+        "The literature O2 Berg case in Phase 4 is legacy regression-only and does not provide independent plasma/device validation."
+      ],
+      "candidate_public_source_policy": [
+        "LXCat/evaluated compilations for electron-impact cross sections (license check required, local ingestion)",
+        "NIST/peer-reviewed literature for physical constants/ionization thresholds (citation/hash required)",
+        "user-authorized local experimental/literature data"
+      ],
+      "ingestion_interface": [
+        "pvdplasmatwin.data.ingest.ingest_rate_dataset",
+        "pvdplasmatwin.data.metal_targets.load_target_manifest",
+        "pvdplasmatwin.workflows.run_condition_config",
+        "pvdplasmatwin.data.benchmarks.validate_literature_benchmark_case"
+      ],
+      "blocking_owner_action": "Provide a source-cited, license-compatible local dataset (manifests + CSVs under data_local/ or user path) and authorize ingestion; no raw restricted files in public repo.",
+      "notes": "This entry is an explicit evidence-backed blocker, not a completed physical validation."
+    }
+  ]
+}

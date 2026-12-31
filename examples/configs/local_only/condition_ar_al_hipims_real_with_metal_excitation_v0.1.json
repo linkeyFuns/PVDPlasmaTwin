@@ -1,0 +1,37 @@
+{
+  "condition_config_version": "0.1.0",
+  "condition_id": "ar_al_hipims_real_local_with_metal_excitation",
+  "description": "Ar-Al HiPIMS periodic case using local-only real Ar(IEEJ)/Al(ALADDIN ionization + OPEN-ADAS ADF04 excitation) and literature target sputter fit; effective closures synthetic.",
+  "notes": "LOCAL-ONLY real-data case: requires prior run of scripts/ingest_local_physical_data.py with licensed raw files under data_local/sources/ (raw data are not committed). Do not redistribute raw data.",
+  "model": "hipims_irm_periodic",
+  "task": "periodic",
+  "device_config": "../device_standard_hipims_v0.1.json",
+  "surface_case": "al_n2_synthetic",
+  "data": {
+    "target_element": "Al",
+    "ar_rate_manifest": "../../../data_local/rates/ar_nifs_ieej_20261224.manifest.json",
+    "metal_rate_manifest": "../../../data_local/rates/ar_metal_al_real_20261231.manifest.json",
+    "target_manifest": "../../../src/pvdplasmatwin/data/manifests/ar_al_cu_literature_targets_v0.1.json",
+    "allow_restricted_local": true
+  },
+  "parameters": {
+    "outputs_per_period": 61,
+    "max_periods": 40,
+    "method": "BDF",
+    "self_sputter_yield_ratio": 1.5661191129542242,
+    "state_id": "phase7-ar-al-hipims-real",
+    "waveform": {
+      "kind": "trapezoidal",
+      "period_s": 0.001,
+      "on_voltage_V": -600.0,
+      "on_current_A": 10.0,
+      "pulse_duration_s": 0.0001,
+      "rise_s": 1e-05,
+      "fall_s": 1e-05,
+      "pulse_start_s": 0.0,
+      "current_delay_s": 1e-05,
+      "n_uniform": 61
+    }
+  },
+  "export": {}
+}

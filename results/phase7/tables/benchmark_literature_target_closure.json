@@ -1,0 +1,105 @@
+{
+  "rows": [
+    {
+      "element": "Al",
+      "energy_eV": 300.0,
+      "ar_sputter_code": 0.5490068882608209,
+      "ar_sputter_literature": 0.5490068882608209,
+      "ar_relative_error": 0.0,
+      "self_sputter_code": 0.8598101808487957,
+      "self_sputter_literature": 0.8598101808487957,
+      "self_relative_error": 0.0,
+      "see_yield": 0.052500000000000005
+    },
+    {
+      "element": "Al",
+      "energy_eV": 500.0,
+      "ar_sputter_code": 0.7131228514330866,
+      "ar_sputter_literature": 0.7131228514330866,
+      "ar_relative_error": 0.0,
+      "self_sputter_code": 1.0386916026655721,
+      "self_sputter_literature": 1.0386916026655721,
+      "self_relative_error": 0.0,
+      "see_yield": 0.08750000000000001
+    },
+    {
+      "element": "Al",
+      "energy_eV": 1000.0,
+      "ar_sputter_code": 1.0169315257836289,
+      "ar_sputter_literature": 1.0169315257836289,
+      "ar_relative_error": 0.0,
+      "self_sputter_code": 1.3423560328642457,
+      "self_sputter_literature": 1.3423560328642457,
+      "self_relative_error": 0.0,
+      "see_yield": 0.17500000000000002
+    },
+    {
+      "element": "Cu",
+      "energy_eV": 300.0,
+      "ar_sputter_code": 2.050627726362688,
+      "ar_sputter_literature": 2.050627726362688,
+      "ar_relative_error": 0.0,
+      "self_sputter_code": 1.6472422198730254,
+      "self_sputter_literature": 1.6472422198730254,
+      "self_relative_error": 0.0,
+      "see_yield": 0.052500000000000005
+    },
+    {
+      "element": "Cu",
+      "energy_eV": 500.0,
+      "ar_sputter_code": 2.6044261061205978,
+      "ar_sputter_literature": 2.6044261061205978,
+      "ar_relative_error": 0.0,
+      "self_sputter_code": 2.1882924894085143,
+      "self_sputter_literature": 2.1882924894085143,
+      "self_relative_error": 0.0,
+      "see_yield": 0.08750000000000001
+    },
+    {
+      "element": "Cu",
+      "energy_eV": 1000.0,
+      "ar_sputter_code": 3.6024177839375273,
+      "ar_sputter_literature": 3.6024177839375273,
+      "ar_relative_error": 0.0,
+      "self_sputter_code": 3.217199906243647,
+      "self_sputter_literature": 3.217199906243647,
+      "self_relative_error": 0.0,
+      "see_yield": 0.17500000000000002
+    }
+  ],
+  "max_relative_formula_error": 0.0,
+  "synthetic_vs_literature": [
+    {
+      "element": "Al",
+      "energy_eV": 300.0,
+      "synthetic_yield": 0.6,
+      "literature_yield": 0.5490068882608209,
+      "relative_difference": 0.09288246255109535
+    },
+    {
+      "element": "Al",
+      "energy_eV": 500.0,
+      "synthetic_yield": 1.0363636363636364,
+      "literature_yield": 0.7131228514330866,
+      "relative_difference": 0.4532750342819156
+    },
+    {
+      "element": "Cu",
+      "energy_eV": 300.0,
+      "synthetic_yield": 1.2,
+      "literature_yield": 2.050627726362688,
+      "relative_difference": -0.4148133351690771
+    },
+    {
+      "element": "Cu",
+      "energy_eV": 500.0,
+      "synthetic_yield": 2.0727272727272728,
+      "literature_yield": 2.6044261061205978,
+      "relative_difference": -0.20415201342967368
+    }
+  ],
+  "self_sputter_yield_ratio_at_300eV": {
+    "Al": 1.5661191129542242,
+    "Cu": 0.8032868173468181
+  }
+}

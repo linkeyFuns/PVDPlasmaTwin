@@ -1,0 +1,30 @@
+{
+  "condition_config_version": "0.1.0",
+  "condition_id": "ar_al_berg_coupled_example",
+  "description": "Synthetic standard example condition for Phase 6 reproducibility; not a real device experiment.",
+  "model": "berg_coupled",
+  "task": "coupled",
+  "device_config": "device_standard_berg_v0.1.json",
+  "surface_case": "al_n2_synthetic",
+  "data": {
+    "target_element": "Al",
+    "ar_rate_manifest": null,
+    "metal_rate_manifest": null,
+    "target_manifest": null,
+    "allow_restricted_local": false
+  },
+  "parameters": {
+    "flow_sccm": 0.8,
+    "branch": "low_p",
+    "voltage_V": -350.0,
+    "current_A": 0.32,
+    "efficiency": 0.7,
+    "compound_to_metal_see_ratio": 0.7,
+    "reference_ion_energy_eV": 300.0,
+    "max_iterations": 25,
+    "tolerance": 1e-05,
+    "state_id": "phase6-ar-al-berg-coupled"
+  },
+  "export": {},
+  "notes": "Bundled rate/target data are synthetic benchmarks; explicit external manifests may be supplied via data.* fields after local license verification."
+}

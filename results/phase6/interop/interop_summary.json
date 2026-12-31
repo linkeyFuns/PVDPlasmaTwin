@@ -1,0 +1,97 @@
+{
+  "schema_version": "0.1.0",
+  "dcms_request": {
+    "request_id": "phase6-sample-ar-al-dcms-steady",
+    "source_state": {
+      "state_id": "phase6-ar-al-dcms-config",
+      "schema_version": "0.1.0",
+      "mode": "B",
+      "n_times": 1,
+      "n_zones": 1,
+      "zone_ids": [
+        "chamber"
+      ],
+      "time_s_range": [
+        0.0,
+        0.0
+      ],
+      "species_ids": [
+        "Ar",
+        "Ar+",
+        "Al",
+        "Al+"
+      ]
+    },
+    "n_records": 1,
+    "mapping": {
+      "ar_ground_m3": "species_densities_m3['Ar']",
+      "ar_ion_m3": "species_densities_m3['Ar+']",
+      "total_ar_m3": "sum of all Ar-element species in PlasmaState (Ar + Ar+ + Ar* if present)",
+      "ar_star_effective_lumped_m3": "species_densities_m3['Ar*'] if present; effective lumped pool only",
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "excluded_as_excited_levels": [
+        "Ar*"
+      ]
+    },
+    "handling": {
+      "time_zone_policy": "one_record_per_time_zone_no_silent_aggregation",
+      "n_records": 1,
+      "zone_ids": [
+        "chamber"
+      ],
+      "time_resolved": false,
+      "multi_zone": false,
+      "eedf_policy": "embedded_state_level_reference_eedf",
+      "ar_star_policy": "not_present"
+    },
+    "eedf_available": true,
+    "spectral_forward_included": false,
+    "warnings": []
+  },
+  "hipims_request": {
+    "request_id": "phase6-ar-al-hipims-csv",
+    "source_state": {
+      "state_id": "phase6-ar-al-hipims-csv",
+      "schema_version": "0.1.0",
+      "mode": "B",
+      "n_times": 61,
+      "n_zones": 2,
+      "zone_ids": [
+        "IR",
+        "bulk"
+      ],
+      "time_s_range": [
+        0.0,
+        0.001
+      ],
+      "species_ids": [
+        "Ar",
+        "Ar+",
+        "Al",
+        "Al+"
+      ]
+    },
+    "n_records": 122,
+    "handling": {
+      "time_zone_policy": "one_record_per_time_zone_no_silent_aggregation",
+      "n_records": 122,
+      "zone_ids": [
+        "IR",
+        "bulk"
+      ],
+      "time_resolved": true,
+      "multi_zone": true,
+      "eedf_policy": "not_available_choose_explicit_assumption",
+      "ar_star_policy": "not_present"
+    },
+    "ar_star_effective_lumped_m3_first": null,
+    "warnings": [
+      "No EEDF stored in source state; downstream CR must explicitly choose an EEDF assumption.",
+      "State is time/zone resolved: one CR input record is emitted per (time_s, zone_id) without silent averaging. Downstream must explicitly select or aggregate records."
+    ]
+  },
+  "sample_file": "results/phase6/interop/sample_arspec_cr_request_v0.1.json",
+  "mapping_ok": true,
+  "hipims_time_zone_ok": true
+}

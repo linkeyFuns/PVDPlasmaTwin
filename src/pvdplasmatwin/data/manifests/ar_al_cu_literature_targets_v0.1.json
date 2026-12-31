@@ -1,0 +1,78 @@
+{
+  "manifest_version": "0.1.0",
+  "dataset_id": "ar_al_cu_literature_targets_v0.1",
+  "description": "Literature-fit Al/Cu target sputter/SEE closure parameters derived from open-access Gudmundsson (2020) review (CC BY 4.0, DOI 10.1088/1361-6595/abb7bd): Table 1 Ar+/metal-ion TRIM fit parameters from Anders (2010), and Phelps Phelps/Petrovic clean/contaminated SEE reference at 400 eV. SEE is a generic clean-metal value (0.07; contaminated 0.16) rather than Al/Cu-specific surface data.",
+  "origin": "external",
+  "source_class": "literature",
+  "redistributable": true,
+  "license": {
+    "name": "CC BY 4.0 (derived fit parameters/values with attribution)",
+    "redistributable": true,
+    "notes": "Source review: J. T. Gudmundsson, Plasma Sources Sci. Technol. 29 (2020) 113001, DOI 10.1088/1361-6595/abb7bd, CC BY 4.0; Table 1 attributes fit parameters to Anders (2010); SEE clean/contaminated values cite Phelps & Petrovic fits as reported in Section 7.5."
+  },
+  "sources": [
+    {
+      "source_id": "gudmundsson2020-psst",
+      "version": "29-113001",
+      "doi": "10.1088/1361-6595/abb7bd",
+      "url": "https://doi.org/10.1088/1361-6595/abb7bd",
+      "access_date": "2026-12-30",
+      "license": "CC BY 4.0",
+      "notes": "Open-access topical review; Table 1 sputter fit parameters and Section 7.5 SEE values."
+    }
+  ],
+  "targets": {
+    "Al": {
+      "neutral_species_id": "Al",
+      "ion_species_id": "Al+",
+      "ionization_process_id": "al_ionization",
+      "molar_mass_kg_mol": 0.0269815,
+      "sputter_threshold_eV": 20.0,
+      "sputter_reference_energy_eV": 300.0,
+      "sputter_yield_ref": 0.5490068882608209,
+      "sputter_exponent": 0.512,
+      "sputter_model": "power_law_fit",
+      "sputter_fit_a": 0.0296,
+      "sputter_fit_b": 0.512,
+      "sputter_fit_min_energy_eV": 20.0,
+      "sputter_fit_max_energy_eV": 5000.0,
+      "self_sputter_fit_a": 0.1042,
+      "self_sputter_fit_b": 0.37,
+      "self_sputter_ion": "Al+",
+      "gamma_see_threshold_eV": 0.0,
+      "gamma_see_reference_energy_eV": 400.0,
+      "gamma_see_ref": 0.07,
+      "gamma_see_max": 0.3,
+      "see_fit_note": "Generic clean metal Phelps/Petrovic fit at 400 eV as reported in Gudmundsson 2020 Section 7.5 (contaminated surface 0.16); not Al-specific; linear clipped model approximates near-400 eV behavior.",
+      "source_class": "literature",
+      "origin": "external",
+      "notes": "Ar+->Al sputter yield fit Y=0.0296 E^0.512 (Anders 2010 via Gudmundsson 2020 Table 1); self-sputter Al+->Al fit Y=0.1042 E^0.370."
+    },
+    "Cu": {
+      "neutral_species_id": "Cu",
+      "ion_species_id": "Cu+",
+      "ionization_process_id": "cu_ionization",
+      "molar_mass_kg_mol": 0.063546,
+      "sputter_threshold_eV": 20.0,
+      "sputter_reference_energy_eV": 300.0,
+      "sputter_yield_ref": 2.050627726362688,
+      "sputter_exponent": 0.468,
+      "sputter_model": "power_law_fit",
+      "sputter_fit_a": 0.1421,
+      "sputter_fit_b": 0.468,
+      "sputter_fit_min_energy_eV": 20.0,
+      "sputter_fit_max_energy_eV": 5000.0,
+      "self_sputter_fit_a": 0.0691,
+      "self_sputter_fit_b": 0.556,
+      "self_sputter_ion": "Cu+",
+      "gamma_see_threshold_eV": 0.0,
+      "gamma_see_reference_energy_eV": 400.0,
+      "gamma_see_ref": 0.07,
+      "gamma_see_max": 0.3,
+      "see_fit_note": "Generic clean metal Phelps/Petrovic fit at 400 eV as reported in Gudmundsson 2020 Section 7.5 (contaminated surface 0.16); not Cu-specific; linear clipped model approximates near-400 eV behavior.",
+      "source_class": "literature",
+      "origin": "external",
+      "notes": "Ar+->Cu sputter yield fit Y=0.1421 E^0.468 (Anders 2010 via Gudmundsson 2020 Table 1); self-sputter Cu+->Cu fit Y=0.0691 E^0.556."
+    }
+  }
+}

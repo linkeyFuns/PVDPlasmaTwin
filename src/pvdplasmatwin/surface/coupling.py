@@ -29,6 +29,7 @@ import numpy as np
 import pandas as pd
 
 from pvdplasmatwin.constants import ELEMENTARY_CHARGE_C
+from pvdplasmatwin.data.credibility import surface_credential
 from pvdplasmatwin.data.metal_targets import MetalTarget
 from pvdplasmatwin.data.rates import RateDataset
 from pvdplasmatwin.discharge.global_ar_metal import ArMetalGlobalModel
@@ -39,11 +40,7 @@ from pvdplasmatwin.discharge.metal_solver import (
 )
 from pvdplasmatwin.export import metal_steady_to_plasma_state
 from pvdplasmatwin.state import PlasmaState
-from pvdplasmatwin.surface.berg import (
-    derived_outputs,
-    surface_feedback_descriptors,
-)
-from pvdplasmatwin.surface.parameters import KB, SCCM_TO_PA_M3_S, BergParameters
+from pvdplasmatwin.surface.parameters import CASE_INFO, KB, SCCM_TO_PA_M3_S, BergParameters
 from pvdplasmatwin.surface.solver import (
     SteadyState,
     find_steady_states,
@@ -171,8 +168,7 @@ def extract_plasma_boundary_inputs(
         if np.any(flux < 0.0):
             raise ValueError("ion_flux_m2_s must be >= 0")
     elif current is not None and voltage is not None and target_obj is not None and target_area is not None and target_area > 0.0:
-        abs_v = np.abs(voltage)
-        impact = np.maximum(0.0, abs_v - v_plasma)
+        impact = np.where(voltage < 0.0, v_plasma - voltage, 0.0)
         gamma = np.array(
             [target_obj.secondary_electron_yield(float(e)) if e > 0.0 else 0.0 for e in impact],
             dtype=float,
@@ -199,8 +195,8 @@ def extract_plasma_boundary_inputs(
         energy = _series(ion_impact_energy_eV, n_times, "ion_impact_energy_eV")
         energy_source = "explicit_override"
     elif voltage is not None:
-        energy = np.maximum(0.0, np.abs(voltage) - v_plasma)
-        energy_source = "voltage_minus_plasma_potential"
+        energy = np.where(voltage < 0.0, v_plasma - voltage, 0.0)
+        energy_source = "plasma_potential_minus_target_voltage"
     elif op_prov.get("ion_impact_energy_eV") is not None:
         energy = _series(op_prov["ion_impact_energy_eV"], n_times, "provenance ion_impact_energy_eV")
         energy_source = "provenance_electrical_operating_point"
@@ -359,7 +355,6 @@ def _berg_steady_conservation(
     p = float(state.p_Pa)
     tt = float(state.theta_target)
     ts = float(state.theta_collector)
-    out = derived_outputs(params, p, tt, ts)
     q_pa = float(q_sccm) * SCCM_TO_PA_M3_S
     # Pa m3/s balance: Q - S_p p - kBT * Gamma_eff * (...)
     kbt = KB * params.gas_temperature_K
@@ -500,6 +495,8 @@ def solve_coupled_plasma_surface(
     tolerance: float = 1.0e-5,
     relaxation: float = 1.0,
     state_id: str | None = None,
+    surface_case: str = "al_n2_synthetic",
+    surface_case_info: Mapping[str, Any] | None = None,
 ) -> CoupledPlasmaSurfaceResult:
     """Iterate Phase 2 Mode B discharge <-> Berg surface until feedback converges."""
     cfg = dict(discharge_config)
@@ -535,6 +532,8 @@ def solve_coupled_plasma_surface(
     if not 0.0 <= float(compound_to_metal_see_ratio) <= 1.0:
         raise ValueError("compound_to_metal_see_ratio must lie in [0, 1]")
 
+    case_info = dict(surface_case_info or CASE_INFO.get(surface_case, CASE_INFO["al_n2_synthetic"]))
+    surface_component = surface_credential(gas_params, case_info=case_info)
     metal_factor = 1.0
     see_factor = 1.0
     prev_state: PlasmaState | None = None
@@ -590,7 +589,6 @@ def solve_coupled_plasma_surface(
         residual = float(max(abs(new_metal - metal_factor), abs(new_see - see_factor)))
         plasma_change = float("inf")
         if prev_state is not None:
-            q_now = provisional
             d_now = steady.diagnostics
             ne_rel = abs(d_now.n_e - prev_ne) / max(prev_ne, 1.0)
             te_rel = abs(steady.electron_temperature_eV - prev_te) / max(prev_te, 1.0e-12)
@@ -677,6 +675,9 @@ def solve_coupled_plasma_surface(
         "berg_parameters_effective": berg_eff.to_dict(),
         "berg_conservation": dict(conservation),
         "discharge_target_effective": target_eff.to_dict(),
+        "surface_case": surface_case,
+        "surface_case_info": case_info,
+        "surface_data_credibility": surface_component,
         "iterations": rows,
         "surface_chemistry_boundary": (
             "Reduced Berg diatomic reactive-gas (N2/AlN) surface model; no N/N2 species fields in "
@@ -694,10 +695,16 @@ def solve_coupled_plasma_surface(
         power_coupling_efficiency=float(cfg["power_coupling_efficiency"]),
         applicability={
             "surface_coupling": "berg_steady_two_way_coupling",
+            "surface_case": surface_case,
+            "surface_data_credibility": surface_component,
             "reactive_gas_partial_pressure_Pa": float(berg_state.p_Pa),
             "target_compound_coverage": float(berg_state.theta_target),
         },
-        provenance_extra={"plasma_surface_coupling": coupling_provenance},
+        provenance_extra={
+            "plasma_surface_coupling": coupling_provenance,
+            "surface_data_credibility": surface_component,
+        },
+        additional_credibility_components=[surface_component],
     )
     response = SurfaceResponse(
         boundary=boundary,

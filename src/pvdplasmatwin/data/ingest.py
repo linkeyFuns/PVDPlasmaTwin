@@ -13,6 +13,7 @@ from typing import Any, Mapping
 
 import numpy as np
 
+from pvdplasmatwin.data.credibility import resolve_source_class
 from pvdplasmatwin.data.rates import (
     RATE_DATA_VERSION,
     RATE_MANIFEST_VERSION,
@@ -105,6 +106,10 @@ def ingest_rate_dataset(
     origin = str(spec["origin"]).strip()
     if origin not in {"synthetic", "external", "published_fit"}:
         raise RateDataError(f"origin must be synthetic/external/published_fit, got {origin!r}")
+    try:
+        source_class = resolve_source_class(spec.get("source_class"), origin=origin)
+    except ValueError as exc:
+        raise RateDataError(str(exc)) from exc
     redistributable = spec["redistributable"]
     if not isinstance(redistributable, bool):
         raise RateDataError("redistributable must be a JSON boolean")
@@ -179,6 +184,7 @@ def ingest_rate_dataset(
         "dataset_id": dataset_id,
         "description": str(spec["description"]),
         "origin": origin,
+        "source_class": source_class,
         "redistributable": redistributable,
         "license": dict(spec["license"]),
         "species_ids": species_ids,

@@ -11,7 +11,6 @@ from pvdplasmatwin.discharge import (
     ArGlobalModel,
     ArGlobalParameters,
     SteadySolveError,
-    TransientSolveError,
     run_steady_scan,
     simulate_transient,
     solve_steady,

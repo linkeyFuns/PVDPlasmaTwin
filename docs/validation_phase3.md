@@ -8,7 +8,7 @@
 
 | ID | 内容 | 实测关键值 | 判据/证据 |
 |---|---|---|---|
-| P3-WAVEFORM-01 | 周期波形与电学/加热拆分恒等式 | `P_elec=P_ion_target+P_see_sheath+P_plasma_pot`、`P_abs=P_see_heat+P_other_heat≤P_elec`、`I=eA_t(1+γ)Γ_t`、`P_abs` 拆分到两区等最大相对误差均为 0；周期端点一致、电流非负 | 全部误差 `<1e-12`；`tables/waveform_power_partition_baseline.csv` |
+| P3-WAVEFORM-01 | 周期波形与电学/加热拆分恒等式 | `P_ion_target+P_see_sheath=P_elec+P_plasma_pot`（`P_plasma_pot=V_p I`）、`P_abs=P_see_heat+P_other_heat≤P_elec`、`I=eA_t(1+γ)Γ_t`、`P_abs` 拆分到两区等最大相对误差均为 0；周期端点一致、电流非负 | 全部误差 `<1e-12`；`tables/waveform_power_partition_baseline.csv` |
 | P3-PERIODIC-01 | 周期稳态收敛与闭合恒等式 | 20 周期收敛；最终周期最大对数状态变化 `5.32e-5`；电子/Ar/金属/能量闭合 `7.75e-8 / 7.22e-9 / 3.08e-7 / 1.22e-7`；脉冲能量不平衡 `1.23e-7` | 状态变化 ≤1e-4，闭合与能量不平衡 ≤1e-5；`tables/period_convergence_baseline.csv`、`period_metrics_baseline.json` |
 | P3-ENERGY-01 | 脉冲能量闭合与电学/SEE/加热拆分 | 输入/损失 `0.093553 / 0.093553 J`；闭合 `1.22e-7`、不平衡 `1.23e-7`；电学能量 `0.470003 J`（离子靶 `0.392414`、SEE 鞘层 `0.077589`、等离子体势 0）；吸收 `0.093554 J`（占电学 `0.199`），其中 SEE 加热 `0.054312 J`（占吸收 `0.581`）；稠密网格吸收积分与 ODE 输入相对差 `~8e-6` | 闭合/不平衡 ≤1e-5；拆分恒等式 <1e-12；SEE 份额∈(0,1)；`tables/energy_partition_baseline.csv` |
 | P3-PHYSICS-01 | 稀薄化、自溅射、SEE 加热与金属离子富集 | 峰值 IR Te=3.128 eV、bulk Te=2.908 eV；IR ne 峰值 `1.582e19 m^-3`；IR 金属离子份额峰值 `0.341`（合成 Phase 2 DCMS Al 参考 `0.0853`）；IR Ar 耗损 `0.208–0.513`；自溅射份额峰值 `0.381`；有效产额峰值 `1.340`（> Ar 产额 1.2545 @600 V）；SEE 占吸收 `0.581` | 耗损∈[0.05,0.90]；自溅射份额∈(0.1,1)；有效产额>Ar 产额；金属份额>1.5×DCMS；峰值 Te∈[1,5] eV；`tables/summary_baseline.json`、`dcms_reference_al.json` |

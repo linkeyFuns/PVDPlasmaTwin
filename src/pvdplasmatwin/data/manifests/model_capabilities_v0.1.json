@@ -1,0 +1,283 @@
+{
+  "manifest_version": "0.1.0",
+  "generated_for": "PVDPlasmaTwin Phase 6",
+  "schema_version": "0.1.0",
+  "sign_and_unit_conventions": {
+    "target_voltage_V": "Target bias V_target; magnitude |V_target| used for electrical power/sheath energy. Negative target voltage is accepted; sign is preserved in provenance when supplied.",
+    "plasma_potential_V": "Ground-referenced potentials: signed target potential V_target<0 for a biased sputtering cathode and non-negative plasma potential V_p; ion impact energy E_i = max(0, V_p - V_target) = |V_target| + V_p for V_target<0.",
+    "target_current_A": "Discharge current magnitude >= 0; ion-dominated closure I = e A_t (1 + gamma_see) Gamma_t.",
+    "electron_temperature": "eV; gas temperature K; densities m^-3; power W; energy J.",
+    "power_absorption": "P_abs = eta_abs |V| I in Mode B; IRM partitions P_elec = |V| I and guarantees P_abs <= P_elec."
+  },
+  "models": [
+    {
+      "model_id": "pure_ar_0d_global_model",
+      "display_name": "Pure Ar 0D global model",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "steady",
+        "transient",
+        "parameter_scan",
+        "plasma_state_export"
+      ],
+      "species": [
+        "Ar",
+        "Ar+",
+        "e",
+        "optional effective_lumped Ar*"
+      ],
+      "equations_summary": [
+        "electron particle balance",
+        "Ar ground/effective-pool balance",
+        "electron energy balance with inelastic/elastic/wall losses",
+        "quasineutrality n_e=n_Ar+",
+        "Bohm wall loss with effective area/h_l"
+      ],
+      "operating_envelope": {
+        "electron_temperature_eV_synthetic_rates": [
+          1,
+          5
+        ],
+        "geometry": "0D well-mixed",
+        "eedf": "Maxwellian"
+      },
+      "numerical_validation": "Phase 1 9/9 + Phase 6 closure audit",
+      "physical_validation": "not_validated (no real Ar data/device)",
+      "known_limitations": [
+        "0D no spatial transport",
+        "Maxwellian EEDF only",
+        "effective wall loss closure",
+        "synthetic bundled Ar rates",
+        "Ar* is effective lumped pool not spectroscopic level"
+      ],
+      "excluded_features": [
+        "non-Maxwellian EEDF",
+        "gas heating",
+        "2D/3D/PIC",
+        "Ar III/CR spectra"
+      ]
+    },
+    {
+      "model_id": "ar_metal_0d_global_model",
+      "display_name": "Ar-Al/Cu 0D DCMS global model",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "mode_A",
+        "mode_B_dc",
+        "steady",
+        "transient",
+        "voltage_scan",
+        "plasma_state_export"
+      ],
+      "species": [
+        "Ar",
+        "Ar+",
+        "M",
+        "M+",
+        "e (M=Al/Cu)"
+      ],
+      "equations_summary": [
+        "two-ion quasineutrality n_e=n_Ar+ + n_M+",
+        "species-specific Bohm wall loss",
+        "imposed target ion flux/sputter source from I/(e A_t (1+gamma_see))",
+        "metal ionization energy loss",
+        "electron energy balance with inelastic/elastic/wall losses"
+      ],
+      "operating_envelope": {
+        "electron_temperature_eV_synthetic_rates": [
+          1,
+          5
+        ],
+        "geometry": "0D well-mixed",
+        "eedf": "Maxwellian",
+        "target_current": "ion-dominated DC closure"
+      },
+      "numerical_validation": "Phase 2 8/8 + Phase 6 Mode B consistency audit",
+      "physical_validation": "not_validated (synthetic metal rates/target closures; no real device)",
+      "known_limitations": [
+        "Bohm target current is diagnostic, not forced equal to imposed current",
+        "linear/power-law sputter yield and clipped linear SEE closure",
+        "metal elastic/excitation/charge exchange omitted",
+        "synthetic bundled target values",
+        "no metal CR/spectra"
+      ],
+      "excluded_features": [
+        "metal optical emission/CR",
+        "waveforms/PIC",
+        "gas heating",
+        "real target calibration"
+      ]
+    },
+    {
+      "model_id": "ar_metal_hipims_irm_0d_two_zone",
+      "display_name": "Two-zone 0D HiPIMS IRM periodic model",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "periodic_waveform_trapezoidal",
+        "periodic_waveform_csv_import",
+        "time_resolved_two_zone_state",
+        "power_partition_diagnostics"
+      ],
+      "species": [
+        "Ar",
+        "Ar+",
+        "M",
+        "M+",
+        "e in IR and bulk zones"
+      ],
+      "equations_summary": [
+        "10-state two-zone balances with per-zone quasineutrality",
+        "periodic V(t)/I(t) target closure per sample",
+        "explicit SEE sheath heating partition P_elec -> ion/SEE/plasma potential",
+        "effective gas rarefaction and self-sputter yield closures",
+        "IR-bulk particle and electron-energy exchange conserving totals"
+      ],
+      "operating_envelope": {
+        "electron_temperature_eV_rate_table": [
+          0.03,
+          15
+        ],
+        "electron_temperature_eV_synthetic_rates": [
+          1,
+          5
+        ],
+        "geometry": "reduced two-zone IR/bulk 0D",
+        "eedf": "Maxwellian (not stored for multi-time/zone state; eedf=None)"
+      },
+      "numerical_validation": "Phase 3 8/8 + Phase 6 closure audit + CSV waveform validation",
+      "physical_validation": "not_validated (synthetic waveform/rates/target; no real device)",
+      "known_limitations": [
+        "reduced two-zone closure not spatial/PIC",
+        "afterglow Te below synthetic validity marker [1,5] eV is extrapolated and flagged",
+        "SEE/other heating efficiencies and rarefaction coupling are effective parameters",
+        "no per-time/per-zone EEDF in PlasmaState v0.1",
+        "no metal CR/spectra"
+      ],
+      "excluded_features": [
+        "first-principles gas heating/expansion",
+        "N2 chemistry",
+        "self-sputter ion energy deposition",
+        "arbitrary nonperiodic waveforms"
+      ]
+    },
+    {
+      "model_id": "berg_reactive_sputtering_surface",
+      "display_name": "Berg reactive-sputtering surface model",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "steady_branches",
+        "hysteresis_folds",
+        "dynamic_protocols",
+        "bidirectional_scan",
+        "synthetic_inversion_uq",
+        "legacy_o2_regression"
+      ],
+      "species": [
+        "surface p_RG, theta_target, theta_collector"
+      ],
+      "equations_summary": [
+        "site-balanced Berg ODE for reactive gas pressure and target/collector coverages",
+        "Hertz-Knudsen chemisorption with effective surface rarefaction",
+        "metal/compound sputter and deposition fluxes"
+      ],
+      "operating_envelope": {
+        "geometry": "0D single target + collector",
+        "chemistry": "diatomic reactive gas (default synthetic N2/AlN z=1; legacy O2 regression)"
+      },
+      "numerical_validation": "Phase 4 8/8 + legacy regression + Phase 6 data credibility audit",
+      "physical_validation": "not_validated (synthetic N2/AlN surface parameters; legacy O2 regression only)",
+      "known_limitations": [
+        "no subsurface/overgrowth dynamics in primary 3-state path",
+        "synthetic N2/AlN parameters",
+        "no N/N2 plasma chemistry or CR"
+      ],
+      "excluded_features": [
+        "detailed N2 CR/spectra",
+        "spatial surface kinetics",
+        "pulse-resolved surface coupling"
+      ]
+    },
+    {
+      "model_id": "plasma_surface_two_way_coupling",
+      "display_name": "Steady PlasmaState-Berg two-way coupling",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "steady_coupling_iteration",
+        "surface_feedback_to_target_yields_and_see",
+        "conservation_diagnostics"
+      ],
+      "species": [
+        "Ar-metal discharge state + Berg surface state"
+      ],
+      "equations_summary": [
+        "extract boundary ion flux/energy/rarefaction from PlasmaState",
+        "iterate discharge and Berg surface feedback factors to convergence"
+      ],
+      "operating_envelope": {
+        "geometry": "0D discharge + Berg surface",
+        "mode": "steady only"
+      },
+      "numerical_validation": "Phase 4 8/8 + Phase 6 credential audit",
+      "physical_validation": "not_validated",
+      "known_limitations": [
+        "steady only; no pulse-resolved surface coupling",
+        "N2/coverages stored in provenance not PlasmaState schema"
+      ],
+      "excluded_features": [
+        "transient coupling",
+        "detailed N2 plasma chemistry"
+      ]
+    },
+    {
+      "model_id": "mode_c_assimilation_synthetic",
+      "display_name": "Mode C synthetic multi-observation assimilation",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "bounded_nls",
+        "profile_likelihood",
+        "covariance_uq",
+        "fusion_identifiability",
+        "bounded_chebyshev_surrogate_with_physics_refinement",
+        "mode_C_export"
+      ],
+      "species": [
+        "Ar-Al DCMS steady state"
+      ],
+      "equations_summary": [
+        "synthetic observation operator: electrical current diagnostic, Ar OES proxy, metal absorption density",
+        "physics-refined inference and UQ"
+      ],
+      "operating_envelope": {
+        "geometry": "single reference DC condition + held-out DC conditions",
+        "observations": "synthetic only"
+      },
+      "numerical_validation": "Phase 5 9/9",
+      "physical_validation": "not_validated (no real OES calibration/experimental data)",
+      "known_limitations": [
+        "synthetic observations/calibration/noise",
+        "no time-resolved or reactive-sputtering assimilation",
+        "surrogate only within bounded parameter box for search acceleration"
+      ],
+      "excluded_features": [
+        "real diagnostic calibration",
+        "end-to-end black-box process-to-plasma surrogate",
+        "closed-loop device control"
+      ]
+    }
+  ],
+  "validation_regimes": {
+    "numerical_validation": [
+      "equation/dimension/closure identities",
+      "solver convergence and tolerance sensitivity",
+      "export/schema roundtrip",
+      "mass/energy conservation",
+      "waveform parsing and determinism"
+    ],
+    "physical_validation": [
+      "independent literature/experimental device benchmark with licensed real data",
+      "comparison of quantitative plasma/electrical observables",
+      "calibration transfer and uncertainty validation"
+    ],
+    "policy": "Numerical/synthetic benchmark passes never imply physical/experimental validation. Phase 6 physical validation is blocked until a licensed independent benchmark is supplied."
+  }
+}

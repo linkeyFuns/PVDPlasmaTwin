@@ -22,7 +22,7 @@ bulk : [n_g, n_iA, n_m, n_iM, w_e]   (索引 5..9)
 在任一时间采样点，靶闭合与 Phase 2 一致（离子主导 DC 有效闭合）：
 
 ```text
-E_i(t)         = max(0, |V(t)| - V_plasma)
+E_i(t)         = max(0, V_plasma - V_target(t))   # V_target<0 对地参考；= |V_target|+V_plasma
 gamma(t)       = gamma_see(E_i)
 Y_Ar(t)        = Y_M(E_i)
 Gamma_t(t)     = I(t) / [e A_t (1 + gamma)]        (I=0 时为 0)
@@ -33,7 +33,8 @@ R_t(t)         = (A_t / V_ir) Gamma_t              [m^-3 s^-1]
 
 ```text
 P_elec          = |V| I
-P_sheath_total  = I E_i
+P_plasma_pot    = V_plasma I
+P_sheath_total  = I E_i = P_elec + P_plasma_pot
 P_ion_target    = P_sheath_total / (1 + gamma)
 P_see_sheath    = P_sheath_total * gamma / (1 + gamma)
 P_plasma_pot    = P_elec - P_sheath_total
@@ -42,7 +43,7 @@ P_other_heat    = eta_other * (P_elec - P_see_sheath)    -> split f_ir: IR, (1-f
 P_abs           = P_see_heat + P_other_heat = eta_see P_see_sheath + eta_other (P_elec - P_see_sheath) <= P_elec
 ```
 
-其中 `P_elec = P_ion_target + P_see_sheath + P_plasma_pot`。`P_other_heat` 的可用功率池是 `P_elec - P_see_sheath`（离子靶功率 + 等离子体势功率 + 其他有效耦合）；当 `eta_see = eta_other = eta_abs` 且 `V_plasma=0` 时 `P_abs = eta_abs |V| I`，与 Phase 2 完全一致。
+其中 `P_ion_target + P_see_sheath = P_elec + P_plasma_pot`（`P_elec=|V|I`，`P_plasma_pot=V_plasma I`）。`P_other_heat` 的可用功率池是 `P_elec - P_see_sheath`（离子靶功率 + 等离子体势功率 + 其他有效耦合）；当 `eta_see = eta_other = eta_abs` 且 `V_plasma=0` 时 `P_abs = eta_abs |V| I`，与 Phase 2 完全一致。
 
 显式 SEE 项只表示“二次电子跨鞘层获得的能量按有效效率热化到 IR 电子”的降阶闭合；未解析鞘层输运、背散射能谱、电子电流分解，也不在电子能量方程中重复叠加 SEE 功率。
 
@@ -143,3 +144,9 @@ CLI：`python -m pvdplasmatwin.cli hipims-periodic --target Al --state-out out/h
 - 余辉 Te 低于 W1 合成速率适用域标记 [1,5] eV 的部分是数值外推并已在有限域中标注；脉冲活跃期峰值 Te 在 [1,5] eV 内。
 - 任意非周期/不规则/AC/RF 波形、非离子主导靶电流分解不在范围内；假定周期波形与逐采样点 `I=e A_t(1+γ)Γ_t` 闭合。
 - 无金属 CR/光谱、无 ArSpecTwin 依赖或调用；反应溅射/N₂/Berg 属 Phase 4（需用户确认），当前未启动。
+
+## Phase 7 真实数据、低 Te 有效域与 Bohm 诊断
+
+- 使用本地受限 NIFS/IEEJ/Puech 真实 Ar 截面数据（有效域 Te=[0.03,5] eV）后，HiPIMS 基线有效域采样占比由合成基准 0.195 提升至 1.000；仍保留 Maxwell EEDF 假设，余辉最低 Te≈0.07 eV 位于真实数据低能覆盖范围内。
+- 新增 `target_edge_to_center_ratio` 与 `IrmDiagnostics.target_bohm_current_A / target_bohm_to_input_current_ratio` 诊断字段（不改变由输入电流施加靶通量的闭合；仅用于与输入电流偏差的工况分布）。多功率/气压/脉宽扫描与 ±15% 闭合参数敏感性、初始态/周期残差见 `results/phase7/tables/benchmark_hipims_*`。
+- Gudmundsson 2020 开放获取综述范围核对（IR ne 1e18–1e19 m⁻³，1–4 A/cm²）与工况差异、无数字化曲线限制见 `benchmark_hipims_literature_check.json`。

@@ -1,0 +1,4 @@
+﻿asset,dataset_id,origin,source_class,redistributable,manifest_ref,sha256
+bundled_ar_rates,ar_synthetic_rate_benchmark_v0.1,synthetic,synthetic,True,package://pvdplasmatwin/data/manifests/ar_synthetic_rate_benchmark_v0.1.manifest.json,['bbce961b20e9997b9a3adcebaec93ecb592ffe3a80ad1f1d8d8038a784f6c565']
+bundled_metal_rates,ar_metal_synthetic_rate_benchmark_v0.1,synthetic,synthetic,True,package://pvdplasmatwin/data/manifests/ar_metal_synthetic_rate_benchmark_v0.1.manifest.json,['50de6537032fecf68abbf2835dbdd0b11fb4c05d918e0dab5bd0c19e16dafb37']
+bundled_synthetic_targets,ar_metal_synthetic_targets_v0.1,synthetic,synthetic,True,package://pvdplasmatwin/data/manifests/ar_metal_synthetic_targets_v0.1.json,[]

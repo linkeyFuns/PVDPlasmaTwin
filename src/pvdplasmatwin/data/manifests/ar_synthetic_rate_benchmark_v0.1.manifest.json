@@ -3,6 +3,7 @@
   "dataset_id": "ar_synthetic_rate_benchmark_v0.1",
   "description": "Synthetic Ar electron-impact benchmark dataset with simple analytic cross-section shapes. For contract/numerical tests only; not evaluated Ar collision data.",
   "origin": "synthetic",
+  "source_class": "synthetic",
   "redistributable": true,
   "license": {
     "name": "synthetic-internal",

@@ -1,0 +1,10 @@
+﻿id,kind,validation_type,scope,notes
+D1_data_provenance_and_explicit_selection,domain,data_governance,Bundled synthetic datasets + explicit external/local manifest selection path; conservative mixed-source credibility,"External test fixtures are placeholders only, not physical data."
+D2_numerical_closure_and_waveform,domain,numerical_validation,"Mode B identities, IRM power partition/periodic closure, CSV waveform import and state roundtrip",Validated on synthetic data; Te outside rate validity flagged as extrapolation.
+D3_standardized_configs_and_records,domain,software_workflow,"Device/condition JSON configs for pure Ar, DCMS, HiPIMS, Berg; run records with hashes","Example configs are synthetic benchmark records, not real device logs."
+D4_unified_workbench,domain,software_ui,"Streamlit AppTest executes DCMS, HiPIMS and Berg via backend APIs and export validation",No frontend physics duplication; no device connection/closed-loop control.
+D5_arspec_cr_file_adapter,domain,interoperability,"Versioned arspec_cr_request v0.1 file adapter, Ar/Ar+/total mapping, Ar* exclusion, time/zone records",File-only; no ArSpecTwin runtime dependency or modification.
+E1_real_physical_validation,exclusion,physical_validation,Independent licensed Ar-Al/Cu DCMS/HiPIMS literature/device benchmark comparison,BLOCKED: no verified licensed device-complete dataset ingested; see literature_benchmark_registry_v0.1.json.
+E2_synthetic_data_as_real,exclusion,data_policy,Reporting synthetic/placeholder data as evaluated material data or real-device validation,Explicitly forbidden and enforced by credibility statuses and benchmark gate.
+E3_spectral_forward_and_ArStar_levels,exclusion,interoperability_scope,Spectral forward model/calibration and mapping effective Ar* to real Ar excited levels,Not included; Ar* explicitly excluded from spectroscopic populations; spectral_forward.included=false.
+E4_pic_mcc_detailed_chemistry_control,exclusion,model_scope,"PIC-MCC, spatial transport, detailed N2/metal CR networks, real device closed-loop control",Out of Phase 6 scope; no black-box end-to-end models added.

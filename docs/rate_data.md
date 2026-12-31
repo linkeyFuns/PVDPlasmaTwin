@@ -226,3 +226,13 @@ python -m pvdplasmatwin.cli rates --manifest data_local/rates/ar_local_lxcat_v1.
 - 非再分发数据默认拒绝；`allow_restricted_local=True` 仅用于本地显式加载；摄取到非 `data_local` 目录被拒绝。
 - wheel 构建检查确认内置 manifest 与 data JSON 被打包（`tool.setuptools.package-data`）。
 - 未包含真实 Ar 速率/截面的物理验证；这是下一阶段 W2/W3 与本地真实数据摄取的任务。
+
+## Phase 6 补充：来源类与靶 manifest
+
+- manifest 新增可选 `source_class`（`synthetic/evaluated/literature/theoretical/experimental/calibrated`）；旧 manifest 缺失时 `synthetic→synthetic`、`published_fit→calibrated`、`external→unclassified_external`（保守，不升级为物理类）。本地 `ingest-rates` spec 同样支持 `source_class`，写出到 manifest。
+- 外部靶参数使用 `load_target_manifest(path, allow_restricted_local=...)` 或 CLI `--target-manifest`；结构见 `docs/data_requirements.md` 与 `src/pvdplasmatwin/data/metal_targets.py`。
+- 导出状态中 `rates` 记录 `source_class`、license、sources、便携 manifest 引用与文件哈希；混合来源可信度规则见 `docs/data_provenance.md` 与 `docs/data_requirements.md`。
+
+## Phase 7 真实格式解析与本地摄取
+
+`pvdplasmatwin.data.external` 提供真实外部数据格式解析器：LXCat TXT（`parse_lxcat_cross_sections`）、NIFS/IEEJ `Ar.dat`（`parse_ieej_ar_file`）、NIFS ALADDIN HTML（`parse_aladdin_ionization_html`）、多激发截面求和/有效能量损失（`build_lumped_excitation_process`）与标准本地 manifest 写出（`write_local_rate_dataset`）。`scripts/ingest_local_physical_data.py` 在校验 raw SHA256 后生成 `data_local/rates/` 下的标准 `RateDataset`（`origin=external`、`redistributable=false`，需 `allow_restricted_local=True` 加载）。来源、引用、许可与本地路径见 `data/manifests/local_physical_sources_v0.1.json` 与 `docs/phase7_data_and_benchmarks.md`。
