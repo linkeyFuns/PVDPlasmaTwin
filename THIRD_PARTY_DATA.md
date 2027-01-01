@@ -48,6 +48,14 @@ it does **not** relicense third-party datasets or local-only restricted data.
   values are separated from assumed/unresolved geometry/waveform fields; no
   article text/figures are redistributed.
 
+- `src/pvdplasmatwin/data/manifests/ar_al_cu_literature_hipims_benchmarks_v0.3.json`:
+  repository-authored Phase 10 literature-condition benchmark metadata with DOI
+  citations to Raadu et al. 2011 (Al) and Gudmundsson et al. 2022 (Cu Case I),
+  explicit geometry, reported conditions, digitization metadata/local waveform
+  hashes, model-mapping assumptions and limitations.  No paper text, figures
+  or digitized waveform arrays are redistributed; digitized arrays remain
+  gitignored under `data_local/`.
+
 ## Local-only datasets (not included in this repository)
 
 The following real physical datasets are ingested locally under `data_local/`
@@ -81,3 +89,25 @@ The following real physical datasets are ingested locally under `data_local/`
 See `docs/data_provenance.md`, `docs/license_review.md` and
 `src/pvdplasmatwin/data/manifests/local_physical_sources_v0.1.json` for URLs,
 hashes and usage boundaries.  No raw restricted data are committed.
+
+- Gudmundsson et al. 2022, *Surface & Coatings Technology* 442 (2022) 128189,
+  DOI 10.1016/j.surfcoat.2022.128189 (CC BY-NC-ND 4.0): open-access PDF,
+  extracted Table 1 Cu rate JSON and digitized Case I Fig.2(a) waveform JSON
+  are stored only under `data_local/sources/gudmundsson2022_cu_irm/` and local
+  `data_local/rates/ar_metal_cu_gudmundsson2022_reduced.*`; not redistributed.
+- Bogaerts, Gijbels & Carman 1998, *Spectrochimica Acta Part B* 53 (1998)
+  1679-1703, DOI 10.1016/S0584-8547(98)00201-8: publisher-hosted PDF and
+  extracted Cu level-scheme JSON stored locally only under
+  `data_local/sources/bogaerts1998_cu_cr/`; not redistributed.
+- Raadu et al. 2011, *Plasma Sources Sci. Technol.* 20 (2011) 065007,
+  DOI 10.1088/0963-0252/20/6/065007: KTH DiVA green open-access PDF and
+  digitized Fig.4(a) waveform JSON stored locally only under
+  `data_local/sources/raadu2011_al_irm/`; no explicit redistribution license
+  found; not redistributed.
+- Access-blocked sources (no raw data acquired or redistributed):
+  Freund et al. 1990 (DOI 10.1103/PhysRevA.41.3575; APS HTTP 401),
+  Zatsarinny et al. 2010 (DOI 10.1103/PhysRevA.81.062705; paywalled/no open
+  repository full text), and Shorifuddoza et al. 2021
+  (DOI 10.1002/qua.26460; publisher/preprint Cloudflare challenge).  Their
+  access status is recorded in `local_physical_sources_v0.1.json` under
+  `access_blocked_sources`; no values are fabricated.

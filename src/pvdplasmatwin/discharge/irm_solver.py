@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+from pathlib import Path
 import time as _time
-from typing import Any, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -25,13 +26,67 @@ DEFAULT_PERIODIC_MAX_PERIODS = 40
 DEFAULT_IRM_RTOL = 1.0e-6
 DEFAULT_IRM_FINAL_RTOL = 1.0e-7
 DEFAULT_IRM_OUTPUTS_PER_PERIOD = 201
+NONPHYSICAL_MIN_ELECTRON_DENSITY_M3 = 1.0e8
+NONPHYSICAL_MIN_ELECTRON_TEMPERATURE_EV = 5.0e-3
 LOG_STATE_ATOL = 1.0e-9
 CUMULATIVE_PARTICLE_ATOL = 1.0e6
 CUMULATIVE_ENERGY_ATOL = 1.0e-10
 
 
 class HipimsPeriodicSolveError(RuntimeError):
-    """Periodic steady-state iteration failed to converge or integration failed."""
+    """Periodic steady-state iteration failed to converge or integration failed.
+
+    The exception carries a pre-failure snapshot when available so callers can
+    log non-convergence or non-physical operating conditions without losing the
+    last physical state.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        last_state: Sequence[float] | np.ndarray | None = None,
+        last_time_s: float | None = None,
+        period_index: int | None = None,
+        event: str | None = None,
+        period_rows: Sequence[Mapping[str, Any]] | None = None,
+        period_closure: Mapping[str, Any] | None = None,
+    ) -> None:
+        super().__init__(str(message))
+        self.last_state = None if last_state is None else np.asarray(last_state, dtype=float).copy()
+        self.last_time_s = None if last_time_s is None else float(last_time_s)
+        self.period_index = None if period_index is None else int(period_index)
+        self.event = None if event is None else str(event)
+        self.period_rows = [dict(row) for row in (period_rows or [])]
+        self.period_closure = None if period_closure is None else dict(period_closure)
+
+
+def failure_snapshot(error: BaseException) -> dict[str, Any]:
+    """Serialisable snapshot of a periodic-solve failure."""
+    if not isinstance(error, HipimsPeriodicSolveError):
+        return {"error_type": type(error).__name__, "message": str(error)}
+    state = None if error.last_state is None else [float(v) for v in error.last_state]
+    return {
+        "error_type": type(error).__name__,
+        "message": str(error),
+        "period_index": error.period_index,
+        "last_time_s": error.last_time_s,
+        "event": error.event,
+        "last_state": state,
+        "state_names": list(IRM_STATE_NAMES) if state is not None else [],
+        "period_rows": error.period_rows,
+        "last_period_closure": error.period_closure,
+    }
+
+
+def save_failure_snapshot(error: BaseException, path: str | Path) -> Path:
+    """Write the pre-failure state/period diagnostics as JSON."""
+    import json
+
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(failure_snapshot(error), ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
+    return out
 
 
 @dataclass(frozen=True)
@@ -211,6 +266,47 @@ def _integrate_one_period(
             np.full(2, CUMULATIVE_ENERGY_ATOL),
         ]
     )
+    te_floor = max(NONPHYSICAL_MIN_ELECTRON_TEMPERATURE_EV, 0.0)
+
+    def _state_arrays(z: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        y = np.exp(np.clip(z[:10], -700.0, 700.0))
+        ne_ir = y[1] + y[3]
+        ne_b = y[6] + y[8]
+        te_ir = (2.0 / (3.0 * 1.602176634e-19)) * y[4] / max(ne_ir, 1.0e-300)
+        te_b = (2.0 / (3.0 * 1.602176634e-19)) * y[9] / max(ne_b, 1.0e-300)
+        return y, np.array([ne_ir, ne_b]), np.array([te_ir, te_b])
+
+    def density_floor_event(t: float, z: np.ndarray) -> float:
+        _, ne, _ = _state_arrays(z)
+        return float(np.min(ne) - NONPHYSICAL_MIN_ELECTRON_DENSITY_M3)
+
+    def te_floor_event(t: float, z: np.ndarray) -> float:
+        _, _, te = _state_arrays(z)
+        return float(np.min(te) - te_floor)
+
+    density_floor_event.terminal = True  # type: ignore[attr-defined]
+    density_floor_event.direction = -1.0  # type: ignore[attr-defined]
+    te_floor_event.terminal = True  # type: ignore[attr-defined]
+    te_floor_event.direction = -1.0  # type: ignore[attr-defined]
+
+    # Check the initial state before solving; events only fire on crossings.
+    y_init, ne_init, te_init = _state_arrays(z0)
+    if np.min(ne_init) <= NONPHYSICAL_MIN_ELECTRON_DENSITY_M3:
+        raise HipimsPeriodicSolveError(
+            f"non-physical state before integration: electron density {np.min(ne_init):.3e} m^-3 "
+            f"<= floor {NONPHYSICAL_MIN_ELECTRON_DENSITY_M3:.1e} m^-3",
+            last_state=y_init,
+            last_time_s=0.0,
+            event="electron_density_floor",
+        )
+    if np.min(te_init) <= te_floor:
+        raise HipimsPeriodicSolveError(
+            f"non-physical state before integration: electron temperature {np.min(te_init):.3e} eV "
+            f"<= floor {te_floor:.3g} eV",
+            last_state=y_init,
+            last_time_s=0.0,
+            event="electron_temperature_floor",
+        )
     try:
         result = solve_ivp(
             augmented_rhs,
@@ -220,13 +316,36 @@ def _integrate_one_period(
             t_eval=None if t_eval is None else np.asarray(t_eval, dtype=float),
             rtol=float(rtol),
             atol=atol,
+            events=[density_floor_event, te_floor_event],
         )
     except Exception as exc:  # solve_ivp can raise several integration errors
-        raise HipimsPeriodicSolveError(f"periodic integration failed: {exc}") from exc
+        raise HipimsPeriodicSolveError(
+            f"periodic integration failed: {exc}", last_state=y0, last_time_s=0.0
+        ) from exc
     if not result.success:
-        raise HipimsPeriodicSolveError(f"periodic integration failed: {result.message}")
+        last_state = None
+        if getattr(result, "y", None) is not None and result.y.ndim == 2 and result.y.shape[0] >= 10 and result.y.shape[1] >= 1:
+            last_state = np.exp(result.y[:10, -1])
+        raise HipimsPeriodicSolveError(
+            f"periodic integration failed: {result.message}",
+            last_state=last_state,
+            last_time_s=float(result.t[-1]) if result.t.size else None,
+        )
+    events = getattr(result, "t_events", None) or []
+    event_names = ("electron_density_floor", "electron_temperature_floor")
+    for event_index, event_times in enumerate(events):
+        if event_times is not None and len(event_times) > 0:
+            t_event = float(event_times[0])
+            last_state = np.exp(result.y[:10, -1])
+            raise HipimsPeriodicSolveError(
+                f"non-physical operating condition detected: {event_names[event_index]} at t={t_event:.3e} s "
+                f"(density floor={NONPHYSICAL_MIN_ELECTRON_DENSITY_M3:.1e} m^-3, Te floor={te_floor:.3g} eV)",
+                last_state=last_state,
+                last_time_s=t_event,
+                event=event_names[event_index],
+            )
     if result.y.ndim != 2 or result.y.shape[0] != 17:
-        raise HipimsPeriodicSolveError("unexpected augmented solution shape")
+        raise HipimsPeriodicSolveError("unexpected augmented solution shape", last_state=y0)
     states = np.exp(result.y[:10, :].T)
     cumulative = result.y[10:, :].T
     if not np.all(np.isfinite(states)) or not np.all(np.isfinite(cumulative)):
@@ -306,7 +425,16 @@ def solve_periodic_hipims(
                 model, y, rtol=rtol_value, t_eval=None, method=method
             )
         except HipimsPeriodicSolveError as exc:
-            raise HipimsPeriodicSolveError(f"period {period_index}/{max_p}: {exc}") from exc
+            last_state = exc.last_state if exc.last_state is not None else y
+            raise HipimsPeriodicSolveError(
+                f"period {period_index}/{max_p}: {exc}",
+                last_state=last_state,
+                last_time_s=exc.last_time_s,
+                period_index=period_index,
+                event=exc.event,
+                period_rows=period_rows,
+                period_closure=last_metrics,
+            ) from exc
         total_nfev += nfev
         y_end = states[-1]
         cum_end = cumulative[-1]
@@ -338,15 +466,32 @@ def solve_periodic_hipims(
         raise HipimsPeriodicSolveError(
             f"periodic IRM did not converge within {max_p} periods: "
             f"last max log state change={last_change:.3e} (tol {tolerance:g}), "
-            f"max closure={last_closure:.3e} (tol {closure_tol:g})"
+            f"max closure={last_closure:.3e} (tol {closure_tol:g})",
+            last_state=final_end_state,
+            last_time_s=float(period),
+            period_index=int(len(period_rows)),
+            period_rows=period_rows,
+            period_closure=last_metrics,
         )
 
     # Final resolved period with tighter tolerance, starting from the converged end state.
     times = np.linspace(0.0, period, n_out)
     final_start = final_end_state.copy()
-    final_states, final_cumulative, final_nfev, final_message = _integrate_one_period(
-        model, final_start, rtol=min(final_rtol_value, rtol_value), t_eval=times, method=method
-    )
+    try:
+        final_states, final_cumulative, final_nfev, final_message = _integrate_one_period(
+            model, final_start, rtol=min(final_rtol_value, rtol_value), t_eval=times, method=method
+        )
+    except HipimsPeriodicSolveError as exc:
+        last_state = exc.last_state if exc.last_state is not None else final_start
+        raise HipimsPeriodicSolveError(
+            f"final resolved period: {exc}",
+            last_state=last_state,
+            last_time_s=exc.last_time_s,
+            period_index=int(len(period_rows)),
+            event=exc.event,
+            period_rows=period_rows,
+            period_closure=last_metrics,
+        ) from exc
     total_nfev += final_nfev
     final_end = final_states[-1]
     final_closures = _period_closure_metrics(model, final_start, final_end, final_cumulative[-1])
@@ -354,12 +499,22 @@ def solve_periodic_hipims(
     if final_closures["max_closure_relative"] > closure_tol:
         raise HipimsPeriodicSolveError(
             f"final resolved period closure {final_closures['max_closure_relative']:.3e} "
-            f"exceeds tolerance {closure_tol:g}; tighten rtol/final_rtol"
+            f"exceeds tolerance {closure_tol:g}; tighten rtol/final_rtol",
+            last_state=final_end,
+            last_time_s=float(period),
+            period_index=int(len(period_rows)),
+            period_rows=period_rows,
+            period_closure=final_closures,
         )
     if final_closures["pulse_energy_imbalance_relative"] > max(10.0 * closure_tol, 1.0e-5):
         raise HipimsPeriodicSolveError(
             f"final resolved period energy imbalance {final_closures['pulse_energy_imbalance_relative']:.3e} "
-            "exceeds periodic energy tolerance"
+            "exceeds periodic energy tolerance",
+            last_state=final_end,
+            last_time_s=float(period),
+            period_index=int(len(period_rows)),
+            period_rows=period_rows,
+            period_closure=final_closures,
         )
 
     diagnostics = _build_diagnostics_frame(model, times, final_states)
@@ -399,6 +554,15 @@ def solve_periodic_hipims(
         0.0,
         1.0,
     )
+    fine_ir_n_iA = np.maximum(
+        PchipInterpolator(times, final_states[:, 1], extrapolate=True)(fine_times), 0.0
+    )
+    fine_ir_n_iM = np.maximum(
+        PchipInterpolator(times, final_states[:, 3], extrapolate=True)(fine_times), 0.0
+    )
+    fine_te_ir = np.maximum(
+        PchipInterpolator(times, diagnostics["Te_ir_eV"].to_numpy(), extrapolate=True)(fine_times), 0.0
+    )
     fine_power = {
         "electrical_power_W": np.empty(fine_times.size),
         "ion_target_power_W": np.empty(fine_times.size),
@@ -408,11 +572,29 @@ def solve_periodic_hipims(
         "other_heating_power_W": np.empty(fine_times.size),
         "absorbed_heating_power_W": np.empty(fine_times.size),
     }
+    fine_effective_current = np.empty(fine_times.size)
+    fine_bohm_supply = np.empty(fine_times.size)
+    fine_current_limited = np.zeros(fine_times.size, dtype=bool)
     for index in range(fine_times.size):
-        terms = model.electrical_terms(
+        effective_current, bohm_supply, _ = model.effective_target_current(
             float(fine_voltage[index]),
             float(fine_current[index]),
+            n_iA_ir=float(fine_ir_n_iA[index]),
+            n_iM_ir=float(fine_ir_n_iM[index]),
+            te_ir=float(fine_te_ir[index]),
             metal_ion_fraction=float(fine_metal_fraction[index]),
+        )
+        effective_current = float(effective_current)
+        terms = model.electrical_terms(
+            float(fine_voltage[index]),
+            effective_current,
+            metal_ion_fraction=float(fine_metal_fraction[index]),
+        )
+        fine_effective_current[index] = effective_current
+        fine_bohm_supply[index] = float(bohm_supply)
+        fine_current_limited[index] = bool(
+            float(fine_current[index]) > 0.0
+            and effective_current < float(fine_current[index]) - 1.0e-12 * max(float(fine_current[index]), 1.0)
         )
         for key in fine_power:
             fine_power[key][index] = terms[key]
@@ -427,8 +609,26 @@ def solve_periodic_hipims(
     ion_target_energy = fine_integral("ion_target_power_W")
     plasma_pot_energy = fine_integral("plasma_potential_power_W")
     other_heating_energy = fine_integral("other_heating_power_W")
+    active_current_mask = fine_current > 0.0
+    if np.any(active_current_mask):
+        ratio_active = fine_bohm_supply[active_current_mask] / fine_current[active_current_mask]
+        current_limited_fraction = float(np.mean(fine_current_limited[active_current_mask]))
+        min_ratio_active = float(np.min(ratio_active))
+        mean_ratio_active = float(np.mean(ratio_active))
+    else:
+        current_limited_fraction = 0.0
+        min_ratio_active = float("nan")
+        mean_ratio_active = float("nan")
     summary = {
         "period_s": float(period),
+        "current_closure": str(model.params.current_closure),
+        "current_limited_any": bool(np.any(fine_current_limited)),
+        "current_limited_fraction_during_active_current": current_limited_fraction,
+        "peak_input_current_A": float(np.max(fine_current)),
+        "peak_effective_current_A": float(np.max(fine_effective_current)),
+        "peak_bohm_supply_current_A": float(np.max(fine_bohm_supply)),
+        "min_current_maintenance_ratio_during_active_current": min_ratio_active,
+        "mean_current_maintenance_ratio_during_active_current": mean_ratio_active,
         "outputs_per_period": int(n_out),
         "peak_Te_ir_eV": float(diagnostics["Te_ir_eV"].max()),
         "min_Te_ir_eV": float(diagnostics["Te_ir_eV"].min()),
@@ -472,6 +672,16 @@ def solve_periodic_hipims(
             plasma_pot_energy / elec_energy if elec_energy > 0.0 else 0.0
         ),
         "within_rates_validity_fraction_all_zones": float(diagnostics["within_rates_validity"].mean()),
+        "power_deposition_model": str(model.params.power_deposition_model),
+        "peak_fast_secondary_heating_power_W": float(
+            (diagnostics["fast_secondary_ir_power_W"] + diagnostics["fast_secondary_bulk_power_W"]).max()
+        ),
+        "peak_bulk_thermal_heating_power_W": float(diagnostics["bulk_thermal_heating_power_W"].max()),
+        "peak_ir_thermal_heating_power_W": float(diagnostics["ir_thermal_heating_power_W"].max()),
+        "min_ne_ir_m3": float(diagnostics["n_e_ir"].min()),
+        "min_ne_bulk_m3": float(diagnostics["n_e_bulk"].min()),
+        "current_maintained_full_waveform": bool(current_limited_fraction == 0.0),
+        "nonphysical_condition_detected": bool(not diagnostics["within_rates_validity"].all()),
         "time_averaged_absorbed_power_W": absorbed_energy / period,
         "time_averaged_electrical_power_W": elec_energy / period,
         "waveform": model.waveform.to_dict(),
@@ -513,4 +723,192 @@ def solve_periodic_hipims(
         final_nfev=int(final_nfev),
         message=str(message),
         wall_time_s=float(wall_time),
+    )
+
+
+@dataclass(frozen=True)
+class ContinuationAttempt:
+    parameter_value: float
+    status: str
+    converged: bool
+    elapsed_s: float
+    n_periods: int | None = None
+    error_type: str | None = None
+    error_message: str | None = None
+    event: str | None = None
+    period_index: int | None = None
+    last_time_s: float | None = None
+    last_state: tuple[float, ...] | None = None
+    selected_summary: dict[str, Any] | None = None
+
+
+@dataclass(frozen=True)
+class ContinuationResult:
+    attempts: tuple[ContinuationAttempt, ...]
+    converged: bool
+    start_parameter: float
+    target_parameter: float
+    reached_parameter: float
+    last_converged_solution: HipimsPeriodicSolution | None
+    last_converged_state: np.ndarray | None
+    message: str
+
+
+def solve_periodic_hipims_continuation(
+    model_factory: Callable[[float], HipimsIrmModel],
+    *,
+    start: float,
+    target: float,
+    initial_state: Sequence[float] | None = None,
+    initial_step: float | None = None,
+    min_step: float | None = None,
+    max_step: float | None = None,
+    max_total_attempts: int = 200,
+    solve_kwargs: Mapping[str, Any] | None = None,
+) -> ContinuationResult:
+    """Sequential parameter continuation with step halving and state carry-over.
+
+    At each accepted continuation step the converged end state is used as the
+    initial state for the next parameter value.  Failed steps halve the step
+    and record the error's pre-failure state snapshot instead of silently
+    discarding it.  ``converged`` is true only when ``target`` itself is reached.
+    """
+    start_value = float(start)
+    target_value = float(target)
+    if not (math.isfinite(start_value) and math.isfinite(target_value)):
+        raise ValueError("start and target must be finite")
+    if max_total_attempts < 1:
+        raise ValueError("max_total_attempts must be >= 1")
+    kwargs = dict(solve_kwargs or {})
+    span = abs(target_value - start_value)
+    if start_value == target_value:
+        default_step = 1.0
+    else:
+        default_step = span / 8.0
+    step = float(initial_step) if initial_step is not None else default_step
+    min_step_value = float(min_step) if min_step is not None else max(span / 1000.0, 1.0e-6)
+    max_step_value = float(max_step) if max_step is not None else max(span / 2.0, step)
+    if not (math.isfinite(step) and step > 0.0):
+        raise ValueError("initial_step must be finite and > 0")
+    if not (math.isfinite(min_step_value) and min_step_value > 0.0):
+        raise ValueError("min_step must be finite and > 0")
+    if not (math.isfinite(max_step_value) and max_step_value >= step):
+        raise ValueError("max_step must be finite and >= initial_step")
+    direction = 1.0 if target_value >= start_value else -1.0
+    current_state = None if initial_state is None else np.asarray(initial_state, dtype=float).copy()
+    last_solution: HipimsPeriodicSolution | None = None
+    last_converged_parameter = start_value
+    attempts: list[ContinuationAttempt] = []
+    selected_keys = (
+        "peak_Te_ir_eV",
+        "min_Te_ir_eV",
+        "peak_ne_ir_m3",
+        "peak_metal_ion_fraction_ir",
+        "peak_self_sputter_fraction",
+        "peak_bohm_supply_current_A",
+        "current_limited_any",
+        "current_limited_fraction_during_active_current",
+        "mean_current_maintenance_ratio_during_active_current",
+        "min_current_maintenance_ratio_during_active_current",
+        "absorbed_fraction_of_electrical_energy",
+    )
+    pending_target = start_value
+    converged = False
+    message = ""
+    while len(attempts) < max_total_attempts:
+        if not attempts:
+            next_parameter = start_value
+        else:
+            if abs(target_value - pending_target) <= 1.0e-15 * max(1.0, abs(target_value)):
+                converged = True
+                message = f"continuation reached target parameter {target_value:g}"
+                break
+            remaining = abs(target_value - pending_target)
+            if remaining <= step * (1.0 + 1.0e-12):
+                next_parameter = target_value
+            else:
+                next_parameter = pending_target + direction * step
+        t0 = _time.perf_counter()
+        try:
+            model = model_factory(float(next_parameter))
+            if not isinstance(model, HipimsIrmModel):
+                raise TypeError("model_factory must return a HipimsIrmModel")
+            solution = solve_periodic_hipims(model, initial_state=current_state, **kwargs)
+        except HipimsPeriodicSolveError as exc:
+            snapshot_state = exc.last_state if exc.last_state is not None else current_state
+            attempts.append(
+                ContinuationAttempt(
+                    parameter_value=float(next_parameter),
+                    status="non_physical" if exc.event else "integration_failed_or_not_converged",
+                    converged=False,
+                    elapsed_s=_time.perf_counter() - t0,
+                    n_periods=None,
+                    error_type=type(exc).__name__,
+                    error_message=str(exc),
+                    event=exc.event,
+                    period_index=exc.period_index,
+                    last_time_s=exc.last_time_s,
+                    last_state=None if snapshot_state is None else tuple(float(v) for v in snapshot_state),
+                )
+            )
+            if len(attempts) == 1 and next_parameter == start_value:
+                message = f"continuation baseline parameter {start_value:g} failed: {exc}"
+                break
+            step *= 0.5
+            if step < min_step_value:
+                message = (
+                    f"continuation stopped before target {target_value:g}: failed at parameter {next_parameter:g} "
+                    f"and step {step:.3e} < min_step {min_step_value:.3e}"
+                )
+                break
+            continue
+        except Exception as exc:
+            attempts.append(
+                ContinuationAttempt(
+                    parameter_value=float(next_parameter),
+                    status="error",
+                    converged=False,
+                    elapsed_s=_time.perf_counter() - t0,
+                    error_type=type(exc).__name__,
+                    error_message=str(exc),
+                )
+            )
+            step *= 0.5
+            if step < min_step_value:
+                message = f"continuation stopped on error at parameter {next_parameter:g}: {exc}"
+                break
+            continue
+        summary = {key: solution.summary.get(key) for key in selected_keys}
+        attempts.append(
+            ContinuationAttempt(
+                parameter_value=float(next_parameter),
+                status="converged",
+                converged=True,
+                elapsed_s=_time.perf_counter() - t0,
+                n_periods=int(solution.n_periods),
+                selected_summary=summary,
+            )
+        )
+        last_solution = solution
+        last_converged_parameter = float(next_parameter)
+        current_state = solution.final_state.copy()
+        pending_target = float(next_parameter)
+        step = min(step * 1.5, max_step_value)
+        if abs(target_value - pending_target) <= 1.0e-15 * max(1.0, abs(target_value)):
+            converged = True
+            message = f"continuation reached target parameter {target_value:g}"
+            break
+    else:
+        message = f"continuation stopped after max_total_attempts={max_total_attempts}"
+    if not converged and not message:
+        message = "continuation did not reach target"
+    return ContinuationResult(
+        attempts=tuple(attempts),
+        converged=bool(converged),
+        start_parameter=start_value,
+        target_parameter=target_value,
+        reached_parameter=float(last_converged_parameter),
+        last_converged_solution=last_solution,
+        last_converged_state=current_state,
+        message=message,
     )

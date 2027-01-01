@@ -1,0 +1,33 @@
+{
+  "error_type": "HipimsPeriodicSolveError",
+  "message": "period 1/2: non-physical state before integration: electron density 5.000e+07 m^-3 <= floor 1.0e+08 m^-3",
+  "period_index": 1,
+  "last_time_s": 0.0,
+  "event": "electron_density_floor",
+  "last_state": [
+    1.2071617526733164e+20,
+    45000000.00000005,
+    10000000000000.002,
+    5000000.000000003,
+    3.6048974265000024e-11,
+    1.2071617526733164e+20,
+    45000000.00000005,
+    10000000000000.002,
+    5000000.000000003,
+    3.6048974265000024e-11
+  ],
+  "state_names": [
+    "ir_ground_ar_density_m3",
+    "ir_ar_ion_density_m3",
+    "ir_metal_neutral_density_m3",
+    "ir_metal_ion_density_m3",
+    "ir_electron_energy_density_J_m3",
+    "bulk_ground_ar_density_m3",
+    "bulk_ar_ion_density_m3",
+    "bulk_metal_neutral_density_m3",
+    "bulk_metal_ion_density_m3",
+    "bulk_electron_energy_density_J_m3"
+  ],
+  "period_rows": [],
+  "last_period_closure": {}
+}

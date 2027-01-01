@@ -250,3 +250,17 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 - [x] **验证**：`scripts/run_phase9_validation.py` 8/8；`docs/phase9_physics_credibility_convergence.md`、`docs/validation_phase9.md`、ADR-0011。
 
 **Phase 9 状态**：`PASS_FOR_PHASE9_MODULE_CREDIBILITY_AND_DIAGNOSTIC_SCOPE_DEVICE_VALIDATION_BLOCKED`；器件级验证、Cu-HiPIMS 新数据周期闭合、文献完整几何/波形、自离子 SEE、Ar* 猝灭仍阻塞。
+
+---
+
+## Phase 10：自洽放电闭合、Cu 约化反应网络、功率沉积与文献工况（已完成，模块/文献条件范围；器件级验证 BLOCKED）
+
+- [x] **电流闭合**：`current_closure="imposed"`（默认回归）| `"bohm_limited"`（`I_eff=min(I_input, I_Bohm)`，逐时刻/汇总记录 current-limited/维持比，非物理/熄灭显式标记）。
+- [x] **Cu 约化碰撞网络**：本地摄取 Gudmundsson 2022 Table 1 低激发（2D5/2 1.39 eV、2D3/2 1.64 eV、2P 3.79/3.81 eV）、Freund 测量拟合基态电离（R20）、逐级电离通道（R21–R23）与 Bogaerts 1998 能级方案；Eq.(3) 与 Table 1 R10/R11 在 Te≥2 eV 差 <0.5%；ε_c(3 eV) 由 ADF04 175.8 eV 降至 33.6 eV；弹性通道/原始 Freund/Zatsarinny/Shorifuddoza 获取受阻显式记录。
+- [x] **两通道功率沉积**：`power_deposition_model="simplified"`（默认）| `"two_channel"`（高能二次电子回捕/IR-bulk 路由与体热电子通道分离），恒等式保持；参数未标定、做敏感性对照。
+- [x] **求解稳定性**：电子密度/Te 事件检测、失败前状态快照（异常属性 + JSON）、真实参数连续延拓 `solve_periodic_hipims_continuation`。
+- [x] **文献工况对照**：`ar_al_cu_literature_hipims_benchmarks_v0.3.json` + 本地数字化波形；Raadu 2011 Al 脉冲相偏高 ≥2×（不匹配，如实记录）；Gudmundsson 2022 Cu Case I 单脉冲相简化 η_other=0.1 bohm_limited 落在文献范围，Cu+ SEE≈0 显式对照；全 560 Hz 周期 bohm_limited 解为电流饥饿/低 Te 非维持状态，显式标记。
+- [x] **数据管理**：Ar* 需求拆分为 `DATA-AR-STEPWISE-IONIZATION`（theoretical_supplemented）与 `DATA-AR-QUENCHING`（no_reliable_data），共 28 项；Phase 7 acquired=9 保持；新增公开 v0.3 文献 manifest 与本地源/受阻源记录。
+- [x] **验证**：`scripts/run_phase10_validation.py` 本地完整模式 7/7（P10-CURRENT-01、P10-CU-NETWORK-01、P10-SOLVER-01、P10-POWER-01、P10-LIT-AL-01、P10-LIT-CU-01、P10-DATA-01）；`docs/phase10_self_consistent_closure_and_cu_network.md`、`docs/validation_phase10.md`、ADR-0012。
+
+**Phase 10 状态**：`PASS_FOR_PHASE10_SELF_CONSISTENT_CLOSURE_AND_LITERATURE_CONDITION_SCOPE_DEVICE_VALIDATION_BLOCKED`；器件级验证、全周期自洽维持 Cu/Al 放电、Cu 弹性动量转移、原始 Freund/Zatsarinny 数据、Ar* 猝灭仍阻塞。

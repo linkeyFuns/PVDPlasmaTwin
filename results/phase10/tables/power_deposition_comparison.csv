@@ -1,0 +1,3 @@
+﻿model,electrical_power_W,see_sheath_power_W,see_heating_power_W,other_heating_power_W,absorbed_heating_power_W,heating_ir_power_W,heating_bulk_power_W,fast_secondary_recapture_power_W,fast_secondary_ir_power_W,fast_secondary_bulk_power_W,bulk_thermal_heating_power_W,ir_thermal_heating_power_W
+simplified,6000.0,1000.0000000000001,700.0,500.0,1200.0,950.0,250.0,,,,,
+two_channel,6000.0,1000.0000000000001,525.0,2000.0,2525.0,1315.0,1210.0,250.00000000000003,315.0,210.0,1000.0,1000.0

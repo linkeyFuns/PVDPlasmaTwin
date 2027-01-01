@@ -150,3 +150,11 @@ CLI：`python -m pvdplasmatwin.cli hipims-periodic --target Al --state-out out/h
 - 使用本地受限 NIFS/IEEJ/Puech 真实 Ar 截面数据（有效域 Te=[0.03,5] eV）后，HiPIMS 基线有效域采样占比由合成基准 0.195 提升至 1.000；仍保留 Maxwell EEDF 假设，余辉最低 Te≈0.07 eV 位于真实数据低能覆盖范围内。
 - 新增 `target_edge_to_center_ratio` 与 `IrmDiagnostics.target_bohm_current_A / target_bohm_to_input_current_ratio` 诊断字段（不改变由输入电流施加靶通量的闭合；仅用于与输入电流偏差的工况分布）。多功率/气压/脉宽扫描与 ±15% 闭合参数敏感性、初始态/周期残差见 `results/phase7/tables/benchmark_hipims_*`。
 - Gudmundsson 2020 开放获取综述范围核对（IR ne 1e18–1e19 m⁻³，1–4 A/cm²）与工况差异、无数字化曲线限制见 `benchmark_hipims_literature_check.json`。
+
+
+## Phase 10 扩展：电流维持闭合、两通道功率沉积与求解器稳定性
+
+- `IrmParameters.current_closure`：`"imposed"`（默认，保持 Phase 1–9 行为）或 `"bohm_limited"`。后者用 `I_supply = e A_t (1+γ_eff) h_t (n_iA,IR u_bA + n_iM,IR u_bM)` 限制有效靶流 `I_eff = min(I_input, max(I_supply,0))`；靶损失/电学功率/累计通量均改用 `I_eff`；诊断新增 `input_current_A/effective_current_A/bohm_supply_current_A/current_maintenance_ratio/current_limited`，summary 新增 `current_closure`、`peak_input/effective/bohm_supply_current_A`、`current_limited_any`、`current_limited_fraction_during_active_current`、`mean/min_current_maintenance_ratio_during_active_current`、`current_maintained_full_waveform`。
+- `IrmParameters.power_deposition_model`：`"simplified"`（默认；Phase 9 公式）或 `"two_channel"`（`fast_secondary_recapture_fraction`、`fast_secondary_bulk_fraction` 显式分离高能二次电子与体热电子通道，保持 `P_abs≤P_elec`、`P_IR+P_bulk=P_abs`）；新诊断 `power_deposition_model`、`fast_secondary_recapture/ir/bulk_power_W`、`ir/bulk_thermal_heating_power_W`。
+- `irm_solver`：新增电子密度下限（`1e8 m^-3`）与电子温度极端下限（`5e-3 eV`）事件；异常携带 `last_state/last_time_s/period_index/event/period_rows/period_closure`，`failure_snapshot()`/`save_failure_snapshot()` 保存失败前状态；`solve_periodic_hipims_continuation()` 提供参数连续延拓与状态携带；summary 增加最小密度、速率有效域、电流维持/非物理标志。
+- Cu 约化网络数据与 Eq.(3)/(4) 校验见 `pvdplasmatwin.data.cu_network`；`ar_metal_cu_gudmundsson2022_reduced`（本地受限）替换 ADF04 作为 Cu 低激发/基态电离有效过程，ADF04 旧数据集保留对照。详见 [phase10_self_consistent_closure_and_cu_network.md](phase10_self_consistent_closure_and_cu_network.md) 与 [ADR-0012](decisions/ADR-0012-phase10-self-consistent-current-closure-cu-network-power-deposition-and-literature-conditions.md)。

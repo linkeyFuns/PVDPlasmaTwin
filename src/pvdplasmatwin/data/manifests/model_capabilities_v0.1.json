@@ -116,7 +116,10 @@
         "periodic_waveform_trapezoidal",
         "periodic_waveform_csv_import",
         "time_resolved_two_zone_state",
-        "power_partition_diagnostics"
+        "power_partition_diagnostics",
+        "current_closure_imposed_or_bohm_limited",
+        "power_deposition_simplified_or_two_channel",
+        "solver_event_detection_failure_snapshot_continuation"
       ],
       "species": [
         "Ar",
@@ -144,14 +147,15 @@
         "geometry": "reduced two-zone IR/bulk 0D",
         "eedf": "Maxwellian (not stored for multi-time/zone state; eedf=None)"
       },
-      "numerical_validation": "Phase 3 8/8 + Phase 6 closure audit + CSV waveform validation",
+      "numerical_validation": "Phase 3 8/8 + Phase 6 closure audit + CSV waveform validation + Phase 10 current/power/solver/literature validation",
       "physical_validation": "not_validated (synthetic waveform/rates/target; no real device)",
       "known_limitations": [
         "reduced two-zone closure not spatial/PIC",
         "afterglow Te below synthetic validity marker [1,5] eV is extrapolated and flagged",
         "SEE/other heating efficiencies and rarefaction coupling are effective parameters",
         "no per-time/per-zone EEDF in PlasmaState v0.1",
-        "no metal CR/spectra"
+        "no metal CR/spectra",
+        "current-limited / non-physical operating states are flagged rather than treated as maintained discharges"
       ],
       "excluded_features": [
         "first-principles gas heating/expansion",

@@ -124,7 +124,7 @@ def test_ar_star_beb_theoretical_dataset_and_pool_model():
 def test_requirement_registry_exposes_unified_current_status_and_history():
     registry = load_data_requirement_registry()
     summary = requirement_summary(registry)
-    assert sum(summary["current_status_counts"].values()) == 27
+    assert sum(summary["current_status_counts"].values()) == 28
     assert summary["phase7_status_counts"]["acquired_callable"] == 9
     assert all(item.get("current_status") for item in registry["requirements"])
     assert all(isinstance(item.get("status_history"), list) and item["status_history"] for item in registry["requirements"])

@@ -131,28 +131,29 @@
       ]
     },
     {
-      "id": "DATA-AR-STEPWISE",
+      "id": "DATA-AR-STEPWISE-IONIZATION",
       "model_scope": [
         "pure_ar_global"
       ],
-      "category": "effective_lumped_chemistry",
-      "quantity": "Ar* effective pool stepwise ionization and quenching closure",
+      "category": "electron_impact_cross_section",
+      "quantity": "Ar* effective-pool stepwise ionization cross section / rate",
       "unit": "m^2; m^3/s",
       "used_by": [
         "include_excited_pool",
-        "star_quench_frequency_per_s"
+        "stepwise_ionization_process_id"
       ],
       "real_data_status": "needs_theory",
-      "evidence": "Requires level-resolved CR or an explicitly documented reduced effective-pool model; no bundled real data. Ar* must never be treated as a spectroscopic level.",
-      "current_asset": null,
-      "current_source_class": null,
-      "license_action": "future CR/literature task; keep effective_lumped flag",
+      "evidence": "Theory-sourced Ar(3P2) BEB stepwise ionization cross section is bundled from Ali & Stone (2008) Table 4 parameters; quenching remains a separate requirement.",
+      "current_asset": "ar_star_stepwise_beb_v0.1:ar_star_stepwise_ionization",
+      "current_source_class": "theoretical",
+      "license_action": "theory-derived public dataset; keep source/citation and Ar* effective_lumped flag; do not present as spectroscopic level",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
       "phase7_evidence": "No verified Ar* stepwise/quenching dataset acquired; reduced model keeps optional effective lumped Ar* pool (not a spectroscopic level) with synthetic effective closure; no fabricated rates.",
       "phase8_status": "no_reliable_data",
+      "phase8_assets": [],
       "phase8_evidence": "Phase 8: pure-Ar model already supports optional lumped Ar* pool with stepwise ionization and quench closure, but no traceable stepwise-ionization/quenching rate dataset was acquired; remains an explicit blocker rather than a synthetic value.",
-      "current_status": "no_reliable_data",
+      "current_status": "theoretically_supplemented",
       "status_history": [
         {
           "phase": "phase7",
@@ -165,6 +166,58 @@
           "status": "no_reliable_data",
           "assets": [],
           "evidence": "Phase 8: pure-Ar model already supports optional lumped Ar* pool with stepwise ionization and quench closure, but no traceable stepwise-ionization/quenching rate dataset was acquired; remains an explicit blocker rather than a synthetic value."
+        },
+        {
+          "phase": "phase10",
+          "status": "theoretically_supplemented",
+          "assets": [
+            "ar_star_stepwise_beb_v0.1:ar_star_stepwise_ionization"
+          ],
+          "evidence": "Phase 10: split combined DATA-AR-STEPWISE into ionization and quenching. BEB Ar(3P2) theory cross section (threshold 4.2113 eV, peak ~8.88e-20 m^2) already integrated in Phase 9 is now registered explicitly under stepwise ionization as source_class=theoretical; pure-Ar optional Ar* pool steady-state test remains valid. Not experimental evaluated data."
+        }
+      ]
+    },
+    {
+      "id": "DATA-AR-QUENCHING",
+      "model_scope": [
+        "pure_ar_global"
+      ],
+      "category": "effective_lumped_chemistry",
+      "quantity": "Ar* quenching rate (electron/atom/wall quenching of metastable effective pool)",
+      "unit": "m^3/s; s^-1",
+      "used_by": [
+        "star_quench_frequency_per_s"
+      ],
+      "real_data_status": "missing",
+      "evidence": "No verified traceable Ar* quenching rate dataset acquired; Phase 9/10 integrations use explicit user/effective quench frequency input and must not be treated as literature data.",
+      "current_asset": null,
+      "current_source_class": null,
+      "license_action": "acquire level-resolved CR quenching data with license; keep explicit effective assumption until then",
+      "phase7_status": "no_reliable_data",
+      "phase7_assets": [],
+      "phase7_evidence": "Combined Ar* stepwise/quenching requirement initially no reliable data.",
+      "phase8_status": "no_reliable_data",
+      "phase8_assets": [],
+      "phase8_evidence": "Phase 8: no traceable quenching dataset; reduced model uses explicit effective quench closure.",
+      "current_status": "no_reliable_data",
+      "status_history": [
+        {
+          "phase": "phase7",
+          "status": "no_reliable_data",
+          "assets": [],
+          "evidence": "Combined Ar* stepwise/quenching requirement initially no reliable data."
+        },
+        {
+          "phase": "phase8",
+          "status": "no_reliable_data",
+          "assets": [],
+          "evidence": "Phase 8: no traceable quenching dataset; reduced model uses explicit effective quench closure."
+        },
+        {
+          "phase": "phase10",
+          "status": "no_reliable_data",
+          "assets": [],
+          "evidence": "Phase 10 split: BEB theory covers only stepwise ionization; quenching remains missing and is kept as explicit effective input star_quench_frequency_per_s; no fabricated rates."
         }
       ]
     },
@@ -216,16 +269,16 @@
         "cu_ionization"
       ],
       "real_data_status": "acquirable",
-      "evidence": "Published/evaluated Cu ionization cross sections exist; not bundled due to license/verification requirements.",
-      "current_asset": "ar_metal_nifs_aladdin_20261230",
-      "current_source_class": "evaluated",
-      "license_action": "local-only ingestion under data_local/; NIFS/LXCat citation required; do not redistribute raw data",
+      "evidence": "Phase 10: Cu ground ionization now also available via Gudmundsson 2022 Table 1 R20 cold-electron fit derived from Freund et al. 1990 measurements (threshold 7.726 eV; rate 6.15e-15 m3/s at Te=3 eV vs ALADDIN LOTZ 5.09e-15). APS Freund 1990 full PDF returned HTTP 401; raw experimental table not acquired. Evaluated ALADDIN LOTZ dataset remains callable; status downgraded to partially_acquired_callable until raw independent experimental table/licence is obtained.",
+      "current_asset": "ar_metal_nifs_aladdin_20261230 + ar_metal_cu_gudmundsson2022_reduced:cu_ionization",
+      "current_source_class": "literature",
+      "license_action": "local-only datasets; cite NIFS ALADDIN and Gudmundsson 2022; no raw Freund table acquired; do not redistribute extracted local tables",
       "phase7_status": "acquired_callable",
       "phase7_assets": [
         "ar_metal_nifs_aladdin_20261230"
       ],
       "phase7_evidence": "Real NIFS ALADDIN LOTZ Cu I electron-impact ionization cross section ingested locally (threshold 7.73 eV as in table; NIST ASD 7.7264 eV); solver-callable local-only.",
-      "current_status": "acquired_callable",
+      "current_status": "partially_acquired_callable",
       "status_history": [
         {
           "phase": "phase7",
@@ -234,6 +287,15 @@
             "ar_metal_nifs_aladdin_20261230"
           ],
           "evidence": "Real NIFS ALADDIN LOTZ Cu I electron-impact ionization cross section ingested locally (threshold 7.73 eV as in table; NIST ASD 7.7264 eV); solver-callable local-only."
+        },
+        {
+          "phase": "phase10",
+          "status": "partially_acquired_callable",
+          "assets": [
+            "ar_metal_cu_gudmundsson2022_reduced:cu_ionization",
+            "ar_metal_nifs_aladdin_20261230"
+          ],
+          "evidence": "Phase 10: Cu ground ionization now also available via Gudmundsson 2022 Table 1 R20 cold-electron fit derived from Freund et al. 1990 measurements (threshold 7.726 eV; rate 6.15e-15 m3/s at Te=3 eV vs ALADDIN LOTZ 5.09e-15). APS Freund 1990 full PDF returned HTTP 401; raw experimental table not acquired. Evaluated ALADDIN LOTZ dataset remains callable; status downgraded to partially_acquired_callable until raw independent experimental table/licence is obtained."
         }
       ]
     },
@@ -287,12 +349,18 @@
       "category": "omitted_process",
       "quantity": "Cu excitation / elastic / charge-exchange processes",
       "unit": "m^2",
-      "used_by": [],
+      "used_by": [
+        "cu_excitation_lumped",
+        "cu_excitation_2d5_2",
+        "cu_excitation_2d3_2",
+        "cu_excitation_2p",
+        "cu_stepwise_ionization_*"
+      ],
       "real_data_status": "missing",
-      "evidence": "Omitted in Phase 2-5 reduced model; only Cu ionization energy loss included.",
-      "current_asset": null,
-      "current_source_class": null,
-      "license_action": "future scope extension",
+      "evidence": "Phase 10: added Gudmundsson 2022 Table 1 reduced Cu network rates (2D5/2 1.39 eV, 2D3/2 1.64 eV, 2P combined 3.79/3.81 eV; metastable stepwise ionization channels; R10-R23) plus Bogaerts 1998 8 atomic/7 ionic level scheme metadata. Eq.(3) cross-section formula independently reproduces Table 1 R10/R11 to <0.2% for Te>=2 eV and is stated by paper to agree with Zatsarinny 2010; raw Zatsarinny APS PDF paywalled. Reduced excitation lowers Cu epsilon_c(3 eV) from ADF04 175.8 eV to 33.6 eV; legacy ADF04 dataset retained. Elastic momentum transfer and dynamic metastable state in 10-state IRM remain missing; raw Freund/Zatsarinny/Shorifuddoza files blocked.",
+      "current_asset": "ar_metal_cu_gudmundsson2022_reduced:cu_excitation_lumped + individual 2D/2P/stepwise channels (local-only); legacy ADF04 ar_metal_cu_real_20261231",
+      "current_source_class": "literature",
+      "license_action": "local-only CC BY-NC-ND/Elsevier extraction; cite Gudmundsson 2022 and Bogaerts 1998; no raw PDF/table redistribution",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
       "phase7_evidence": "Cu excitation/elastic/charge-exchange remain omitted; no verified dataset acquired via web/NIFS search; not fabricated.",
@@ -316,6 +384,18 @@
             "ar_metal_cu_real_20261231:cu_excitation_lumped"
           ],
           "evidence": "Phase 8: OPEN-ADAS ADF04 Cu I ls#cu0.dat (copmm#29, 7 low-lying levels) parsed locally into a direct Maxwellian excitation rate and energy-loss table (threshold ~3.450 eV, effective loss ~3.59 eV at Te=3 eV); enters Cu-metal energy balance. Dataset is limited to the 7-level ADF04 set; elastic/charge-exchange remain missing. OPEN-ADAS personal-use/no-redistribution; raw file local-only, not committed."
+        },
+        {
+          "phase": "phase10",
+          "status": "partially_acquired_callable",
+          "assets": [
+            "ar_metal_cu_gudmundsson2022_reduced:cu_excitation_lumped",
+            "ar_metal_cu_gudmundsson2022_reduced:cu_excitation_2d5_2",
+            "ar_metal_cu_gudmundsson2022_reduced:cu_excitation_2d3_2",
+            "ar_metal_cu_gudmundsson2022_reduced:cu_excitation_2p",
+            "ar_metal_cu_gudmundsson2022_reduced:cu_stepwise_ionization_*"
+          ],
+          "evidence": "Phase 10: added Gudmundsson 2022 Table 1 reduced Cu network rates (2D5/2 1.39 eV, 2D3/2 1.64 eV, 2P combined 3.79/3.81 eV; metastable stepwise ionization channels; R10-R23) plus Bogaerts 1998 8 atomic/7 ionic level scheme metadata. Eq.(3) cross-section formula independently reproduces Table 1 R10/R11 to <0.2% for Te>=2 eV and is stated by paper to agree with Zatsarinny 2010; raw Zatsarinny APS PDF paywalled. Reduced excitation lowers Cu epsilon_c(3 eV) from ADF04 175.8 eV to 33.6 eV; legacy ADF04 dataset retained. Elastic momentum transfer and dynamic metastable state in 10-state IRM remain missing; raw Freund/Zatsarinny/Shorifuddoza files blocked."
         }
       ]
     },
@@ -457,9 +537,9 @@
         "secondary_electron_yield"
       ],
       "real_data_status": "acquirable",
-      "evidence": "Cu SEE depends on surface state and ion species; no universal value; current coefficients synthetic.",
-      "current_asset": "ar_al_cu_literature_targets_v0.1 (generic 0.07 clean / 0.16 contaminated sensitivity)",
-      "current_source_class": "literature",
+      "evidence": "Phase 10: Ar+->Cu experimental anchors remain; in addition, Gudmundsson 2022 explicitly treats Cu+->Cu SEE as essentially zero (Anders 2008). Implemented as explicit self_see_yield_ratio=0 comparison option (not silent default); applicability limited to Cu+-dominated flux and must be compared with Ar+ anchor.",
+      "current_asset": "ar_cu_buschhaus2022_see_target_v0.1 + explicit self_see_yield_ratio=0 literature option",
+      "current_source_class": "experimental",
       "license_action": "sourced target manifest",
       "phase7_status": "source_found_license_pending",
       "phase7_assets": [
@@ -488,6 +568,15 @@
             "ar_cu_buschhaus2022_see_target_v0.1"
           ],
           "evidence": "Phase 8: CC BY 4.0 experimental Ar+ SEE anchor points for clean polycrystalline Cu from Buschhaus et al. 2022 PSST 31 025017 (DOI 10.1088/1361-6595/ac4c4c): potential emission gamma~0.04+/-0.01 below 300 eV and clean Cu gamma=0.07 at 800 eV; oxidized 0.2 and air-exposed 0.4 at 800 eV recorded as sensitivity bounds. Coarse anchor interpolation/clamped outside 0-800 eV; not a full digitized curve."
+        },
+        {
+          "phase": "phase10",
+          "status": "partially_acquired_callable",
+          "assets": [
+            "ar_cu_buschhaus2022_see_target_v0.1",
+            "gudmundsson2022_cu_plus_see_zero_explicit_option"
+          ],
+          "evidence": "Phase 10: Ar+->Cu experimental anchors remain; in addition, Gudmundsson 2022 explicitly treats Cu+->Cu SEE as essentially zero (Anders 2008). Implemented as explicit self_see_yield_ratio=0 comparison option (not silent default); applicability limited to Cu+-dominated flux and must be compared with Ar+ anchor."
         }
       ]
     },
@@ -759,11 +848,14 @@
       "used_by": [
         "see_heating_efficiency",
         "other_heating_efficiency",
-        "other_heating_ir_fraction"
+        "other_heating_ir_fraction",
+        "fast_secondary_recapture_fraction",
+        "fast_secondary_bulk_fraction",
+        "power_deposition_model"
       ],
       "real_data_status": "missing",
-      "evidence": "Device/operating-point dependent effective energy-partition parameters; no universal tabulated values; default values synthetic.",
-      "current_asset": "synthetic_case_parameters",
+      "evidence": "Phase 10: implemented power_deposition_model=simplified (legacy eta_see/eta_other split) and two_channel (explicit fast-secondary recapture/IR-vs-bulk routing separate from thermal other-channel); identity P_abs<=P_elec preserved. Still effective/calibratable parameters with no universal literature values; two-channel sensitivity recorded rather than claiming calibrated truth.",
+      "current_asset": "hipims_irm_two_channel_power_deposition_model (effective / uncalibrated); simplified retained",
       "current_source_class": "synthetic",
       "license_action": "treat as effective parameters with explicit assumptions/uncertainty",
       "phase7_status": "no_reliable_data",
@@ -776,6 +868,14 @@
           "status": "no_reliable_data",
           "assets": [],
           "evidence": "SEE/other heating efficiencies and IR fraction are device/operating-point effective parameters with no independent calibration; retained synthetic with explicit uncertainty bounds."
+        },
+        {
+          "phase": "phase10",
+          "status": "no_reliable_data",
+          "assets": [
+            "hipims_irm_two_channel_power_deposition_model"
+          ],
+          "evidence": "Phase 10: implemented power_deposition_model=simplified (legacy eta_see/eta_other split) and two_channel (explicit fast-secondary recapture/IR-vs-bulk routing separate from thermal other-channel); identity P_abs<=P_elec preserved. Still effective/calibratable parameters with no universal literature values; two-channel sensitivity recorded rather than claiming calibrated truth."
         }
       ]
     },
@@ -864,16 +964,16 @@
         "HipimsWaveform"
       ],
       "real_data_status": "acquirable",
-      "evidence": "Device-specific measurement; CSV import interface supports explicit time unit/polarity/period/resampling/outlier policy. Bundled waveform is synthetic trapezoidal.",
-      "current_asset": "synthetic_trapezoidal_waveform",
-      "current_source_class": "synthetic",
+      "evidence": "Phase 10: acquired open-access Raadu 2011 (Al) and Gudmundsson 2022 (Cu Case I) papers, extracted reported geometry/conditions and digitized their plotted V(t)/I(t) waveforms locally (5 us / 0.5 us sampling). These are digitized figures, not raw author waveform files; local-only arrays due source license/third-party copyright; metadata/hashes in public manifest. Full 50-560 Hz periodic afterglow remains challenging in the two-zone IRM.",
+      "current_asset": "ar_al_cu_literature_hipims_benchmarks_v0.3; digitized local waveforms data_local/sources/raadu2011_al_irm & gudmundsson2022_cu_irm",
+      "current_source_class": "literature",
       "license_action": "user-supplied local CSV; record sha256 and import metadata",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
       "phase7_evidence": "CSV waveform import interface supports real data but no real measured Al/Cu HiPIMS waveform obtained. Web search 2026-12-30 found Zenodo 10.5281/zenodo.15044956 (CC BY 4.0; Farahani et al., PSST 2025, DOI 10.1088/1361-6595/adbdef; 77 MB waveform archive) but target is Ti (100 mm planar, 24.4 L, Ar 1 Pa 40 sccm, 500 W negative + 100 V positive), not Al/Cu, and file download returned HTTP 403/429 unusual-traffic restrictions from this network (not bypassed). No Al/Cu waveform dataset acquired.",
       "phase8_status": "no_reliable_data",
       "phase8_evidence": "Phase 8: Raadu et al. 2011 and Gudmundsson et al. 2022 literature conditions inspected via accessible abstracts/metadata, but measured V(t)/I(t) waveform samples and figures could not be machine-accessed; HiPIMS proxy benchmarks use synthetic trapezoidal waveforms and are not digitized real waveforms.",
-      "current_status": "no_reliable_data",
+      "current_status": "partially_acquired_callable",
       "status_history": [
         {
           "phase": "phase7",
@@ -886,6 +986,16 @@
           "status": "no_reliable_data",
           "assets": [],
           "evidence": "Phase 8: Raadu et al. 2011 and Gudmundsson et al. 2022 literature conditions inspected via accessible abstracts/metadata, but measured V(t)/I(t) waveform samples and figures could not be machine-accessed; HiPIMS proxy benchmarks use synthetic trapezoidal waveforms and are not digitized real waveforms."
+        },
+        {
+          "phase": "phase10",
+          "status": "partially_acquired_callable",
+          "assets": [
+            "ar_al_cu_literature_hipims_benchmarks_v0.3",
+            "raadu2011_fig4a_digitized_local",
+            "gudmundsson2022_case1_fig2a_digitized_local"
+          ],
+          "evidence": "Phase 10: acquired open-access Raadu 2011 (Al) and Gudmundsson 2022 (Cu Case I) papers, extracted reported geometry/conditions and digitized their plotted V(t)/I(t) waveforms locally (5 us / 0.5 us sampling). These are digitized figures, not raw author waveform files; local-only arrays due source license/third-party copyright; metadata/hashes in public manifest. Full 50-560 Hz periodic afterglow remains challenging in the two-zone IRM."
         }
       ]
     },
@@ -962,9 +1072,9 @@
         "literature_benchmark_registry"
       ],
       "real_data_status": "missing",
-      "evidence": "No open-licensed device-complete benchmark dataset verified/imported in this repository; documented as blocked in literature_benchmark_registry_v0.1.json.",
-      "current_asset": null,
-      "current_source_class": null,
+      "evidence": "Phase 10: added Al Raadu 2011 reference discharge (15 cm Al target, r1=2 cm, r2=7 cm, z1=0.1 cm, z2=3 cm, digitized Fig.4a waveform, pressure 0.5 Pa unresolved assumption) and Cu Gudmundsson 2022 Case I (50.8 mm Cu target, area ~20 cm2, 0.5 Pa, 40 us, 560 Hz, digitized Fig.2a waveform) for literature-condition validation; explicit unresolved model-mapping assumptions (bulk volume/wall area/heating partition) documented. Still not device-level validation; actual periodic behavior/current maintenance reported honestly.",
+      "current_asset": "ar_al_cu_literature_hipims_benchmarks_v0.3 (Phase 10 literature-condition cases with digitized open-access figures)",
+      "current_source_class": "literature",
       "license_action": "user supplies/authorizes dataset; ingest locally, verify license and fields; never substitute synthetic data",
       "phase7_status": "no_reliable_data",
       "phase7_assets": [],
@@ -989,6 +1099,14 @@
             "ar_al_cu_literature_hipims_benchmarks_v0.1"
           ],
           "evidence": "Phase 8: literature-condition proxy benchmarks established for Al HiPIMS (Raadu 2011 DOI 10.1088/0963-0252/20/6/065007) and Cu HiPIMS (Gudmundsson 2022 DOI 10.1016/j.surfcoat.2022.128189). Abstract-reported conditions separated from assumed proxy parameters; convergent model comparison only, not full waveform/geometric reproduction or experimental validation."
+        },
+        {
+          "phase": "phase10",
+          "status": "partially_acquired_callable",
+          "assets": [
+            "ar_al_cu_literature_hipims_benchmarks_v0.3"
+          ],
+          "evidence": "Phase 10: added Al Raadu 2011 reference discharge (15 cm Al target, r1=2 cm, r2=7 cm, z1=0.1 cm, z2=3 cm, digitized Fig.4a waveform, pressure 0.5 Pa unresolved assumption) and Cu Gudmundsson 2022 Case I (50.8 mm Cu target, area ~20 cm2, 0.5 Pa, 40 us, 560 Hz, digitized Fig.2a waveform) for literature-condition validation; explicit unresolved model-mapping assumptions (bulk volume/wall area/heating partition) documented. Still not device-level validation; actual periodic behavior/current maintenance reported honestly."
         }
       ]
     }
@@ -998,5 +1116,6 @@
     "source_found_license_pending": "source identified but material/device-specific data or redistribution permission not yet acquired; no fabricated values",
     "theoretically_supplemented": "no measured data; explicit theoretical/effective model closure assumption retained and documented (not fabricated measurement)",
     "no_reliable_data": "no sufficiently reliable data acquired; explicit basis recorded; synthetic placeholders remain clearly labeled"
-  }
+  },
+  "schema_evolution_note": "Phase 10 split the Phase 7-9 combined DATA-AR-STEPWISE requirement into DATA-AR-STEPWISE-IONIZATION (theoretically_supplemented by BEB Ali & Stone 2008) and DATA-AR-QUENCHING (no_reliable_data). Requirement count is now 28; Phase 7 historical statuses for both split items remain no_reliable_data so phase7_status_counts total 28 and acquired_callable remains 9. The split is recorded in status_history; no combined id is silently dropped."
 }
