@@ -75,7 +75,7 @@ python -m pytest -q
 
 ```text
 .venv/Scripts/python.exe -m pytest
--> 280 passed, 8 warnings in 71.78s
+-> 280 passed, 8 warnings
 
 .venv/Scripts/python.exe -m ruff check src tests scripts
 -> All checks passed!
