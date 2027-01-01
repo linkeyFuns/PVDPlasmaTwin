@@ -975,6 +975,17 @@ def hipims_periodic_to_plasma_state(
             discharge_credibility.get("credible_for_full_period_analysis", False)
         ),
         "device_validation_eligible": False,
+        "low_temperature_rate_model": str(params.low_te_collision_model),
+        "low_temperature_extension_floor_eV": float(params.low_te_extension_floor_eV),
+        "published_rates_validity_electron_temperature_eV": discharge_credibility.get(
+            "published_rates_validity_electron_temperature_eV"
+        ),
+        "within_published_rates_validity_full_period": discharge_credibility.get(
+            "within_published_rates_validity_full_period"
+        ),
+        "credible_for_full_period_published_fit_scope": bool(
+            discharge_credibility.get("credible_for_full_period_published_fit_scope", False)
+        ),
         "current_closure": str(params.current_closure),
         "power_deposition_model": str(params.power_deposition_model),
         "current_maintained_full_waveform": bool(

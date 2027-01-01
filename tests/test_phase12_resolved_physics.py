@@ -18,7 +18,7 @@ from pvdplasmatwin.data.cu_kinetics import (
     audit_cu_energy_loss_fig1,
     simulate_resolved_cu_kinetics_periodic,
 )
-from pvdplasmatwin.data.cu_network import solve_reduced_cu_level_balance
+from pvdplasmatwin.data.cu_network import evaluate_rate_fit, solve_reduced_cu_level_balance
 from pvdplasmatwin.data.literature_validation import (
     derive_cu_plus_over_ar_plus_ratio,
     score_same_time,
@@ -478,3 +478,105 @@ def test_resolved_irm_metal_balance_and_export_preserve_levels():
     assert np.asarray(series["Cu_2D5_2_m3"]).shape == (2, 2)
     assert np.asarray(series["Cu_2P_m3"]).shape == (2, 2)
     assert state.provenance["resolved_metal_levels"]["enabled"] is True
+
+
+@pytest.mark.skipif(
+    not (
+        (ROOT / "data_local" / "sources" / "gudmundsson2022_cu_irm" / "gudmundsson2022_table1.json").exists()
+        and (ROOT / "data_local" / "rates" / "ar_metal_cu_real_20261231.manifest.json").exists()
+    ),
+    reason="local Phase 12 low-Te datasets absent",
+)
+def test_low_te_cross_section_extension_helpers_and_scope_metadata():
+    import json
+    from pvdplasmatwin.data import load_rate_dataset
+    from pvdplasmatwin.data.cu_kinetics import (
+        cu_excitation_formula_rates,
+        low_te_mixing_rate_from_step_model,
+        threshold_scaled_ionization_rate,
+    )
+    from pvdplasmatwin.workflows import DeviceConfig, _device_irm_parameters
+
+    table = json.loads(
+        (ROOT / "data_local" / "sources" / "gudmundsson2022_cu_irm" / "gudmundsson2022_table1.json").read_text()
+    )
+    cu_real = load_rate_dataset(ROOT / "data_local" / "rates" / "ar_metal_cu_real_20261231.manifest.json", allow_restricted_local=True)
+    exc = cu_excitation_formula_rates(table["cross_section_formulas"], 0.3)
+    assert exc["k01"] > 0.0 and exc["k02"] > 0.0 and exc["k03"] > 0.0
+    assert exc["effective_loss_eV"] >= 1.39
+    mix = low_te_mixing_rate_from_step_model(
+        evaluate_rate_fit(next(r for r in table["reactions"] if r["process_id"] == "cu_mixing_2d5_to_2d3")["cold_electron_fit"], 1.0),
+        0.3,
+    )
+    assert mix > 0.0
+    iz = threshold_scaled_ionization_rate(cu_real.process("cu_ionization"), 0.3, 6.34)
+    assert iz > 0.0
+
+    cfg = DeviceConfig(
+        current_closure="bohm_limited", metal_level_model="resolved_cu",
+        include_theoretical_metal_elastic=True,
+        low_te_collision_model="cross_section_extension", low_te_extension_floor_eV=0.01,
+    )
+    rt = DeviceConfig.from_dict(cfg.to_dict())
+    mapped = _device_irm_parameters(cfg, {})
+    assert rt.low_te_collision_model == "cross_section_extension"
+    assert mapped.low_te_collision_model == "cross_section_extension"
+    assert mapped.low_te_extension_floor_eV == pytest.approx(0.01)
+    with pytest.raises(Exception):
+        DeviceConfig(low_te_collision_model="cross_section_extension", metal_level_model="lumped")
+
+
+@pytest.mark.skipif(
+    not (
+        (ROOT / "data_local" / "rates" / "ar_nifs_ieej_20261224.manifest.json").exists()
+        and (ROOT / "data_local" / "rates" / "ar_metal_cu_gudmundsson2022_reduced.manifest.json").exists()
+        and (ROOT / "data_local" / "rates" / "ar_metal_cu_real_20261231.manifest.json").exists()
+        and (ROOT / "data_local" / "sources" / "gudmundsson2022_cu_irm" / "gudmundsson2022_case1_fig2a_waveform.json").exists()
+    ),
+    reason="local Phase 12 low-Te datasets absent",
+)
+def test_low_te_extended_irm_allows_low_te_validity_with_published_scope_retained():
+    import json
+    from pvdplasmatwin.data import load_rate_dataset
+    from pvdplasmatwin.data.metal_targets import load_target_manifest
+    from pvdplasmatwin.discharge import HipimsIrmModel, IrmParameters, HipimsWaveform
+
+    ar = load_rate_dataset(ROOT / "data_local" / "rates" / "ar_nifs_ieej_20261224.manifest.json", allow_restricted_local=True)
+    cu = load_rate_dataset(ROOT / "data_local" / "rates" / "ar_metal_cu_gudmundsson2022_reduced.manifest.json", allow_restricted_local=True)
+    cu_real = load_rate_dataset(ROOT / "data_local" / "rates" / "ar_metal_cu_real_20261231.manifest.json", allow_restricted_local=True)
+    target = load_target_manifest(
+        ROOT / "src" / "pvdplasmatwin" / "data" / "manifests" / "ar_cu_buschhaus2022_see_target_v0.1.json"
+    )["Cu"]
+    d = json.loads((ROOT / "data_local" / "sources" / "gudmundsson2022_cu_irm" / "gudmundsson2022_case1_fig2a_waveform.json").read_text())
+    period = 1.0 / 560.0
+    t_us = 0.5e-6 + np.asarray(d["time_us"], dtype=float) * 1e-6
+    mask = t_us < period - 1e-6
+    times = np.concatenate([[0.0], t_us[mask], [period - 1e-6, period]])
+    current = np.concatenate([[0.0], np.asarray(d["current_A"], dtype=float)[mask], [0.0, 0.0]])
+    voltage = np.concatenate([[0.0], np.asarray(d["voltage_V"], dtype=float)[mask], [0.0, 0.0]])
+    wf = HipimsWaveform(time_s=times, voltage_V=voltage, current_A=current)
+    params = IrmParameters(
+        volume_ir_m3=3.200884e-5, volume_bulk_m3=0.01, target_area_m2=0.001963495,
+        effective_wall_loss_area_bulk_m2=0.01, gas_pressure_Pa=0.5,
+        target_edge_to_center_ratio=1.0, other_heating_efficiency=0.1,
+        current_closure="bohm_limited", metal_level_model="resolved_cu",
+        include_theoretical_metal_elastic=True,
+        low_te_collision_model="cross_section_extension", low_te_extension_floor_eV=0.01,
+        rate_table_te_min_eV=0.01,
+    )
+    model = HipimsIrmModel(ar, cu, target, params, wf, low_te_metal_rates=cu_real)
+    assert model.rates_validity_electron_temperature_eV == pytest.approx((0.01, 5.0))
+    assert model.published_rates_validity_electron_temperature_eV == pytest.approx((1.0, 5.0))
+    y = model.initial_state_guess(electron_density_m3=1.0e16, electron_temperature_eV=1.0)
+    # Set both zones to Te = 0.3 eV, below the published Cu fit edge.
+    w_ir = 1.5 * (y[1] + y[3]) * ELEMENTARY_CHARGE_C * 0.3
+    w_b = 1.5 * (y[6] + y[8]) * ELEMENTARY_CHARGE_C * 0.3
+    y[4] = w_ir
+    y[9] = w_b
+    diag = model.diagnostics(20.0e-6, y)
+    assert diag.within_rates_validity is True
+    assert diag.Te_ir_eV == pytest.approx(0.3, rel=1e-9)
+    rates = model.rate_coefficients(0.3)
+    assert rates["metal_ionization"] > 0.0
+    assert rates["metal_cu_exc_2d5"] > 0.0
+    assert rates["ar_ionization"] >= 0.0

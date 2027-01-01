@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2027-01-01T16:41:36Z",
+  "created_utc": "2027-01-01T21:23:17Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "pure_ar_real_nifs_ieej_local",
@@ -61,6 +61,8 @@
     "current_closure": "imposed",
     "metal_level_model": "lumped",
     "include_theoretical_metal_elastic": false,
+    "low_te_collision_model": "published_only",
+    "low_te_extension_floor_eV": 0.01,
     "self_sputter_yield_ratio": 1.2,
     "notes": "Values are synthetic example geometry/closure parameters for reproducible workflows, not measured device data."
   },
@@ -223,7 +225,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "3360c3b401446b585c79b7bde0ab9506aecb49a06cb66419064504c7b43398c1",
+    "state_manifest_sha256": "1fa785e11e1a188d26e4a3a69b5ab99376a0625dc68b2efbfd2afbd8b44de715",
     "state_arrays_sha256": "375aa88444d951dec469ce7c62535f85d4c97706a918ecd1fc844304e99fd006",
     "state_id": "phase7-pure-ar-real-ieeej",
     "state_summary": {

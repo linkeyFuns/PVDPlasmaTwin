@@ -695,8 +695,20 @@ def _hipims_model_from_args(args: argparse.Namespace):
         current_closure=args.current_closure,
         metal_level_model=args.metal_level_model,
         include_theoretical_metal_elastic=args.include_theoretical_metal_elastic,
+        low_te_collision_model=args.low_te_collision_model,
+        low_te_extension_floor_eV=args.low_te_extension_floor_eV,
     )
-    model = HipimsIrmModel(ar_rates, metal_rates, target, params, waveform)
+    low_te_rates = None
+    if args.low_te_collision_model == "cross_section_extension":
+        if not args.low_te_metal_manifest:
+            raise ValueError(
+                "--low-te-collision-model cross_section_extension requires --low-te-metal-manifest "
+                "(ALADDIN Cu I cross-section dataset)"
+            )
+        low_te_rates = load_rate_dataset(
+            args.low_te_metal_manifest, allow_restricted_local=bool(args.allow_restricted_local)
+        )
+    model = HipimsIrmModel(ar_rates, metal_rates, target, params, waveform, low_te_metal_rates=low_te_rates)
     return ar_rates, metal_rates, target, model
 
 
@@ -1086,6 +1098,23 @@ def _add_hipims_model_args(parser: argparse.ArgumentParser) -> None:
         "--include-theoretical-metal-elastic",
         action="store_true",
         help="Include explicit theoretical screened-Coulomb Born metal elastic energy loss (Cu/Al; not evaluated data)",
+    )
+    parser.add_argument(
+        "--low-te-collision-model",
+        choices=["published_only", "cross_section_extension"],
+        default="published_only",
+        help="Low-temperature rate treatment: published Table 1 fits only, or explicit cross-section extension (resolved Cu; needs --low-te-metal-manifest)",
+    )
+    parser.add_argument(
+        "--low-te-extension-floor-eV",
+        type=float,
+        default=0.01,
+        help="Claimed lower validity floor for explicit low-temperature cross-section extension [eV]",
+    )
+    parser.add_argument(
+        "--low-te-metal-manifest",
+        default=None,
+        help="Local ALADDIN Cu I cross-section manifest used for low-Te ionization extension",
     )
     parser.add_argument("--self-sputter-ratio", type=float, default=1.2)
     parser.add_argument("--plasma-potential-V", type=float, default=0.0)

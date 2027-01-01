@@ -722,6 +722,28 @@ def solve_periodic_hipims(
         supply_deficit_fraction_high = 0.0
         current_maintained_high = False
 
+    published_bounds = model.published_rates_validity_electron_temperature_eV
+    if published_bounds is not None:
+        p_lo, p_hi = float(published_bounds[0]), float(published_bounds[1])
+        fine_te_ir_for_pub = fine_array("Te_ir_eV")
+        fine_te_bulk_for_pub = fine_array("Te_bulk_eV")
+        fine_published_within = (
+            (fine_te_ir_for_pub >= p_lo) & (fine_te_ir_for_pub <= p_hi)
+            & (fine_te_bulk_for_pub >= p_lo) & (fine_te_bulk_for_pub <= p_hi)
+        )
+        within_published_full = bool(np.all(fine_published_within))
+        fraction_published_active = (
+            float(np.mean(fine_published_within[active_current_mask])) if active_indices.size else 1.0
+        )
+        fraction_published_afterglow = (
+            float(np.mean(fine_published_within[off_current_mask])) if np.any(off_current_mask) else 1.0
+        )
+    else:
+        fine_published_within = np.ones_like(fine_times, dtype=bool)
+        within_published_full = True
+        fraction_published_active = 1.0
+        fraction_published_afterglow = 1.0
+
     fine_ne_ir = fine_array("n_e_ir")
     fine_ne_bulk = fine_array("n_e_bulk")
     fine_te_ir = fine_array("Te_ir_eV")
@@ -843,6 +865,9 @@ def solve_periodic_hipims(
         status_flags.append("outside_rates_validity_main_current_phase")
     if not within_afterglow and np.any(off_current_mask):
         status_flags.append("outside_rates_validity_afterglow")
+    low_te_extension_active = str(model.params.low_te_collision_model) == "cross_section_extension"
+    if low_te_extension_active:
+        status_flags.append("low_temperature_cross_section_extension_active")
     if active_indices.size and not current_maintained:
         status_flags.append("current_supply_limited")
         if model.params.current_closure == "imposed":
@@ -857,6 +882,8 @@ def solve_periodic_hipims(
         physical_validity_status = "current_supply_limited"
     elif not within_active or not within_afterglow:
         physical_validity_status = "transition_or_afterglow_rate_extrapolation"
+    elif low_te_extension_active:
+        physical_validity_status = "valid_model_scope_with_low_te_cross_section_extension"
     else:
         physical_validity_status = "valid_model_scope"
     credible_main_phase = bool(
@@ -911,6 +938,25 @@ def solve_periodic_hipims(
         "credible_for_main_current_phase_analysis": credible_main_phase,
         "credible_for_active_phase_analysis": credible_active_phase,
         "credible_for_full_period_analysis": credible_full_period,
+        "low_temperature_rate_model": str(model.params.low_te_collision_model),
+        "low_temperature_extension_floor_eV": float(model.params.low_te_extension_floor_eV),
+        "published_rates_validity_electron_temperature_eV": (
+            [float(published_bounds[0]), float(published_bounds[1])] if published_bounds is not None else None
+        ),
+        "within_published_rates_validity_full_period": within_published_full,
+        "within_published_rates_validity_fraction_active_phase": fraction_published_active,
+        "within_published_rates_validity_fraction_afterglow": fraction_published_afterglow,
+        "credible_for_full_period_published_fit_scope": bool(
+            current_maintained and within_published_full and not nonphysical_detected
+        ),
+        "low_te_extension_scope_note": (
+            "below the published Table 1/Ar validity edge rates use explicit cross-section integration "
+            "(Ar IEEJ, Cu ALADDIN ionization, Cu Eq.3/Eq.4 excitation, threshold-scaled Cu* ionization, "
+            "step-threshold fine-structure mixing anchored at Te=1 eV) and detailed-balance de-excitation; "
+            "not a direct extrapolation of published Maxwellian fits; model-scope only"
+            if low_te_extension_active
+            else None
+        ),
         "device_validation_eligible": False,
     }
 
@@ -1017,6 +1063,15 @@ def solve_periodic_hipims(
         "credible_for_main_current_phase_analysis": credible_main_phase,
         "credible_for_active_phase_analysis": credible_active_phase,
         "credible_for_full_period_analysis": credible_full_period,
+        "low_temperature_rate_model": str(model.params.low_te_collision_model),
+        "low_temperature_extension_floor_eV": float(model.params.low_te_extension_floor_eV),
+        "published_rates_validity_electron_temperature_eV": (
+            [float(published_bounds[0]), float(published_bounds[1])] if published_bounds is not None else None
+        ),
+        "within_published_rates_validity_full_period": within_published_full,
+        "credible_for_full_period_published_fit_scope": bool(
+            current_maintained and within_published_full and not nonphysical_detected
+        ),
         "afterglow_extrapolation_flagged": bool(
             np.any(off_current_mask) and not within_afterglow
         ),

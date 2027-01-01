@@ -31,7 +31,8 @@ Phase 11 交付后，模型虽可运行，但存在审查指出的四类问题�
 4. **WP3 文献与周期收敛**
    - 建立同几何/同波形对照序列：S0 快速混合单区极限 → S1 两区输运 → S2 通量加权+理论弹性/分辨 Cu 能级，量化几何映射与动力学/过程误差。
    - 真实 Cu Case I 560 Hz bohm_limited 周期收敛（23 周期）：峰值输入 20.59 A、Bohm 供给 4.61 A，主相位/全周期可信 false，状态 `current_supply_limited`；余辉最低 Te≈0.0128 eV，最大 Ar 耗尽 0.992，余辉能量损失中非弹性 ≈0.779、壁 ≈0.210、弹性 ≈0.012，电子损失仍以壁损失为主。
-   - 0.15× 电流缩放模型范围算例：lumped 主相位可信、全周期 false；resolved_cu 27 周期收敛（final_rtol=1e-6），峰值 Te≈3.947 eV、min Te≈0.01292 eV、peak ne≈1.009e19、peak 2D5/2D3≈5.831e18/3.119e18 m⁻³，主相位可信 true、全周期仍 false（严格 Cu fit 1–7 eV / 组合 1–5 eV 未通过）。
+   - 0.15× 电流缩放模型范围算例：lumped 主相位可信、全周期 false；resolved_cu 27 周期收敛（final_rtol=1e-6），峰值 Te≈3.947 eV、min Te≈0.01292 eV、peak ne≈1.009e19、peak 2D5/2D3≈5.831e18/3.119e18 m⁻³，published-fit 主相位可信 true、全周期 false（严格 Cu fit 1–7 eV / 组合 1–5 eV 未通过）。
+   - 显式低温截面扩展（`low_te_collision_model="cross_section_extension"`，floor 0.01 eV）：Ar IEEJ 截面积分 + Cu ALADDIN 电离积分 + Eq.(3)/(4) 激发积分 + 阈值缩放 Cu* 电离 + 以 Te=1 eV 为锚点的精细结构阶跃混合 + 详细平衡退激发；0.15× resolved 29 周期收敛（closure 4.61e-6、energy imbalance 5.33e-8），peak Te≈3.953 eV、min Te≈0.01644 eV、peak 2D5/2D3≈5.828e18/3.121e18 m⁻³，`credible_for_full_period_analysis=True` 且 `credible_for_full_period_published_fit_scope=False`；published-fit 有效域与真实 Case I 全周期可信保持 false，不混淆两套口径。
    - 严格 v0.5 Al/Cu 同时间对照均 `NOT_MATCHED`：Cu 派生 Cu+/Ar+ 计分后 ratio 也失败；不混用定义、不以峰值代替同时间。
    - predicted 模式在理想电压+Bohm 自由运行（无外电路阻抗/限流）下对 Case I 不稳定/发散，作为明确闭合局限报告；稳定闭合仍用波形约束 bohm_limited。未伪造整周期可信 PASS。
 
@@ -43,5 +44,5 @@ Phase 11 交付后，模型虽可运行，但存在审查指出的四类问题�
 ## 后果
 
 - 正向：WP0 三个问题有回归测试；Cu 能级/电荷交换/理论弹性进入主模型可选闭合；单区/两区/分辨能级对照和余辉能量/气体预算可复算；三案例 PlasmaState 与 ArSpec 请求可作为 OES 后续研究输入。
-- 负向/未达成：严格全周期物理可信算例仍未建立（真实 Case I 供流不足，余辉 Te 远低于 Cu fit 1 eV；0.15× resolved 仍仅主相位可信）；Al/Cu 严格 v0.5 文献对照 NOT_MATCHED；predicted 模式缺外电路模型不稳定；缺失高激发态/Shorifuddoza 弹性/Ar* 猝灭/Al 分辨碰撞/ArSpecTwin 固定布居约束仍阻塞。
+- 负向/未达成：严格 published-fit 全周期物理可信算例仍未建立（真实 Case I 供流不足，余辉 Te 远低于 Cu fit 1 eV；0.15× resolved published-fit 仅主相位可信）；显式低温截面扩展模型范围下 0.15× resolved 全周期可信（含精细结构阶跃混合/理论弹性等模型假设，published-fit scope 仍 false）；Al/Cu 严格 v0.5 文献对照 NOT_MATCHED；predicted 模式缺外电路模型不稳定；缺失高激发态/Shorifuddoza 弹性/Ar* 猝灭/Al 分辨碰撞/ArSpecTwin 固定布居约束仍阻塞。
 - 设备级物理验证继续 BLOCKED；所有证据属模块/数值/模型范围。

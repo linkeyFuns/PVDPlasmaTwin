@@ -473,3 +473,118 @@ def audit_cu_energy_loss_fig1(
         "rows": rows,
         "elastic_model": theoretical_elastic_model_metadata("Cu"),
     }
+
+
+def cu_excitation_formula_rates(
+    formulas: Mapping[str, Any], electron_temperature_eV: float, *, n_energy: int = 4000
+) -> dict[str, float]:
+    """Low-temperature Cu excitation rates from published Eq.(3)/(4) cross sections.
+
+    Used only for the explicit ``cross_section_extension`` model below the
+    Table 1 cold-fit validity edge (Te < 1 eV).  It evaluates the published
+    cross-section formulas directly by Maxwellian integration instead of
+    extrapolating the Maxwellian-fit functions.
+    """
+    from pvdplasmatwin.data.cu_network import (
+        cu_excitation_cross_section_2d,
+        cu_excitation_cross_section_2p,
+        maxwellian_rate_from_cross_section,
+    )
+
+    te = float(electron_temperature_eV)
+    if not (math.isfinite(te) and te > 0.0):
+        raise ValueError("electron_temperature_eV must be finite and > 0")
+    eq3 = formulas["eq3_metastable"]
+    if "eq4_2p" not in formulas:
+        raise ValueError("missing eq4_2p cross-section formula metadata")
+    emax = max(20.0, 35.0 * te)
+    energy = np.linspace(0.01, emax, int(n_energy))
+    lv5 = eq3["levels"]["2D5/2"]
+    lv3 = eq3["levels"]["2D3/2"]
+    k01 = maxwellian_rate_from_cross_section(
+        energy,
+        cu_excitation_cross_section_2d(
+            energy,
+            threshold_eV=float(lv5["threshold_eV"]),
+            beta=float(lv5["beta"]),
+            gamma=float(lv5["gamma"]),
+            b_j=float(lv5["b_j"]),
+        ),
+        te,
+    )
+    k02 = maxwellian_rate_from_cross_section(
+        energy,
+        cu_excitation_cross_section_2d(
+            energy,
+            threshold_eV=float(lv3["threshold_eV"]),
+            beta=float(lv3["beta"]),
+            gamma=float(lv3["gamma"]),
+            b_j=float(lv3["b_j"]),
+        ),
+        te,
+    )
+    k03 = maxwellian_rate_from_cross_section(energy, cu_excitation_cross_section_2p(energy), te)
+    k_exc = k01 + k02 + k03
+    loss = (
+        k01 * float(lv5["threshold_eV"])
+        + k02 * float(lv3["threshold_eV"])
+        + k03 * CU_LEVEL_ENERGIES_EV["2P"]
+    )
+    return {
+        "k01": max(k01, 0.0),
+        "k02": max(k02, 0.0),
+        "k03": max(k03, 0.0),
+        "k_excitation_lumped": max(k_exc, 0.0),
+        "effective_loss_eV": loss / k_exc if k_exc > 0.0 else CU_LEVEL_ENERGIES_EV["2P"],
+    }
+
+
+def threshold_scaled_ionization_rate(
+    ground_cross_section_process: Any, electron_temperature_eV: float, threshold_eV: float, *, n_energy: int = 1600
+) -> float:
+    """Low-Te excited-level ionization cross section by threshold scaling.
+
+    Bogaerts et al. (1998) Eq.(24)/text prescription for Cu* ionization: remove
+    the outer electron with threshold-reduced energy scaling and peak scaling
+    ``(Eth_ground/Eth_excited)^2`` applied to the ground-state cross section.
+    Used only inside the explicit low-temperature cross-section extension.
+    """
+    from pvdplasmatwin.data.cu_network import maxwellian_rate_from_cross_section
+
+    te = float(electron_temperature_eV)
+    th_g = float(ground_cross_section_process.threshold_eV)
+    th = float(threshold_eV)
+    if not (math.isfinite(te) and te > 0.0 and 0.0 < th <= th_g):
+        raise ValueError("invalid temperature/threshold for threshold-scaled ionization")
+    if ground_cross_section_process.rate_model != "cross_section":
+        raise ValueError("ground ionization process must carry a cross-section table")
+    emax = max(60.0, 40.0 * te, th + 20.0)
+    energy = np.linspace(th, emax, int(n_energy))
+    e_table = np.asarray(ground_cross_section_process.energy_eV, dtype=float)
+    s_table = np.asarray(ground_cross_section_process.cross_section_m2, dtype=float)
+    shifted = energy * (th_g / th)
+    sigma_g = np.interp(shifted, e_table, s_table, left=0.0, right=0.0)
+    sigma_exc = sigma_g * (th_g / th) ** 2
+    return float(max(maxwellian_rate_from_cross_section(energy, sigma_exc, te), 0.0))
+
+
+def low_te_mixing_rate_from_step_model(
+    mixing_rate_at_1eV_m3_s: float, electron_temperature_eV: float, *, threshold_eV: float = 0.25
+) -> float:
+    """Threshold step cross-section low-Te approximation for 2D5/2 <-> 2D3/2.
+
+    The fine-structure mixing cross section is not published as a table in the
+    local source.  Below the Table 1 validity edge we adopt a constant
+    cross-section step threshold model anchored at the valid Te=1 eV rate; the
+    reverse rate is obtained by detailed balance in the caller.
+    """
+    from pvdplasmatwin.data.rates import maxwell_rate_analytic_step
+
+    anchor_k = float(mixing_rate_at_1eV_m3_s)
+    if not (math.isfinite(anchor_k) and anchor_k >= 0.0):
+        raise ValueError("invalid mixing anchor rate")
+    unit_rate = maxwell_rate_analytic_step(1.0, threshold_eV, 1.0)
+    if unit_rate <= 0.0:
+        raise ValueError("degenerate mixing anchor rate")
+    sigma0 = anchor_k / unit_rate
+    return float(max(maxwell_rate_analytic_step(float(electron_temperature_eV), threshold_eV, sigma0), 0.0))

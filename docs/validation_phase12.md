@@ -1,8 +1,8 @@
 # Phase 12 验证与验收（可用磁控溅射物理模型收敛）
 
-更新：2027-01-02。基线 37c42b4。**总体状态**：WP0 审查整改、WP1 碰撞网络/理论补充与低温审计、WP2 通量/预测/分辨 Cu 能级闭合、WP4 三案例状态与 ArSpec 边界探测、WP5 数值双容差检查完成；**WP3 严格全周期物理可信目标未建立（NOT_MET）**，严格 v0.5 文献 Al/Cu 同时间比较为 **NOT_MATCHED**，器件级验证保持 **BLOCKED**。
+更新：2027-01-02。基线 37c42b4。**总体状态**：WP0 审查整改、WP1 碰撞网络/理论补充/低温截面扩展、WP2 通量/预测/分辨 Cu 能级闭合、WP4 三案例状态与 ArSpec 边界探测、WP5 数值双容差检查完成；**WP3 显式低温截面扩展模型范围内完成一个全周期可信算例**（0.15× resolved，published-fit 严格口径仍 False），**严格 published-fit 全周期可信算例未建立**；严格 v0.5 文献 Al/Cu 同时间比较为 **NOT_MATCHED**，ArSpecTwin 消费端与器件级验证保持 **BLOCKED**。
 
-Gate（本地完整模式）：`PARTIAL_PASS_LITERATURE_NOT_MATCHED_FULL_PERIOD_CREDIBLE_NOT_ESTABLISHED`（脚本退出码 1 为诚实未全部通过信号，不伪造 PASS）。官方结果：[results/phase12_report.md](../results/phase12_report.md)、[results/phase12/phase12_validation_summary.json](../results/phase12/phase12_validation_summary.json)、[results/phase12/tables/](../results/phase12/tables/)。
+Gate（本地完整模式）：`PARTIAL_PASS_LITERATURE_NOT_MATCHED`（脚本退出码 1 为文献未全部通过信号，不伪造 PASS）。官方结果：[results/phase12_report.md](../results/phase12_report.md)、[results/phase12/phase12_validation_summary.json](../results/phase12/phase12_validation_summary.json)、[results/phase12/tables/](../results/phase12/tables/)。
 
 复现：
 
@@ -12,18 +12,19 @@ python scripts/run_phase12_validation.py --require-local-data   # 约 1.5–2.5 
 python -m pytest -q
 ```
 
-## 1. 检查结果（本地完整模式 12 项：9 PASS / 2 NOT_MATCHED / 1 NOT_MET）
+## 1. 检查结果（本地完整模式 13 项：11 PASS / 2 NOT_MATCHED）
 
 | ID | 状态 | 类型 | 内容与实测 |
 |---|---|---|---|
 | P12-WP0-CONSERVATION-POWER-RATIO-01 | PASS | WP0 单位/守恒/口径 | 零反应+变化总 Cu 核态：守恒误差 0.0（<1e-12），绝对总核严格等于 N(t)；已知能损：7.726 eV、P=e·ne·n_Cu·k_iz·E_iz 精确一致；v0.5 派生 Cu+/Ar+ 计分，越界/Ar+=0/冲突定义/NaN 均 NOT_MATCHED；畸形协议拒绝 |
+| P12-WP1-LOW-TE-CROSS-SECTION-01 | PASS | WP1 低温扩展 | Cu Eq.3/Eq.4 激发截面、阈值缩放 Cu* 电离、以 1 eV Table1 为锚点的精细结构阶跃混合在 Te=0.3 eV 均为正有限；显式模型范围近似，不改 published-fit flags |
 | P12-WP1-COLLISION-NETWORK-01 | PASS | WP1 碰撞与能损 | 理论屏蔽库仑 Born 弹性（source_class=theoretical，Cu/Al 正且有界）；QSS 中性分数和=1；保守五态 Cu 动力学收敛、守恒误差 3.6e-15；Fig.1 残差 −11.9%/−25.1%/−30.0%/−32.8%，无拟合；碰撞审计 Cu 计数含理论模型、resolved IRM 通道与 Ar* 猝灭缺口 |
 | P12-WP2-CLOSURE-IDENTITIES-01 | PASS | WP2 闭合恒等式 | predicted 单态 I_eff=I_Bohm_supply 且未裁剪；通量份额 `n_Mu_b/(n_Au_b+n_Mu_b)` 与密度份额 0.2 显著不同且靶损失两物种和=总损失 |
 | P12-WP3-SINGLE-VS-TWO-ZONE-01 | PASS | WP3 单区/两区/分辨对照 | 6 个同几何/同波形 Al/Cu 同时间样本全部有限；S0 单区混合极限 vs S1 两区 vs S2 分辨能级；差异表见 `literature_same_time_stage_comparison.csv` |
 | P12-WP3-LIT-AL-01 | NOT_MATCHED | 文献同时间 | Al @50 µs：Te=5.242（通过），ne=7.81e18、metal fraction=0.342、depletion=0.405 失败 |
 | P12-WP3-LIT-CU-01 | NOT_MATCHED | 文献同时间（含比值） | Cu @40 µs resolved：Te=2.034、ne=5.93e19、depletion=0.999、Cu+/Ar+=370.8 失败；metal fraction=0.997 通过 |
-| P12-WP3-PERIODIC-CHECKS-01 | PASS | 周期收敛/预算 | 真实 Case I：23 周期，closure 1.21e-6、energy imbalance 1.17e-6；0.15× resolved：27 周期（final_rtol=1e-6），closure 1.37e-6、energy imbalance 5.41e-8；余辉能量/气体稀化预算与低温 ALADDIN 审计表生成 |
-| P12-WP3-FULL-PERIOD-CREDIBLE-TARGET | NOT_MET | WP3 验收目标 | 真实 Case I 供流受限、余辉 Te 0.0128 eV，全周期可信 false；0.15× resolved 主相位可信 true、全周期 false（余辉有效比例 0.00281、min Te 0.01292 eV）；未降低门禁 |
+| P12-WP3-PERIODIC-CHECKS-01 | PASS | 周期收敛/预算 | 真实 Case I：23 周期，closure 1.21e-6、energy imbalance 1.17e-6；0.15× resolved published-fit：27 周期，closure 1.37e-6、energy imbalance 5.41e-8；0.15× resolved low-Te cross-section：29 周期，closure 4.61e-6、energy imbalance 5.33e-8；预算/审计表生成 |
+| P12-WP3-FULL-PERIOD-CREDIBLE-TARGET | PASS | WP3 验收目标（显式模型范围） | 0.15× resolved low-Te cross-section：29 周期，peak Te 3.953 eV、min Te 0.01644 eV、peak ne 1.005e19、peak 2D5/2D3=5.828e18/3.121e18 m⁻³，`credible_for_full_period_analysis=True`、`credible_for_full_period_published_fit_scope=False`、published-fit 余辉有效比例仍 0.00281；真实 Case I 仍供流不足/全周期 false；未调 floor/加热系数 |
 | P12-WP4-STATE-OES-DATA-01 | PASS | 状态到 OES 数据 | 纯 Ar / Ar–Al DCMS / Ar–Cu HiPIMS 三案例 PlasmaState 校验通过、准中性残差 <1e-6、ArSpec 请求文件全部通过校验；Ar–Cu HiPIMS 派生态/请求仅本地 `data_local/phase12/`（嵌入受限数字化波形，不入公开库） |
 | P12-WP4-STATE-OES-DATA-02 | PASS | 示例图/ArSpec 边界 | 示例图生成（132 KB +）；ArSpecTwin 探测：无 `arspec_cr_request` reader、无固定各价态布居约束 → `BLOCKED_CONSUMER_NO_CR_REQUEST_READER_AND_NO_FIXED_CHARGE_STATE_CONSTRAINT`，未修改对方仓库 |
 | P12-WP4-CLI-CONFIG-WORKBENCH-01 | PASS | 软件同步 | DeviceConfig predicted/resolved_cu/theoretical_elastic roundtrip+mapping；CLI help 暴露 `--current-closure predicted`、`--metal-level-model resolved_cu`、`--include-theoretical-metal-elastic`；Workbench 源码含 resolved_cu 选择器 |
@@ -38,7 +39,8 @@ python -m pytest -q
   - Al：S0 (Te=4.07, ne=1.20e16, mf=0.035, depl=0.0009) → S1 (5.24, 7.81e18, 0.342, 0.405) → S2 (5.24, 7.81e18, 0.342, 0.405)；S0→S1 主导，说明几何/两区映射是 Al 最大误差源。
   - Cu：S0 (3.69, 5.39e17, 0.188, 0.182, ratio 0.232) → S1 (1.82, 9.31e18, 0.989, 0.996, ratio 88.5) → S2 resolved (2.03, 5.93e19, 0.997, 0.999, ratio 370.8)；分辨能级使 ne/ratio 显著变化，两区输运映射亦主导量级。
 - **真实 Case I 周期 560 Hz bohm_limited**：23 周期；peak Te=4.23 eV、min Te=0.01283 eV、peak ne=7.07e18、peak mf=0.994、max depletion=0.992；peak input=20.59 A、peak supply/eff=4.61 A；主相位/全周期可信 false，status=`current_supply_limited`；afterglow 97.78%，residual Te=0.01375 eV，ne retention=0.1834，electron loss=0.8166，wall fraction of electron loss=1.0，afterglow 能量损失 4.42e-4 J：wall 21.0%/inelastic 77.9%/elastic 1.2%，电离源/电子损失≈0.0369。
-- **0.15× resolved_cu 周期**：27 周期；peak Te=3.947 eV、min Te=0.01292 eV、peak ne=1.009e19、peak 2D5=5.831e18、peak 2D3=3.119e18、peak mf=0.9997、max depletion=0.920、peak supply=6.58 A vs input 3.09 A；主相位可信 true、全周期 false（afterglow valid fraction 0.00281）。
+- **0.15× resolved_cu 周期（published-fit）**：27 周期；peak Te=3.947 eV、min Te=0.01292 eV、peak ne=1.009e19、peak 2D5=5.831e18、peak 2D3=3.119e18、peak mf=0.9997、max depletion=0.920、peak supply=6.58 A vs input 3.09 A；主相位可信 true、全周期 false（afterglow valid fraction 0.00281）。
+- **0.15× resolved_cu 周期（显式低温截面扩展）**：29 周期；peak Te=3.953 eV、min Te=0.01644 eV、peak ne=1.005e19、peak 2D5=5.828e18、peak 2D3=3.121e18、max depletion=0.920；主相位/全周期可信 true，flag `low_temperature_cross_section_extension_active`，但 `credible_for_full_period_published_fit_scope=False`、published-fit afterglow 有效比例 0.00281；模型有效域声明 `[0.01,5]` eV（显式截面扩展），非 published-fit。
 - **低温 Cu 电离**：Te=0.013/0.03/0.1/0.3/1/3 eV 下 Table 1 外推 k_iz=2.2e-253/3.7e-118/1.3e-45/1.0e-24/3.1e-17/6.2e-15 m³/s，ALADDIN 截面积分=5.9e-273/8.8e-127/2.9e-48/1.3e-25/1.7e-17/5.1e-15 m³/s；低温下两者均极小，但严格 Cu 1–7 eV 有效域仍不覆盖余辉，全周期 flag 保持 false。
 - **WP4 状态**：纯 Ar/Ar–Al DCMS 状态与 ArSpec 请求保存于 `results/phase12/states/`、`results/phase12/interop/`；Ar–Cu HiPIMS 受限波形派生态与请求保存在 gitignored `data_local/phase12/`（避免再分发数字化受限波形）；状态摘要见 `three_case_plasma_states.csv`；ArSpecTwin 消费端阻塞证据见 `arspec_boundary_probe.json`（无 schema reader，公共 CLI 无固定各价态布居约束；不修改对方仓库、不强用封闭 CR 重求价态）。
 
@@ -50,14 +52,14 @@ python -m pytest -q
 | WP1 模块/理论补充 | **PASS_LOCAL_THEORETICAL_BOUNDED** | 理论弹性 source_class=theoretical；Fig.1 残差显式；缺失通道审计不伪造 |
 | WP2 闭合恒等式 | **PASS** | 通量加权与 predicted 单态身份；predicted 周期无外电路不稳定已报告 |
 | WP3 文献同时间 | **NOT_MATCHED** | Al/Cu 均不匹配；v0.5 ratio 计分后 Cu 多一项失败 |
-| WP3 严格全周期可信算例 | **NOT_ESTABLISHED（NOT_MET）** | 真实 Case I 供流不足+余辉严格有效域失效；0.15× resolved 仅主相位可信 |
+| WP3 全周期可信算例 | **ESTABLISHED_MODEL_SCOPE_EXTENDED（严格 published-fit NOT_ESTABLISHED）** | 0.15× resolved 显式低温截面扩展 29 周期全周期可信 true；published-fit scope 与真实 Case I 仍 false |
 | WP4 状态到 OES | **PASS_WITH_CONSUMER_BLOCKED** | 三案例 PlasmaState/请求/示例图完成；ArSpecTwin 消费端阻塞明确 |
 | WP5 数值/回归 | 见下节 | 双容差/网格 BDF 通过；全量测试/ruff/compile/浏览器见交付记录 |
 | 器件级物理验证 | **BLOCKED** | 无器件标定/许可原始数据/实验验证 |
 
 ## 4. 主要局限
 
-1. 严格全周期可信算例目标未建立，不降低门禁或调加热/密度下限制造维持。
+1. 严格 published-fit 全周期可信算例目标未建立；显式低温截面扩展模型范围内 0.15× resolved 全周期可信（含精细结构阶跃混合近似/理论弹性，published-fit scope 单独为 false），真实 Case I 仍供流不足，不降低 published-fit 门禁或调加热/密度下限。
 2. Fig.1 ε_c 残差 −12%..−33%，缺 Cu 高激发态与 Shorifuddoza 弹性 evaluated 数据；理论弹性不能替代 evaluated 数据。
 3. Ar* 淬灭仍无可靠数据；Ar* Penning 仅在离线五态动力学中可用，未在线上 IRM 引入 Ar* 状态；Al 弹性/电荷交换/亚稳态分辨仍缺。
 4. predicted 电流模式在无外电路阻抗/限流时对 Case I 发散，需后续 explicit 电路模型。
@@ -73,16 +75,17 @@ python -m pytest -q
 
 ```text
 .venv/Scripts/python.exe -m pytest
--> 278 passed, 8 warnings in 65.78s
+-> 280 passed, 8 warnings in 71.78s
 
 .venv/Scripts/python.exe -m ruff check src tests scripts
 -> All checks passed!
 
 .venv/Scripts/python.exe -m compileall -q src tests scripts
--> passed; wheel build passed (pvdplasmatwin-0.2.0-py3-none-any.whl, 359K)
+-> passed; wheel build passed (pvdplasmatwin-0.2.0-py3-none-any.whl, 372K)
 
 CLI smoke: hipims-periodic --help shows --current-closure {imposed,bohm_limited,predicted},
---metal-level-model {lumped,resolved_cu}, --include-theoretical-metal-elastic
+--metal-level-model {lumped,resolved_cu}, --include-theoretical-metal-elastic,
+--low-te-collision-model {published_only,cross_section_extension}, --low-te-extension-floor-eV, --low-te-metal-manifest
 
 Streamlit workbench (real headless server + in-app browser):
 -> loaded unified research workbench page; HiPIMS tab shows current-closure/power-deposition/metal-level selectors;

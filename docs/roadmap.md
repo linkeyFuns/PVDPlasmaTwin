@@ -280,14 +280,14 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 
 ---
 
-## Phase 12：可用磁控溅射物理模型收敛（已完成核心 WP，严格全周期可信目标未建立；器件级验证 BLOCKED）
+## Phase 12：可用磁控溅射物理模型收敛（已完成核心 WP；显式低温截面扩展模型范围建立全周期可信算例，严格 published-fit 未建立；器件级验证 BLOCKED）
 
 基线：37c42b4（PR #6）。分支：`feat/phase12-usable-magnetron-model-convergence`。
 
 - **WP0 审查整改**：`cu_kinetics.py` 保守 Cu(2S,2D5,2D3,2P,Cu+) 分数动力学（sum=1、基态动态）、电子能损功率 W/m³ 单位修正、v0.5 manifest + `literature_validation.py` 派生 Cu+/Ar+ 计分与非法样本拒绝；v0.4/Phase10–11 历史证据保留。
 - **WP1 碰撞网络**：公开 `collision_models.py` 理论屏蔽库仑 Born Cu/Al 弹性（source_class=theoretical，非 evaluated）；Fig.1 基态 Maxwellian ε_c 审计（1/2/3/5 eV 残差 −11.9%/−25.1%/−30.0%/−32.8%，不拟合）；ALADDIN 截面积分低温审计；碰撞审计区分理论/离线/缺失通道（Cu 高激发态、Shorifuddoza 弹性、Ar* 猝灭、Al 分辨通道仍阻塞）。
 - **WP2 闭合**：通量加权 `n_i u_b` 物种靶损失/溅射/SEE；`current_closure="predicted"` 接口与单态恒等式（无外电路自由运行不稳定作为局限报告）；IRM `metal_level_model="resolved_cu"`（14 态，2D5/2D3 动态，2P QSS，Ar+ CT，避免激发能重复计入）；理论金属弹性能损可选；余辉能量/气体稀化预算诊断。
-- **WP3 文献/周期**：S0 单区混合极限→S1 两区→S2 分辨能级同时间对照；v0.5 Al/Cu 严格同时间均 NOT_MATCHED（Cu 派生比值 370.8 失败）；真实 Cu Case I 560 Hz bohm_limited 23 周期收敛但供流受限（峰值供给 4.61 A vs 输入 20.59 A）、余辉 Te 0.0128 eV、全周期可信 false；0.15× resolved_cu 27 周期收敛，主相位可信 true、全周期 false（余辉有效比例 0.00281、min Te 0.01292 eV，peak 2D5/2D3=5.831e18/3.119e18 m⁻³）；严格全周期可信算例目标 **NOT_MET**。
+- **WP3 文献/周期**：S0 单区混合极限→S1 两区→S2 分辨能级同时间对照；v0.5 Al/Cu 严格同时间均 NOT_MATCHED（Cu 派生比值 370.8 失败）；真实 Cu Case I 560 Hz bohm_limited 23 周期收敛但供流受限（峰值供给 4.61 A vs 输入 20.59 A）、余辉 Te 0.0128 eV、全周期可信 false；published-fit 0.15× resolved_cu 27 周期收敛，主相位可信 true、全周期 false（余辉有效比例 0.00281、min Te 0.01292 eV）；显式低温截面扩展（`cross_section_extension`，floor 0.01 eV）0.15× resolved 29 周期收敛，peak Te 3.953 eV、min Te 0.01644 eV、peak 2D5/2D3=5.828e18/3.121e18 m⁻³，`credible_for_full_period_analysis=True` 但 `credible_for_full_period_published_fit_scope=False`；显式模型范围全周期可信目标达成，严格 published-fit 目标仍未建立。
 - **WP4–WP5**：纯 Ar / Ar–Al DCMS / Ar–Cu HiPIMS 三案例 PlasmaState、ArSpec CR 请求、示例图与摘要表；ArSpecTwin 探测无 `arspec_cr_request` reader 且公共 CLI 无固定各价态布居约束 → 消费端 BLOCKED（未修改 ArSpecTwin、未强制封闭 CR 重求价态）；BDF 5e-6/1e-6/1e-7 三容差/输出网格周期收敛与守恒；证据哈希 `results/phase12/tables/evidence_hashes.csv`。
 
-**Phase 12 状态**：Gate `PARTIAL_PASS_LITERATURE_NOT_MATCHED_FULL_PERIOD_CREDIBLE_NOT_ESTABLISHED`；core checks PASS、文献 NOT_MATCHED、全周期可信目标 NOT_MET、ArSpecTwin 消费端 BLOCKED、器件级验证 BLOCKED。
+**Phase 12 状态**：Gate `PARTIAL_PASS_LITERATURE_NOT_MATCHED`；core checks PASS、文献 NOT_MATCHED、显式低温截面扩展模型范围全周期可信算例 ESTABLISHED（published-fit scope 仍 false）、ArSpecTwin 消费端 BLOCKED、器件级验证 BLOCKED。

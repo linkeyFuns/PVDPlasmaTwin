@@ -178,4 +178,5 @@ CLI：`python -m pvdplasmatwin.cli hipims-periodic --target Al --state-out out/h
   `global_totals` 金属库存包含分辨的 2D 态；周期求解器以模型状态维度泛化，痕量激发态在收敛 log 变化中使用相对本地金属库存 `1e-12` 下限，避免衰减到 1e-30 的迹量主导。
 - **理论金属弹性**：`include_theoretical_metal_elastic=True` 时加入公开 screened-Coulomb Born 模型 `P_el=(2me/M)k_el ne n_M (3/2 e Te)`，显式 `source_class=theoretical`，非 evaluated 数据。
 - **新增诊断**：`target_metal_ion_flux_fraction`、`cu_2d5/cu_2d3/cu_2p_density_*`、`metal_elastic_loss_*`、`metal_energy_loss_*`、`wall/inelastic/elastic_energy_loss_*`、`argon_refill_density_m3_s`、`argon_rarefaction_density_ir_m3_s`。
-- 未改变 density/Te floor、加热/SEE 效率或稀化系数；严格有效域仍为 Cu 1–7 eV / Ar 0.03–5 eV（组合 1–5 eV），余辉 Te 低于此范围时 flag 保持 false。
+- 未改变 density/Te floor、加热/SEE 效率或稀化系数；默认 `low_te_collision_model="published_only"` 严格有效域仍为 Cu 1–7 eV / Ar 0.03–5 eV（组合 1–5 eV），余辉 Te 低于此范围时 flag 保持 false。
+- 可选 `low_te_collision_model="cross_section_extension"`（仅 `resolved_cu`，需本地 ALADDIN 截面数据集）：floor 0.01 eV；Ar 低于 0.03 eV 用 IEEJ 截面积分，Cu 电离用 ALADDIN 截面积分，Cu* 电离用 Bogaerts Eq.(24) 阈值缩放截面，Cu 激发用 Eq.(3)/(4) 截面积分，退激发由截面积分速率详细平衡，2D5/2↔2D3/2 用锚定 Te=1 eV 的阶跃阈值截面近似。模型有效域变为 `[0.01,5]` eV 并打 `low_temperature_cross_section_extension_active` 标记，同时保留 `published_rates_validity_electron_temperature_eV=[1,5]`、`within_published_rates_validity_full_period` 与 `credible_for_full_period_published_fit_scope` 独立字段；不修改默认 published-only 门槛。

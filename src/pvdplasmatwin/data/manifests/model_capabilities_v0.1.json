@@ -126,7 +126,9 @@
         "resolved_cu_level_model_dynamic_2d_qss_2p",
         "theoretical_screened_coulomb_elastic_energy_loss",
         "low_temperature_afterglow_rate_audit",
-        "phase12_three_case_state_to_oes_export"
+        "phase12_three_case_state_to_oes_export",
+        "low_temperature_cross_section_extension_model_scope",
+        "published_vs_extended_validity_scope_separation"
       ],
       "species": [
         "Ar",
@@ -159,7 +161,7 @@
         "eedf": "Maxwellian (not stored for multi-time/zone state; eedf=None)"
       },
       "numerical_validation": "Phase 3/6/10/11 regression + Phase 12 WP0 units/conservation/ratio + single-vs-two-zone + two-tolerance BDF numerical checks",
-      "physical_validation": "not_validated (module/numerical/model scope only; strict v0.5 same-time literature Al/Cu NOT_MATCHED; full-period strict credible cycle not established; ArSpecTwin consumer boundary blocked; device validation BLOCKED)",
+      "physical_validation": "not_validated (module/numerical/model scope only; strict published-fit full-period credible cycle NOT_ESTABLISHED; explicit low-Te cross-section extension yields a model-scope 0.15x full-period credible case with published-fit scope false; strict v0.5 same-time literature Al/Cu NOT_MATCHED; ArSpecTwin consumer boundary blocked; device validation BLOCKED)",
       "known_limitations": [
         "reduced two-zone closure not spatial/PIC",
         "published Cu Table 1 cold-electron fits valid Te=1-7 eV and Ar 0.03-5 eV; afterglow Te min ~0.013-0.021 eV is outside strict range and flagged; low-Te ALADDIN cross-section integral audited instead of silent fit extrapolation",
@@ -170,7 +172,8 @@
         "Al elastic/charge-exchange/metastable-resolved processes and Ar* quenching missing; no rates fabricated",
         "SEE/other heating efficiencies and rarefaction coupling are effective parameters; no parameter calibration to literature observables",
         "no per-time/per-zone EEDF in PlasmaState v0.1; ArSpecTwin currently lacks arspec_cr_request reader and fixed charge-state constraint (consumer boundary BLOCKED)",
-        "no metal CR/spectra; device-level physical validation remains BLOCKED"
+        "no metal CR/spectra; device-level physical validation remains BLOCKED",
+        "explicit low-Temperature cross-section extension (floor 0.01 eV) uses Eq.3/Eq.4 excitation, ALADDIN scaled ionization, step-threshold fine-structure mixing anchored at 1 eV and theoretical elastic; it is a documented model-scope approximation, not evaluated low-energy data; published-fit validity [1,5] eV and published-fit full-period credibility remain separately false."
       ],
       "excluded_features": [
         "first-principles gas heating/expansion",

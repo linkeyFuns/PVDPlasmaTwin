@@ -67,7 +67,17 @@ Phase 11 真实 Case I 余辉最低 Te≈0.013 eV、0.15× resolved 约 0.021 eV
 | 1.0 | 3.11e-17 | 1.68e-17 | 0.542 | 是 |
 | 3.0 | 6.15e-15 | 5.09e-15 | 0.827 | 是 |
 
-结论：余辉 Te<0.3 eV 时电子碰撞 Cu 电离率极其微小（比壁/靶损失主导的粒子损失预算低多个数量级），余辉粒子/能量演化主要由输运与壁/靶损失及激发/超弹性能损控制；但严格 published-fit 有效期仍只在 1–7 eV（组合 1–5 eV），因此 `credible_for_full_period_analysis` 保持 false。低温弹性输运可用上述理论截面做敏感性/输运对照，但不能把理论模型当作 evaluated 数据。
+结论：余辉 Te<0.3 eV 时电子碰撞 Cu 电离率极其微小，余辉粒子/能量演化主要由输运与壁/靶损失及激发/超弹性能损控制；严格 published-fit 有效期仍只在 1–7 eV（组合 1–5 eV）。
+
+**显式低温截面扩展模型（`low_te_collision_model="cross_section_extension"`，默认关闭保持 Phase 11/12 published-only 回归）**：仅用于 `resolved_cu`，在 Te 低于发表拟合边界时改用截面积分/明确低温近似，而非直接外推 Table 1 Maxwell 拟合：
+
+- Ar 低于 0.03 eV：使用 IEEJ 截面直接 Maxwell 积分（elastic/excitation/ionization）。
+- Cu 基态电离：使用本地 ALADDIN Cu I 电离截面 Maxwell 积分；Cu* 逐级电离：Bogaerts 1998 Eq.(24) 阈值缩放截面（`(Eth_g/Eth*)^2`）；
+- Cu 2D5/2、2D3/2、2P 激发：Gudmundsson Eq.(3)/(4) 截面直接积分；退激发由截面积分速率按统计权重详细平衡；
+- 2D5/2↔2D3/2 精细结构混合无公开截面表：采用恒定阶跃阈值截面近似，以 Te=1 eV（有效边界）Table 1 速率为锚点，标注为显式低温近似与不确定度来源；
+- 模型有效下限显式声明为 0.01 eV（数值/截面域），同时单独保留 `published_rates_validity_electron_temperature_eV=[1,5]`、`within_published_rates_validity_full_period` 与 `credible_for_full_period_published_fit_scope`，不混淆两套口径。
+- 代表结果（0.15× resolved）：29 周期收敛（closure 4.61e-6、energy imbalance 5.33e-8），peak Te=3.953 eV、min Te=0.01644 eV、peak ne=1.005e19、peak 2D5/2D3=5.828e18/3.121e18 m⁻³、max depletion=0.920；`credible_for_full_period_analysis=True` 且 `status_flags` 含 `low_temperature_cross_section_extension_active`，但 `credible_for_full_period_published_fit_scope=False`、余辉 published-fit 有效比例仍仅 0.00281。真实 Case I 仍供流不足（全周期可信 false）。
+- 未调整 solver density/Te floor 或加热系数；低温扩展是显式模型范围近似，不能替代 evaluated 低温截面数据或器件验证。
 
 ### 2.4 缺失通道与排序
 
@@ -117,7 +127,7 @@ Phase 11 真实 Case I 余辉最低 Te≈0.013 eV、0.15× resolved 约 0.021 eV
 - **真实 Case I bohm_limited（lumped+theoretical elastic）**：23 周期收敛，峰值输入 20.59 A、峰值供给/有效 4.61 A，活性受限、主相位/全周期可信 false，`physical_validity_status=current_supply_limited`；peak Te=4.23 eV、min Te=0.01283 eV、peak ne=7.07e18 m⁻³、peak metal ion fraction=0.994、最大 Ar 耗尽=0.992、余辉时间占 97.78%、余辉最低 Te=0.01283 eV、残留 Te=0.01375 eV、ne retention=0.1834、电子损失=0.8166、wall loss fraction of electron loss=1.0、余辉快照总能量损失 4.42e-4 J（wall 21.0%、inelastic 77.9%、elastic 1.2%），积分电离源/电子损失≈0.0369。 
 - **0.15× bohm_limited lumped**：24 周期收敛，peak Te=4.42 eV、min Te=0.00991 eV、peak ne=5.23e18、主相位可信 true、全周期 false（afterglow valid fraction=0.000511）。
 - **0.15× bohm_limited resolved_cu**：27 周期收敛（final_rtol=1e-6），peak Te=3.947 eV、min Te=0.01292 eV、peak ne=1.009e19、peak 2D5/2D3=5.831e18/3.119e18 m⁻³、peak metal ion fraction=0.9997、max depletion=0.920、peak supply=6.58 A vs input 3.09 A；主相位可信 true、全周期 false（afterglow valid fraction=0.00281），closure 1.37e-6、energy imbalance 5.41e-8；余辉能量损失 wall 39.2%/inelastic 57.7%/elastic 3.1%。相比 lumped，0.15× resolved 的峰值密度升高、余辉迹量/能量分配改变，说明亚稳态/2P/电荷转移耦合确实改变周期状态，但仍不足以把余辉推入严格 Cu 1–7 eV 有效域。
-- **结论**：严格全周期物理可信算例尚未建立；真实 Case I 明确供流不足（Bohm 供给/输入峰值比 0.224），余辉 97.8% 且严格速率域失效；两种机制共同导致不能维持。未降低门禁或制造收敛。WP3 目标检查状态 `NOT_MET`，不作为 PASS。
+- **结论**：严格 published-fit 全周期物理可信算例仍未建立；真实 Case I 明确供流不足（Bohm 供给/输入峰值比 0.224），余辉 97.8% 且 published-fit 速率域失效；两种机制共同导致不能维持。按 WP1 显式低温截面扩展模型范围，0.15× resolved_cu 在 29 周期收敛且全周期可信 True（`low_temperature_cross_section_extension_active`，`credible_for_full_period_published_fit_scope=False`），因此“至少一个全周期可信算例”在**明确标注的模型范围**内达成；未降低 published-fit 门禁或调加热/密度下限。
 
 ## 5. WP4 PVD 状态到 OES 的最小研究闭环
 
@@ -144,7 +154,7 @@ Phase 11 真实 Case I 余辉最低 Te≈0.013 eV、0.15× resolved 约 0.021 eV
 
 ## 6. 已知局限与未闭合项
 
-1. **完整周期严格可信算例仍未建立**：真实 Case I 供流不足、余辉 Te 0.013 eV；0.15× resolved 仅主相位可信、全周期仍 false。需要外部电路阻抗/限流模型、低温余辉电子加热/复合/亚稳态能量交换（如 Penning/三体复合）及实验约束后才能讨论全周期维持。
+1. **严格 published-fit 全周期可信算例仍未建立**：真实 Case I 供流不足、余辉 Te 0.013 eV；0.15× resolved published-fit 仅主相位可信、全周期仍 false。显式低温截面扩展模型范围下 0.15× resolved 全周期可信 True（29 周期，min Te 0.01644 eV，flag `low_temperature_cross_section_extension_active`），但 published-fit scope 仍 False，且含精细结构阶跃混合近似/理论弹性等模型假设，不能作为 evaluated 数据或器件验证；真实 Case I 全周期维持仍需外电路阻抗/限流与余辉加热/复合/亚稳态交换及实验约束。
 2. **Fig.1 能损残差 −12% 到 −33%**：缺 Cu 高激发态（4P/4D/4F、5s、5p/4d）与 Shorifuddoza 弹性 evaluated 数据；已明确报告，不用拟合掩盖。理论屏蔽库仑 Born 弹性仅 source_class=theoretical，低能缺极化/交换/共振。
 3. **Ar* 猝灭/Penning 线上耦合缺失**：离线五态动力学可接收 Ar* 密度，但 10/14 态 IRM 无 Ar* 状态；`DATA-AR-QUENCHING` 仍 no_reliable_data。Ar* Penning 未进入线上 IRM，不伪造 Ar* 密度。
 4. **Al 碰撞网络不全**：Al 仅有集总激发+基态电离；弹性用理论模型可选接入，电荷交换/亚稳态分辨仍缺。

@@ -137,6 +137,8 @@ class DeviceConfig:
     current_closure: str = "imposed"
     metal_level_model: str = "lumped"
     include_theoretical_metal_elastic: bool = False
+    low_te_collision_model: str = "published_only"
+    low_te_extension_floor_eV: float = 0.01
     self_sputter_yield_ratio: float = 1.2
     notes: str = ""
 
@@ -216,6 +218,16 @@ class DeviceConfig:
             raise ConfigError("metal_level_model must be 'lumped' or 'resolved_cu'")
         object.__setattr__(self, "metal_level_model", level_model)
         object.__setattr__(self, "include_theoretical_metal_elastic", bool(self.include_theoretical_metal_elastic))
+        low_te_model = str(self.low_te_collision_model).strip()
+        if low_te_model not in ("published_only", "cross_section_extension"):
+            raise ConfigError("low_te_collision_model must be 'published_only' or 'cross_section_extension'")
+        object.__setattr__(self, "low_te_collision_model", low_te_model)
+        low_te_floor = float(self.low_te_extension_floor_eV)
+        if not math.isfinite(low_te_floor) or not 0.0 < low_te_floor < 1.0:
+            raise ConfigError("low_te_extension_floor_eV must lie in (0, 1)")
+        object.__setattr__(self, "low_te_extension_floor_eV", low_te_floor)
+        if low_te_model == "cross_section_extension" and level_model != "resolved_cu":
+            raise ConfigError("low_te_collision_model='cross_section_extension' requires metal_level_model='resolved_cu'")
         if self.effective_wall_loss_area_bulk_m2 is not None:
             value = float(self.effective_wall_loss_area_bulk_m2)
             if not math.isfinite(value) or value <= 0.0:
@@ -540,6 +552,8 @@ def _device_irm_parameters(device: DeviceConfig, parameters: Mapping[str, Any]) 
             current_closure=device.current_closure,
             metal_level_model=device.metal_level_model,
             include_theoretical_metal_elastic=device.include_theoretical_metal_elastic,
+            low_te_collision_model=device.low_te_collision_model,
+            low_te_extension_floor_eV=device.low_te_extension_floor_eV,
             self_sputter_yield_ratio=device.self_sputter_yield_ratio,
             plasma_potential_V=device.plasma_potential_V,
             edge_to_center_ratio=device.edge_to_center_ratio,

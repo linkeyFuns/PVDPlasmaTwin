@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2027-01-01T16:41:36Z",
+  "created_utc": "2027-01-01T21:23:18Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "ar_al_dcms_real_local",
@@ -63,6 +63,8 @@
     "current_closure": "imposed",
     "metal_level_model": "lumped",
     "include_theoretical_metal_elastic": false,
+    "low_te_collision_model": "published_only",
+    "low_te_extension_floor_eV": 0.01,
     "self_sputter_yield_ratio": 1.2,
     "notes": "Values are synthetic example geometry/closure parameters for reproducible workflows, not measured device data."
   },
@@ -416,7 +418,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "7a609ce7323f5545d2299ae4794b3727d593838aeed51875d0e5ab41c3cce098",
+    "state_manifest_sha256": "11718221ab0ebb132bf3c1704de99a05ae52c477ec6acbd536fc6f352957ad4f",
     "state_arrays_sha256": "968b7e896a45df768be7fe7480068e6efc7d55c9751dd154ab955b4d6f2698ca",
     "state_id": "phase7-ar-al-dcms-real",
     "state_summary": {

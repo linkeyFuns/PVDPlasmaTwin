@@ -154,6 +154,22 @@ IRM_CUMULATIVE_NAMES = (
 _RATE_TABLE_CACHE: dict[tuple, tuple[np.ndarray, np.ndarray, PchipInterpolator]] = {}
 
 
+def warnings_ctx():
+    import warnings
+
+    class _Ctx:
+        def __enter__(self):
+            self._w = warnings.catch_warnings()
+            self._w.__enter__()
+            warnings.simplefilter("ignore", RateIntegrationWarning)
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return self._w.__exit__(exc_type, exc, tb)
+
+    return _Ctx()
+
+
 def _rate_table(
     dataset_id: str,
     process: RateProcess,
@@ -407,6 +423,8 @@ class IrmParameters:
     rate_table_te_max_eV: float = 15.0
     metal_level_model: str = "lumped"
     include_theoretical_metal_elastic: bool = False
+    low_te_collision_model: str = "published_only"
+    low_te_extension_floor_eV: float = 0.01
 
     def __post_init__(self) -> None:
         positive = (
@@ -475,6 +493,16 @@ class IrmParameters:
             raise ValueError("metal_level_model must be 'lumped' or 'resolved_cu'")
         object.__setattr__(self, "metal_level_model", level_model)
         object.__setattr__(self, "include_theoretical_metal_elastic", bool(self.include_theoretical_metal_elastic))
+        low_te_model = str(self.low_te_collision_model).strip()
+        if low_te_model not in ("published_only", "cross_section_extension"):
+            raise ValueError("low_te_collision_model must be 'published_only' or 'cross_section_extension'")
+        object.__setattr__(self, "low_te_collision_model", low_te_model)
+        floor = float(self.low_te_extension_floor_eV)
+        if not math.isfinite(floor) or floor <= 0.0 or floor >= 1.0:
+            raise ValueError("low_te_extension_floor_eV must lie in (0, 1)")
+        object.__setattr__(self, "low_te_extension_floor_eV", floor)
+        if low_te_model == "cross_section_extension" and level_model != "resolved_cu":
+            raise ValueError("low_te_collision_model='cross_section_extension' requires metal_level_model='resolved_cu'")
         h_l = float(self.edge_to_center_ratio)
         if not math.isfinite(h_l) or not 0.0 < h_l <= 1.0:
             raise ValueError("edge_to_center_ratio must lie in (0, 1]")
@@ -622,6 +650,8 @@ class HipimsIrmModel:
         target: MetalTarget,
         params: IrmParameters,
         waveform: HipimsWaveform,
+        *,
+        low_te_metal_rates: RateDataset | None = None,
     ):
         if not isinstance(ar_rates, RateDataset):
             raise TypeError("ar_rates must be a RateDataset")
@@ -674,6 +704,12 @@ class HipimsIrmModel:
         self._cu_deexcitation_fits: dict[str, Mapping[str, Any]] = {}
         self._cu_heavy_rates: dict[str, float] = {}
         self._cu_ar_star_penning_active = False
+        self._low_te_tables: dict[str, Any] = {}
+        self._low_te_extension_ready = False
+        self._low_te_ionization_process = None
+        self._cu_excitation_formulas: Mapping[str, Any] = {}
+        self._low_te_mixing_anchor_m3_s = 0.0
+        self._low_te_metal_rates = low_te_metal_rates
         if self._metal_level_model == "resolved_cu":
             if target.element != "Cu":
                 raise ValueError("metal_level_model='resolved_cu' requires a Cu target")
@@ -711,6 +747,30 @@ class HipimsIrmModel:
             # be applied in-model without fabricating an Ar* density; record it
             # for audit while Ar+ charge transfer is applied explicitly.
             self._cu_ar_star_penning_active = False
+
+        if params.low_te_collision_model == "cross_section_extension":
+            if target.element != "Cu":
+                raise ValueError("low_te_collision_model='cross_section_extension' currently supports Cu resolved kinetics only")
+            if low_te_metal_rates is None:
+                raise ValueError(
+                    "low_te_collision_model='cross_section_extension' requires low_te_metal_rates with an ALADDIN Cu I cross-section ionization table"
+                )
+            try:
+                ion_proc = low_te_metal_rates.process(target.ionization_process_id)
+            except KeyError as exc:
+                raise ValueError(
+                    f"low_te_metal_rates lacks ionization process {target.ionization_process_id!r}"
+                ) from exc
+            if ion_proc.kind != "ionization" or ion_proc.rate_model != "cross_section":
+                raise ValueError("low_te_metal_rates ionization process must be a cross-section ionization table")
+            self._low_te_ionization_process = ion_proc
+            formulas = (getattr(metal_rates, "metadata", {}) or {}).get("cross_section_formulas", {})
+            if not isinstance(formulas, Mapping) or "eq3_metastable" not in formulas or "eq4_2p" not in formulas:
+                raise ValueError("resolved Cu low-Te extension requires cross_section_formulas metadata (Eq.3/Eq.4)")
+            self._cu_excitation_formulas = formulas
+            self._low_te_mixing_anchor_m3_s = float(
+                self._metal_level_processes["mix_2d5_2d3"].rate_at_temperature_m3_s(1.0)
+            )
 
         self._energy_loss_eV = {
             "ar_ionization": self._ar_processes["ionization"].energy_loss_eV,
@@ -807,11 +867,102 @@ class HipimsIrmModel:
         return IRM_ZONE_IDS
 
     @property
-    def rates_validity_electron_temperature_eV(self) -> tuple[float, float] | None:
+    def published_rates_validity_electron_temperature_eV(self) -> tuple[float, float] | None:
         bounds = [b for b in (self._ar_validity, self._metal_validity) if b is not None]
         if not bounds:
             return None
         return max(b[0] for b in bounds), min(b[1] for b in bounds)
+
+    @property
+    def rates_validity_electron_temperature_eV(self) -> tuple[float, float] | None:
+        bounds = [b for b in (self._ar_validity, self._metal_validity) if b is not None]
+        if not bounds:
+            return None
+        upper = min(b[1] for b in bounds)
+        if self.params.low_te_collision_model == "cross_section_extension":
+            return min(float(self.params.low_te_extension_floor_eV), upper), upper
+        return max(b[0] for b in bounds), upper
+
+    @staticmethod
+    def _safe_detailed_balance(k_up: float, factor: float, delta_eV: float, te: float) -> float:
+        if k_up <= 0.0:
+            return 0.0
+        try:
+            log_rate = math.log(k_up) + math.log(factor) + delta_eV / te
+        except ValueError:
+            return 0.0
+        if log_rate > 700.0:
+            return math.exp(700.0)
+        return float(math.exp(log_rate))
+
+    def _ensure_low_te_tables(self) -> None:
+        if self._low_te_extension_ready:
+            return
+        from scipy.interpolate import PchipInterpolator
+        from pvdplasmatwin.data.cu_kinetics import (
+            cu_excitation_formula_rates,
+            low_te_mixing_rate_from_step_model,
+            threshold_scaled_ionization_rate,
+        )
+        from pvdplasmatwin.data.rates import maxwellian_rate_coefficient
+
+        floor = float(self.params.low_te_extension_floor_eV)
+        tables: dict[str, Any] = {}
+        # Ar cross-section integration below the 0.03 eV tabulated floor
+        ar_lo = max(floor, 1.0e-4)
+        ar_hi = max(ar_lo * 1.0001, float(self._ar_validity[0]) if self._ar_validity else 0.03)
+        ar_grid = np.geomspace(ar_lo, ar_hi, 36)
+        if ar_hi > ar_lo:
+            for key, name in (("ar_elastic", "elastic"), ("ar_ionization", "ionization"), ("ar_excitation", "excitation")):
+                vals = []
+                with warnings_ctx():
+                    for te in ar_grid:
+                        vals.append(max(maxwellian_rate_coefficient(self._ar_processes[name], float(te), n_points=self.params.eedf_n_points), 0.0))
+                tables[f"{key}_low"] = PchipInterpolator(ar_grid, np.asarray(vals, dtype=float), extrapolate=False)
+            tables["ar_low_grid_bounds"] = (float(ar_grid[0]), float(ar_grid[-1]))
+        # Cu cross-section / formula integration below the Table 1 validity edge (1 eV)
+        cu_grid = np.geomspace(floor, 1.0, 60)
+        k01, k02, k03, k_lump = [], [], [], []
+        ion, step5, step3, step_p, mix12 = [], [], [], [], []
+        with warnings_ctx():
+            for te in cu_grid:
+                fr = cu_excitation_formula_rates(self._cu_excitation_formulas, float(te))
+                k01.append(fr["k01"])
+                k02.append(fr["k02"])
+                k03.append(fr["k03"])
+                k_lump.append(fr["k_excitation_lumped"])
+                ion.append(max(maxwellian_rate_coefficient(
+                    self._low_te_ionization_process, float(te), n_points=self.params.eedf_n_points,
+                    e_max_eV=max(60.0, 40.0 * float(te)),
+                ), 0.0))
+                step5.append(threshold_scaled_ionization_rate(self._low_te_ionization_process, float(te), 6.34))
+                step3.append(threshold_scaled_ionization_rate(self._low_te_ionization_process, float(te), 6.04))
+                step_p.append(threshold_scaled_ionization_rate(self._low_te_ionization_process, float(te), 3.94))
+                mix12.append(low_te_mixing_rate_from_step_model(self._low_te_mixing_anchor_m3_s, float(te)))
+        for key, vals in (
+            ("cu_k01", k01), ("cu_k02", k02), ("cu_k03", k03), ("cu_k_lumped", k_lump),
+            ("cu_ionization", ion), ("cu_step_2d5", step5), ("cu_step_2d3", step3),
+            ("cu_step_2p", step_p), ("cu_mix12", mix12),
+        ):
+            tables[f"{key}_low"] = PchipInterpolator(cu_grid, np.maximum(np.asarray(vals, dtype=float), 0.0), extrapolate=False)
+        tables["cu_low_grid_bounds"] = (float(cu_grid[0]), float(cu_grid[-1]))
+        self._low_te_tables = tables
+        self._low_te_extension_ready = True
+
+    def _low_te_value(self, key: str, te: float) -> float:
+        self._ensure_low_te_tables()
+        table = self._low_te_tables.get(f"{key}_low")
+        if table is None:
+            return 0.0
+        grid_bounds = self._low_te_tables.get("cu_low_grid_bounds" if key.startswith("cu_") else "ar_low_grid_bounds")
+        if grid_bounds is None:
+            return 0.0
+        lo, hi = grid_bounds
+        if te < lo:
+            return max(float(table(lo)), 0.0)
+        if te > hi:
+            return max(float(table(hi)), 0.0)
+        return max(float(table(te)), 0.0)
 
     def check_waveform(self, waveform: HipimsWaveform | None = None) -> None:
         wf = self.waveform if waveform is None else waveform
@@ -888,6 +1039,25 @@ class HipimsIrmModel:
         return self._rate_tables
 
     def _rate_value(self, name: str, te: float) -> float:
+        if self.params.low_te_collision_model == "cross_section_extension":
+            if name in ("ar_elastic", "ar_ionization", "ar_excitation"):
+                ar_lo = float(self._ar_validity[0]) if self._ar_validity is not None else 0.03
+                if te < ar_lo:
+                    return self._low_te_value(name, te)
+            if self.target.element == "Cu" and te < 1.0:
+                mapping = {
+                    "metal_ionization": "cu_ionization",
+                    "metal_cu_exc_2d5": "cu_k01",
+                    "metal_cu_exc_2d3": "cu_k02",
+                    "metal_cu_exc_2p": "cu_k03",
+                    "metal_cu_step_2d5": "cu_step_2d5",
+                    "metal_cu_step_2d3": "cu_step_2d3",
+                    "metal_cu_step_2p": "cu_step_2p",
+                    "metal_cu_mix_2d5_2d3": "cu_mix12",
+                    "metal_excitation": "cu_k_lumped",
+                }
+                if name in mapping:
+                    return self._low_te_value(mapping[name], te)
         table = self._tables()[name]
         grid, _, interp = table
         if grid[0] <= te <= grid[-1]:
@@ -1557,18 +1727,25 @@ class HipimsIrmModel:
         kiz2 = rates["metal_cu_step_2d3"]
         kiz3 = rates["metal_cu_step_2p"]
         # Superelastic electron de-excitation: use the published Table 1
-        # R13/R17/R18 cold fits when present (same data identity as
-        # cu_kinetics.py), otherwise fall back to explicit detailed balance.
-        if self._cu_deexcitation_fits:
+        # R13/R17/R18 cold fits inside the published range; below 1 eV under
+        # the explicit low-Te cross-section extension use detailed balance of
+        # the cross-section-integrated excitation/mixing rates.
+        if self.params.low_te_collision_model == "cross_section_extension" and te < 1.0:
+            k10 = self._safe_detailed_balance(k01, 2.0 / 6.0, 1.39, te)
+            k20 = self._safe_detailed_balance(k02, 2.0 / 4.0, 1.64, te)
+            k30 = self._safe_detailed_balance(k03, 2.0 / 6.0, 3.8033, te)
+            k21 = self._safe_detailed_balance(k12, 6.0 / 4.0, 0.25, te)
+        elif self._cu_deexcitation_fits:
             from pvdplasmatwin.data.cu_network import evaluate_rate_fit
             k10 = max(float(evaluate_rate_fit(self._cu_deexcitation_fits["cu_deexcitation_2d5_ground"], te)), 0.0)
             k20 = max(float(evaluate_rate_fit(self._cu_deexcitation_fits["cu_deexcitation_2d3_ground"], te)), 0.0)
             k30 = max(float(evaluate_rate_fit(self._cu_deexcitation_fits["cu_deexcitation_2p_ground"], te)), 0.0)
+            k21 = (6.0 / 4.0) * math.exp(0.25 / te) * k12
         else:
             k10 = (2.0 / 6.0) * math.exp(1.39 / te) * k01
             k20 = (2.0 / 4.0) * math.exp(1.64 / te) * k02
             k30 = (2.0 / 6.0) * math.exp(3.8033 / te) * k03
-        k21 = (6.0 / 4.0) * math.exp(0.25 / te) * k12
+            k21 = (6.0 / 4.0) * math.exp(0.25 / te) * k12
         a30 = self._cu_radiative_decays_per_s["cu_deexcitation_2p_to_ground_rad"]
         a31 = self._cu_radiative_decays_per_s["cu_deexcitation_2p_to_2d5"]
         a32 = self._cu_radiative_decays_per_s["cu_deexcitation_2p_to_2d3"]
