@@ -224,3 +224,4 @@ exit=0; ALL CHECKS PASSED: True      # 9/9 脚本检查通过
 - **Phase 5**：反演/同化需合成真值恢复、留出工况验证、不确定度与不可辨识性报告；代理模型需给出误差-加速比证据。
 
 所有声明必须以实际命令与数值为依据；未通过判据的工况只能以显式不确定性和有限域标注运行，不得登记为可用。
+- **Phase 12 验收（可用磁控溅射物理模型收敛）**：WP0 单位/守恒/比值口径、WP1 碰撞网络/理论弹性/Fig.1 残差/低温审计、WP2 通量加权与闭合恒等式、WP3 单区/两区/分辨对照与周期检查、WP4 三案例 PlasmaState/OES/ArSpec 边界探测、WP5 双容差/闭合检查；文献 Al/Cu 与 v0.5 派生比值均 NOT_MATCHED，严格全周期可信目标 NOT_MET（真实 Case I 供流不足+余辉严格速率域失效；0.15× resolved 仅主相位可信）；Gate `PARTIAL_PASS_LITERATURE_NOT_MATCHED_FULL_PERIOD_CREDIBLE_NOT_ESTABLISHED`。**状态：核心检查通过 + 文献 NOT_MATCHED + 全周期可信 NOT_MET + ArSpecTwin 消费端 BLOCKED + 器件级 BLOCKED**（`scripts/run_phase12_validation.py --require-local-data`；详见 [validation_phase12.md](validation_phase12.md)）。

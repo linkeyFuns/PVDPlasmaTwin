@@ -1,0 +1,15 @@
+{
+  "predicted_current": {
+    "effective_A": 2.6437460024709547,
+    "bohm_supply_A": 2.6437460024709547,
+    "current_limited": false
+  },
+  "flux_weighted_target": {
+    "flux_fraction": 0.1654274312250119,
+    "expected_flux_fraction": 0.1654274312250119,
+    "density_fraction": 0.2,
+    "target_loss_ar": 1.5253270574913988e+23,
+    "target_loss_m": 3.0234750858057493e+22,
+    "total_target_loss": 1.8276745660719738e+23
+  }
+}

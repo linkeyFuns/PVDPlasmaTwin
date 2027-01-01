@@ -1,0 +1,31 @@
+{
+  "runs": {
+    "bdf_tol_5e6": {
+      "converged": true,
+      "n_periods": 20,
+      "peak_Te_ir_eV": 3.127831372224502,
+      "peak_ne_ir_m3": 1.5852410805149798e+19,
+      "max_closure_relative": 4.9363814610756894e-06,
+      "pulse_energy_imbalance_relative": 4.941339972390119e-06,
+      "final_resolved_max_log_state_change": 5.431472691688323e-05
+    },
+    "bdf_tol_1e6": {
+      "converged": true,
+      "n_periods": 20,
+      "peak_Te_ir_eV": 3.1277960084320138,
+      "peak_ne_ir_m3": 1.5852901980141548e+19,
+      "max_closure_relative": 1.990679969286795e-06,
+      "pulse_energy_imbalance_relative": 6.859158072099797e-07,
+      "final_resolved_max_log_state_change": 4.891108262227841e-05
+    },
+    "bdf_tol_1e7": {
+      "converged": true,
+      "n_periods": 20,
+      "peak_Te_ir_eV": 3.12779774206292,
+      "peak_ne_ir_m3": 1.5852940855440773e+19,
+      "max_closure_relative": 1.0501795501565629e-06,
+      "pulse_energy_imbalance_relative": 1.4087634951859623e-07,
+      "final_resolved_max_log_state_change": 5.1517652707460815e-05
+    }
+  }
+}

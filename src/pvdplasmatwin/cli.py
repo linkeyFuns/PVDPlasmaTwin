@@ -693,6 +693,8 @@ def _hipims_model_from_args(args: argparse.Namespace):
         wall_kinetic_energy_factor=args.wall_kinetic_factor,
         wall_sheath_energy_eV=args.wall_sheath_eV,
         current_closure=args.current_closure,
+        metal_level_model=args.metal_level_model,
+        include_theoretical_metal_elastic=args.include_theoretical_metal_elastic,
     )
     model = HipimsIrmModel(ar_rates, metal_rates, target, params, waveform)
     return ar_rates, metal_rates, target, model
@@ -1070,9 +1072,20 @@ def _add_hipims_model_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--fast-secondary-bulk-fraction", type=float, default=0.0)
     parser.add_argument(
         "--current-closure",
-        choices=["imposed", "bohm_limited"],
+        choices=["imposed", "bohm_limited", "predicted"],
         default="imposed",
-        help="Target current closure: imposed I(t) or Bohm-supply-limited I_eff=min(I_input, I_supply)",
+        help="Target current closure: imposed I(t), Bohm-supply-limited min(I_input,I_supply), or predicted self-consistent I_Bohm",
+    )
+    parser.add_argument(
+        "--metal-level-model",
+        choices=["lumped", "resolved_cu"],
+        default="lumped",
+        help="Metal neutral level treatment: legacy lumped excitation or resolved Cu(2S,2D5,2D3,2P,Cu+)",
+    )
+    parser.add_argument(
+        "--include-theoretical-metal-elastic",
+        action="store_true",
+        help="Include explicit theoretical screened-Coulomb Born metal elastic energy loss (Cu/Al; not evaluated data)",
     )
     parser.add_argument("--self-sputter-ratio", type=float, default=1.2)
     parser.add_argument("--plasma-potential-V", type=float, default=0.0)

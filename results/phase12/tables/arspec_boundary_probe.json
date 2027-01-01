@@ -1,0 +1,37 @@
+{
+  "arspec_root_exists": true,
+  "arspec_request_reader_hits": [],
+  "population_constraint_files": [
+    "src\\arspectwin\\infer\\m2_continuous_refinement.py",
+    "src\\arspectwin\\kinetics\\atomic_dataset_solver.py",
+    "src\\arspectwin\\kinetics\\coupled_cr.py",
+    "src\\arspectwin\\kinetics\\eedf_network.py",
+    "src\\arspectwin\\kinetics\\exact_reduction.py",
+    "src\\arspectwin\\kinetics\\reduced.py",
+    "src\\arspectwin\\kinetics\\system.py",
+    "src\\arspectwin\\kinetics\\transient_cr.py",
+    "src\\arspectwin\\kinetics\\__init__.py",
+    "src\\arspectwin\\simulate\\m2_forward.py",
+    "src\\arspectwin\\simulate\\m2_simulation_demo.py"
+  ],
+  "arspec_request_schema_supported": false,
+  "cr_research_cli_controls": {
+    "has_te_option": true,
+    "has_ne_option": true,
+    "has_total_option": true,
+    "has_request_file_option": true,
+    "has_fixed_charge_state_population_option": false
+  },
+  "boundary_cli_command": [
+    "D:\\Dev\\Projects\\ArSpecTwin\\.venv\\Scripts\\python.exe",
+    "-m",
+    "arspectwin.cli",
+    "cr-research",
+    "--help"
+  ],
+  "cr_research_help_exit_code": 0,
+  "cr_research_help_supported": true,
+  "fixed_charge_state_population_constraint_supported": false,
+  "consumer_status": "BLOCKED_CONSUMER_NO_CR_REQUEST_READER_AND_NO_FIXED_CHARGE_STATE_CONSTRAINT",
+  "action": "PVD state and arspec_cr_request files are preserved; ArSpecTwin was not modified and closed CR re-solution of charge-state populations was not forced."
+}

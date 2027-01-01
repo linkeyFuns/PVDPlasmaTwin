@@ -26,6 +26,8 @@ def build_collision_network_audit(
     metal_dataset: Any,
     target_element: str,
     cu_network_table: Mapping[str, Any] | None = None,
+    resolved_cu_back_coupled: bool = False,
+    include_theoretical_metal_elastic: bool = False,
 ) -> dict[str, Any]:
     """Return included channels, offline channels, and blocked gaps for a target."""
     element = str(target_element).strip()
@@ -33,6 +35,10 @@ def build_collision_network_audit(
         raise ValueError("target_element must not be empty")
     ar_kinds = _kinds(ar_dataset)
     metal_kinds = _kinds(metal_dataset)
+    theoretical_models: list[dict[str, Any]] = []
+    if include_theoretical_metal_elastic and element in ("Al", "Cu"):
+        from pvdplasmatwin.data.collision_models import theoretical_elastic_model_metadata
+        theoretical_models.append(theoretical_elastic_model_metadata(element))
     metal_process_ids = sorted(str(pid) for pid in (getattr(metal_dataset, "processes", {}) or {}))
     ar_process_ids = sorted(str(pid) for pid in (getattr(ar_dataset, "processes", {}) or {}))
 
@@ -134,8 +140,16 @@ def build_collision_network_audit(
                 "process": f"{element} electron elastic momentum transfer",
                 "status": "blocked_missing_data",
                 "requirement_id": "DATA-CU-EXCITATION-ELASTIC-CHARGE-EXCHANGE" if element.lower() == "cu" else "DATA-AL-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
-                "blocking_reason": "No traceable evaluated/theoretical dataset acquired; not fabricated.",
-                "effect": f"Metal elastic electron cooling omitted; {element} energy loss includes excitation/ionization only.",
+                "blocking_reason": (
+                    "No traceable evaluated dataset acquired; explicit screened-Coulomb Born theoretical model "
+                    "is available separately as source_class=theoretical (not evaluated data)."
+                    if include_theoretical_metal_elastic
+                    else "No traceable evaluated/theoretical dataset acquired; not fabricated."
+                ),
+                "theoretical_supplement": (
+                    "screened_coulomb_born_elastic_v0.1" if include_theoretical_metal_elastic else None
+                ),
+                "effect": "Metal elastic electron cooling uses explicit theoretical model" if include_theoretical_metal_elastic else f"Metal elastic electron cooling omitted; {element} energy loss includes excitation/ionization only.",
             }
         )
     if element.lower() == "cu":
@@ -149,19 +163,37 @@ def build_collision_network_audit(
                 }
             )
         else:
-            # Document the remaining IRM coupling gap without pretending the
-            # heavy process is active in the 10-state state vector.
-            missing.append(
-                {
-                    "process": "Cu heavy-particle losses coupled into 10-state IRM",
-                    "status": "blocked_not_coupled_in_10_state_irm",
-                    "requirement_id": "DATA-CU-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
-                    "blocking_reason": (
-                        "Table rates exist in the offline reduced-network diagnostic, but the 10-state IRM "
-                        "does not carry resolved Cu metastable or Ar* populations."
-                    ),
-                }
-            )
+            if resolved_cu_back_coupled:
+                offline.append(
+                    {
+                        "process": "Cu resolved-level IRM back-coupled metastables and Ar+ charge transfer",
+                        "status": "included_in_optional_resolved_cu_irm",
+                        "process_ids": [
+                            "cu_excitation_2d5_2", "cu_excitation_2d3_2", "cu_excitation_2p",
+                            "cu_mixing_2d5_to_2d3", "cu_stepwise_ionization_2d5",
+                            "cu_stepwise_ionization_2d3", "cu_stepwise_ionization_2p",
+                            "cu_charge_transfer_ar_plus",
+                        ],
+                        "note": (
+                            "Optional metal_level_model='resolved_cu' couples ground/2D5/2/2D3/2 dynamically, "
+                            "2P in QSS (ns radiative lifetime), and Ar+ charge transfer; Ar* Penning still "
+                            "requires an Ar* population (absent in 10/14-state IRM) and remains offline/blocked."
+                        ),
+                    }
+                )
+            else:
+                # Document the remaining IRM coupling gap for the legacy lumped mode.
+                missing.append(
+                    {
+                        "process": "Cu heavy-particle losses coupled into 10-state IRM",
+                        "status": "blocked_not_coupled_in_10_state_irm",
+                        "requirement_id": "DATA-CU-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
+                        "blocking_reason": (
+                            "Table rates exist in the offline reduced-network diagnostic, but the legacy lumped "
+                            "10-state IRM does not carry resolved Cu metastable or Ar* populations."
+                        ),
+                    }
+                )
     else:
         missing.append(
             {
@@ -199,6 +231,8 @@ def build_collision_network_audit(
         "included_channels": included,
         "offline_diagnostic_channels": offline,
         "missing_or_blocked_channels": missing,
+        "theoretical_models": theoretical_models,
+        "resolved_cu_back_coupled": bool(resolved_cu_back_coupled),
         "all_missing_explicit": True,
         "no_fabricated_rates": True,
         "counts": {

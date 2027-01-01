@@ -129,3 +129,10 @@ Phase 8–9 历史状态：27 项口径下 Phase 9 当前计数曾为 `acquired_
 1. 将合法获得的 raw 文件放入 `data_local/sources/` 对应路径并核对 `src/pvdplasmatwin/data/manifests/local_physical_sources_v0.1.json` 中的 SHA256（raw 不入库）；
 2. 运行 `python scripts/ingest_local_physical_data.py` 生成 `data_local/rates/*.manifest.json`（`origin=external`、`source_class=evaluated/literature`、`redistributable=false`）与 `data_local/ingest_report_phase7.json`；
 3. CLI/配置/UI 使用 `--allow-restricted-local` 与显式本地 manifest 路径；本地示例配置见 `examples/configs/local_only/`。
+
+## Phase 12 补充状态
+
+- Cu 高激发态（3d9 4s 4p 4P/4D/4F 5.20 eV、5s 5.35 eV、5p/4d 6.17 eV）从 Bogaerts 1998 Fig.2 获取速率表仍缺失；导致 Fig.1 ε_c 残差 −11.9%~−32.8%（不拟合掩盖）。
+- Shorifuddoza Cu 弹性 evaluated 数据本地不可得；当前 Cu/Al 弹性由公开理论 screened-Coulomb Born 模型补充（source_class=theoretical，非 evaluated，低能缺极化/交换/共振）。
+- Ar* 淬灭（`DATA-AR-QUENCHING`）仍 no_reliable_data；Ar* Penning 仅离线五态动力学可用，IRM 无 Ar* 状态；Al 电荷交换/亚稳态分辨、Al 弹性 evaluated 数据仍缺。
+- 现有多源速率有效域：Cu Table1 1–7 eV、Ar 0.03–5 eV、组合 1–5 eV；低温余辉使用 ALADDIN 截面积分审计，不将外推当有效数据。

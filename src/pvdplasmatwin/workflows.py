@@ -135,6 +135,8 @@ class DeviceConfig:
     fast_secondary_recapture_fraction: float = 0.0
     fast_secondary_bulk_fraction: float = 0.0
     current_closure: str = "imposed"
+    metal_level_model: str = "lumped"
+    include_theoretical_metal_elastic: bool = False
     self_sputter_yield_ratio: float = 1.2
     notes: str = ""
 
@@ -206,9 +208,14 @@ class DeviceConfig:
             )
         object.__setattr__(self, "power_deposition_model", deposition_model)
         closure = str(self.current_closure).strip()
-        if closure not in ("imposed", "bohm_limited"):
-            raise ConfigError("current_closure must be 'imposed' or 'bohm_limited'")
+        if closure not in ("imposed", "bohm_limited", "predicted"):
+            raise ConfigError("current_closure must be 'imposed', 'bohm_limited' or 'predicted'")
         object.__setattr__(self, "current_closure", closure)
+        level_model = str(self.metal_level_model).strip()
+        if level_model not in ("lumped", "resolved_cu"):
+            raise ConfigError("metal_level_model must be 'lumped' or 'resolved_cu'")
+        object.__setattr__(self, "metal_level_model", level_model)
+        object.__setattr__(self, "include_theoretical_metal_elastic", bool(self.include_theoretical_metal_elastic))
         if self.effective_wall_loss_area_bulk_m2 is not None:
             value = float(self.effective_wall_loss_area_bulk_m2)
             if not math.isfinite(value) or value <= 0.0:
@@ -531,6 +538,8 @@ def _device_irm_parameters(device: DeviceConfig, parameters: Mapping[str, Any]) 
             fast_secondary_recapture_fraction=device.fast_secondary_recapture_fraction,
             fast_secondary_bulk_fraction=device.fast_secondary_bulk_fraction,
             current_closure=device.current_closure,
+            metal_level_model=device.metal_level_model,
+            include_theoretical_metal_elastic=device.include_theoretical_metal_elastic,
             self_sputter_yield_ratio=device.self_sputter_yield_ratio,
             plasma_potential_V=device.plasma_potential_V,
             edge_to_center_ratio=device.edge_to_center_ratio,
