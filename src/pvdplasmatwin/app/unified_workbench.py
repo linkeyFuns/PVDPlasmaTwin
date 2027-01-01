@@ -540,6 +540,32 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
             "max_abs_voltage_V": None if float(max_v) == 0.0 else float(max_v),
             "max_abs_current_A": None if float(max_i) == 0.0 else float(max_i),
         }
+    p = st.columns(2)
+    current_closure = p[0].selectbox(
+        "电流闭合模式",
+        ["imposed", "bohm_limited"],
+        format_func=lambda v: "给定电流 I(t)" if v == "imposed" else "Bohm 供给限制 I_eff=min(I_input, I_supply)",
+        key="unified_hipims_current_closure",
+    )
+    power_deposition_model = p[1].selectbox(
+        "功率沉积模型",
+        ["simplified", "two_channel"],
+        format_func=lambda v: "简化单通道" if v == "simplified" else "两通道（快二次电子/热电子）",
+        key="unified_hipims_power_model",
+    )
+    if power_deposition_model == "two_channel":
+        q = st.columns(2)
+        fast_recapture = q[0].number_input(
+            "快二次电子靶鞘回收比例", min_value=0.0, max_value=1.0, value=0.2, step=0.05,
+            key="unified_hipims_fast_recapture",
+        )
+        fast_bulk = q[1].number_input(
+            "快二次电子进入 bulk 比例", min_value=0.0, max_value=1.0, value=0.4, step=0.05,
+            key="unified_hipims_fast_bulk",
+        )
+    else:
+        fast_recapture = 0.0
+        fast_bulk = 0.0
     if st.button("运行 HiPIMS 周期求解", key="btn_unified_hipims_run", type="primary"):
         try:
             if kind == "trapezoidal":
@@ -593,6 +619,10 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
                 see_heating_efficiency=device.see_heating_efficiency,
                 other_heating_efficiency=device.other_heating_efficiency,
                 other_heating_ir_fraction=device.other_heating_ir_fraction,
+                power_deposition_model=power_deposition_model,
+                fast_secondary_recapture_fraction=float(fast_recapture),
+                fast_secondary_bulk_fraction=float(fast_bulk),
+                current_closure=current_closure,
                 self_sputter_yield_ratio=device.self_sputter_yield_ratio,
                 plasma_potential_V=device.plasma_potential_V,
                 edge_to_center_ratio=device.edge_to_center_ratio,
@@ -634,10 +664,26 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
         m[1].metric("迭代周期数", str(result["n_periods"]))
         m[2].metric("峰值 Te_IR (eV)", f"{summary.get('peak_Te_ir_eV', float('nan')):.3f}")
         m[3].metric("峰值 ne_IR (m^-3)", f"{summary.get('peak_ne_ir_m3', float('nan')):.3e}")
+        cred = summary.get("credibility", {})
+        cm = st.columns(4)
+        cm[0].metric("电流维持（全波形）", "是" if summary.get("current_maintained_full_waveform") else "否")
+        cm[1].metric("主电流阶段可维持", "是" if cred.get("current_maintained_during_main_current_phase") else "否")
+        cm[2].metric("主电流阶段 Te 有效", "是" if summary.get("within_rates_validity_main_current_phase") else "否")
+        cm[3].metric("物理有效性状态", str(cred.get("physical_validity_status", "unknown")))
         st.caption(
             f"最大闭合误差 {summary.get('max_closure_relative', float('nan')):.2e} · "
             f"波形来源 {result['waveform_info']['kind']} · 速率域内比例 "
-            f"{summary.get('within_rates_validity_fraction_all_zones', float('nan')):.3f}"
+            f"{summary.get('within_rates_validity_fraction_all_zones', float('nan')):.3f} · "
+            f"主电流阶段速率域内比例 "
+            f"{summary.get('within_rates_validity_fraction_main_current_phase', float('nan')):.3f}"
+        )
+        flags = cred.get("status_flags") or []
+        if flags:
+            st.warning("可信度标记：" + ", ".join(str(flag) for flag in flags))
+        st.caption(
+            f"电流闭合 {summary.get('current_closure')} · 功率模型 {summary.get('power_deposition_model')} · "
+            f"活跃阶段电流供给赤字 {summary.get('current_supply_deficit_fraction_during_active_current', float('nan')):.3f} · "
+            "器件级验证：未完成（仅模型范围分析）"
         )
         frame = st.session_state.get("unified_hipims_frame")
         if isinstance(frame, pd.DataFrame) and not frame.empty:

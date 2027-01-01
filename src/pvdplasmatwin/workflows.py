@@ -131,6 +131,10 @@ class DeviceConfig:
     see_heating_efficiency: float = 0.7
     other_heating_efficiency: float = 0.1
     other_heating_ir_fraction: float = 0.5
+    power_deposition_model: str = "simplified"
+    fast_secondary_recapture_fraction: float = 0.0
+    fast_secondary_bulk_fraction: float = 0.0
+    current_closure: str = "imposed"
     self_sputter_yield_ratio: float = 1.2
     notes: str = ""
 
@@ -167,6 +171,8 @@ class DeviceConfig:
             "see_heating_efficiency",
             "other_heating_efficiency",
             "other_heating_ir_fraction",
+            "fast_secondary_recapture_fraction",
+            "fast_secondary_bulk_fraction",
         )
         for name in nonnegative:
             value = float(getattr(self, name))
@@ -178,9 +184,31 @@ class DeviceConfig:
             if not math.isfinite(value) or not 0.0 < value <= 1.0:
                 raise ConfigError(f"{name} must lie in (0, 1]")
             object.__setattr__(self, name, value)
-        for name in ("see_heating_efficiency", "other_heating_efficiency", "other_heating_ir_fraction"):
+        for name in (
+            "see_heating_efficiency",
+            "other_heating_efficiency",
+            "other_heating_ir_fraction",
+            "fast_secondary_recapture_fraction",
+            "fast_secondary_bulk_fraction",
+        ):
             if float(getattr(self, name)) > 1.0:
                 raise ConfigError(f"{name} must lie in [0, 1]")
+        deposition_model = str(self.power_deposition_model).strip()
+        if deposition_model not in ("simplified", "two_channel"):
+            raise ConfigError("power_deposition_model must be 'simplified' or 'two_channel'")
+        if deposition_model == "simplified" and (
+            float(self.fast_secondary_recapture_fraction) != 0.0
+            or float(self.fast_secondary_bulk_fraction) != 0.0
+        ):
+            raise ConfigError(
+                "fast_secondary_recapture_fraction/fast_secondary_bulk_fraction require "
+                "power_deposition_model='two_channel'"
+            )
+        object.__setattr__(self, "power_deposition_model", deposition_model)
+        closure = str(self.current_closure).strip()
+        if closure not in ("imposed", "bohm_limited"):
+            raise ConfigError("current_closure must be 'imposed' or 'bohm_limited'")
+        object.__setattr__(self, "current_closure", closure)
         if self.effective_wall_loss_area_bulk_m2 is not None:
             value = float(self.effective_wall_loss_area_bulk_m2)
             if not math.isfinite(value) or value <= 0.0:
@@ -499,6 +527,10 @@ def _device_irm_parameters(device: DeviceConfig, parameters: Mapping[str, Any]) 
             see_heating_efficiency=device.see_heating_efficiency,
             other_heating_efficiency=device.other_heating_efficiency,
             other_heating_ir_fraction=device.other_heating_ir_fraction,
+            power_deposition_model=device.power_deposition_model,
+            fast_secondary_recapture_fraction=device.fast_secondary_recapture_fraction,
+            fast_secondary_bulk_fraction=device.fast_secondary_bulk_fraction,
+            current_closure=device.current_closure,
             self_sputter_yield_ratio=device.self_sputter_yield_ratio,
             plasma_potential_V=device.plasma_potential_V,
             edge_to_center_ratio=device.edge_to_center_ratio,

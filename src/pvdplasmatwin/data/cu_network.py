@@ -284,10 +284,11 @@ def build_gudmundsson2022_process_payloads(
         "doi": table_payload["doi"],
         "fit_ranges_eV": dict(table_payload["fit_ranges_eV"]),
         "note": (
-            "Maxwellian tables are direct evaluations of Gudmundsson 2022 Table 1 cold-electron fits; cold fits "
-            "are stated for Te=1-7 eV and are evaluated here on a solver grid extending to 0.05-15 eV (extrapolated "
-            "outside 1-7 eV and flagged by dataset validity). cu_excitation_lumped combines R10-R12 with "
-            "rate-weighted excitation energy loss; cu_ionization uses R20 (Freund 1990 measurement fit)."
+            "Maxwellian tables are direct evaluations of Gudmundsson 2022 Table 1 cold-electron fits on a "
+            "0.05-15 eV numerical grid for solver interpolation. The effective validity range is the stated "
+            "fit range Te=1-7 eV; values outside 1-7 eV are extrapolation and flagged by dataset validity. "
+            "cu_excitation_lumped combines R10-R12 with rate-weighted excitation energy loss; "
+            "cu_ionization uses R20 (Freund 1990 measurement fit)."
         ),
         "excluded_from_electron_rate_processes": [
             "cu_deexcitation_2p_ground",
@@ -457,4 +458,249 @@ def solve_reduced_cu_level_balance(
         "negative_population_flag": negative,
         "elastic_channel_included": False,
         "note": "Reduced QSS diagnostic; ground Cu fixed, Cu+ as sink; elastic momentum-transfer loss missing.",
+    }
+
+
+def _cu_rate_arrays(table_payload: Mapping[str, Any], te: np.ndarray) -> dict[str, np.ndarray]:
+    by_id = {reaction["process_id"]: reaction for reaction in table_payload["reactions"]}
+
+    def fit(process_id: str) -> np.ndarray:
+        return _fit_array(by_id[process_id]["cold_electron_fit"], te)
+
+    k12 = fit("cu_mixing_2d5_to_2d3")
+    g_2d5, g_2d3 = 6.0, 4.0
+    k21 = (g_2d5 / g_2d3) * np.exp(0.25 / te) * k12
+    k_iz0 = fit("cu_ionization")
+    return {
+        "k01": fit("cu_excitation_2d5_2"),
+        "k02": fit("cu_excitation_2d3_2"),
+        "k03": fit("cu_excitation_2p"),
+        "k10": fit("cu_deexcitation_2d5_ground"),
+        "k20": fit("cu_deexcitation_2d3_ground"),
+        "k30": fit("cu_deexcitation_2p_ground"),
+        "k12": k12,
+        "k21": k21,
+        "k_iz0": k_iz0,
+        "k_iz1": fit("cu_stepwise_ionization_2d5"),
+        "k_iz2": fit("cu_stepwise_ionization_2d3"),
+        "k_iz3": fit("cu_stepwise_ionization_2p"),
+    }
+
+
+def simulate_reduced_cu_metastables_periodic(
+    table_payload: Mapping[str, Any],
+    *,
+    times_s: Sequence[float],
+    electron_temperature_eV: Sequence[float],
+    electron_density_m3: Sequence[float],
+    ground_density_m3: Sequence[float] | None = None,
+    ar_plus_density_m3: Sequence[float] | None = None,
+    ar_star_density_m3: Sequence[float] | None = None,
+    max_periods: int = 30,
+    relative_tolerance: float = 1.0e-6,
+) -> dict[str, Any]:
+    """Periodic dynamic reduced Cu(2D5,2D3,2P) populations for a prescribed trajectory.
+
+    Ground-state Cu is held fixed and Cu+ is a sink.  The ODE uses only the
+    published Gudmundsson 2022 Table 1 cold-electron fits plus radiative decay
+    and optional heavy-particle loss from the same local table.  It is an
+    offline periodic-coupling diagnostic driven by an IRM trajectory; it is not
+    a back-coupled metastable state in the 10-state IRM and its rates are only
+    published-valid inside the Cu Te applicability window.
+    """
+    from scipy.integrate import solve_ivp
+
+    t = np.asarray(times_s, dtype=float)
+    te = np.asarray(electron_temperature_eV, dtype=float)
+    ne = np.asarray(electron_density_m3, dtype=float)
+    if t.ndim != 1 or te.shape != t.shape or ne.shape != t.shape:
+        raise ValueError("times_s, electron_temperature_eV and electron_density_m3 must be 1-D with equal length")
+    if t.size < 2 or not np.all(np.diff(t) > 0.0) or abs(t[0]) > 1.0e-15:
+        raise ValueError("times_s must be strictly increasing and start at 0")
+    if np.any(~np.isfinite(te)) or np.any(te <= 0.0) or np.any(~np.isfinite(ne)) or np.any(ne < 0.0):
+        raise ValueError("Te must be finite and > 0; ne must be finite and >= 0")
+    period_s = float(t[-1])
+    if not (math.isfinite(period_s) and period_s > 0.0):
+        raise ValueError("period must be positive")
+    if int(max_periods) < 1:
+        raise ValueError("max_periods must be >= 1")
+
+    rates = _cu_rate_arrays(table_payload, te)
+    by_id = {reaction["process_id"]: reaction for reaction in table_payload["reactions"]}
+    a_32 = float(by_id["cu_deexcitation_2p_to_2d3"]["cold_electron_fit"]["value"])
+    a_31 = float(by_id["cu_deexcitation_2p_to_2d5"]["cold_electron_fit"]["value"])
+    a_30 = float(by_id["cu_deexcitation_2p_to_ground_rad"]["cold_electron_fit"]["value"])
+    heavy = {
+        entry["process_id"]: float(entry["rate_coefficient_m3_s"])
+        for entry in table_payload.get("heavy_particle_processes", [])
+        if "rate_coefficient_m3_s" in entry
+    }
+    k_ct = heavy.get("cu_charge_transfer_ar_plus", 0.0)
+    k_pen = heavy.get("cu_penning_ar_metastable", 0.0)
+
+    def series_or_zero(values: Sequence[float] | None) -> np.ndarray:
+        if values is None:
+            return np.zeros_like(t)
+        arr = np.asarray(values, dtype=float)
+        if arr.shape != t.shape or np.any(~np.isfinite(arr)) or np.any(arr < 0.0):
+            raise ValueError("optional density arrays must be finite, non-negative and match times_s")
+        return arr
+
+    n_ar_plus = series_or_zero(ar_plus_density_m3)
+    n_ar_star = series_or_zero(ar_star_density_m3)
+    n_ground = series_or_zero(ground_density_m3)
+    heavy_loss_grid = k_ct * n_ar_plus + k_pen * n_ar_star
+
+    def at(arr: np.ndarray, time_s: float) -> float:
+        return float(np.interp(time_s, t, arr))
+
+    def rhs(time_s: float, x: np.ndarray) -> np.ndarray:
+        x1, x2, x3 = float(x[0]), float(x[1]), float(x[2])
+        ne_t = at(ne, time_s)
+        hl = at(heavy_loss_grid, time_s)
+        k01 = at(rates["k01"], time_s)
+        k02 = at(rates["k02"], time_s)
+        k03 = at(rates["k03"], time_s)
+        k10 = at(rates["k10"], time_s)
+        k20 = at(rates["k20"], time_s)
+        k30 = at(rates["k30"], time_s)
+        k12 = at(rates["k12"], time_s)
+        k21 = at(rates["k21"], time_s)
+        kiz1 = at(rates["k_iz1"], time_s)
+        kiz2 = at(rates["k_iz2"], time_s)
+        kiz3 = at(rates["k_iz3"], time_s)
+        dx1 = (
+            ne_t * (k01 + k21 * x2)
+            + a_31 * x3
+            - ne_t * (k10 + k12 + kiz1) * x1
+            - hl * x1
+        )
+        dx2 = (
+            ne_t * (k02 + k12 * x1)
+            + a_32 * x3
+            - ne_t * (k20 + k21 + kiz2) * x2
+            - hl * x2
+        )
+        dx3 = ne_t * k03 - (ne_t * (k30 + kiz3) + a_30 + a_31 + a_32 + hl) * x3
+        return np.array([dx1, dx2, dx3], dtype=float)
+
+    x_start = np.zeros(3, dtype=float)
+    history: list[float] = []
+    converged = False
+    message = ""
+    x_final = x_start.copy()
+    for period_index in range(1, int(max_periods) + 1):
+        solution = solve_ivp(
+            rhs,
+            (0.0, period_s),
+            x_start,
+            method="RK45",
+            t_eval=t,
+            rtol=float(relative_tolerance),
+            atol=1.0e-12,
+            max_step=period_s / 200.0,
+        )
+        if not solution.success or solution.y.shape[1] != t.size:
+            message = f"period integration failed: {solution.message}"
+            return {
+                "method": "periodic_dynamic_reduced_cu_metastables",
+                "scope_note": (
+                    "Offline one-way dynamic Cu metastable coupling driven by a prescribed "
+                    "Te/ne trajectory; ground Cu fixed; not a 10-state IRM back-coupled state."
+                ),
+                "converged": False,
+                "periods_run": period_index,
+                "message": message,
+                "period_change_history": history,
+                "times_s": t,
+                "x_2D5_2_over_ground": None,
+                "x_2D3_2_over_ground": None,
+                "x_2P_over_ground": None,
+                "elastic_channel_included": False,
+                "two_way_coupling_to_irm": False,
+            }
+        x_final = np.maximum(solution.y[:, -1], 0.0)
+        change = float(np.max(np.abs(x_final - x_start)))
+        history.append(change)
+        x_start = x_final.copy()
+        if change <= float(relative_tolerance) * max(1.0, float(np.max(np.abs(x_final)))):
+            converged = True
+            message = "periodic steady state reached"
+            break
+    else:
+        message = "periodic steady state not reached within max_periods"
+
+    # Re-integrate one final period from the converged/near-converged start so
+    # the returned trajectory starts and ends at the same periodic state.
+    solution = solve_ivp(
+        rhs,
+        (0.0, period_s),
+        x_start,
+        method="RK45",
+        t_eval=t,
+        rtol=float(relative_tolerance),
+        atol=1.0e-12,
+        max_step=period_s / 200.0,
+    )
+    if not solution.success or solution.y.shape[1] != t.size:
+        raise RuntimeError(f"final periodic trajectory integration failed: {solution.message}")
+    x = np.maximum(solution.y.T, 0.0)
+    x1, x2, x3 = x[:, 0], x[:, 1], x[:, 2]
+
+    electron_ionization = ne * (
+        rates["k_iz0"] + rates["k_iz1"] * x1 + rates["k_iz2"] * x2 + rates["k_iz3"] * x3
+    )
+    heavy_ionization = heavy_loss_grid * (1.0 + x1 + x2)
+    energy_loss = ne * (
+        rates["k01"] * 1.39
+        + rates["k02"] * 1.64
+        + rates["k03"] * 3.8033
+        - rates["k10"] * x1 * 1.39
+        - rates["k20"] * x2 * 1.64
+        - rates["k30"] * x3 * 3.8033
+        + rates["k12"] * x1 * 0.25
+        - rates["k21"] * x2 * 0.25
+        + rates["k_iz0"] * 7.726
+        + rates["k_iz1"] * x1 * 6.34
+        + rates["k_iz2"] * x2 * 6.04
+        + rates["k_iz3"] * x3 * 3.94
+    )
+    positive = electron_ionization > 0.0
+    energy_per_ionization = np.where(
+        positive, energy_loss / np.where(positive, electron_ionization, 1.0), np.inf
+    )
+    x_total = x1 + x2 + x3
+    return {
+        "method": "periodic_dynamic_reduced_cu_metastables",
+        "scope_note": (
+            "Offline one-way dynamic Cu metastable coupling driven by a prescribed "
+            "Te/ne trajectory using Gudmundsson 2022 Table 1 cold-electron fits; "
+            "ground Cu fixed and Cu+ is a sink; not a back-coupled 10-state IRM state; "
+            "elastic momentum-transfer loss is not included."
+        ),
+        "converged": converged,
+        "periods_run": len(history),
+        "message": message,
+        "max_period_change": history[-1] if history else None,
+        "period_change_history": history,
+        "relative_tolerance": float(relative_tolerance),
+        "period_s": period_s,
+        "times_s": t,
+        "Te_range_eV": [float(np.min(te)), float(np.max(te))],
+        "x_2D5_2_over_ground": x1,
+        "x_2D3_2_over_ground": x2,
+        "x_2P_over_ground": x3,
+        "metastable_total_over_ground": x_total,
+        "peak_metastable_total_over_ground": float(np.max(x_total)),
+        "final_metastable_total_over_ground": float(x_total[-1]),
+        "n_2D5_2_m3": x1 * n_ground if ground_density_m3 is not None else None,
+        "n_2D3_2_m3": x2 * n_ground if ground_density_m3 is not None else None,
+        "n_2P_m3": x3 * n_ground if ground_density_m3 is not None else None,
+        "electron_ionization_rate_per_ground_s": electron_ionization,
+        "heavy_particle_ionization_rate_per_ground_s": heavy_ionization,
+        "electron_energy_loss_rate_per_ground_W": energy_loss,
+        "electron_energy_loss_per_ionization_eV": energy_per_ionization,
+        "elastic_channel_included": False,
+        "two_way_coupling_to_irm": False,
+        "rates_validity_note": "Use only within the Cu reduced-network Te validity window [1, 7] eV.",
     }

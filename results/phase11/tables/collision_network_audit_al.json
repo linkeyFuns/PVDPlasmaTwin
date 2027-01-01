@@ -1,0 +1,115 @@
+{
+  "target_element": "Al",
+  "ar_dataset_id": "ar_nifs_ieej_20261224",
+  "metal_dataset_id": "ar_metal_al_real_20261231",
+  "ar_process_ids": [
+    "ar_elastic_momentum_transfer",
+    "ar_excitation_lumped",
+    "ar_ionization"
+  ],
+  "ar_process_kinds": {
+    "elastic_momentum_transfer": [
+      "ar_elastic_momentum_transfer"
+    ],
+    "excitation_lumped": [
+      "ar_excitation_lumped"
+    ],
+    "ionization": [
+      "ar_ionization"
+    ]
+  },
+  "metal_process_ids": [
+    "al_excitation_lumped",
+    "al_ionization"
+  ],
+  "metal_process_kinds": {
+    "excitation_lumped": [
+      "al_excitation_lumped"
+    ],
+    "ionization": [
+      "al_ionization"
+    ]
+  },
+  "included_channels": [
+    {
+      "process": "Ar electron elastic momentum transfer",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "ar_elastic_momentum_transfer"
+      ],
+      "note": "Engine electron energy loss uses elastic_mass_ratio energy-loss rule."
+    },
+    {
+      "process": "Ar electron-impact excitation",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "ar_excitation_lumped"
+      ]
+    },
+    {
+      "process": "Al electron-impact excitation",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "al_excitation_lumped"
+      ],
+      "dataset_id": "ar_metal_al_real_20261231"
+    },
+    {
+      "process": "Ar electron-impact ionization",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "ar_ionization"
+      ]
+    },
+    {
+      "process": "Al electron-impact ionization",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "al_ionization"
+      ],
+      "dataset_id": "ar_metal_al_real_20261231"
+    }
+  ],
+  "offline_diagnostic_channels": [
+    {
+      "process": "Ar* stepwise ionization (BEB theoretical cross section / optional lumped pool)",
+      "status": "optional_effective_pool_only",
+      "requirement_id": "DATA-AR-STEPWISE-IONIZATION",
+      "note": "No resolved spectroscopic Ar* state in the 10-state IRM; optional lumped pool uses an effective closure."
+    }
+  ],
+  "missing_or_blocked_channels": [
+    {
+      "process": "Al electron elastic momentum transfer",
+      "status": "blocked_missing_data",
+      "requirement_id": "DATA-AL-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
+      "blocking_reason": "No traceable evaluated/theoretical dataset acquired; not fabricated.",
+      "effect": "Metal elastic electron cooling omitted; Al energy loss includes excitation/ionization only."
+    },
+    {
+      "process": "Al Ar+ charge transfer and Ar* Penning ionization",
+      "status": "blocked_missing_data",
+      "requirement_id": "DATA-AL-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
+      "blocking_reason": "No traceable Al heavy-particle rate dataset acquired; not fabricated."
+    },
+    {
+      "process": "Al metastable resolved dynamics / stepwise ionization",
+      "status": "blocked_missing_data",
+      "requirement_id": "DATA-AL-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
+      "blocking_reason": "Only lumped excitation and ground ionization are available; no resolved metastable scheme."
+    },
+    {
+      "process": "Ar* quenching (electron/atom/wall)",
+      "status": "blocked_missing_data",
+      "requirement_id": "DATA-AR-QUENCHING",
+      "blocking_reason": "No reliable traceable quenching dataset; only explicit user/effective star_quench_frequency_per_s."
+    }
+  ],
+  "all_missing_explicit": true,
+  "no_fabricated_rates": true,
+  "counts": {
+    "included": 5,
+    "offline_diagnostic": 1,
+    "missing_or_blocked": 4
+  }
+}

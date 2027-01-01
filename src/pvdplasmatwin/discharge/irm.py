@@ -559,6 +559,10 @@ class IrmDiagnostics:
     argon_nuclei_balance_residual_global_s: float
     metal_nuclei_balance_residual_global_s: float
     electron_energy_balance_residual_global_W: float
+    ionization_source_ir_m3_s: float
+    ionization_source_bulk_m3_s: float
+    electron_loss_ir_m3_s: float
+    electron_loss_bulk_m3_s: float
     within_rates_validity: bool
     rate_coefficients_ir_m3_s: dict[str, float]
     rate_coefficients_bulk_m3_s: dict[str, float]
@@ -1232,6 +1236,10 @@ class HipimsIrmModel:
             "p_in_b_density": p_in_b_density,
             "electron_source_global": electron_source_global,
             "electron_loss_global": electron_loss_global,
+            "ionization_source_ir_m3_s": src_ar_ir + src_m_ir,
+            "ionization_source_bulk_m3_s": src_ar_b + src_m_b,
+            "electron_loss_ir_m3_s": r_t + wall_ir_ar + wall_ir_m,
+            "electron_loss_bulk_m3_s": wall_b_ar + wall_b_m,
             "argon_exchange_global": argon_exchange_global,
             "metal_source_global": metal_source_global,
             "metal_loss_global": metal_loss_global,
@@ -1351,6 +1359,10 @@ class HipimsIrmModel:
             argon_nuclei_balance_residual_global_s=ar_res,
             metal_nuclei_balance_residual_global_s=m_res,
             electron_energy_balance_residual_global_W=en_res,
+            ionization_source_ir_m3_s=terms["ionization_source_ir_m3_s"],
+            ionization_source_bulk_m3_s=terms["ionization_source_bulk_m3_s"],
+            electron_loss_ir_m3_s=terms["electron_loss_ir_m3_s"],
+            electron_loss_bulk_m3_s=terms["electron_loss_bulk_m3_s"],
             within_rates_validity=within,
             rate_coefficients_ir_m3_s=dict(terms["rates_ir"]),
             rate_coefficients_bulk_m3_s=dict(terms["rates_bulk"]),

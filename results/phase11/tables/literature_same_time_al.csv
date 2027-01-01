@@ -1,0 +1,2 @@
+﻿case_id,time_s,Te_eV,Te_window,ne_m3,ne_window,metal_fraction,metal_window,depletion,depletion_window,failed_observables,literature_status,completion_alone_pass
+al_raadu2011_reference_discharge,4.9999999999999996e-05,5.254140889854879,"[4.9, 6.5]",7.888947276314714e+18,"[1.93e+19, 2.15e+19]",0.3584444211838559,"[0.16, 0.22]",0.4060511819488083,"[0.93, 0.98]",electron_density_m3;metal_ion_fraction;argon_depletion_fraction,NOT_MATCHED,False

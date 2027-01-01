@@ -200,3 +200,53 @@ def test_periodic_solver_input_validation_and_nonconvergence(baseline_case):
         solve_periodic_hipims(model, initial_state=np.ones(5))
     with pytest.raises(HipimsPeriodicSolveError):
         solve_periodic_hipims(model, max_periods=2, periodic_tolerance=1.0e-14)
+
+
+def test_phase11_maintenance_credibility_fields_and_dense_states(baseline_case):
+    model, solution = baseline_case
+    summary = solution.summary
+    cred = summary["credibility"]
+    for key in (
+        "within_rates_validity_fraction_active_phase",
+        "within_rates_validity_fraction_high_current_phase",
+        "within_rates_validity_fraction_main_current_phase",
+        "within_rates_validity_fraction_afterglow",
+        "current_maintained_during_active_phase",
+        "current_maintained_during_high_current_phase",
+        "current_maintained_during_main_current_phase",
+        "current_supply_deficit_fraction_main_current_phase",
+        "credible_for_main_current_phase_analysis",
+        "credible_for_full_period_analysis",
+        "physical_validity_status",
+        "status_flags",
+        "device_validation_eligible",
+    ):
+        assert key in cred
+        assert key in summary or key in cred
+    assert cred["device_validation_eligible"] is False
+    assert summary["credible_for_main_current_phase_analysis"] == cred["credible_for_main_current_phase_analysis"]
+    assert summary["credible_for_main_current_phase_analysis"] == bool(
+        cred["current_maintained_during_main_current_phase"]
+        and cred["within_rates_validity_main_current_phase"]
+        and not cred["nonphysical_condition_detected"]
+    )
+    min_main = summary["min_current_maintenance_ratio_during_main_current_phase"]
+    if min_main == min_main:  # not NaN: main-current window exists
+        assert cred["current_maintained_during_main_current_phase"] == bool(min_main >= 1.0 - 1.0e-6)
+    if model.params.current_closure == "imposed" and not cred["current_maintained_during_active_phase"]:
+        assert "imposed_current_exceeds_bohm_supply_not_clipped" in cred["status_flags"]
+    assert "current_supply_limited" in cred["status_flags"] or cred["current_maintained_during_active_phase"]
+    assert "afterglow" in summary
+    assert summary["afterglow"]["afterglow_time_fraction"] >= 0.0
+
+    # Dense interpolation must reproduce the stored final-period grid and reject invalid times.
+    sampled = solution.states_at_times([0.0, solution.period_s * 0.5, solution.period_s])
+    assert sampled.shape == (3, 10)
+    np.testing.assert_allclose(sampled[0], solution.states[0], rtol=1.0e-9)
+    np.testing.assert_allclose(sampled[-1], solution.states[-1], rtol=1.0e-9)
+    with pytest.raises(ValueError):
+        solution.states_at_times([-1.0e-9])
+    with pytest.raises(ValueError):
+        solution.states_at_times([solution.period_s + 1.0e-9])
+    with pytest.raises(ValueError):
+        solution.states_at_times([[0.0, 1.0e-5]])

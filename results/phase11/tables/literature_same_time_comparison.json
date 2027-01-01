@@ -1,0 +1,216 @@
+{
+  "manifest": "ar_al_cu_literature_hipims_benchmarks_v0.4.json",
+  "protocol": {
+    "same_time_definition": "Evaluate the model at the digitized waveform current-maximum time on the resolved periodic or single-pulse grid (dense periodic output or t_eval containing the target time); never compare model peak time/value to literature current-maximum values.",
+    "primary_acceptance": "PASS only when every required same-time observable lies inside its explicit reported/tolerance window; otherwise status is NOT_MATCHED with failed observables listed. Completion of a simulation is never sufficient for PASS.",
+    "required_observables_by_case": {
+      "al_raadu2011_reference_discharge": [
+        "electron_temperature_eV",
+        "electron_density_m3",
+        "metal_ion_fraction",
+        "argon_depletion_fraction"
+      ],
+      "cu_gudmundsson2022_case1": [
+        "electron_temperature_eV",
+        "electron_density_m3",
+        "metal_ion_fraction",
+        "argon_depletion_fraction"
+      ]
+    },
+    "not_comparable_in_reduced_model": {
+      "FPWR": "Raadu 2011 fits FPWR=0.273 as an electron-heating power fraction in its IRM; our model has different effective heating parameters and does not use FPWR as a closure, so FPWR is recorded but not scored.",
+      "Cu2_plus": "Our reduced Cu network omits Cu2+; reported Cu2+ contribution <0.5% is noted as out-of-scope, not scored.",
+      "two_electron_population": "Gudmundsson 2022 uses a two-electron-population IRM with hot electrons; our 10-state model uses one Maxwellian electron energy balance per zone, so only the cold-electron/trend comparison is made and reported."
+    }
+  },
+  "al_raadu2011": {
+    "case_id": "al_raadu2011_reference_discharge",
+    "comparison_time_us": 50.0,
+    "actual_time_s": 4.9999999999999996e-05,
+    "observables": {
+      "electron_temperature_eV": {
+        "model_value": 5.254140889854879,
+        "acceptance_window": [
+          4.9,
+          6.5
+        ],
+        "target": 5.5,
+        "inside_window": true
+      },
+      "electron_density_m3": {
+        "model_value": 7.888947276314714e+18,
+        "acceptance_window": [
+          1.93e+19,
+          2.15e+19
+        ],
+        "target": 2.1e+19,
+        "inside_window": false
+      },
+      "metal_ion_fraction": {
+        "model_value": 0.3584444211838559,
+        "acceptance_window": [
+          0.16,
+          0.22
+        ],
+        "target": 0.19,
+        "inside_window": false
+      },
+      "argon_depletion_fraction": {
+        "model_value": 0.4060511819488083,
+        "acceptance_window": [
+          0.93,
+          0.98
+        ],
+        "target": 0.965,
+        "inside_window": false
+      }
+    },
+    "required_observables": [
+      "electron_temperature_eV",
+      "electron_density_m3",
+      "metal_ion_fraction",
+      "argon_depletion_fraction"
+    ],
+    "failed_observables": [
+      "electron_density_m3",
+      "metal_ion_fraction",
+      "argon_depletion_fraction"
+    ],
+    "matched_within_literature_range": false,
+    "literature_status": "NOT_MATCHED",
+    "completion_alone_pass": false
+  },
+  "cu_gudmundsson2022_single_pulse": {
+    "case_id": "cu_gudmundsson2022_case1",
+    "comparison_time_us": 40.0,
+    "actual_time_s": 3.9999999999999996e-05,
+    "observables": {
+      "electron_temperature_eV": {
+        "model_value": 1.812363484255396,
+        "acceptance_window": [
+          3.3,
+          5.3
+        ],
+        "target": 4.3,
+        "inside_window": false
+      },
+      "electron_density_m3": {
+        "model_value": 9.289096422215563e+18,
+        "acceptance_window": [
+          5.5e+18,
+          2.2e+19
+        ],
+        "target": 1.1e+19,
+        "inside_window": true
+      },
+      "metal_ion_fraction": {
+        "model_value": 0.9801018006267134,
+        "acceptance_window": [
+          0.7,
+          1.0
+        ],
+        "target": 0.8,
+        "inside_window": true
+      },
+      "argon_depletion_fraction": {
+        "model_value": 0.9954968997062165,
+        "acceptance_window": [
+          0.15,
+          0.4
+        ],
+        "target": 0.25,
+        "inside_window": false
+      }
+    },
+    "required_observables": [
+      "electron_temperature_eV",
+      "electron_density_m3",
+      "metal_ion_fraction",
+      "argon_depletion_fraction"
+    ],
+    "failed_observables": [
+      "electron_temperature_eV",
+      "argon_depletion_fraction"
+    ],
+    "matched_within_literature_range": false,
+    "literature_status": "NOT_MATCHED",
+    "completion_alone_pass": false,
+    "informational_derived": {
+      "Cu_plus_over_Ar_plus_ratio": 49.255803615200286,
+      "reported_target_range": [
+        5.0,
+        20.0
+      ],
+      "inside_reported_target_range": false,
+      "scored": false,
+      "note": "Derived ratio recorded for context; primary acceptance uses required observables listed in v0.4 protocol."
+    }
+  },
+  "cu_gudmundsson2022_periodic": {
+    "case_id": "cu_gudmundsson2022_case1",
+    "comparison_time_us": 40.0,
+    "actual_time_s": 3.9999999999999996e-05,
+    "observables": {
+      "electron_temperature_eV": {
+        "model_value": 2.032474077087354,
+        "acceptance_window": [
+          3.3,
+          5.3
+        ],
+        "target": 4.3,
+        "inside_window": false
+      },
+      "electron_density_m3": {
+        "model_value": 6.444254736740952e+18,
+        "acceptance_window": [
+          5.5e+18,
+          2.2e+19
+        ],
+        "target": 1.1e+19,
+        "inside_window": true
+      },
+      "metal_ion_fraction": {
+        "model_value": 0.9872572653056155,
+        "acceptance_window": [
+          0.7,
+          1.0
+        ],
+        "target": 0.8,
+        "inside_window": true
+      },
+      "argon_depletion_fraction": {
+        "model_value": 0.9911219461024785,
+        "acceptance_window": [
+          0.15,
+          0.4
+        ],
+        "target": 0.25,
+        "inside_window": false
+      }
+    },
+    "required_observables": [
+      "electron_temperature_eV",
+      "electron_density_m3",
+      "metal_ion_fraction",
+      "argon_depletion_fraction"
+    ],
+    "failed_observables": [
+      "electron_temperature_eV",
+      "argon_depletion_fraction"
+    ],
+    "matched_within_literature_range": false,
+    "literature_status": "NOT_MATCHED",
+    "completion_alone_pass": false,
+    "informational_derived": {
+      "Cu_plus_over_Ar_plus_ratio": 77.47609041414695,
+      "reported_target_range": [
+        5.0,
+        20.0
+      ],
+      "inside_reported_target_range": false,
+      "scored": false,
+      "note": "Derived ratio recorded for context; primary acceptance uses required observables listed in v0.4 protocol."
+    }
+  },
+  "completion_alone_pass": false
+}

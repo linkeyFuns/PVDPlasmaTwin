@@ -118,14 +118,20 @@ def _single_pulse_metrics(
     y0: np.ndarray,
     *,
     window_s: float,
+    sample_times_s: tuple[float, ...] = (),
     rtol: float = 1.0e-6,
     method: str = "BDF",
 ) -> dict:
     times = np.linspace(0.0, window_s, 201)
+    if sample_times_s:
+        sample = np.asarray(sample_times_s, dtype=float)
+        if np.any(sample < 0.0) or np.any(sample > window_s):
+            raise ValueError("sample_times_s must lie within [0, window_s]")
+        times = np.unique(np.concatenate([times, sample]))
     started = time.perf_counter()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        states, cumulative, nfev, message = _integrate_one_period(
+        states, cumulative, nfev, message, _dense = _integrate_one_period(
             model, y0, rtol=rtol, t_eval=times, method=method
         )
     ne_ir = states[:, 1] + states[:, 3]
@@ -134,7 +140,19 @@ def _single_pulse_metrics(
     te_b = (2.0 / (3.0 * 1.602176634e-19)) * states[:, 9] / ne_b
     metal_fraction = states[:, 3] / ne_ir
     depletion = 1.0 - states[:, 0] / model.params.reservoir_density_m3
+    same_time_samples = []
+    for target_time in sample_times_s:
+        idx = int(np.argmin(np.abs(times - float(target_time))))
+        same_time_samples.append({
+            "requested_time_s": float(target_time),
+            "actual_time_s": float(times[idx]),
+            "electron_temperature_eV": float(te_ir[idx]),
+            "electron_density_m3": float(ne_ir[idx]),
+            "metal_ion_fraction": float(metal_fraction[idx]),
+            "argon_depletion_fraction": float(depletion[idx]),
+        })
     return {
+        "same_time_samples": same_time_samples,
         "status": "completed",
         "nfev": int(nfev),
         "elapsed_s": time.perf_counter() - started,
@@ -147,7 +165,13 @@ def _single_pulse_metrics(
         "min_argon_depletion_fraction": float(depletion.min()),
         "max_argon_depletion_fraction": float(depletion.max()),
         "peak_effective_secondary_electron_yield": float(
-            max(model.electrical_terms(*model.waveform.sample(float(t)), metal_ion_fraction=float(metal_fraction[i]))["secondary_electron_yield"] for i, t in enumerate(times[::10]))
+            max(
+                model.electrical_terms(
+                    *model.waveform.sample(float(times[i])),
+                    metal_ion_fraction=float(metal_fraction[i]),
+                )["secondary_electron_yield"]
+                for i in range(0, times.size, 10)
+            )
         ),
         "last_state": [float(v) for v in states[-1]],
         "note": "single-pulse transient from specified initial state; not a periodic steady state",
@@ -569,12 +593,46 @@ def main(argv=None) -> int:
         al_rows = []
         for label, closure in (("imposed", "imposed"), ("bohm_limited", "bohm_limited")):
             model = HipimsIrmModel(ar, al_metal, al_target, replace(al_params, current_closure=closure), al_wave)
-            metrics = _single_pulse_metrics(model, al_y0, window_s=250.0e-6)
+            metrics = _single_pulse_metrics(
+                model, al_y0, window_s=250.0e-6, sample_times_s=(50.0e-6,)
+            )
             al_rows.append({"scenario": label, **{k: v for k, v in metrics.items() if k != "last_state"}})
         _write_csv(TABLES / "literature_al_raadu2011.csv", pd.DataFrame(al_rows))
         al_targets = al_case["literature_comparison_targets"]["at_current_maximum_z2_0.03m"]
         al_row = al_rows[-1]
-        al_ok = bool(len(al_rows) == 2 and all(math.isfinite(r["peak_Te_ir_eV"]) and r["peak_ne_ir_m3"] > 0 for r in al_rows))
+        al_sample = al_row["same_time_samples"][0]
+        al_comparison = {
+            "same_time_s": al_sample["actual_time_s"],
+            "electron_temperature_eV": al_sample["electron_temperature_eV"],
+            "reported_Te_range_eV": [4.9, 6.5],
+            "Te_within_reported_range": bool(4.9 <= al_sample["electron_temperature_eV"] <= 6.5),
+            "electron_density_m3": al_sample["electron_density_m3"],
+            "reported_ne_range_m3": [1.93e19, 2.15e19],
+            "ne_within_reported_range": bool(1.93e19 <= al_sample["electron_density_m3"] <= 2.15e19),
+            "metal_ion_fraction": al_sample["metal_ion_fraction"],
+            "reported_metal_ion_fraction_window": [0.16, 0.22],
+            "metal_fraction_within_window": bool(0.16 <= al_sample["metal_ion_fraction"] <= 0.22),
+            "argon_depletion_fraction": al_sample["argon_depletion_fraction"],
+            "reported_depletion_range": [0.93, 0.98],
+            "depletion_within_reported_range": bool(0.93 <= al_sample["argon_depletion_fraction"] <= 0.98),
+            "peak_Te_over_literature_ratio_bohm_limited": al_row["peak_Te_ir_eV"] / al_targets["Te_eV"],
+            "peak_ne_over_literature_ratio_bohm_limited": al_row["peak_ne_ir_m3"] / al_targets["n_e_m3"],
+            "note": "Strict same-time comparison at literature current maximum (50 us), not model peak; P10 script remains diagnostic and marks FAIL unless all required observables match.",
+        }
+        al_comparison["matched_within_literature_range"] = all(
+            al_comparison[key]
+            for key in (
+                "Te_within_reported_range",
+                "ne_within_reported_range",
+                "metal_fraction_within_window",
+                "depletion_within_reported_range",
+            )
+        )
+        al_ok = bool(
+            len(al_rows) == 2
+            and all(math.isfinite(r["peak_Te_ir_eV"]) and r["peak_ne_ir_m3"] > 0 for r in al_rows)
+            and al_comparison["matched_within_literature_range"]
+        )
         add(
             "P10-LIT-AL-01",
             "Al Raadu 2011 reference-discharge literature-condition comparison (digitized Fig.4a waveform, actual geometry, unresolved pressure/bulk assumptions)",
@@ -585,14 +643,9 @@ def main(argv=None) -> int:
                 "geometry": al_geom,
                 "reported_literature_values": al_targets,
                 "scenarios": [{k: v for k, v in row.items() if k in ("scenario", "peak_Te_ir_eV", "peak_ne_ir_m3", "peak_metal_ion_fraction_ir", "max_argon_depletion_fraction", "nfev", "elapsed_s")} for row in al_rows],
-                "comparison": {
-                    "peak_Te_over_literature_ratio_bohm_limited": al_row["peak_Te_ir_eV"] / al_targets["Te_eV"],
-                    "peak_ne_over_literature_ratio_bohm_limited": al_row["peak_ne_ir_m3"] / al_targets["n_e_m3"],
-                    "matched_within_literature_range": False,
-                    "note": "Pulse-phase transient comparison only; model overpredicts Te/ne relative to Raadu's reported IRM values; full-period 50 Hz periodic solve not claimed; gas pressure 0.5 Pa is an unresolved assumption.",
-                },
+                "comparison": al_comparison,
             },
-            "Actual Raadu 2011 geometry/conditions and digitized waveform used; two closure scenarios run; comparison ratios recorded honestly, not tuned or called device validation",
+            "Actual Raadu 2011 geometry/conditions and digitized waveform used; same-time comparison at 50 us requires all observables within declared windows; mismatch is reported as FAIL/NOT_MATCHED, not completion-only PASS",
             "results/phase10/tables/literature_al_raadu2011.csv; ar_al_cu_literature_hipims_benchmarks_v0.3.json",
             validation_type="literature_condition_comparison",
         )
@@ -616,16 +669,42 @@ def main(argv=None) -> int:
         )
         for label, tgt, kwargs in single_scenarios:
             model, _ = cu_case_model(cu_params, tgt, **kwargs)
-            metrics = _single_pulse_metrics(model, cu_new_y0, window_s=200.0e-6)
+            metrics = _single_pulse_metrics(
+                model, cu_new_y0, window_s=200.0e-6, sample_times_s=(40.0e-6,)
+            )
             cu_single_rows.append({"scenario": label, **{k: v for k, v in metrics.items() if k != "last_state"}})
         _write_csv(TABLES / "literature_cu_gudmundsson2022.csv", pd.DataFrame(cu_single_rows))
         cu_ref_row = cu_single_rows[0]
+        cu_sample = cu_ref_row["same_time_samples"][0]
         reported_cu_te_range = (4.3, 6.8)
-        cu_lit_match = bool(
-            reported_cu_te_range[0] <= cu_ref_row["peak_Te_ir_eV"] <= reported_cu_te_range[1]
-            and 5.0e18 <= cu_ref_row["peak_ne_ir_m3"] <= 2.0e19
-            and cu_ref_row["peak_metal_ion_fraction_ir"] > 0.5
+        cu_same_time_comparison = {
+            "same_time_s": cu_sample["actual_time_s"],
+            "electron_temperature_eV": cu_sample["electron_temperature_eV"],
+            "reported_cold_Te_trend_eV": [4.3, 6.8],
+            "Te_within_explicit_window_eV": [3.3, 5.3],
+            "Te_within_window": bool(3.3 <= cu_sample["electron_temperature_eV"] <= 5.3),
+            "electron_density_m3": cu_sample["electron_density_m3"],
+            "reported_density_order_m3": 1.1e19,
+            "ne_within_explicit_window_m3": [5.5e18, 2.2e19],
+            "ne_within_window": bool(5.5e18 <= cu_sample["electron_density_m3"] <= 2.2e19),
+            "metal_ion_fraction": cu_sample["metal_ion_fraction"],
+            "reported_metal_ion_fraction_window": [0.70, 1.0],
+            "metal_fraction_within_window": bool(0.70 <= cu_sample["metal_ion_fraction"] <= 1.0),
+            "argon_depletion_fraction": cu_sample["argon_depletion_fraction"],
+            "reported_depletion_window": [0.15, 0.40],
+            "depletion_within_window": bool(0.15 <= cu_sample["argon_depletion_fraction"] <= 0.40),
+            "note": "Strict same-time comparison at literature current maximum (~40 us); windows are explicit comparison tolerances, not fitted; mismatch is reported as FAIL/NOT_MATCHED.",
+        }
+        cu_same_time_comparison["matched_within_literature_range"] = all(
+            cu_same_time_comparison[key]
+            for key in (
+                "Te_within_window",
+                "ne_within_window",
+                "metal_fraction_within_window",
+                "depletion_within_window",
+            )
         )
+        cu_lit_match = cu_same_time_comparison["matched_within_literature_range"]
         # Full-period periodic attempt (actual 560 Hz period) with simplified heating/Bohm limit.
         cu_periodic_rows = []
         cu_periodic_error = None
@@ -666,6 +745,7 @@ def main(argv=None) -> int:
             len(cu_single_rows) == len(single_scenarios)
             and all(math.isfinite(row["peak_Te_ir_eV"]) and row["peak_ne_ir_m3"] > 0 for row in cu_single_rows)
             and cu_periodic_rows
+            and cu_same_time_comparison["matched_within_literature_range"]
         )
         add(
             "P10-LIT-CU-01",
@@ -678,6 +758,7 @@ def main(argv=None) -> int:
                 "reported_literature_values": cu_case["literature_comparison_targets"],
                 "single_pulse_scenarios": [{k: v for k, v in row.items() if k in ("scenario", "peak_Te_ir_eV", "peak_ne_ir_m3", "peak_metal_ion_fraction_ir", "nfev", "elapsed_s")} for row in cu_single_rows],
                 "pulse_phase_comparison": {
+                    "same_time_comparison": cu_same_time_comparison,
                     "reference_peak_Te_ir_eV": cu_ref_row["peak_Te_ir_eV"],
                     "reference_peak_ne_ir_m3": cu_ref_row["peak_ne_ir_m3"],
                     "reference_peak_metal_ion_fraction_ir": cu_ref_row["peak_metal_ion_fraction_ir"],
@@ -685,13 +766,13 @@ def main(argv=None) -> int:
                     "peak_Te_within_reported_range": bool(reported_cu_te_range[0] <= cu_ref_row["peak_Te_ir_eV"] <= reported_cu_te_range[1]),
                     "peak_ne_order_agrees_with_reported_1e19": bool(5.0e18 <= cu_ref_row["peak_ne_ir_m3"] <= 2.0e19),
                     "cu_plus_dominated": bool(cu_ref_row["peak_metal_ion_fraction_ir"] > 0.5),
-                    "matched_within_literature_range": cu_lit_match,
+                    "matched_within_literature_range": cu_same_time_comparison["matched_within_literature_range"],
                 },
                 "periodic_attempt": cu_periodic_rows,
                 "cu_plus_see_zero_comparison": cu_single_rows[2],
-                "note": "Pulse-phase single-pulse transient matches reported Case I ranges for simplified eta_other=0.1; full-period bohm-limited periodic state flags current starvation/low Te and is not claimed as a maintained discharge; assumptions not fitted.",
+                "note": "Same-time pulse-phase comparison at ~40 us uses explicit windows; periodic attempt logged with credibility flags; completion alone is not PASS.",
             },
-            "Actual Gudmundsson Case I geometry/conditions and digitized waveform used; single-pulse scenario matches reported Te/ne/self-ion dominance; Cu+ SEE~0 explicit comparison recorded; full periodic attempt logged honestly (starved/low-Te flagged)",
+            "Actual Gudmundsson Case I geometry/conditions and digitized waveform used; same-time observables at 40 us must satisfy explicit windows for PASS; Cu+ SEE~0 explicit comparison recorded; full periodic attempt logged honestly",
             "results/phase10/tables/literature_cu_gudmundsson2022.csv; literature_cu_periodic_attempt.csv; ar_al_cu_literature_hipims_benchmarks_v0.3.json",
             validation_type="literature_condition_comparison",
         )

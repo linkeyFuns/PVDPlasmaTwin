@@ -1,0 +1,285 @@
+{
+  "manifest_version": "0.1.0",
+  "manifest_id": "ar-al-cu-literature-hipims-benchmarks-v0.4",
+  "description": "Phase 11 literature-condition benchmark protocol with explicit same-time comparison observables, reported target ranges and acceptance criteria. v0.3 conditions/geometry/digitized-waveform metadata are retained; comparison is made at the literature time (digitized current maximum), not at the model peak. Still not device-level validation and no parameter fitting to observables.",
+  "source_class": "literature",
+  "benchmark_class": "literature_condition_reproduction_with_digitized_open_access_waveform",
+  "proxy_only": false,
+  "device_validation": false,
+  "general_limitations": [
+    "Waveforms are digitized from open-access paper figures, not raw measured data files; digitization uncertainty is recorded per case.",
+    "Our two-zone IRM has closure parameters not present in the original papers (bulk volume/wall loss area/gas exchange/heating split); these are explicit model-mapping assumptions, not fitted to the validation observables.",
+    "Reported internal plasma parameters are from the original authors' IRM/experiment and are compared as literature ranges, not used for parameter fitting."
+  ],
+  "cases": [
+    {
+      "case_id": "al_raadu2011_reference_discharge",
+      "target_material": "Al",
+      "reference": "Raadu et al., Plasma Sources Sci. Technol. 20 (2011) 065007, DOI 10.1088/0963-0252/20/6/065007",
+      "source_access": "KTH DiVA green open-access author copy (local-only PDF; no explicit redistribution license found)",
+      "reported_conditions": {
+        "working_gas": "Ar",
+        "target_diameter_m": 0.15,
+        "pulse_duration_us": 100.0,
+        "repetition_frequency_Hz": 50.0,
+        "peak_current_A": 100.0,
+        "peak_voltage_V": -800.0,
+        "gas_pressure_Pa": null,
+        "gas_pressure_note": "Not stated in the paper text inspected; 0.5 Pa is used as an explicit unresolved assumption from the device lineage and flagged."
+      },
+      "geometry_from_paper": {
+        "r1_m": 0.02,
+        "r2_m": 0.07,
+        "z1_m": 0.001,
+        "z2_m": 0.03,
+        "source_note": "Raadu 2011 Section 3 standard parameters: r1=2 cm, r2=7 cm (racetrack erosion area), z1=0.1 cm (sheath), z2=3 cm (IR extent).",
+        "target_area_m2": 0.014137167,
+        "target_area_definition": "Annular racetrack area pi*(r2^2-r1^2), matching Eq.(5) current closure",
+        "volume_ir_m3": 0.000424115,
+        "volume_ir_definition": "pi*(r2^2-r1^2)*z2",
+        "bulk_volume_m3_assumption": 0.01,
+        "bulk_volume_note": "Original paper does not define a second bulk zone; 0.01 m3 is an explicit two-zone mapping assumption, not taken from the paper.",
+        "effective_wall_loss_area_bulk_m2_assumption": 0.01,
+        "effective_wall_loss_area_note": "Effective bulk wall-loss area 0.01 m2 is an explicit uncalibrated mapping assumption."
+      },
+      "waveform": {
+        "source_figure": "Figure 4(a) analytical fits to experimental HiPIMS pulse",
+        "local_path": "data_local/sources/raadu2011_al_irm/raadu2011_fig4a_waveform.json",
+        "local_sha256": "4296f96d615cc3b5f3e053aa5fe1ecf927264b732133f58f5820f800c24d1088",
+        "redistributable": false,
+        "digitization": "Color-curve extraction from 300-dpi PDF render, axes calibrated with P=I*U identity; 5 us sampling; approximate.",
+        "period_s": 0.02,
+        "digitized_time_extent_us": 150.0,
+        "note": "Paper text states 100 us pulses; digitized fitted pulse plot extends to ~145-150 us including tail."
+      },
+      "literature_comparison_targets": {
+        "at_current_maximum_z2_0.03m": {
+          "Te_eV": 5.5,
+          "n_e_m3": 2.1e+19,
+          "metal_ion_fraction_nM_plus_over_ne": 0.19,
+          "metal_ionization_degree": 0.825,
+          "argon_depletion_fraction": 0.965,
+          "FPWR": 0.273
+        },
+        "source_note": "Raadu 2011 Section 3.1/3.2 values at current maximum; ranges in paper z2=0.02-0.04 m: Te=4.9-6.5 eV, ne=1.93-2.15e19 m^-3, nM+/ne~0.19."
+      },
+      "model_mapping_assumptions": {
+        "gas_pressure_Pa": 0.5,
+        "plasma_potential_V": 0.0,
+        "current_closure_comparison": "imposed and bohm_limited",
+        "power_deposition_models": [
+          "simplified with effective eta_other sensitivity",
+          "two_channel"
+        ],
+        "other_heating_efficiency_simplified_default": 0.1,
+        "note": "The original IRM uses a fitted FPWR=0.273 electron-heating fraction; our simplified model's effective eta_other is not the same parameter. Literature-matched tests should state the effective heating scenario explicitly and not tune to the validation target."
+      },
+      "waveform_current_maximum_time_us": 50.0,
+      "same_time_targets": {
+        "comparison_time_us": 50.0,
+        "comparison_time_definition": "Digitized Fig.4(a) current maximum (I_max~99.9 A at 50 us); paper text states peak ~100 A at 50 us.",
+        "electron_temperature_eV": {
+          "target": 5.5,
+          "reported_range": [
+            4.9,
+            6.5
+          ],
+          "acceptance": "inside_reported_range"
+        },
+        "electron_density_m3": {
+          "target": 2.1e+19,
+          "reported_range": [
+            1.93e+19,
+            2.15e+19
+          ],
+          "acceptance": "inside_reported_range"
+        },
+        "metal_ion_fraction": {
+          "target": 0.19,
+          "reported_range": [
+            0.16,
+            0.22
+          ],
+          "acceptance": "inside_tolerance_window",
+          "note": "nM+/ne; v0.3 target 0.19, window +/-0.03 explicit review tolerance."
+        },
+        "argon_depletion_fraction": {
+          "target": 0.965,
+          "reported_range": [
+            0.93,
+            0.98
+          ],
+          "acceptance": "inside_reported_range"
+        },
+        "metal_ionization_degree_nM_plus_over_nM": {
+          "target": 0.825,
+          "reported_range": [
+            0.8,
+            0.84
+          ],
+          "acceptance": "inside_reported_range",
+          "scored": false,
+          "note": "Recorded for context along lower/lowest/highest z2 range; reduced model metal neutral pool closure is not level-resolved."
+        }
+      },
+      "acceptance_note": "Strict same-time criterion: all four required observables must lie inside the windows at 50 us. Raadu stated values at current maximum for z2=0.02,0.03,0.04 m; the z2=0.03 m reference values are used as primary, with reported span checked where available."
+    },
+    {
+      "case_id": "cu_gudmundsson2022_case1",
+      "target_material": "Cu",
+      "reference": "Gudmundsson et al., Surface & Coatings Technology 442 (2022) 128189, DOI 10.1016/j.surfcoat.2022.128189",
+      "source_access": "Open access CC BY-NC-ND 4.0 article (local-only extracted PDF/JSON)",
+      "reported_conditions": {
+        "working_gas": "Ar",
+        "target_diameter_m": 0.0508,
+        "target_area_m2": 0.002,
+        "gas_pressure_Pa": 0.5,
+        "pulse_duration_us": 40.0,
+        "repetition_frequency_Hz": 560.0,
+        "peak_current_A": 20.0,
+        "peak_current_density_A_cm2": 1.0,
+        "peak_voltage_V": -575.0,
+        "average_power_W": 100.0
+      },
+      "geometry_from_paper_table4": {
+        "rc1_m": 0.006,
+        "rc2_m": 0.02,
+        "z1_m": 0.002,
+        "z2_m": 0.028,
+        "volume_ir_m3": 3.200884e-05,
+        "volume_ir_definition": "pi*(rc2^2-rc1^2)*z2 from Table 4",
+        "target_area_m2": 0.001963495,
+        "target_area_definition": "Geometric 50.8 mm target area pi*(0.0254)^2; reported J_D,peak~1 A/cm2 is based on the ~20 cm2 target area; current closure in our model uses this total area while the paper's IR sputter geometry is annular (rc1/rc2).",
+        "bulk_volume_m3_assumption": 0.01,
+        "bulk_volume_note": "Original paper does not define a second bulk zone; 0.01 m3 is an explicit two-zone mapping assumption, not taken from the paper.",
+        "effective_wall_loss_area_bulk_m2_assumption": 0.01,
+        "effective_wall_loss_area_note": "Effective bulk wall-loss area 0.01 m2 is an explicit uncalibrated mapping assumption."
+      },
+      "waveform": {
+        "source_figure": "Figure 2(a) measured Case I cathode voltage V_D and discharge current I_D",
+        "local_path": "data_local/sources/gudmundsson2022_cu_irm/gudmundsson2022_case1_fig2a_waveform.json",
+        "local_sha256": "39ff16106fc70ff025040911183a66eb09ef7fdb83834c4ffffd7bfb60c5aee0",
+        "redistributable": false,
+        "digitization": "Color-curve extraction from 300-dpi PDF render, axes calibrated from plot frame/ticks; 0.5 us sampling over 0-42 us; approximate.",
+        "period_s": 0.0017857142857142857,
+        "note": "Digitized peak I~21 A and plateau V~-576 V; reported peak 20 A and ~-575 V."
+      },
+      "literature_comparison_targets": {
+        "peak_Cu_plus_density_m3": "~1e19",
+        "peak_Ar_plus_density_m3": "~1e18",
+        "cold_electron_temperature_range_eV": "decreases from ~6.8 to ~4.3 eV over pulse (excluding ignition peak)",
+        "ionized_flux_fraction_CaseIV_related_percent": "32-37 (Tables 5/6)",
+        "source_note": "Gudmundsson 2022 Sections 3.4-4: Cu+ dominates ion density and target ion current; quoted densities/temperature are from the paper's full two-electron-population IRM and experiments."
+      },
+      "cu_special_assumptions": {
+        "cu_plus_see_yield": "Essentially zero Cu+->Cu SEE yield per Gudmundsson 2022 [Anders 2008]; exposed as explicit self_see_yield_ratio=0 comparison, not silently replacing the Ar+ experimental anchor.",
+        "excitation_dataset": "ar_metal_cu_gudmundsson2022_reduced (Gudmundsson Table 1 low-level excitation + Freund-fit ground ionization); legacy ADF04 dataset retained for comparison."
+      },
+      "model_mapping_assumptions": {
+        "plasma_potential_V": 0.0,
+        "current_closure_comparison": "imposed and bohm_limited",
+        "power_deposition_models": [
+          "simplified",
+          "two_channel"
+        ],
+        "note": "Our model uses effective electron heating parameters; results are sensitivity-bounded and not fitted to Cu case observables."
+      },
+      "waveform_current_maximum_time_us": 40.0,
+      "same_time_targets": {
+        "comparison_time_us": 40.0,
+        "comparison_time_definition": "Digitized Fig.2(a) current maximum (~21 A near 40 us); reported peak ~20 A, -575 V, 40 us pulse.",
+        "electron_temperature_eV": {
+          "target": 4.3,
+          "reported_trend_eV": [
+            4.3,
+            6.8
+          ],
+          "acceptance_window_eV": [
+            3.3,
+            5.3
+          ],
+          "acceptance": "inside_explicit_tolerance_window",
+          "note": "Paper Fig.11(b): cold-electron Te decreases from ~6.8 to ~4.3 eV excluding ignition peak; pulse average ~5.2 eV. Target ~4.3 eV near pulse end; +/-1.0 eV is an explicit model-comparison tolerance, not a literature uncertainty."
+        },
+        "electron_density_m3": {
+          "target": 1.1e+19,
+          "reported_values": {
+            "Cu_plus_m3": 1e+19,
+            "Ar_plus_m3": 1e+18,
+            "note": "order-of-magnitude values quoted in text at peak discharge current"
+          },
+          "acceptance_window_m3": [
+            5.5e+18,
+            2.2e+19
+          ],
+          "acceptance": "inside_explicit_order_of_magnitude_window",
+          "note": "Accept factor ~2 around Cu+ + Ar+ ~1.1e19; explicit review tolerance."
+        },
+        "metal_ion_fraction": {
+          "target": 0.8,
+          "reported_values": {
+            "current_fraction_Cu_plus": ">0.80",
+            "current_fraction_Ar_plus": [
+              0.07,
+              0.14
+            ],
+            "Cu2_plus": "<0.005"
+          },
+          "acceptance_window": [
+            0.7,
+            1.0
+          ],
+          "acceptance": "inside_explicit_window",
+          "note": "Paper states current at peak >80% Cu+; ion density ratio Cu+/Ar+ roughly 10 -> ~0.9; window [0.70,1.0] explicit."
+        },
+        "argon_depletion_fraction": {
+          "target": 0.25,
+          "reported_value": 0.25,
+          "acceptance_window": [
+            0.15,
+            0.4
+          ],
+          "acceptance": "inside_explicit_window",
+          "note": "Paper says Case I ground Ar rarefaction reaches about 25%; window is explicit model comparison tolerance."
+        },
+        "Cu_plus_over_Ar_plus_ratio": {
+          "target_range": [
+            5.0,
+            20.0
+          ],
+          "reported_value": "~10",
+          "acceptance": "inside_explicit_order_of_magnitude_window",
+          "note": "Paper says Cu+ roughly an order of magnitude higher than Ar+ at peak; checked as derived ratio."
+        },
+        "pulse_end_trend": {
+          "required": false,
+          "note": "Te time history during pulse should decrease from ignition/early pulse toward pulse end; recorded qualitatively, not used as pass criterion."
+        }
+      },
+      "acceptance_note": "Strict same-time criterion at 40 us: Te in [3.3,5.3] eV, ne in [5.5e18,2.2e19] m^-3, metal ion fraction in [0.70,1.0], Ar depletion in [0.15,0.40], Cu+/Ar+ in [5,20]. All must pass; otherwise NOT_MATCHED. Full-period periodic solve must also carry current-maintenance and rate-validity flags."
+    }
+  ],
+  "comparison_protocol": {
+    "same_time_definition": "Evaluate the model at the digitized waveform current-maximum time on the resolved periodic or single-pulse grid (dense periodic output or t_eval containing the target time); never compare model peak time/value to literature current-maximum values.",
+    "primary_acceptance": "PASS only when every required same-time observable lies inside its explicit reported/tolerance window; otherwise status is NOT_MATCHED with failed observables listed. Completion of a simulation is never sufficient for PASS.",
+    "required_observables_by_case": {
+      "al_raadu2011_reference_discharge": [
+        "electron_temperature_eV",
+        "electron_density_m3",
+        "metal_ion_fraction",
+        "argon_depletion_fraction"
+      ],
+      "cu_gudmundsson2022_case1": [
+        "electron_temperature_eV",
+        "electron_density_m3",
+        "metal_ion_fraction",
+        "argon_depletion_fraction"
+      ]
+    },
+    "not_comparable_in_reduced_model": {
+      "FPWR": "Raadu 2011 fits FPWR=0.273 as an electron-heating power fraction in its IRM; our model has different effective heating parameters and does not use FPWR as a closure, so FPWR is recorded but not scored.",
+      "Cu2_plus": "Our reduced Cu network omits Cu2+; reported Cu2+ contribution <0.5% is noted as out-of-scope, not scored.",
+      "two_electron_population": "Gudmundsson 2022 uses a two-electron-population IRM with hot electrons; our 10-state model uses one Maxwellian electron energy balance per zone, so only the cold-electron/trend comparison is made and reported."
+    }
+  }
+}

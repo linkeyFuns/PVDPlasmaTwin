@@ -1,0 +1,16 @@
+{
+  "same_time_sample_returned": {
+    "requested_time_s": 4e-05,
+    "actual_time_s": 4e-05,
+    "electron_temperature_eV": 1.812363484255395,
+    "electron_density_m3": 9.289096422215563e+18,
+    "metal_ion_fraction": 0.9801018006267134,
+    "argon_depletion_fraction": 0.9954968997062165
+  },
+  "independent_aligned_metal_fraction_at_40us": 0.9801018006267134,
+  "phase10_peak_effective_secondary_electron_yield": 0.056722660550458714,
+  "independent_aligned_peak_effective_secondary_electron_yield": 0.056722660550458714,
+  "bug_was": "old loop enumerated times[::10] and indexed metal_fraction[i] with i=0..20 instead of the sampled grid index",
+  "fix": "range(0, times.size, 10) indexes the same time/metal-fraction sample; verified by independent integration",
+  "ok": true
+}

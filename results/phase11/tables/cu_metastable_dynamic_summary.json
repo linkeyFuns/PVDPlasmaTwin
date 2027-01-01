@@ -1,0 +1,55 @@
+{
+  "summary_case1": {
+    "label": "case1_bohm_limited_560Hz",
+    "elapsed_s": 69.69005910000124,
+    "converged": true,
+    "periods_run": 5,
+    "max_period_change": 9.950181269480218e-07,
+    "method": "periodic_dynamic_reduced_cu_metastables",
+    "scope_note": "Offline one-way dynamic Cu metastable coupling driven by a prescribed Te/ne trajectory using Gudmundsson 2022 Table 1 cold-electron fits; ground Cu fixed and Cu+ is a sink; not a back-coupled 10-state IRM state; elastic momentum-transfer loss is not included.",
+    "two_way_coupling_to_irm": false,
+    "elastic_channel_included": false,
+    "Te_range_eV": [
+      0.01303251312025432,
+      4.232452790414062
+    ],
+    "fraction_time_Te_within_Cu_validity_1_7_eV": 0.020989505247376312,
+    "target_time_s": 4.0178571428571427e-05,
+    "target_peak_metastable_total_over_ground": 1.1586227367588615,
+    "peak_metastable_total_over_ground": 1.186275995043289,
+    "final_metastable_total_over_ground": 0.49533696391747856,
+    "peak_x_2D5_2_over_ground": 0.8029545198012354,
+    "peak_x_2D3_2_over_ground": 0.43401107847365195,
+    "peak_x_2P_over_ground": 0.001565699624669241,
+    "target_energy_loss_per_ionization_eV": 22.704578937399358,
+    "target_electron_ionization_rate_per_ground_s": 31858.99413796129,
+    "validity_warning": "Trajectory leaves Cu reduced-network Te validity [1, 7] eV; dynamic rates are extrapolated in those samples and must not be claimed as physically validated there."
+  },
+  "summary_scaled_0p15": {
+    "label": "case1_bohm_limited_current_scaled_0.15",
+    "elapsed_s": 73.85153979999995,
+    "converged": true,
+    "periods_run": 5,
+    "max_period_change": 7.782467997818898e-07,
+    "method": "periodic_dynamic_reduced_cu_metastables",
+    "scope_note": "Offline one-way dynamic Cu metastable coupling driven by a prescribed Te/ne trajectory using Gudmundsson 2022 Table 1 cold-electron fits; ground Cu fixed and Cu+ is a sink; not a back-coupled 10-state IRM state; elastic momentum-transfer loss is not included.",
+    "two_way_coupling_to_irm": false,
+    "elastic_channel_included": false,
+    "Te_range_eV": [
+      0.009930639399224893,
+      4.420690904519021
+    ],
+    "fraction_time_Te_within_Cu_validity_1_7_eV": 0.020989505247376312,
+    "target_time_s": 4.0178571428571427e-05,
+    "target_peak_metastable_total_over_ground": 0.7331985975648314,
+    "peak_metastable_total_over_ground": 0.8090448605981396,
+    "final_metastable_total_over_ground": 0.22728392974872708,
+    "peak_x_2D5_2_over_ground": 0.5478207171369192,
+    "peak_x_2D3_2_over_ground": 0.29004051265973757,
+    "peak_x_2P_over_ground": 0.0013828030318112886,
+    "target_energy_loss_per_ionization_eV": 17.778960834516457,
+    "target_electron_ionization_rate_per_ground_s": 77156.98289758601,
+    "validity_warning": "Trajectory leaves Cu reduced-network Te validity [1, 7] eV; dynamic rates are extrapolated in those samples and must not be claimed as physically validated there."
+  },
+  "scope": "Offline one-way dynamic Cu(2D5,2D3,2P) periodic ODE using local Gudmundsson 2022 Table 1 fits driven by IRM dense Te/ne/ground-Cu trajectory; ground Cu fixed and Cu+ sink; not a back-coupled 10-state IRM state; elastic loss absent; afterglow samples outside Cu Te validity [1,7] eV flagged."
+}

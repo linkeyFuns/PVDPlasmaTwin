@@ -1,6 +1,6 @@
 # Phase 10 验证报告（自洽放电闭合、Cu 碰撞网络、功率沉积与文献工况对照）
 
-日期：2026-12-31。Gate：`PASS_FOR_PHASE10_SELF_CONSISTENT_CLOSURE_AND_LITERATURE_CONDITION_SCOPE_DEVICE_VALIDATION_BLOCKED`（local mode: `full_local_physical_data`）。
+日期：2026-12-31。Gate：`FAIL`（local mode: `full_local_physical_data`）。
 
 > 范围：电流维持闭合、Cu 约化碰撞网络、两通道功率沉积、求解器稳定性与文献工况对照；器件级物理验证仍 BLOCKED。
 
@@ -12,8 +12,8 @@
 | P10-CU-NETWORK-01 | PASS | independent_physical_data_and_network | Reduced Cu collision network: Gudmundsson 2022 Table 1 channels, Eq.(3)/(4) validation, stepwise QSS and ADF04 comparison | Gudmundsson Table 1 Cu rates ingested locally; Eq.(3) reproduces Table 1 R10/R11 <1% for Te>=2 eV; reduced excitation lowers Cu epsilon_c(3 eV) from ADF04 ~176 eV to ~34 eV; metastable stepwise QSS positive; missing/blocked raw channels explicit |
 | P10-SOLVER-01 | PASS | numerical_solver_stability | Real parameter continuation (0->1 Cu excitation scale) with state carry-over, current-limited diagnostics and failure snapshots | Sequential continuation from scale 0 to 1 converges with every attempt recorded, state carried between steps, and event snapshot available; no state is lost on failure |
 | P10-POWER-01 | PASS | numerical_physics_consistency | Two-channel vs simplified power deposition identities and Cu Case I single-pulse sensitivity | All power-channel identities hold (0<=P_abs<=P_elec), simplified regression retained; two-channel explicit fast/thermal IR/bulk routing; Cu single-pulse sensitivity recorded without fitting |
-| P10-LIT-AL-01 | PASS | literature_condition_comparison | Al Raadu 2011 reference-discharge literature-condition comparison (digitized Fig.4a waveform, actual geometry, unresolved pressure/bulk assumptions) | Actual Raadu 2011 geometry/conditions and digitized waveform used; two closure scenarios run; comparison ratios recorded honestly, not tuned or called device validation |
-| P10-LIT-CU-01 | PASS | literature_condition_comparison | Cu Gudmundsson 2022 Case I literature-condition comparison (digitized Fig.2a waveform, Table 4 geometry, reduced Cu network, Cu+ SEE~0 comparison, periodic starved-state diagnostic) | Actual Gudmundsson Case I geometry/conditions and digitized waveform used; single-pulse scenario matches reported Te/ne/self-ion dominance; Cu+ SEE~0 explicit comparison recorded; full periodic attempt logged honestly (starved/low-Te flagged) |
+| P10-LIT-AL-01 | FAIL | literature_condition_comparison | Al Raadu 2011 reference-discharge literature-condition comparison (digitized Fig.4a waveform, actual geometry, unresolved pressure/bulk assumptions) | Actual Raadu 2011 geometry/conditions and digitized waveform used; same-time comparison at 50 us requires all observables within declared windows; mismatch is reported as FAIL/NOT_MATCHED, not completion-only PASS |
+| P10-LIT-CU-01 | FAIL | literature_condition_comparison | Cu Gudmundsson 2022 Case I literature-condition comparison (digitized Fig.2a waveform, Table 4 geometry, reduced Cu network, Cu+ SEE~0 comparison, periodic starved-state diagnostic) | Actual Gudmundsson Case I geometry/conditions and digitized waveform used; same-time observables at 40 us must satisfy explicit windows for PASS; Cu+ SEE~0 explicit comparison recorded; full periodic attempt logged honestly |
 | P10-DATA-01 | PASS | data_governance | Unified requirement registry split (Ar* ionization vs quenching), Phase 10 status updates and public literature manifest | 28 requirements with valid unified current_status/status_history; Ar* split into theoretical ionization + missing quenching; Phase 7 acquired_callable count preserved at 9; public v0.3 literature manifest present |
 
 ## 局限

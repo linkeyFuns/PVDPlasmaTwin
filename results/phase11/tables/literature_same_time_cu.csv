@@ -1,0 +1,3 @@
+﻿variant,time_s,Te_eV,ne_m3,metal_fraction,depletion,failed_observables,literature_status,completion_alone_pass
+single_pulse_bohm_limited,3.9999999999999996e-05,1.812363484255396,9.289096422215563e+18,0.9801018006267134,0.9954968997062165,electron_temperature_eV;argon_depletion_fraction,NOT_MATCHED,False
+periodic_560Hz_bohm_limited,3.9999999999999996e-05,2.032474077087354,6.444254736740952e+18,0.9872572653056155,0.9911219461024785,electron_temperature_eV;argon_depletion_fraction,NOT_MATCHED,False
