@@ -1,0 +1,72 @@
+{
+  "n_cases": 24,
+  "n_anchors_planned": 4,
+  "n_anchors_completed": 4,
+  "reliable_anchors": [
+    "Al_p0.5_V600_I2",
+    "Al_p0.5_V600_I5"
+  ],
+  "numerically_reliable_anchors": [
+    "Al_p0.5_V600_I2",
+    "Al_p0.5_V600_I5",
+    "Cu_p0.5_V600_I2",
+    "Cu_p0.5_V600_I5"
+  ],
+  "physically_valid_reliable_anchors": [
+    "Al_p0.5_V600_I2",
+    "Al_p0.5_V600_I5"
+  ],
+  "anchor_details": {
+    "Al_p0.5_V600_I2": {
+      "state_available": true,
+      "classification": "stable_maintained",
+      "max_closure_relative": 3.3667870401018334e-06,
+      "final_resolved_max_log_state_change": 6.008702575855458e-05,
+      "pulse_energy_imbalance_relative": 3.3136520338979092e-06
+    },
+    "Al_p0.5_V600_I5": {
+      "state_available": true,
+      "classification": "stable_maintained",
+      "max_closure_relative": 2.3895575120692826e-06,
+      "final_resolved_max_log_state_change": 3.6600686534898906e-05,
+      "pulse_energy_imbalance_relative": 2.1326410446214595e-06
+    },
+    "Cu_p0.5_V600_I2": {
+      "state_available": true,
+      "classification": "out_of_validity_domain",
+      "max_closure_relative": 7.844807511673182e-06,
+      "final_resolved_max_log_state_change": 7.368844410402683e-05,
+      "pulse_energy_imbalance_relative": 7.678272754303652e-06
+    },
+    "Cu_p0.5_V600_I5": {
+      "state_available": true,
+      "classification": "out_of_validity_domain",
+      "max_closure_relative": 1.9640737973329577e-06,
+      "final_resolved_max_log_state_change": 5.8840558551636176e-05,
+      "pulse_energy_imbalance_relative": 8.333896414675172e-07
+    }
+  },
+  "completed_count": 14,
+  "numerical_failure_count": 10,
+  "classification_counts_among_completed": {
+    "stable_maintained": 7,
+    "out_of_validity_domain": 5,
+    "periodic_extinction": 2
+  },
+  "classification_counts_all": {
+    "numerical_failure": 10,
+    "stable_maintained": 7,
+    "out_of_validity_domain": 5,
+    "periodic_extinction": 2
+  },
+  "elapsed_s": 257.1137368999989,
+  "adaptive_budget_schedule": [
+    15,
+    30,
+    60
+  ],
+  "warm_start_policy": "nearest completed numerically converged anchor state by normalized pressure/voltage/current distance; warm start is numerical only and physical validity is recorded separately",
+  "checkpoint_schema": "pvdplasmatwin_operating_domain_checkpoint",
+  "checkpoint_version": "0.1.0",
+  "bounded_claim": "classification axes numerical_convergence/physical_validity/discharge_maintenance recorded separately; numerical failures remain explicit and are not re-labelled as physical extinction"
+}

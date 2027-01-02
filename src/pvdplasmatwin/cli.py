@@ -56,6 +56,7 @@ from pvdplasmatwin.discharge import (
     ArMetalParameters,
     HipimsIrmModel,
     HipimsPeriodicSolveError,
+    HipimsWaveform,
     IrmParameters,
     MetalSteadySolveError,
     MetalTransientSolveError,
@@ -69,6 +70,7 @@ from pvdplasmatwin.discharge import (
     simulate_metal_transient,
     simulate_transient,
     solve_periodic_hipims,
+    solve_periodic_hipims_continuation,
     solve_steady,
     solve_steady_metal,
 )
@@ -149,6 +151,14 @@ def cmd_info(args: argparse.Namespace) -> int:
         "phase3_models": ["ar_metal_hipims_irm_0d_two_zone_periodic"],
         "phase4_models": ["berg_reactive_sputtering_surface", "plasma_surface_two_way_coupling"],
         "phase6_models": ["model_capabilities_v0.1", "device_condition_config_runner", "csv_waveform_import", "arspec_cr_request_adapter_v0.1"],
+        "phase15_models": [
+            "integrated_neutral_gas_dynamic",
+            "dynamic_ar_star_penning",
+            "optional_two_group_electrons",
+            "fixed_charge_state_spectral_consistency",
+            "adaptive_operating_domain_scan",
+        ],
+        "phase15_status": "model_scope_validation_with_explicit_blocked_data_and_multispecies_gaps; device validation BLOCKED",
         "arspec_dependency": "none (independent development; versioned file adapter only)",
     }
     print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -700,6 +710,22 @@ def _hipims_model_from_args(args: argparse.Namespace):
         control_mode=args.control_mode,
         circuit_model=args.circuit_model,
         series_resistance_ohm=args.series_resistance_ohm,
+        couple_neutral_gas_dynamic=args.couple_neutral_gas_dynamic,
+        neutral_gas_refill_frequency_per_s=args.neutral_gas_refill_frequency_per_s,
+        neutral_gas_pressure_exchange_volume_flow_m3_s=args.neutral_gas_exchange_flow_m3_s,
+        neutral_gas_wall_energy_loss_frequency_per_s=args.neutral_gas_wall_loss_frequency_per_s,
+        couple_ar_star_penning=args.couple_ar_star_penning,
+        ar_star_initial_density_m3=args.ar_star_initial_density_m3,
+        ar_star_quenching_frequency_per_s=args.ar_star_quenching_frequency_per_s,
+        ar_star_wall_loss_frequency_per_s=args.ar_star_wall_loss_frequency_per_s,
+        ar_star_stepwise_rate_m3_s=args.ar_star_stepwise_rate_m3_s,
+        ar_star_penning_rate_m3_s=args.ar_star_penning_rate_m3_s,
+        couple_two_group_electrons=args.couple_two_group_electrons,
+        two_group_hot_fraction=args.two_group_hot_fraction,
+        two_group_input_hot_fraction=args.two_group_input_hot_fraction,
+        two_group_intergroup_exchange_frequency_per_s=args.two_group_intergroup_exchange_frequency_per_s,
+        two_group_cold_ionization_rate_m3_s=args.two_group_cold_ionization_rate_m3_s,
+        two_group_hot_ionization_rate_m3_s=args.two_group_hot_ionization_rate_m3_s,
     )
     low_te_rates = None
     if args.low_te_collision_model == "cross_section_extension":
@@ -717,18 +743,100 @@ def _hipims_model_from_args(args: argparse.Namespace):
 
 def cmd_hipims_periodic(args: argparse.Namespace) -> int:
     ar_rates, metal_rates, target, model = _hipims_model_from_args(args)
-    solution = solve_periodic_hipims(
-        model,
-        periodic_tolerance=args.periodic_tolerance,
-        closure_tolerance=args.closure_tolerance,
-        max_periods=args.max_periods,
-        rtol=args.rtol,
-        final_rtol=args.final_rtol,
-        outputs_per_period=args.outputs_per_period,
-        method=args.method,
-    )
+    continuation_payload = None
+    active_model = model
+    if args.continuation_target_scale is not None:
+        target_scale = float(args.continuation_target_scale)
+
+        def factory(scale: float):
+            scaled_waveform = HipimsWaveform(
+                time_s=model.waveform.time_s.copy(),
+                current_A=model.waveform.current_A * float(scale),
+                voltage_V=model.waveform.voltage_V.copy(),
+            )
+            return HipimsIrmModel(
+                model.ar_rates,
+                model.metal_rates,
+                model.target,
+                model.params,
+                scaled_waveform,
+                low_te_metal_rates=getattr(model, "_low_te_metal_rates", None),
+            )
+
+        checkpoint_path = Path(args.checkpoint) if args.checkpoint else None
+        cont = solve_periodic_hipims_continuation(
+            factory,
+            start=float(args.continuation_start_scale),
+            target=target_scale,
+            initial_step=float(args.continuation_initial_step),
+            max_step=float(args.continuation_max_step),
+            max_total_attempts=int(args.continuation_max_attempts),
+            solve_kwargs={
+                "periodic_tolerance": args.periodic_tolerance,
+                "closure_tolerance": args.closure_tolerance,
+                "max_periods": args.max_periods,
+                "rtol": args.rtol,
+                "final_rtol": args.final_rtol,
+                "outputs_per_period": args.outputs_per_period,
+                "method": args.method,
+            },
+            checkpoint_path=checkpoint_path,
+            resume_from_checkpoint=bool(args.resume_checkpoint),
+        )
+        active_model = factory(float(cont.reached_parameter))
+        if cont.last_converged_solution is not None:
+            solution = cont.last_converged_solution
+        elif cont.converged and cont.last_converged_state is not None:
+            solution = solve_periodic_hipims(
+                active_model,
+                initial_state=cont.last_converged_state,
+                periodic_tolerance=args.periodic_tolerance,
+                closure_tolerance=args.closure_tolerance,
+                max_periods=args.max_periods,
+                rtol=args.rtol,
+                final_rtol=args.final_rtol,
+                outputs_per_period=args.outputs_per_period,
+                method=args.method,
+            )
+        else:
+            raise ValueError(
+                f"continuation did not converge to target {target_scale}: reached {cont.reached_parameter} ({cont.message})"
+            )
+        continuation_payload = {
+            "converged": bool(cont.converged),
+            "start_parameter": float(cont.start_parameter),
+            "target_parameter": float(cont.target_parameter),
+            "reached_parameter": float(cont.reached_parameter),
+            "resumed_from_parameter": cont.resumed_from_parameter,
+            "checkpoint_saves": int(cont.checkpoint_saves),
+            "message": cont.message,
+            "attempts": [
+                {
+                    "parameter_value": float(a.parameter_value),
+                    "status": a.status,
+                    "converged": bool(a.converged),
+                    "elapsed_s": float(a.elapsed_s),
+                    "n_periods": a.n_periods,
+                    "error_type": a.error_type,
+                    "error_message": a.error_message,
+                    "period_index": a.period_index,
+                }
+                for a in cont.attempts
+            ],
+        }
+    else:
+        solution = solve_periodic_hipims(
+            model,
+            periodic_tolerance=args.periodic_tolerance,
+            closure_tolerance=args.closure_tolerance,
+            max_periods=args.max_periods,
+            rtol=args.rtol,
+            final_rtol=args.final_rtol,
+            outputs_per_period=args.outputs_per_period,
+            method=args.method,
+        )
     state = hipims_periodic_to_plasma_state(
-        model,
+        active_model,
         solution,
         mode="B",
         state_id=args.state_id,
@@ -742,7 +850,7 @@ def cmd_hipims_periodic(args: argparse.Namespace) -> int:
         "metal_rates_dataset_id": metal_rates.dataset_id,
         "metal_rates_origin": metal_rates.origin,
         "metal_rates_source_class": metal_rates.source_class,
-        "waveform": model.waveform.to_dict(),
+        "waveform": active_model.waveform.to_dict(),
         "periodic": {
             "converged": solution.converged,
             "n_periods_iterated": solution.n_periods,
@@ -751,6 +859,14 @@ def cmd_hipims_periodic(args: argparse.Namespace) -> int:
             "summary": solution.summary,
             "message": solution.message,
         },
+        "phase15_coupling": {
+            "neutral_gas_dynamic": bool(active_model.params.couple_neutral_gas_dynamic),
+            "ar_star_penning": bool(active_model.params.couple_ar_star_penning),
+            "two_group_electrons": bool(active_model.params.couple_two_group_electrons),
+            "state_size": int(active_model.state_size),
+            "state_names": list(active_model.state_names),
+        },
+        "continuation": continuation_payload,
         "data_credibility": state.applicability.get("data_credibility"),
         "state_id": state.state_id,
         "state_summary": state.summary(),
@@ -1132,6 +1248,29 @@ def _add_hipims_model_args(parser: argparse.ArgumentParser) -> None:
         help="External circuit model: ideal waveform or series resistance with predicted current",
     )
     parser.add_argument("--series-resistance-ohm", type=float, default=0.0, help="External series resistance [ohm]")
+    parser.add_argument("--couple-neutral-gas-dynamic", action="store_true", help="Phase 15: couple dynamic neutral gas density/internal-energy extension states")
+    parser.add_argument("--neutral-gas-refill-frequency-per-s", type=float, default=1000.0)
+    parser.add_argument("--neutral-gas-exchange-flow-m3-s", type=float, default=1.0e-4)
+    parser.add_argument("--neutral-gas-wall-loss-frequency-per-s", type=float, default=0.0)
+    parser.add_argument("--couple-ar-star-penning", action="store_true", help="Phase 15: couple dynamic Ar* pool, stepwise ionization and Penning pathway")
+    parser.add_argument("--ar-star-initial-density-m3", type=float, default=1.0e12)
+    parser.add_argument("--ar-star-quenching-frequency-per-s", type=float, default=1.0e5)
+    parser.add_argument("--ar-star-wall-loss-frequency-per-s", type=float, default=2.0e4)
+    parser.add_argument("--ar-star-stepwise-rate-m3-s", type=float, default=0.0)
+    parser.add_argument("--ar-star-penning-rate-m3-s", type=float, default=4.2e-15)
+    parser.add_argument("--couple-two-group-electrons", action="store_true", help="Phase 15: optional two-group hot/cold electron partition")
+    parser.add_argument("--two-group-hot-fraction", type=float, default=0.05)
+    parser.add_argument("--two-group-input-hot-fraction", type=float, default=0.5)
+    parser.add_argument("--two-group-intergroup-exchange-frequency-per-s", type=float, default=1.0e3)
+    parser.add_argument("--two-group-cold-ionization-rate-m3-s", type=float, default=1.0e-16)
+    parser.add_argument("--two-group-hot-ionization-rate-m3-s", type=float, default=1.0e-15)
+    parser.add_argument("--continuation-start-scale", type=float, default=0.15, help="Phase 15: initial current/waveform scale for continuation")
+    parser.add_argument("--continuation-target-scale", type=float, default=None, help="Phase 15: run current-scale continuation to this target (e.g. 1.0)")
+    parser.add_argument("--continuation-initial-step", type=float, default=0.2)
+    parser.add_argument("--continuation-max-step", type=float, default=0.2)
+    parser.add_argument("--continuation-max-attempts", type=int, default=12)
+    parser.add_argument("--checkpoint", default=None, help="Phase 15: continuation checkpoint JSON path")
+    parser.add_argument("--resume-checkpoint", action="store_true", help="Phase 15: resume continuation from --checkpoint at target")
     parser.add_argument("--self-sputter-ratio", type=float, default=1.2)
     parser.add_argument("--plasma-potential-V", type=float, default=0.0)
     parser.add_argument("--edge-to-center", type=float, default=0.5)

@@ -144,17 +144,26 @@ def neutral_gas_rhs(
     dn_b = (q_refill_b + q_exchange) / params.volume_bulk_m3
 
     e_res = 1.5 * params.reservoir_density_m3 * KB_J_PER_K * params.reservoir_temperature_K
-    # Particles carry internal energy; exchange terms cancel in the summed balance.
+    u_res = e_res / params.reservoir_density_m3
+    u_ir = e_ir / n_ir
+    u_b = e_b / n_b
+    # Each transfer carries the donor specific internal energy so reverse flow
+    # uses the upstream temperature.
+    u_exchange = u_ir if q_exchange >= 0.0 else u_b
+    u_refill_ir = u_res if q_refill_ir >= 0.0 else u_ir
+    u_refill_b = u_res if q_refill_b >= 0.0 else u_b
+    refill_energy_ir_W = q_refill_ir * u_refill_ir
+    refill_energy_b_W = q_refill_b * u_refill_b
     de_ir = (
         heat_ir
-        + (q_refill_ir / params.volume_ir_m3) * (e_res / params.reservoir_density_m3)
-        - (q_exchange / params.volume_ir_m3) * (1.5 * n_ir * KB_J_PER_K * t_ir / n_ir)
+        + (q_refill_ir / params.volume_ir_m3) * u_refill_ir
+        - (q_exchange / params.volume_ir_m3) * u_exchange
         - params.wall_energy_loss_frequency_per_s * (e_ir - 1.5 * n_ir * KB_J_PER_K * params.reservoir_temperature_K)
     )
     de_b = (
         params.gas_heating_power_bulk_W_m3
-        + (q_refill_b / params.volume_bulk_m3) * (e_res / params.reservoir_density_m3)
-        + (q_exchange / params.volume_bulk_m3) * (1.5 * n_ir * KB_J_PER_K * t_ir / n_ir)
+        + (q_refill_b / params.volume_bulk_m3) * u_refill_b
+        + (q_exchange / params.volume_bulk_m3) * u_exchange
         - params.wall_energy_loss_frequency_per_s * (e_b - 1.5 * n_b * KB_J_PER_K * params.reservoir_temperature_K)
     )
     return {
@@ -166,6 +175,10 @@ def neutral_gas_rhs(
         "exchange_number_flow_m3_s": q_exchange,
         "refill_number_flow_ir_m3_s": q_refill_ir,
         "refill_number_flow_bulk_m3_s": q_refill_b,
+        "exchange_donor_temperature_K": t_ir if q_exchange >= 0.0 else t_b,
+        "refill_donor_temperature_ir_K": params.reservoir_temperature_K if q_refill_ir >= 0.0 else t_ir,
+        "refill_donor_temperature_bulk_K": params.reservoir_temperature_K if q_refill_b >= 0.0 else t_b,
+        "refill_energy_transfer_W": refill_energy_ir_W + refill_energy_b_W,
         "wind_momentum_flux_N_m2": wind_momentum_flux,
         "wind_heating_ir_W_m3": heat_ir - (
             params.gas_heating_power_ir_W_m3 if heating_arg is None else float(heating_arg)
@@ -225,11 +238,7 @@ def simulate_neutral_gas_pulse(
         + params.gas_heating_power_bulk_W_m3 * params.volume_bulk_m3
         for d in rates
     ])
-    refill_energy_W = np.array([
-        (d["refill_number_flow_ir_m3_s"] + d["refill_number_flow_bulk_m3_s"])
-        * (d["reservoir_internal_energy_density_J_m3"] / params.reservoir_density_m3)
-        for d in rates
-    ])
+    refill_energy_W = np.array([d["refill_energy_transfer_W"] for d in rates])
     wall_energy_W = np.array([
         -params.volume_ir_m3 * params.wall_energy_loss_frequency_per_s * (
             dense_states[i, 2] - 1.5 * dense_states[i, 0] * KB_J_PER_K * params.reservoir_temperature_K
@@ -261,9 +270,12 @@ def simulate_neutral_gas_pulse(
         "argon_depletion_ir": 1.0 - n_ir / params.reservoir_density_m3,
         "peak_T_g_ir_K": float(np.max(t_gas[:, 0])),
         "peak_T_g_bulk_K": float(np.max(t_gas[:, 1])),
+        "final_T_g_ir_K": float(t_gas[-1, 0]),
+        "final_T_g_bulk_K": float(t_gas[-1, 1]),
         "final_argon_depletion_ir": float(1.0 - n_ir[-1] / params.reservoir_density_m3),
         "particle_balance_residual_m3": float(particle_change - particle_source),
         "energy_balance_residual_J": float(energy_change - expected_energy_change),
+        "energy_change_J": float(energy_change),
         "integrated_net_refill_m3": float(particle_source),
         "integrated_heat_input_J": float(np.trapezoid(heat_rate_W, dense_t)),
         "nfev": int(sol.nfev),

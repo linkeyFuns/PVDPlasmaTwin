@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 import math
 from pathlib import Path
 import time as _time
@@ -179,13 +180,11 @@ class HipimsPeriodicSolution:
         ``states[:, 10:]`` and provenance.
         """
         arr = np.asarray(values, dtype=float)
-        if arr.ndim == 2 and arr.shape[1] == 10:
-            return arr.reshape(arr.shape[0], 2, 5)
-        if arr.ndim == 2 and arr.shape[1] == 14:
+        if arr.ndim == 2 and arr.shape[1] >= 10:
             return arr[:, :10].reshape(arr.shape[0], 2, 5)
         if arr.ndim == 3 and arr.shape[1:] == (2, 5):
             return arr
-        raise ValueError("values must have shape (n_times, 10), (n_times, 14) or (n_times, 2, 5)")
+        raise ValueError("values must have shape (n_times, >=10) or (n_times, 2, 5)")
 
     def to_frame(self) -> pd.DataFrame:
         data: dict[str, Any] = {"time_s": self.time_s}
@@ -1210,6 +1209,55 @@ class ContinuationResult:
     last_converged_solution: HipimsPeriodicSolution | None
     last_converged_state: np.ndarray | None
     message: str
+    resumed_from_parameter: float | None = None
+    checkpoint_saves: int = 0
+
+
+CONTINUATION_CHECKPOINT_SCHEMA = "pvdplasmatwin_continuation_checkpoint"
+CONTINUATION_CHECKPOINT_VERSION = "0.1.0"
+
+
+def _write_continuation_checkpoint(
+    path: Path,
+    *,
+    start_parameter: float,
+    target_parameter: float,
+    parameter: float,
+    state: np.ndarray,
+    n_periods: int | None,
+    state_names: Sequence[str],
+) -> None:
+    payload = {
+        "schema": CONTINUATION_CHECKPOINT_SCHEMA,
+        "schema_version": CONTINUATION_CHECKPOINT_VERSION,
+        "start_parameter": float(start_parameter),
+        "target_parameter": float(target_parameter),
+        "parameter": float(parameter),
+        "n_periods": None if n_periods is None else int(n_periods),
+        "state_names": [str(name) for name in state_names],
+        "state": [float(v) for v in np.asarray(state, dtype=float).reshape(-1)],
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def _read_continuation_checkpoint(path: Path) -> dict[str, Any]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("schema") != CONTINUATION_CHECKPOINT_SCHEMA:
+        raise ValueError(f"unexpected continuation checkpoint schema {payload.get('schema')!r}")
+    if str(payload.get("schema_version")) != CONTINUATION_CHECKPOINT_VERSION:
+        raise ValueError(f"unsupported continuation checkpoint version {payload.get('schema_version')!r}")
+    state = np.asarray(payload.get("state"), dtype=float)
+    if state.ndim != 1 or state.size == 0 or not np.all(np.isfinite(state)) or np.any(state <= 0.0):
+        raise ValueError("continuation checkpoint state must be a positive finite 1-D vector")
+    for key in ("start_parameter", "target_parameter", "parameter"):
+        value = float(payload[key])
+        if not math.isfinite(value):
+            raise ValueError(f"continuation checkpoint {key} must be finite")
+        payload[key] = value
+    return payload
 
 
 def solve_periodic_hipims_continuation(
@@ -1223,13 +1271,19 @@ def solve_periodic_hipims_continuation(
     max_step: float | None = None,
     max_total_attempts: int = 200,
     solve_kwargs: Mapping[str, Any] | None = None,
+    checkpoint_path: str | Path | None = None,
+    resume_from_checkpoint: bool = False,
 ) -> ContinuationResult:
-    """Sequential parameter continuation with step halving and state carry-over.
+    """Sequential parameter continuation with step halving, state carry-over and checkpoints.
 
     At each accepted continuation step the converged end state is used as the
     initial state for the next parameter value.  Failed steps halve the step
     and record the error's pre-failure state snapshot instead of silently
     discarding it.  ``converged`` is true only when ``target`` itself is reached.
+    When ``checkpoint_path`` is provided, a versioned JSON checkpoint is written
+    atomically after every converged step; ``resume_from_checkpoint`` loads a
+    matching checkpoint and continues from its parameter instead of re-solving
+    from ``start``.
     """
     start_value = float(start)
     target_value = float(target)
@@ -1257,6 +1311,60 @@ def solve_periodic_hipims_continuation(
     last_solution: HipimsPeriodicSolution | None = None
     last_converged_parameter = start_value
     attempts: list[ContinuationAttempt] = []
+    checkpoint = Path(checkpoint_path) if checkpoint_path is not None else None
+    checkpoint_saves = 0
+    resumed_from_parameter: float | None = None
+    resumed_state_names: list[str] | None = None
+    have_progress = False
+    if checkpoint is not None and resume_from_checkpoint and checkpoint.exists():
+        payload = _read_continuation_checkpoint(checkpoint)
+        tolerance = 1.0e-12 * max(1.0, abs(start_value), abs(target_value))
+        if abs(payload["start_parameter"] - start_value) > tolerance or abs(payload["target_parameter"] - target_value) > tolerance:
+            raise ValueError(
+                "continuation checkpoint start/target do not match this continuation request"
+            )
+        saved_parameter = float(payload["parameter"])
+        progresses = (
+            saved_parameter >= start_value - tolerance
+            if direction > 0.0
+            else saved_parameter <= start_value + tolerance
+        ) and (
+            saved_parameter <= target_value + tolerance
+            if direction > 0.0
+            else saved_parameter >= target_value - tolerance
+        )
+        if not progresses:
+            raise ValueError(
+                f"continuation checkpoint parameter {saved_parameter:g} lies outside [{start_value:g}, {target_value:g}]"
+            )
+        current_state = np.asarray(payload["state"], dtype=float).copy()
+        if payload.get("state_names") is not None:
+            resumed_state_names = [str(name) for name in payload["state_names"]]
+        last_converged_parameter = saved_parameter
+        resumed_from_parameter = saved_parameter
+        have_progress = True
+        if abs(target_value - saved_parameter) <= 1.0e-15 * max(1.0, abs(target_value)):
+            model = model_factory(float(target_value))
+            if not isinstance(model, HipimsIrmModel):
+                raise TypeError("model_factory must return a HipimsIrmModel")
+            if current_state.size != model.state_size:
+                raise ValueError(
+                    f"continuation state size {current_state.size} does not match model state size {model.state_size}"
+                )
+            if resumed_state_names is not None and resumed_state_names != list(model.state_names):
+                raise ValueError("continuation checkpoint state_names do not match model state names")
+            return ContinuationResult(
+                attempts=(),
+                converged=True,
+                start_parameter=start_value,
+                target_parameter=target_value,
+                reached_parameter=target_value,
+                last_converged_solution=None,
+                last_converged_state=current_state,
+                message=f"resumed continuation checkpoint already at target parameter {target_value:g}",
+                resumed_from_parameter=resumed_from_parameter,
+                checkpoint_saves=0,
+            )
     selected_keys = (
         "peak_Te_ir_eV",
         "min_Te_ir_eV",
@@ -1274,16 +1382,20 @@ def solve_periodic_hipims_continuation(
         "within_rates_validity",
         "physical_validity_status",
     )
-    pending_target = start_value
+    pending_target = last_converged_parameter if have_progress else start_value
     converged = False
     message = ""
     while len(attempts) < max_total_attempts:
-        if not attempts:
+        if not have_progress:
             next_parameter = start_value
         else:
             if abs(target_value - pending_target) <= 1.0e-15 * max(1.0, abs(target_value)):
                 converged = True
-                message = f"continuation reached target parameter {target_value:g}"
+                message = (
+                    f"resumed continuation checkpoint reached target parameter {target_value:g}"
+                    if resumed_from_parameter == target_value
+                    else f"continuation reached target parameter {target_value:g}"
+                )
                 break
             remaining = abs(target_value - pending_target)
             if remaining <= step * (1.0 + 1.0e-12):
@@ -1295,6 +1407,14 @@ def solve_periodic_hipims_continuation(
             model = model_factory(float(next_parameter))
             if not isinstance(model, HipimsIrmModel):
                 raise TypeError("model_factory must return a HipimsIrmModel")
+            if current_state is not None and current_state.size != model.state_size:
+                raise ValueError(
+                    f"continuation state size {current_state.size} does not match model state size {model.state_size}"
+                )
+            if resumed_state_names is not None:
+                if resumed_state_names != list(model.state_names):
+                    raise ValueError("continuation checkpoint state_names do not match model state names")
+                resumed_state_names = None
             solution = solve_periodic_hipims(model, initial_state=current_state, **kwargs)
         except HipimsPeriodicSolveError as exc:
             snapshot_state = exc.last_state if exc.last_state is not None else current_state
@@ -1355,6 +1475,18 @@ def solve_periodic_hipims_continuation(
         last_converged_parameter = float(next_parameter)
         current_state = solution.final_state.copy()
         pending_target = float(next_parameter)
+        have_progress = True
+        if checkpoint is not None:
+            _write_continuation_checkpoint(
+                checkpoint,
+                start_parameter=start_value,
+                target_parameter=target_value,
+                parameter=float(next_parameter),
+                state=current_state,
+                n_periods=int(solution.n_periods),
+                state_names=model.state_names,
+            )
+            checkpoint_saves += 1
         step = min(step * 1.5, max_step_value)
         if abs(target_value - pending_target) <= 1.0e-15 * max(1.0, abs(target_value)):
             converged = True
@@ -1373,4 +1505,6 @@ def solve_periodic_hipims_continuation(
         last_converged_solution=last_solution,
         last_converged_state=current_state,
         message=message,
+        resumed_from_parameter=resumed_from_parameter,
+        checkpoint_saves=int(checkpoint_saves),
     )

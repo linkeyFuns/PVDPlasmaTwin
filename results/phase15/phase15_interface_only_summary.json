@@ -1,0 +1,24 @@
+{
+  "gate_status": "INTERFACE_ONLY_PASS",
+  "interface_ok": true,
+  "fixed_state_validator_ok": true,
+  "legacy_free_run_rejected": true,
+  "operating_classification": {
+    "classification": "ignition_limited",
+    "numerical_convergence": "converged_periodic_solution",
+    "physical_validity": "within_rates_validity_main_current_phase",
+    "discharge_maintenance": "maintained_main_phase_only_not_full_active_phase",
+    "criteria": {
+      "within_rates_validity_main_current_phase": true,
+      "current_maintained_during_main_current_phase": true,
+      "current_maintained_during_active_phase": false,
+      "max_ir_argon_depletion_fraction": 0.2,
+      "depletion_limit": 0.98,
+      "peak_ne_ir_m3": 1e+18,
+      "peak_ne_threshold_m3": 1e+16
+    }
+  },
+  "coupled_state_size": 12,
+  "checkpoint_contract_ok": true,
+  "consumer_script_present": true
+}

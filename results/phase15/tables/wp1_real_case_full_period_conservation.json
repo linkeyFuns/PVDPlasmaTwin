@@ -1,0 +1,134 @@
+{
+  "continuation": {
+    "converged": true,
+    "start_parameter": 0.15,
+    "target_parameter": 1.0,
+    "reached_parameter": 1.0,
+    "resumed_from_parameter": 1.0,
+    "checkpoint_saves_this_run": 0,
+    "prior_checkpoint_saves": 6,
+    "message": "resumed continuation checkpoint already at target parameter 1",
+    "attempts": [
+      {
+        "parameter_value": 0.15,
+        "status": "converged",
+        "converged": true,
+        "elapsed_s": 62.57515989999956,
+        "n_periods": 34,
+        "error_type": null,
+        "error_message": null,
+        "period_index": null
+      },
+      {
+        "parameter_value": 0.35,
+        "status": "converged",
+        "converged": true,
+        "elapsed_s": 87.21395499999926,
+        "n_periods": 33,
+        "error_type": null,
+        "error_message": null,
+        "period_index": null
+      },
+      {
+        "parameter_value": 0.55,
+        "status": "converged",
+        "converged": true,
+        "elapsed_s": 57.16192130000127,
+        "n_periods": 20,
+        "error_type": null,
+        "error_message": null,
+        "period_index": null
+      },
+      {
+        "parameter_value": 0.75,
+        "status": "converged",
+        "converged": true,
+        "elapsed_s": 68.82286300000123,
+        "n_periods": 20,
+        "error_type": null,
+        "error_message": null,
+        "period_index": null
+      },
+      {
+        "parameter_value": 0.95,
+        "status": "converged",
+        "converged": true,
+        "elapsed_s": 66.57928520000132,
+        "n_periods": 23,
+        "error_type": null,
+        "error_message": null,
+        "period_index": null
+      },
+      {
+        "parameter_value": 1.0,
+        "status": "converged",
+        "converged": true,
+        "elapsed_s": 48.95094419999805,
+        "n_periods": 17,
+        "error_type": null,
+        "error_message": null,
+        "period_index": null
+      }
+    ],
+    "attempts_source": "local_prior_summary_resumed_at_target",
+    "n_attempts_live": 0,
+    "checkpoint_path": "data_local/phase15/case1_cont_checkpoint.json"
+  },
+  "checkpoint_validation": {
+    "ok": true,
+    "schema": "pvdplasmatwin_continuation_checkpoint",
+    "schema_version": "0.1.0",
+    "error": null,
+    "path": "data_local/phase15/case1_cont_checkpoint.json"
+  },
+  "target_solution": {
+    "available": true,
+    "converged": true,
+    "n_periods": 3,
+    "strict_solve_attempts": [
+      {
+        "method": "BDF",
+        "rtol": 1e-08,
+        "final_rtol": 1e-08,
+        "max_periods": 15,
+        "status": "converged",
+        "elapsed_s": 28.27172079999582,
+        "n_periods": 3,
+        "final_resolved_max_log_state_change": 4.103971209919692e-05,
+        "max_closure_relative": 6.823093931368615e-08,
+        "pulse_energy_imbalance_relative": 2.8762205677714273e-08
+      }
+    ],
+    "target_seed_source": "continuation_last_converged_state",
+    "period_metrics": {
+      "electron_particle_closure_relative": 1.038709033528323e-08,
+      "argon_nuclei_closure_relative": 2.595481852899457e-10,
+      "metal_nuclei_closure_relative": 6.823093931368615e-08,
+      "electron_energy_closure_relative": 3.3012076927637287e-08,
+      "max_closure_relative": 6.823093931368615e-08,
+      "pulse_energy_input_J": 0.02491587755303349,
+      "pulse_energy_loss_J": 0.024915878269669105,
+      "pulse_energy_delta_stored_J": 1.0588927472484841e-10,
+      "pulse_energy_imbalance_relative": 2.8762205677714273e-08,
+      "pulse_energy_closure_relative": 3.3012076927637287e-08,
+      "final_resolved_max_log_state_change": 4.103971209919692e-05,
+      "last_iteration_max_log_state_change": 5.297844080845876e-05,
+      "n_periods_iterated": 3
+    },
+    "summary": {
+      "peak_Te_ir_eV": 2.5776110494124116,
+      "min_Te_ir_eV": 0.012543794970556549,
+      "peak_ne_ir_m3": 7.810200938754723e+19,
+      "peak_effective_current_A": 20.58616090407281,
+      "peak_bohm_supply_current_A": 39.14704385929959,
+      "max_ir_argon_depletion_fraction": 0.9989814126226635,
+      "current_maintained_during_main_current_phase": true,
+      "current_maintained_during_active_phase": true,
+      "within_rates_validity_main_current_phase": true,
+      "credible_for_full_period_analysis": true,
+      "physical_validity_status": "valid_model_scope_with_low_te_cross_section_extension"
+    },
+    "state_finite_positive": true
+  },
+  "positioning_note": "real Cu Case I resolved-Cu low-temperature cross-section extension model-scope full-period solution; published-fit full-period credible solution and device validation remain BLOCKED"
+}

@@ -1,0 +1,5 @@
+{
+  "status": "BLOCKED",
+  "detail": "Standalone fixed-charge-state reader is demonstrated for pure-Ar Ar I/Ar II. Ar/Al/Cu multi-species fixed-state consumption and Ar* spectroscopic mapping remain blocked; ArSpecTwin repo was not modified and no ArSpecTwin runtime dependency was introduced.",
+  "request_file": "results/phase15/interop/arspec_request_phase15_pure_ar.json"
+}

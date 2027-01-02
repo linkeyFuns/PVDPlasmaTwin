@@ -1,0 +1,22 @@
+{
+  "capability_manifest_updated": true,
+  "cli_integrated_coupling_flags": true,
+  "workbench_integrated_coupling_controls": true,
+  "cli_continuation_checkpoint_support": true,
+  "capability_manifest": "src/pvdplasmatwin/data/manifests/model_capabilities_v0.1.json",
+  "synthetic_vs_real_layering": {
+    "synthetic": [
+      "bundled synthetic rate/target datasets",
+      "interface fixed-state fixture",
+      "integrated coupling synthetic conservation checks"
+    ],
+    "local_real_or_literature": [
+      "ArSpecTwin local dataset/model asset root",
+      "NIFS/IEEJ/ALADDIN local rate manifests",
+      "Gudmundsson 2022 digitized waveform and Cu reduced/real local rates",
+      "Raadu 2011 Al geometry",
+      "Marcak/Buschhaus SEE local/CC-BY targets"
+    ],
+    "boundary": "restricted local raw data and full spectrum stay in data_local/; public evidence contains only derived metrics and hashes"
+  }
+}

@@ -429,6 +429,30 @@ class IrmParameters:
     control_mode: str = "auto"
     circuit_model: str = "ideal_waveform"
     series_resistance_ohm: float = 0.0
+    # Phase 15 optional main-model couplings.  Defaults keep the legacy 10/14
+    # state layout and RHS unchanged; enabling a flag appends explicit states.
+    couple_neutral_gas_dynamic: bool = False
+    neutral_gas_refill_frequency_per_s: float = 1000.0
+    neutral_gas_pressure_exchange_volume_flow_m3_s: float = 1.0e-4
+    neutral_gas_sputter_wind_thermalization_efficiency: float = 0.05
+    neutral_gas_sputter_wind_speed_m_s: float = 1.0e4
+    neutral_gas_wall_energy_loss_frequency_per_s: float = 0.0
+    couple_ar_star_penning: bool = False
+    ar_star_quenching_frequency_per_s: float = 1.0e5
+    ar_star_wall_loss_frequency_per_s: float = 2.0e4
+    ar_star_stepwise_rate_m3_s: float = 0.0
+    ar_star_penning_rate_m3_s: float = 4.2e-15
+    ar_star_excitation_energy_eV: float = 11.55
+    ar_star_initial_density_m3: float = 1.0e12
+    ar_star_stepwise_extra_energy_eV: float = 0.0
+    couple_two_group_electrons: bool = False
+    two_group_hot_fraction: float = 0.05
+    two_group_input_hot_fraction: float = 0.5
+    two_group_intergroup_exchange_frequency_per_s: float = 1.0e3
+    two_group_cold_ionization_rate_m3_s: float = 1.0e-16
+    two_group_hot_ionization_rate_m3_s: float = 1.0e-15
+    two_group_cold_excitation_rate_m3_s: float = 0.0
+    two_group_hot_excitation_rate_m3_s: float = 0.0
 
     def __post_init__(self) -> None:
         positive = (
@@ -551,6 +575,50 @@ class IrmParameters:
         object.__setattr__(self, "rate_table_points", int(self.rate_table_points))
         if self.rate_table_te_max_eV <= self.rate_table_te_min_eV:
             raise ValueError("rate_table_te_max_eV must exceed rate_table_te_min_eV")
+        for name in (
+            "couple_neutral_gas_dynamic",
+            "couple_ar_star_penning",
+            "couple_two_group_electrons",
+        ):
+            object.__setattr__(self, name, bool(getattr(self, name)))
+        coupling_nonnegative = (
+            "neutral_gas_refill_frequency_per_s",
+            "neutral_gas_pressure_exchange_volume_flow_m3_s",
+            "neutral_gas_sputter_wind_thermalization_efficiency",
+            "neutral_gas_sputter_wind_speed_m_s",
+            "neutral_gas_wall_energy_loss_frequency_per_s",
+            "ar_star_quenching_frequency_per_s",
+            "ar_star_wall_loss_frequency_per_s",
+            "ar_star_stepwise_rate_m3_s",
+            "ar_star_penning_rate_m3_s",
+            "ar_star_initial_density_m3",
+            "ar_star_stepwise_extra_energy_eV",
+            "two_group_intergroup_exchange_frequency_per_s",
+            "two_group_cold_ionization_rate_m3_s",
+            "two_group_hot_ionization_rate_m3_s",
+            "two_group_cold_excitation_rate_m3_s",
+            "two_group_hot_excitation_rate_m3_s",
+        )
+        for name in coupling_nonnegative:
+            value = float(getattr(self, name))
+            if not math.isfinite(value) or value < 0.0:
+                raise ValueError(f"{name} must be finite and >= 0")
+            object.__setattr__(self, name, value)
+        for name in (
+            "neutral_gas_sputter_wind_thermalization_efficiency",
+            "two_group_hot_fraction",
+            "two_group_input_hot_fraction",
+        ):
+            value = float(getattr(self, name))
+            if name == "neutral_gas_sputter_wind_thermalization_efficiency":
+                if not 0.0 <= value <= 1.0:
+                    raise ValueError(f"{name} must lie in [0, 1]")
+            elif not 0.0 < value < 1.0:
+                raise ValueError(f"{name} must lie in (0, 1)")
+            object.__setattr__(self, name, value)
+        if float(self.ar_star_excitation_energy_eV) <= 0.0 or not math.isfinite(float(self.ar_star_excitation_energy_eV)):
+            raise ValueError("ar_star_excitation_energy_eV must be finite and > 0")
+        object.__setattr__(self, "ar_star_excitation_energy_eV", float(self.ar_star_excitation_energy_eV))
 
     @property
     def volume_total_m3(self) -> float:
@@ -668,6 +736,33 @@ class IrmDiagnostics:
     circuit_kcl_relative_residual: float = 0.0
     circuit_voltage_residual_V: float = 0.0
     circuit_voltage_limited: bool = False
+    gas_temperature_ir_K: float = 0.0
+    gas_temperature_bulk_K: float = 0.0
+    gas_internal_energy_density_ir_J_m3: float = 0.0
+    gas_internal_energy_density_bulk_J_m3: float = 0.0
+    gas_elastic_heating_ir_W_m3: float = 0.0
+    gas_elastic_heating_bulk_W_m3: float = 0.0
+    gas_wind_heating_ir_W_m3: float = 0.0
+    gas_wall_loss_ir_W_m3: float = 0.0
+    gas_wall_loss_bulk_W_m3: float = 0.0
+    gas_energy_balance_residual_ir_W_m3: float = 0.0
+    gas_energy_balance_residual_bulk_W_m3: float = 0.0
+    ar_star_density_ir_m3: float = 0.0
+    ar_star_density_bulk_m3: float = 0.0
+    ar_star_ionization_source_ir_m3_s: float = 0.0
+    ar_star_ionization_source_bulk_m3_s: float = 0.0
+    ar_star_stepwise_source_ir_m3_s: float = 0.0
+    ar_star_stepwise_source_bulk_m3_s: float = 0.0
+    penning_source_ir_m3_s: float = 0.0
+    penning_source_bulk_m3_s: float = 0.0
+    hot_electron_energy_fraction_ir: float = 0.0
+    hot_electron_energy_fraction_bulk: float = 0.0
+    hot_electron_temperature_ir_eV: float = 0.0
+    hot_electron_temperature_bulk_eV: float = 0.0
+    cold_electron_temperature_ir_eV: float = 0.0
+    cold_electron_temperature_bulk_eV: float = 0.0
+    hot_electron_loss_fraction_ir: float = 0.0
+    hot_electron_loss_fraction_bulk: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return dict(self.__dict__)
@@ -729,9 +824,41 @@ class HipimsIrmModel:
                 f"{target.excitation_process_id!r}"
             )
         self._metal_level_model = str(params.metal_level_model)
-        self._state_names = (
+        base_names = (
             RESOLVED_CU_STATE_NAMES if self._metal_level_model == "resolved_cu" else IRM_STATE_NAMES
         )
+        self._base_state_size = len(base_names)
+        self._extension_slices: dict[str, slice] = {}
+        extension_names: list[str] = []
+        offset = self._base_state_size
+        if params.couple_neutral_gas_dynamic:
+            self._extension_slices["neutral_gas_energy"] = slice(offset, offset + 2)
+            extension_names.extend(
+                [
+                    "ir_gas_internal_energy_density_J_m3",
+                    "bulk_gas_internal_energy_density_J_m3",
+                ]
+            )
+            offset += 2
+        if params.couple_ar_star_penning:
+            self._extension_slices["ar_star"] = slice(offset, offset + 2)
+            extension_names.extend(
+                [
+                    "ir_ar_star_density_m3",
+                    "bulk_ar_star_density_m3",
+                ]
+            )
+            offset += 2
+        if params.couple_two_group_electrons:
+            self._extension_slices["two_group_hot"] = slice(offset, offset + 2)
+            extension_names.extend(
+                [
+                    "ir_hot_electron_energy_density_J_m3",
+                    "bulk_hot_electron_energy_density_J_m3",
+                ]
+            )
+            offset += 2
+        self._state_names = tuple(base_names) + tuple(extension_names)
         self._metal_level_processes: dict[str, RateProcess] = {}
         self._cu_radiative_decays_per_s: dict[str, float] = {}
         self._cu_deexcitation_fits: dict[str, Mapping[str, Any]] = {}
@@ -856,23 +983,38 @@ class HipimsIrmModel:
     def log_state_change(self, y_start, y_end) -> float:
         """Max log-state change for periodic convergence checks.
 
-        For the resolved Cu extension, excited-state populations that fall many
-        orders below the local metal inventory are evaluated with a negligible
-        relative floor (1e-12 of local metal nuclei) so that log convergence is
-        not dominated by decaying trace densities (e.g. afterglow metastables
-        at 1e-14 of the ground density).  The legacy 10-state mode is unchanged.
+        Trace extensions (resolved Cu excited levels, Ar* and hot-electron
+        energy partition) decay far below their parent inventory; they use a
+        negligible relative floor (1e-12 of the local parent) so log convergence
+        is governed by the main discharge states.  Legacy 10-state mode is
+        unchanged.
         """
         a = np.asarray(y_start, dtype=float)
         b = np.asarray(y_end, dtype=float)
-        if self._metal_level_model != "resolved_cu":
-            return float(np.max(np.abs(np.log(b / a))))
         diff = np.abs(np.log(b / a))
-        floor_ir = 1.0e-12 * max(float(a[2] + a[3] + a[10] + a[11]), 1.0)
-        floor_b = 1.0e-12 * max(float(a[7] + a[8] + a[12] + a[13]), 1.0)
-        floors = np.array([floor_ir, floor_ir, floor_b, floor_b], dtype=float)
-        extra_start = np.maximum(a[10:14], 0.0) + floors
-        extra_end = np.maximum(b[10:14], 0.0) + floors
-        diff[10:14] = np.abs(np.log(extra_end / extra_start))
+        if self._metal_level_model == "resolved_cu":
+            floor_ir = 1.0e-12 * max(float(a[2] + a[3] + a[10] + a[11]), 1.0)
+            floor_b = 1.0e-12 * max(float(a[7] + a[8] + a[12] + a[13]), 1.0)
+            floors = np.array([floor_ir, floor_ir, floor_b, floor_b], dtype=float)
+            extra_start = np.maximum(a[10:14], 0.0) + floors
+            extra_end = np.maximum(b[10:14], 0.0) + floors
+            diff[10:14] = np.abs(np.log(extra_end / extra_start))
+        star_slice = self._extension_slices.get("ar_star")
+        if star_slice is not None:
+            floor_ir = 1.0e-12 * max(float(a[1] + a[3]), 1.0)
+            floor_b = 1.0e-12 * max(float(a[6] + a[8]), 1.0)
+            floors = np.array([floor_ir, floor_b], dtype=float)
+            star_start = np.maximum(a[star_slice], 0.0) + floors
+            star_end = np.maximum(b[star_slice], 0.0) + floors
+            diff[star_slice] = np.abs(np.log(star_end / star_start))
+        hot_slice = self._extension_slices.get("two_group_hot")
+        if hot_slice is not None:
+            floor_ir = 1.0e-12 * max(float(a[4]), 1.0)
+            floor_b = 1.0e-12 * max(float(a[9]), 1.0)
+            floors = np.array([floor_ir, floor_b], dtype=float)
+            hot_start = np.maximum(a[hot_slice], 1.0e-300) + floors
+            hot_end = np.maximum(b[hot_slice], 1.0e-300) + floors
+            diff[hot_slice] = np.abs(np.log(hot_end / hot_start))
         return float(np.max(diff))
 
     def global_totals(self, y) -> np.ndarray:
@@ -884,10 +1026,15 @@ class HipimsIrmModel:
             n1_ir, n2_ir, n1_b, n2_b = values[10:14]
         else:
             n1_ir = n2_ir = n1_b = n2_b = 0.0
+        star_slice = self._extension_slices.get("ar_star")
+        if star_slice is not None:
+            star_ir, star_b = values[star_slice]
+        else:
+            star_ir = star_b = 0.0
         return np.array(
             [
                 v_ir * (values[1] + values[3]) + v_b * (values[6] + values[8]),
-                v_ir * (values[0] + values[1]) + v_b * (values[5] + values[6]),
+                v_ir * (values[0] + values[1] + star_ir) + v_b * (values[5] + values[6] + star_b),
                 v_ir * (values[2] + n1_ir + n2_ir + values[3])
                 + v_b * (values[7] + n1_b + n2_b + values[8]),
                 v_ir * values[4] + v_b * values[9],
@@ -1287,6 +1434,21 @@ class HipimsIrmModel:
         if self._metal_level_model == "resolved_cu":
             if any(v < 0.0 for v in values[10:14]):
                 raise ValueError("resolved Cu excited-state densities must be non-negative")
+        gas_slice = self._extension_slices.get("neutral_gas_energy")
+        if gas_slice is not None:
+            if any(v <= 0.0 for v in values[gas_slice]):
+                raise ValueError("dynamic neutral-gas internal energy densities must be positive")
+        star_slice = self._extension_slices.get("ar_star")
+        if star_slice is not None:
+            if any(v < 0.0 for v in values[star_slice]):
+                raise ValueError("dynamic Ar* densities must be non-negative")
+        hot_slice = self._extension_slices.get("two_group_hot")
+        if hot_slice is not None:
+            hot_ir, hot_b = values[hot_slice]
+            if hot_ir <= 0.0 or hot_b <= 0.0:
+                raise ValueError("two-group hot electron energy densities must be positive")
+            if hot_ir > w_ir * (1.0 + 1.0e-9) or hot_b > w_b * (1.0 + 1.0e-9):
+                raise ValueError("two-group hot electron energy density cannot exceed total electron energy density")
         return values
 
     def state_quantities(self, y) -> dict[str, Any]:
@@ -1303,7 +1465,11 @@ class HipimsIrmModel:
         te_b = _TE_FROM_W_FACTOR * w_b / n_e_b
         total_metal_ir = n_m_ir + n1_ir + n2_ir + n3_ir + n_iM_ir
         total_metal_b = n_m_b + n1_b + n2_b + n3_b + n_iM_b
-        return {
+        gas_slice = self._extension_slices.get("neutral_gas_energy")
+        star_slice = self._extension_slices.get("ar_star")
+        hot_slice = self._extension_slices.get("two_group_hot")
+        star_ir, star_b = values[star_slice] if star_slice is not None else (0.0, 0.0)
+        quantities: dict[str, Any] = {
             "n_e_ir": n_e_ir,
             "n_e_bulk": n_e_b,
             "electron_density_m3": np.array([n_e_ir, n_e_b], dtype=float),
@@ -1313,19 +1479,54 @@ class HipimsIrmModel:
             "mean_electron_energy_eV": np.array([1.5 * te_ir, 1.5 * te_b], dtype=float),
             "ground_ar_density_m3": np.array([n_g_ir, n_g_b], dtype=float),
             "ar_ion_density_m3": np.array([n_iA_ir, n_iA_b], dtype=float),
+            "ar_star_density_m3": np.array([star_ir, star_b], dtype=float),
             "metal_neutral_density_m3": np.array([n_m_ir, n_m_b], dtype=float),
             "metal_ion_density_m3": np.array([n_iM_ir, n_iM_b], dtype=float),
             "cu_2d5_density_m3": np.array([n1_ir, n1_b], dtype=float),
             "cu_2d3_density_m3": np.array([n2_ir, n2_b], dtype=float),
             "cu_2p_density_m3": np.array([n3_ir, n3_b], dtype=float),
             "electron_energy_density_J_m3": np.array([w_ir, w_b], dtype=float),
-            "total_ar_density_m3": np.array([n_g_ir + n_iA_ir, n_g_b + n_iA_b], dtype=float),
+            "total_ar_density_m3": np.array(
+                [n_g_ir + n_iA_ir + star_ir, n_g_b + n_iA_b + star_b], dtype=float
+            ),
             "total_metal_density_m3": np.array([total_metal_ir, total_metal_b], dtype=float),
             "metal_ion_fraction": np.array([n_iM_ir / n_e_ir, n_iM_b / n_e_b], dtype=float),
             "total_metal_neutral_density_m3": np.array(
                 [n_m_ir + n1_ir + n2_ir + n3_ir, n_m_b + n1_b + n2_b + n3_b], dtype=float
             ),
         }
+        if gas_slice is not None:
+            e_g_ir, e_g_b = values[gas_slice]
+            t_g_ir = 2.0 * e_g_ir / (3.0 * n_g_ir * KB_J_PER_K)
+            t_g_b = 2.0 * e_g_b / (3.0 * n_g_b * KB_J_PER_K)
+            quantities.update(
+                {
+                    "gas_internal_energy_density_J_m3": np.array([e_g_ir, e_g_b], dtype=float),
+                    "gas_temperature_K": np.array([t_g_ir, t_g_b], dtype=float),
+                }
+            )
+        if hot_slice is not None:
+            hot_ir, hot_b = values[hot_slice]
+            f_hot = self.params.two_group_hot_fraction
+            n_hot_ir = f_hot * n_e_ir
+            n_hot_b = f_hot * n_e_b
+            n_cold_ir = n_e_ir - n_hot_ir
+            n_cold_b = n_e_b - n_hot_b
+            w_cold_ir = max(w_ir - hot_ir, 0.0)
+            w_cold_b = max(w_b - hot_b, 0.0)
+            te_hot_ir = _TE_FROM_W_FACTOR * hot_ir / n_hot_ir
+            te_hot_b = _TE_FROM_W_FACTOR * hot_b / n_hot_b
+            te_cold_ir = _TE_FROM_W_FACTOR * w_cold_ir / n_cold_ir
+            te_cold_b = _TE_FROM_W_FACTOR * w_cold_b / n_cold_b
+            quantities.update(
+                {
+                    "hot_electron_energy_density_J_m3": np.array([hot_ir, hot_b], dtype=float),
+                    "hot_electron_temperature_eV": np.array([te_hot_ir, te_hot_b], dtype=float),
+                    "cold_electron_temperature_eV": np.array([te_cold_ir, te_cold_b], dtype=float),
+                    "hot_electron_density_m3": np.array([n_hot_ir, n_hot_b], dtype=float),
+                }
+            )
+        return quantities
 
     def effective_target_current(
         self,
@@ -1387,17 +1588,26 @@ class HipimsIrmModel:
         p = self.params
         e = ELEMENTARY_CHARGE_C
         values = tuple(float(v) for v in args)
-        if self._metal_level_model == "resolved_cu":
-            if len(values) != 14:
-                raise ValueError("resolved Cu IRM expects 14 state values (2P is algebraic QSS)")
-        elif len(values) != 10:
-            raise ValueError("lumped IRM expects 10 state values")
+        if len(values) != self.state_size:
+            raise ValueError(f"IRM expects {self.state_size} state values; got {len(values)}")
         n_g_ir, n_iA_ir, n_m_ir, n_iM_ir, w_ir, n_g_b, n_iA_b, n_m_b, n_iM_b, w_b = values[:10]
         if self._metal_level_model == "resolved_cu":
             n1_ir, n2_ir, n1_b, n2_b = values[10:14]
         else:
             n1_ir = n2_ir = n1_b = n2_b = 0.0
         n3_ir = n3_b = 0.0
+        gas_slice = self._extension_slices.get("neutral_gas_energy")
+        star_slice = self._extension_slices.get("ar_star")
+        hot_slice = self._extension_slices.get("two_group_hot")
+        e_g_ir = e_g_b = 0.0
+        if gas_slice is not None:
+            e_g_ir, e_g_b = values[gas_slice]
+        star_ir = star_b = 0.0
+        if star_slice is not None:
+            star_ir, star_b = values[star_slice]
+        hot_ir = hot_b = 0.0
+        if hot_slice is not None:
+            hot_ir, hot_b = values[hot_slice]
         n_e_ir = n_iA_ir + n_iM_ir
         n_e_b = n_iA_b + n_iM_b
         te_ir = _TE_FROM_W_FACTOR * w_ir / n_e_ir
@@ -1749,8 +1959,276 @@ class HipimsIrmModel:
         if self._metal_level_model == "resolved_cu":
             f.extend(extra_ir)
             f.extend(extra_b)
+        f_base = np.array(f, dtype=float)
+        extension_f_by_key: dict[str, list[float]] = {}
+        coupling_terms: dict[str, float] = {}
+
+        # --- Phase 15 WP3: dynamic neutral-gas particle/energy coupling ---
+        neutral_gas_active = gas_slice is not None
+        new_ex_g_ir = ex_g_ir
+        new_ex_g_b = ex_g_b
+        new_refill_ir = 0.0
+        new_refill_b = refill
+        q_exchange = 0.0
+        q_refill_ir = 0.0
+        q_refill_b = 0.0
+        if neutral_gas_active:
+            t_res = p.gas_temperature_K
+            t_g_ir = 2.0 * e_g_ir / (3.0 * n_g_ir * KB_J_PER_K)
+            t_g_b = 2.0 * e_g_b / (3.0 * n_g_b * KB_J_PER_K)
+            p_g_ir = n_g_ir * KB_J_PER_K * t_g_ir
+            p_g_b = n_g_b * KB_J_PER_K * t_g_b
+            n_diff_equiv = (p_g_ir - p_g_b) / (KB_J_PER_K * t_res)
+            q_exchange = p.neutral_gas_pressure_exchange_volume_flow_m3_s * n_diff_equiv
+            q_refill_ir = (
+                v_ir * p.neutral_gas_refill_frequency_per_s * (n_res - n_g_ir)
+            )
+            q_refill_b = (
+                v_b * p.neutral_gas_refill_frequency_per_s * (n_res - n_g_b)
+            )
+            new_ex_g_ir = -q_exchange / v_ir
+            new_ex_g_b = q_exchange / v_b
+            new_refill_ir = q_refill_ir / v_ir
+            new_refill_b = q_refill_b / v_b
+            f_base[0] += (new_ex_g_ir - ex_g_ir) + new_refill_ir
+            f_base[5] += (new_ex_g_b - ex_g_b) + (new_refill_b - refill)
+            ex_g_ir = new_ex_g_ir
+            ex_g_b = new_ex_g_b
+            refill = new_refill_b
+            argon_exchange_global = v_ir * new_refill_ir + v_b * new_refill_b
+            coupling_terms.update(
+                {
+                    "q_exchange_particles_s": float(q_exchange),
+                    "q_refill_ir_particles_s": float(q_refill_ir),
+                    "q_refill_b_particles_s": float(q_refill_b),
+                    "refill_ir_density_m3_s": float(new_refill_ir),
+                    "gas_temperature_ir_K": float(t_g_ir),
+                    "gas_temperature_bulk_K": float(t_g_b),
+                    "gas_internal_energy_density_ir_J_m3": float(e_g_ir),
+                    "gas_internal_energy_density_bulk_J_m3": float(e_g_b),
+                    "gas_elastic_heating_ir_W_m3": float(p_elastic_ir),
+                    "gas_elastic_heating_bulk_W_m3": float(p_elastic_b),
+                }
+            )
+
+        # --- Phase 15 WP3: dynamic Ar* pool with optional Penning ionization ---
+        ar_star_active = star_slice is not None
+        f_star_ir = f_star_b = 0.0
+        if ar_star_active:
+            src_star_ir = rates_ir["ar_excitation"] * n_e_ir * n_g_ir
+            src_star_b = rates_b["ar_excitation"] * n_e_b * n_g_b
+            quench_ir = p.ar_star_quenching_frequency_per_s * star_ir
+            quench_b = p.ar_star_quenching_frequency_per_s * star_b
+            wall_star_ir = p.ar_star_wall_loss_frequency_per_s * star_ir
+            wall_star_b = p.ar_star_wall_loss_frequency_per_s * star_b
+            step_ir = p.ar_star_stepwise_rate_m3_s * n_e_ir * star_ir
+            step_b = p.ar_star_stepwise_rate_m3_s * n_e_b * star_b
+            pen_ir = p.ar_star_penning_rate_m3_s * star_ir * n_m_ir
+            pen_b = p.ar_star_penning_rate_m3_s * star_b * n_m_b
+            loss_star_ir = quench_ir + wall_star_ir + step_ir + pen_ir
+            loss_star_b = quench_b + wall_star_b + step_b + pen_b
+            f_star_ir = src_star_ir - loss_star_ir
+            f_star_b = src_star_b - loss_star_b
+            # Ground Ar <-> Ar* excitation/quenching/wall/Penning; stepwise
+            # ionization feeds Ar+ and an extra electron; Penning converts
+            # neutral metal to metal ion and releases one electron.
+            f_base[0] += -src_star_ir + quench_ir + wall_star_ir + pen_ir
+            f_base[1] += step_ir
+            f_base[2] -= pen_ir
+            f_base[3] += pen_ir
+            f_base[5] += -src_star_b + quench_b + wall_star_b + pen_b
+            f_base[6] += step_b
+            f_base[7] -= pen_b
+            f_base[8] += pen_b
+            electron_source_global += v_ir * (step_ir + pen_ir) + v_b * (step_b + pen_b)
+            extra_step_ir = e * step_ir * p.ar_star_stepwise_extra_energy_eV
+            extra_step_b = e * step_b * p.ar_star_stepwise_extra_energy_eV
+            if extra_step_ir > 0.0 or extra_step_b > 0.0:
+                f_base[4] -= extra_step_ir
+                f_base[9] -= extra_step_b
+                p_inelastic_ir += extra_step_ir
+                p_inelastic_b += extra_step_b
+                loss_ir += extra_step_ir
+                loss_b += extra_step_b
+                energy_loss_global += v_ir * extra_step_ir + v_b * extra_step_b
+            coupling_terms.update(
+                {
+                    "ar_star_source_ir_m3_s": float(src_star_ir),
+                    "ar_star_source_bulk_m3_s": float(src_star_b),
+                    "ar_star_loss_ir_m3_s": float(loss_star_ir),
+                    "ar_star_loss_bulk_m3_s": float(loss_star_b),
+                    "ar_star_stepwise_source_ir_m3_s": float(step_ir),
+                    "ar_star_stepwise_source_bulk_m3_s": float(step_b),
+                    "penning_source_ir_m3_s": float(pen_ir),
+                    "penning_source_bulk_m3_s": float(pen_b),
+                    "ar_star_extra_energy_loss_ir_W_m3": float(extra_step_ir),
+                    "ar_star_extra_energy_loss_bulk_W_m3": float(extra_step_b),
+                }
+            )
+
+        # --- Phase 15 WP3: optional two-group electron energy partition ---
+        two_group_active = hot_slice is not None
+        f_hot_ir = f_hot_b = 0.0
+        if two_group_active:
+            f_hot = p.two_group_hot_fraction
+            input_hot = p.two_group_input_hot_fraction
+            n_hot_ir = f_hot * n_e_ir
+            n_hot_b = f_hot * n_e_b
+            n_cold_ir = n_e_ir - n_hot_ir
+            n_cold_b = n_e_b - n_hot_b
+            hot_ir = min(max(hot_ir, 0.0), w_ir)
+            hot_b = min(max(hot_b, 0.0), w_b)
+            w_cold_ir = max(w_ir - hot_ir, 0.0)
+            w_cold_b = max(w_b - hot_b, 0.0)
+            te_hot_ir = _TE_FROM_W_FACTOR * hot_ir / max(n_hot_ir, 1.0e-300)
+            te_hot_b = _TE_FROM_W_FACTOR * hot_b / max(n_hot_b, 1.0e-300)
+            te_cold_ir = _TE_FROM_W_FACTOR * w_cold_ir / max(n_cold_ir, 1.0e-300)
+            te_cold_b = _TE_FROM_W_FACTOR * w_cold_b / max(n_cold_b, 1.0e-300)
+
+            def _hot_loss_fraction(n_hot: float, n_cold: float) -> float:
+                hot_act = n_hot * (
+                    p.two_group_hot_ionization_rate_m3_s
+                    + p.two_group_hot_excitation_rate_m3_s
+                )
+                cold_act = n_cold * (
+                    p.two_group_cold_ionization_rate_m3_s
+                    + p.two_group_cold_excitation_rate_m3_s
+                )
+                total = hot_act + cold_act
+                if total <= 0.0:
+                    return f_hot
+                return min(max(hot_act / total, 0.0), 1.0)
+
+            share_ir = _hot_loss_fraction(n_hot_ir, n_cold_ir)
+            share_b = _hot_loss_fraction(n_hot_b, n_cold_b)
+            q_hc_ir = (
+                p.two_group_intergroup_exchange_frequency_per_s
+                * (n_hot_ir * n_cold_ir / n_e_ir)
+                * 1.5
+                * (te_hot_ir - te_cold_ir)
+                * e
+            )
+            q_hc_b = (
+                p.two_group_intergroup_exchange_frequency_per_s
+                * (n_hot_b * n_cold_b / n_e_b)
+                * 1.5
+                * (te_hot_b - te_cold_b)
+                * e
+            )
+            # Base total electron energy w remains the sum of hot+cold; the
+            # hot equation splits the existing input and existing losses so no
+            # electron energy loss is counted twice.
+            f_hot_ir = input_hot * p_in_ir_density - share_ir * loss_ir - q_hc_ir
+            f_hot_b = input_hot * p_in_b_density - share_b * loss_b - q_hc_b
+            coupling_terms.update(
+                {
+                    "hot_electron_temperature_ir_eV": float(te_hot_ir),
+                    "hot_electron_temperature_bulk_eV": float(te_hot_b),
+                    "cold_electron_temperature_ir_eV": float(te_cold_ir),
+                    "cold_electron_temperature_bulk_eV": float(te_cold_b),
+                    "hot_electron_loss_fraction_ir": float(share_ir),
+                    "hot_electron_loss_fraction_bulk": float(share_b),
+                    "hot_cold_exchange_ir_W_m3": float(q_hc_ir),
+                    "hot_cold_exchange_bulk_W_m3": float(q_hc_b),
+                    "two_group_input_hot_fraction_used": float(input_hot),
+                }
+            )
+
+        if neutral_gas_active:
+            # Ground-Ar density changes not carried by refill/exchange/rarefaction
+            # (ionization, target/wall recycling, charge transfer, Ar* transfers)
+            # exchange thermal energy at the local gas specific internal energy;
+            # rarefaction carries IR donor energy into the bulk zone.  The gas
+            # energy ledger is kept explicit so closure can be verified.
+            u_g_ir = e_g_ir / n_g_ir
+            u_g_b = e_g_b / n_g_b
+            u_res = 1.5 * KB_J_PER_K * t_res
+            u_exchange = u_g_ir if q_exchange >= 0.0 else u_g_b
+            u_refill_ir = u_res if q_refill_ir >= 0.0 else u_g_ir
+            u_refill_b = u_res if q_refill_b >= 0.0 else u_g_b
+            flow_ir = new_ex_g_ir + new_refill_ir
+            flow_b = new_ex_g_b + new_refill_b
+            rarefy_rate_ir = -rarefy_ar_ir
+            rarefy_rate_b = r_v * rarefy_ar_ir
+            other_rate_ir = f_base[0] - flow_ir - rarefy_rate_ir
+            other_rate_b = f_base[5] - flow_b - rarefy_rate_b
+            gas_flow_refill_ir = new_refill_ir * u_refill_ir
+            gas_flow_exchange_ir = new_ex_g_ir * u_exchange
+            gas_flow_refill_b = new_refill_b * u_refill_b
+            gas_flow_exchange_b = new_ex_g_b * u_exchange
+            gas_rarefaction_ir = rarefy_rate_ir * u_g_ir
+            gas_rarefaction_b = rarefy_rate_b * u_g_ir
+            gas_conversion_ir = other_rate_ir * u_g_ir
+            gas_conversion_b = other_rate_b * u_g_b
+            wall_gas_ir = -p.neutral_gas_wall_energy_loss_frequency_per_s * (
+                e_g_ir - 1.5 * n_g_ir * KB_J_PER_K * t_res
+            )
+            wall_gas_b = -p.neutral_gas_wall_energy_loss_frequency_per_s * (
+                e_g_b - 1.5 * n_g_b * KB_J_PER_K * t_res
+            )
+            sputter_flux = max(float(elec["target_ion_flux_m2_s"]) * y_eff, 0.0)
+            wind_heat_ir = (
+                p.neutral_gas_sputter_wind_thermalization_efficiency
+                * 0.5
+                * sputter_flux
+                * self._metal_mass_kg
+                * (p.neutral_gas_sputter_wind_speed_m_s ** 2)
+                * p.target_area_m2
+                / v_ir
+            )
+            components_ir = (
+                p_elastic_ir
+                + wind_heat_ir
+                + gas_flow_refill_ir
+                + gas_flow_exchange_ir
+                + gas_rarefaction_ir
+                + gas_conversion_ir
+                + wall_gas_ir
+            )
+            components_b = (
+                p_elastic_b
+                + gas_flow_refill_b
+                + gas_flow_exchange_b
+                + gas_rarefaction_b
+                + gas_conversion_b
+                + wall_gas_b
+            )
+            de_g_ir = components_ir
+            de_g_b = components_b
+            extension_f_by_key["neutral_gas_energy"] = [de_g_ir, de_g_b]
+            coupling_terms.update(
+                {
+                    "gas_wind_heating_ir_W_m3": float(wind_heat_ir),
+                    "gas_wall_loss_ir_W_m3": float(wall_gas_ir),
+                    "gas_wall_loss_bulk_W_m3": float(wall_gas_b),
+                    "gas_flow_refill_ir_W_m3": float(gas_flow_refill_ir),
+                    "gas_flow_refill_bulk_W_m3": float(gas_flow_refill_b),
+                    "gas_flow_exchange_ir_W_m3": float(gas_flow_exchange_ir),
+                    "gas_flow_exchange_bulk_W_m3": float(gas_flow_exchange_b),
+                    "gas_rarefaction_ir_W_m3": float(gas_rarefaction_ir),
+                    "gas_rarefaction_bulk_W_m3": float(gas_rarefaction_b),
+                    "gas_conversion_ir_W_m3": float(gas_conversion_ir),
+                    "gas_conversion_bulk_W_m3": float(gas_conversion_b),
+                    "gas_energy_balance_residual_ir_W_m3": float(de_g_ir - components_ir),
+                    "gas_energy_balance_residual_bulk_W_m3": float(de_g_b - components_b),
+                }
+            )
+
+        if ar_star_active:
+            extension_f_by_key["ar_star"] = [f_star_ir, f_star_b]
+        if two_group_active:
+            extension_f_by_key["two_group_hot"] = [f_hot_ir, f_hot_b]
+        extension_f: list[float] = []
+        if neutral_gas_active:
+            extension_f.extend(extension_f_by_key["neutral_gas_energy"])
+        if ar_star_active:
+            extension_f.extend(extension_f_by_key["ar_star"])
+        if two_group_active:
+            extension_f.extend(extension_f_by_key["two_group_hot"])
+        f = list(f_base) + extension_f
         return {
             "f": np.array(f, dtype=float),
+            **coupling_terms,
             "te_ir": te_ir,
             "te_bulk": te_b,
             "n_e_ir": n_e_ir,
@@ -1970,10 +2448,20 @@ class HipimsIrmModel:
         f = terms["f"]
         electron_particle_global = v_ir * (f[1] + f[3]) + v_b * (f[6] + f[8])
         argon_global = v_ir * (f[0] + f[1]) + v_b * (f[5] + f[6])
+        star_slice = self._extension_slices.get("ar_star")
+        if star_slice is not None:
+            argon_global += v_ir * f[star_slice][0] + v_b * f[star_slice][1]
         metal_global = v_ir * (f[2] + f[3]) + v_b * (f[7] + f[8])
         if self._metal_level_model == "resolved_cu" and f.size >= 14:
             metal_global += v_ir * (f[10] + f[11]) + v_b * (f[12] + f[13])
         energy_global = v_ir * f[4] + v_b * f[9]
+        star_densities = values[star_slice] if star_slice is not None else (0.0, 0.0)
+        hot_slice = self._extension_slices.get("two_group_hot")
+        if hot_slice is not None:
+            hot_frac_ir = float(values[hot_slice][0] / max(values[4], 1.0e-300))
+            hot_frac_b = float(values[hot_slice][1] / max(values[9], 1.0e-300))
+        else:
+            hot_frac_ir = hot_frac_b = 0.0
         e_res = electron_particle_global - (
             terms["electron_source_global"] - terms["electron_loss_global"]
         )
@@ -2085,6 +2573,33 @@ class HipimsIrmModel:
             circuit_kcl_relative_residual=float(elec.get("circuit_kcl_relative_residual", 0.0)),
             circuit_voltage_residual_V=float(elec.get("circuit_voltage_residual_V", 0.0)),
             circuit_voltage_limited=bool(elec.get("circuit_voltage_limited", False)),
+            gas_temperature_ir_K=float(terms.get("gas_temperature_ir_K", 0.0)),
+            gas_temperature_bulk_K=float(terms.get("gas_temperature_bulk_K", 0.0)),
+            gas_internal_energy_density_ir_J_m3=float(terms.get("gas_internal_energy_density_ir_J_m3", 0.0)),
+            gas_internal_energy_density_bulk_J_m3=float(terms.get("gas_internal_energy_density_bulk_J_m3", 0.0)),
+            gas_elastic_heating_ir_W_m3=float(terms.get("gas_elastic_heating_ir_W_m3", 0.0)),
+            gas_elastic_heating_bulk_W_m3=float(terms.get("gas_elastic_heating_bulk_W_m3", 0.0)),
+            gas_wind_heating_ir_W_m3=float(terms.get("gas_wind_heating_ir_W_m3", 0.0)),
+            gas_wall_loss_ir_W_m3=float(terms.get("gas_wall_loss_ir_W_m3", 0.0)),
+            gas_wall_loss_bulk_W_m3=float(terms.get("gas_wall_loss_bulk_W_m3", 0.0)),
+            gas_energy_balance_residual_ir_W_m3=float(terms.get("gas_energy_balance_residual_ir_W_m3", 0.0)),
+            gas_energy_balance_residual_bulk_W_m3=float(terms.get("gas_energy_balance_residual_bulk_W_m3", 0.0)),
+            ar_star_density_ir_m3=float(star_densities[0]),
+            ar_star_density_bulk_m3=float(star_densities[1]),
+            ar_star_ionization_source_ir_m3_s=float(terms.get("ar_star_source_ir_m3_s", 0.0)),
+            ar_star_ionization_source_bulk_m3_s=float(terms.get("ar_star_source_bulk_m3_s", 0.0)),
+            ar_star_stepwise_source_ir_m3_s=float(terms.get("ar_star_stepwise_source_ir_m3_s", 0.0)),
+            ar_star_stepwise_source_bulk_m3_s=float(terms.get("ar_star_stepwise_source_bulk_m3_s", 0.0)),
+            penning_source_ir_m3_s=float(terms.get("penning_source_ir_m3_s", 0.0)),
+            penning_source_bulk_m3_s=float(terms.get("penning_source_bulk_m3_s", 0.0)),
+            hot_electron_energy_fraction_ir=hot_frac_ir,
+            hot_electron_energy_fraction_bulk=hot_frac_b,
+            hot_electron_temperature_ir_eV=float(terms.get("hot_electron_temperature_ir_eV", 0.0)),
+            hot_electron_temperature_bulk_eV=float(terms.get("hot_electron_temperature_bulk_eV", 0.0)),
+            cold_electron_temperature_ir_eV=float(terms.get("cold_electron_temperature_ir_eV", 0.0)),
+            cold_electron_temperature_bulk_eV=float(terms.get("cold_electron_temperature_bulk_eV", 0.0)),
+            hot_electron_loss_fraction_ir=float(terms.get("hot_electron_loss_fraction_ir", 0.0)),
+            hot_electron_loss_fraction_bulk=float(terms.get("hot_electron_loss_fraction_bulk", 0.0)),
         )
 
     def initial_state_guess(
@@ -2115,6 +2630,18 @@ class HipimsIrmModel:
             # components; seed excited Cu levels at a negligible positive floor.
             seed = 1.0e-12 * n_e
             state = np.concatenate([state, np.full(4, seed, dtype=float)])
+        extensions: list[float] = []
+        if "neutral_gas_energy" in self._extension_slices:
+            e_g = 1.5 * n_res * KB_J_PER_K * self.params.gas_temperature_K
+            extensions.extend([e_g, e_g])
+        if "ar_star" in self._extension_slices:
+            star_seed = max(float(self.params.ar_star_initial_density_m3), 1.0e-12 * n_e)
+            extensions.extend([star_seed, star_seed * bulk_scale])
+        if "two_group_hot" in self._extension_slices:
+            f_hot = self.params.two_group_hot_fraction
+            extensions.extend([f_hot * w, f_hot * w * bulk_scale])
+        if extensions:
+            state = np.concatenate([state, np.array(extensions, dtype=float)])
         return state
 
 

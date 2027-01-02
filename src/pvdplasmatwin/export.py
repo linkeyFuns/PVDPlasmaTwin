@@ -1048,6 +1048,23 @@ def hipims_periodic_to_plasma_state(
         "validated_domain": None,
         "metal_spectra_or_cr_included": False,
         "metal_level_model": str(params.metal_level_model),
+        "phase15_integrated_coupling": {
+            "enabled": bool(
+                params.couple_neutral_gas_dynamic
+                or params.couple_ar_star_penning
+                or params.couple_two_group_electrons
+            ),
+            "neutral_gas_dynamic": bool(params.couple_neutral_gas_dynamic),
+            "ar_star_penning": bool(params.couple_ar_star_penning),
+            "two_group_electrons": bool(params.couple_two_group_electrons),
+            "state_size": int(model.state_size),
+            "state_names": list(model.state_names),
+            "extension_fields_exported_in_plasma_state": False,
+            "note": (
+                "Phase 15 optional extension states are model-internal solver states; "
+                "PlasmaState v0.1 schema is unchanged and exports the base two-zone species."
+            ),
+        },
         "time_resolved_periodic": True,
         "notes": (
             "Reduced two-zone HiPIMS IRM periodic steady-state output. Not device or experimental "
@@ -1067,6 +1084,7 @@ def hipims_periodic_to_plasma_state(
         "model": "ar_metal_hipims_irm_0d_two_zone",
         "model_kind": "periodic",
         "mode": mode_norm,
+        "phase15_integrated_coupling": dict(base_applicability["phase15_integrated_coupling"]),
         "chemistry": chemistry,
         "eedf": "not_stored_for_time_and_zone_resolved_output",
         "zone_ids": ["IR", "bulk"],

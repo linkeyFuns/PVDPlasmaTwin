@@ -1,0 +1,66 @@
+{
+  "default_state_size": 10,
+  "default_state_unchanged": true,
+  "neutral_gas": {
+    "state_size": 12,
+    "forward_gas_flow_ir_to_bulk_m3_s": 2.41432350534664e+16,
+    "forward_donor_temperature_ir_K": 900.0,
+    "forward_bulk_exchange_W_m3": 0.05,
+    "forward_bulk_exchange_expected_W_m3": 0.05,
+    "reverse_gas_flow_ir_to_bulk_m3_s": -3.62148525801996e+16,
+    "reverse_donor_temperature_bulk_K": 1200.0,
+    "reverse_ir_exchange_W_m3": 0.9,
+    "reverse_ir_exchange_expected_W_m3": 0.9,
+    "gas_energy_residual_ir_W_m3": 0.0,
+    "gas_energy_residual_bulk_W_m3": 0.0,
+    "reverse_energy_residual_ir_W_m3": 0.0,
+    "reverse_energy_residual_bulk_W_m3": 0.0,
+    "upstream_temperature_selected_by_flow_direction": true
+  },
+  "ar_star_penning": {
+    "state_size": 12,
+    "ar_star_source_ir_m3_s": 1.4926844281018827e+21,
+    "penning_source_ir_m3_s": 2100000000000.0,
+    "stepwise_source_ir_m3_s": 5000000000000001.0,
+    "ar_star_density_ir_m3": 50000000000000.0,
+    "argon_nuclei_residual_global_s": 0.0,
+    "electron_particle_residual_global_s": 1024.0,
+    "metal_nuclei_residual_global_s": 128.0,
+    "electron_energy_residual_global_W": -7.105427357601002e-15,
+    "effective_parameters": {
+      "ar_star_quenching_frequency_per_s": 100000.0,
+      "ar_star_wall_loss_frequency_per_s": 20000.0,
+      "ar_star_stepwise_rate_m3_s": 1e-15,
+      "ar_star_penning_rate_m3_s": 4.2e-15,
+      "source_note": "explicit effective/uncalibrated model-scope assumptions; not evaluated Ar* data"
+    }
+  },
+  "two_group_electrons": {
+    "state_size": 12,
+    "base_rhs_relative_difference": 0.0,
+    "hot_temperature_ir_eV": 25.0,
+    "cold_temperature_ir_eV": 1.3157894736842106,
+    "hot_loss_fraction_ir": 0.3448275862068966,
+    "hot_loss_fraction_bulk": 0.3448275862068966,
+    "p_inelastic_ir_W_m3": 4512.362750603941,
+    "base_p_inelastic_ir_W_m3": 4512.362750603941,
+    "loss_ir_W_m3": 5532.667438290628,
+    "base_loss_ir_W_m3": 5532.667438290628,
+    "total_electron_energy_rhs_preserved": true,
+    "electron_energy_residual_global_W": -7.105427357601002e-15,
+    "effective_parameters": {
+      "two_group_hot_fraction": 0.05,
+      "two_group_input_hot_fraction": 0.5,
+      "two_group_intergroup_exchange_frequency_per_s": 1000.0,
+      "two_group_cold_ionization_rate_m3_s": 1e-16,
+      "two_group_hot_ionization_rate_m3_s": 1e-15,
+      "source_note": "explicit illustrative model-scope assumptions; no double counting of base electron energy losses"
+    }
+  },
+  "coupling_defaults_off": true,
+  "component_status": {
+    "neutral_gas_ok": true,
+    "ar_star_penning_ok": true,
+    "two_group_electrons_ok": true
+  }
+}

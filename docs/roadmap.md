@@ -315,3 +315,16 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 - **WP3**：动态 Ar* 池 + 在线 Penning、冷热双群电子方程；Cu 高激发态/Al 分辨/evaluated Ar* 数据缺口 BLOCKED。
 - **WP4**：24 组全周期尝试均在 15 周期预算内未收敛（all numerical_failure），可信工况图未建立（BLOCKED，未降低门禁）。
 - **WP5**：只读 ArSpecTwin R4.11 得到 PVD 纯 Ar→Ar I/Ar II 理论谱（82655 线，节点 2.5 eV，本地全谱 data_local/phase14）；多物种固定电荷态消费端 BLOCKED；器件级 BLOCKED。
+
+## Phase 15：综合放电物理、固定电荷态光谱闭环与自适应有效工况域（模型范围完成；多物种/evaluated 数据与器件验证阻塞）
+
+基线：PR #9 d8316f0（Phase 14）；分支 `feat/phase15-integrated-physics-fixed-state`。
+
+- **WP0/审查缺陷关闭**：固定电荷态输出逐物种精确保持输入 Ar I/Ar II 粒子数与电荷中性（ArIII=0），逐物种光谱验收（精确 `ArI`/`ArII` 物种标识与能级前缀，不再用“至少一种 Ar 物种”判定）；中性气体 IR↔bulk 交换按流向选取上游给体温度；点火失败/有效域外/周期熄灭分类优先级修正；WP4 自适应预算、热启动与 checkpoint 复用/失败诊断。
+- **WP1**：真实 Cu Case I resolved-Cu low-Te 截面扩展模型范围连续延拓 0.15→0.35→0.55→0.75→0.95→1.0（34/33/20/20/23/17 周期），checkpoint schema `pvdplasmatwin_continuation_checkpoint 0.1.0`；目标严格求解 BDF `rtol=final_rtol=1e-8` 3 周期：最终状态变化 4.104e-5、最大闭合 6.823e-8、脉冲能量不平衡 2.876e-8，全周期粒子/能量守恒通过；peak Te=2.5776 eV、min Te=0.012544 eV、peak ne=7.810e19 m⁻³、peak 有效电流 20.586 A、Bohm 供给 39.147 A；`published_fit_scope=false`、严格 published-fit 全周期可信仍未建立；未降低 floor/加热系数。
+- **WP2**：版本化固定电荷态纯 Ar 光谱闭环（`arspec_fixed_charge_state_spectrum 0.1.0`，只读 ArSpecTwin 本地资产消费脚本，不修改仓库/无运行期依赖）：输入 ArI 1.20716e20/ArII 3.84845e17 m⁻³，输出相对误差 2.71e-16/9.98e-16、ArIII=0、精确线数 7422/773、准中性相对误差 9.98e-16、`solver_acceptance` 全 True；完整谱仅本地 `data_local/phase15/arspec/`；金属/Ar* 多物种固定态仍 BLOCKED。
+- **WP3**：主 IRM 可选中性气体（state_size 10→12，流向上游给体温度/能量残差 0）、动态 Ar*+在线逐级电离/Penning（源/淬灭/壁/逐级/Penning 显式）、双群电子（基态能量 RHS 相对差 0，不重复计数损失）；全部扩展开关默认关闭、不写入 `PlasmaState v0.1`（导出 applicability/provenance 记录 `phase15_integrated_coupling`）；evaluated Ar*/Cu 高激发态/Al 分辨数据缺口保持 BLOCKED。
+- **WP4**：24 组 Al/Cu×p(0.5,1.0 Pa)×V(−450,−600 V)×I(2,5,10 A) 自适应扫描（预算 15/30/60 周期、最近数值收敛锚点热启动、WP4 checkpoint 持久化摘要/指标/周期数）；14 完成（7 `stable_maintained`、5 `out_of_validity_domain`、2 `periodic_extinction`）、10 显式 `numerical_failure`；物理有效可靠锚点 2 个（`Al_p0.5_V600_I2`/`Al_p0.5_V600_I5`），`numerically_reliable_anchors` 另含 Cu p0.5 V600 I2/I5（有效域外）；数值收敛/物理有效性/放电维持三轴分列。
+- **WP5**：CLI/Workbench/能力清单同步耦合开关、continuation/checkpoint 参数与 Phase 15 结果；synthetic 与本地真实/文献数据分层；公开证据 `results/phase15/` 无本机绝对路径，完整受限谱/checkpoint 仅在 gitignored `data_local/phase15/`。
+
+**Phase 15 状态**：Gate `PARTIAL_PASS_MODEL_SCOPE_WITH_EXPLICIT_BLOCKED_DATA_AND_MULTISPECIES_GAPS`（11 PASS / 0 FAIL / 2 BLOCKED）；WP1 真实工况延拓/全周期守恒、WP2 固定电荷态纯 Ar 光谱闭环、WP3 一体化可选耦合、WP4 自适应有效工况域、WP5 同步与证据卫生通过；金属/Ar* 多物种固定态、evaluated Ar*/Cu 高激发态/Al 分辨数据与器件级验证 BLOCKED；严格 published-fit 全周期可信仍未建立；详见 [validation_phase15.md](validation_phase15.md)。

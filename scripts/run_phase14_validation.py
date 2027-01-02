@@ -46,6 +46,10 @@ from pvdplasmatwin.discharge import (  # noqa: E402
     solve_periodic_hipims,
 )
 from pvdplasmatwin.discharge.irm_solver import solve_periodic_hipims_continuation  # noqa: E402
+from pvdplasmatwin.discharge.operating_domain import (  # noqa: E402
+    classify_failed_periodic_attempt,
+    classify_periodic_operating_point,
+)
 from pvdplasmatwin.interop import build_arspec_cr_request, validate_arspec_cr_request, write_arspec_cr_request  # noqa: E402
 from pvdplasmatwin.state import load_plasma_state  # noqa: E402
 from pvdplasmatwin.workflows import run_condition_config  # noqa: E402
@@ -579,16 +583,19 @@ def main_full(*, reuse_real_case_evidence: bool = False) -> int:
                         within_main = bool(s.get("within_rates_validity_main_current_phase"))
                         max_dep = float(s.get("max_ir_argon_depletion_fraction", 0.0))
                         peak_ne = float(s.get("peak_ne_ir_m3", 0.0))
-                        if not within_main:
-                            classification = "out_of_validity_domain"
-                        elif maintained_main and max_dep < 0.98 and peak_ne > 1.0e16:
-                            classification = "stable_maintained"
-                        elif maintained_main and not maintained_active:
-                            classification = "ignition_limited"
-                        else:
-                            classification = "periodic_extinction"
+                        labels = classify_periodic_operating_point(
+                            within_rates_validity_main_current_phase=within_main,
+                            current_maintained_during_main_current_phase=maintained_main,
+                            current_maintained_during_active_phase=maintained_active,
+                            max_ir_argon_depletion_fraction=max_dep,
+                            peak_ne_ir_m3=peak_ne,
+                        )
+                        classification = labels["classification"]
                         row.update({
                             "status": "completed", "classification": classification,
+                            "numerical_convergence": labels["numerical_convergence"],
+                            "physical_validity": labels["physical_validity"],
+                            "discharge_maintenance": labels["discharge_maintenance"],
                             "n_periods": sol.n_periods, "elapsed_s": sol.elapsed_time_s if hasattr(sol, "elapsed_time_s") else None,
                             "peak_Te_ir_eV": s.get("peak_Te_ir_eV"), "min_Te_ir_eV": s.get("min_Te_ir_eV"),
                             "peak_ne_ir_m3": s.get("peak_ne_ir_m3"),
@@ -604,13 +611,19 @@ def main_full(*, reuse_real_case_evidence: bool = False) -> int:
                             "pulse_energy_imbalance_relative": sol.period_metrics.get("pulse_energy_imbalance_relative"),
                         })
                     except HipimsPeriodicSolveError as exc:
+                        labels = classify_failed_periodic_attempt(exc, period_index=exc.period_index)
                         row.update({
                             "status": "numerical_failure", "classification": "numerical_failure",
+                            **labels,
                             "error": str(exc)[:400], "period_index": exc.period_index,
                             "elapsed_s": None,
                         })
                     except Exception as exc:  # noqa: BLE001
-                        row.update({"status": "numerical_failure", "classification": "numerical_failure", "error": str(exc)[:400]})
+                        labels = classify_failed_periodic_attempt(exc)
+                        row.update({
+                            "status": "numerical_failure", "classification": "numerical_failure",
+                            **labels, "error": str(exc)[:400],
+                        })
                     scan_rows.append(row)
     scan_elapsed = time.perf_counter() - scan_started
     scan_frame = pd.DataFrame(scan_rows)
