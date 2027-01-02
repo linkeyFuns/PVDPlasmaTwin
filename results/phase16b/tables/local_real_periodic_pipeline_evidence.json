@@ -1,0 +1,50 @@
+{
+  "present": true,
+  "ok": true,
+  "scope": "local-only real-data periodic periodic-state -> external ArSpecTwin consumer spectrum",
+  "n_records": 8,
+  "selected_time_indices": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "complete_period": false,
+  "integration_span_s": 0.00015000000000000001,
+  "period_s": null,
+  "physical_spectrum": true,
+  "max_charge_neutrality_relative_error": 2.0454130709769787e-15,
+  "top_spatial_lines": [
+    [
+      "ArI",
+      811.7542274493547,
+      1.0279451569498201
+    ],
+    [
+      "ArI",
+      763.7207124441388,
+      0.37108107126288076
+    ],
+    [
+      "ArI",
+      842.6962364957022,
+      0.308835076043464
+    ],
+    [
+      "ArI",
+      810.5920380629312,
+      0.25676602613957067
+    ],
+    [
+      "ArI",
+      841.0519126021312,
+      0.19931253839145244
+    ]
+  ],
+  "elapsed_s": 90.56,
+  "bounded_note": "in-domain subset only (time_indices [1,2,3,4]); full periodic period contains afterglow electron temperatures below the declared external model domain; state/spectrum artifacts stay local-only",
+  "full_period_blocked": true,
+  "local_artifact_dir": "data_local/phase16b/pipeline_real_periodic_in_domain",
+  "state_modified": false,
+  "arspec_repository_modified": false
+}

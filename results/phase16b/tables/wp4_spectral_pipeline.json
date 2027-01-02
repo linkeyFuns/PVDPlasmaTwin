@@ -1,0 +1,36 @@
+{
+  "n_records": 6,
+  "n_failed": 0,
+  "selected_time_indices": [
+    0,
+    1,
+    2
+  ],
+  "selected_zone_ids": [
+    "IR",
+    "bulk"
+  ],
+  "zone_weights_normalized": {
+    "IR": 0.25,
+    "bulk": 0.75
+  },
+  "complete_period": true,
+  "period_s": 0.0002,
+  "integration_method": "trapezoidal",
+  "max_charge_neutrality_relative_error": 0.0,
+  "max_constraint_relative_error": 0.0,
+  "constraint_vs_external_source_sink_distinguished": true,
+  "effective_ar_star_not_mapped_to_spectroscopic_level": true,
+  "metal_cr_included": false,
+  "background_ions_ledger_preserved": true,
+  "contract_test_physical_spectrum": false,
+  "top_spatial_integrated_line": {
+    "transition_id": "rad:contract:ArI:811p75",
+    "species": "ArI",
+    "wavelength_nm": 811.7542274493547,
+    "integrated_radiance_J_m2_sr": 1.3754014922410534e-07,
+    "time_averaged_radiance_W_m2_sr": 0.0006877007461205267
+  },
+  "artifact_count": 12,
+  "artifacts_ok": true
+}

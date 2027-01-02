@@ -14,7 +14,7 @@
 | P5-VALID-01 | 留出 DC 工况验证 | 6 工况 ×3=18 残差；总体 RMSE/σ=1.137；MAE/σ=0.984；最大 |std resid|=2.01；分工况 RMSE/σ 最大 1.389；工况与训练不相交 | 总体 RMSE/σ∈[0.5,1.5]；分工况 <2.0；`tables/heldout_validation_predictions.csv`、`heldout_validation_metrics.csv` |
 | P5-UQ-01 | 参数/输出 UQ、MC 检验与剖面似然 | 参数 95% 线性区间均覆盖真值；全融合 η 95% 剖面区间 [0.6571,0.7214] 有界且含真值；电学单源剖面平坦（max Δχ²=1.1e-16）且区间 [0.55,0.85] 上下无界；输出线性 vs 代理 MC 相对 1σ 比值 0.965–1.031；真值均在 2σ 线性区间与 MC 90% 区间内；金属离子密度相对 σ=5.8% | 参数真值覆盖；MC/线性比值∈[0.75,1.25]；全融合剖面有界含真值；电学单源平坦/无界；`tables/uq_parameters.csv`、`uq_outputs.csv`、`profile_summary.json`、`profile_*.csv`、`figures/phase5_profile_likelihood.png` |
 | P5-SURROGATE-01 | 受限参数域 Chebyshev 代理精度与加速证据 | 27 物理节点；12 个独立随机内点最大相对误差 0.42%（均值 ≤0.19% 每输出）；单次前向加速 ~1.4×10³×（最近实测 ~1379×，物理 ~178 ms vs 代理 ~64 µs）；仅拟合耗时 1.80 s vs 基线 6.95 s（约 3.9–4.1×）；含训练 6.07 s（约 1.1–1.2×，摊销拐点 ~1.5 次）；最终参数物理精修与基线一致 <1e-4 | 最大误差 <1%、均值 <0.5%；前向加速 >100×；仅拟合加速 >2×；最终物理校验；`tables/surrogate_error_summary.csv`、`surrogate_test_points.csv`、`surrogate_speed.json`、`figures/phase5_surrogate_uq.png` |
-| P5-EXPORT-01 | Mode C PlasmaState v0.1 导出/往返 | `mode=C`、schema 0.1.0、`power_input=mode_C_assimilated_absorbed_power`；不确定度键 `electron_density_m3, electron_temperature_eV, species/Al, species/Al+` 均正；provenance 含 `mode_c_assimilation`（rank 3、identifiable、heldout RMSE/σ、代理/参数/协方差/剖面）；applicability Mode C/synthetic；状态 Te=2.4820 eV、ne=9.7249e17 m⁻³；保存/回读一致 | 契约/往返通过；`tables/export_summary_phase5.json`、`states/ar_al_assimilated_mode_c.json` |
+| P5-EXPORT-01 | Mode C PlasmaState 导出/往返（当前加法 schema 0.2.0，v0.1 加载迁移保留） | `mode=C`、schema `0.2.0`、`power_input=mode_C_assimilated_absorbed_power`；不确定度键 `electron_density_m3, electron_temperature_eV, species/Al, species/Al+` 均正；provenance 含 `mode_c_assimilation`（rank 3、identifiable、heldout RMSE/σ、代理/参数/协方差/剖面）；applicability Mode C/synthetic；状态 Te=2.4820 eV、ne=9.7249e17 m⁻³；保存/回读一致 | 契约/往返通过；`tables/export_summary_phase5.json`、`states/ar_al_assimilated_mode_c.json` |
 | P5-OPT-01 | 仿真层 Berg 工艺窗口优化 | Q∈[0.50,1.20] sccm、约束稳定态与 θ_t≤0.5、最大化化合物沉积通量：最优 Q=0.9463 sccm、θ_t=0.464、低分支/过渡态、化合物通量 4.634e17 m⁻² s⁻¹，较基线 Q=0.80 sccm 提升 54.87%；可行扫描行 103 | 可行/稳定/约束满足；提升 >20%；Q 偏离基线；明确 simulation-only、无真实设备/闭环；`tables/process_optimization_scan.csv`、`process_optimization_summary.json` |
 | P5-FINITE-01 | 有限域登记 | 6 个验证域 + 8 项排除，均含条件/证据/说明 | `tables/phase5_finite_domain_registry.csv` |
 
@@ -29,9 +29,9 @@ python scripts/run_phase5_validation.py
 
 ## 3. 有限域登记摘要（6 域 + 8 排除）
 
-**验证域**：D1 模式 C 三通道融合可辨识性（参考工况、3 参数合成真值）；D2 模式 C 同化/UQ/留出验证（3 重复训练、6 留出工况）；D3 受限参数域 Chebyshev 代理（27 节点、精度/加速、仅搜索加速 + 物理精修）；D4 Mode C PlasmaState 导出（不确定度/provenance、schema 0.1.0）；D5 仿真层 N₂ 工艺窗口优化；D6 弱/不可辨识观测子集报告（秩亏 NaN/inf、平坦剖面无界）。
+**验证域**：D1 模式 C 三通道融合可辨识性（参考工况、3 参数合成真值）；D2 模式 C 同化/UQ/留出验证（3 重复训练、6 留出工况）；D3 受限参数域 Chebyshev 代理（27 节点、精度/加速、仅搜索加速 + 物理精修）；D4 Mode C PlasmaState 导出（不确定度/provenance、当前加法 schema 0.2.0 且兼容加载 v0.1）；D5 仿真层 N₂ 工艺窗口优化；D6 弱/不可辨识观测子集报告（秩亏 NaN/inf、平坦剖面无界）。
 
-**明确排除**：E1 真实实验/OES 标定/吸收测量/真实设备验证/闭环控制；E2 端到端黑箱“工艺→Te/ne”机器学习代理；E3 真实 Ar/Al 原子与材料数据；E4 全局/多目标/鲁棒优化与生产控制；E5 脉冲/时间分辨表面或 N₂ 化学、N₂ CR/光谱；E6 金属 CR/光谱与 ArSpecTwin 耦合；E7 参数盒外外推/非 Maxwell EEDF/合成适用域外推；E8 PlasmaState 新字段（schema 0.1.0 不变）。
+**明确排除**：E1 真实实验/OES 标定/吸收测量/真实设备验证/闭环控制；E2 端到端黑箱“工艺→Te/ne”机器学习代理；E3 真实 Ar/Al 原子与材料数据；E4 全局/多目标/鲁棒优化与生产控制；E5 脉冲/时间分辨表面或 N₂ 化学、N₂ CR/光谱；E6 金属 CR/光谱与 ArSpecTwin 耦合；E7 参数盒外外推/非 Maxwell EEDF/合成适用域外推；E8 Phase 5 专属 PlasmaState 新字段（当前 schema 0.2.0 为 Phase 16B 加法升级，Phase 5 元数据仍存 provenance/applicability/uncertainty）。
 
 ## 4. 开放项（不超出合成基准声明）
 

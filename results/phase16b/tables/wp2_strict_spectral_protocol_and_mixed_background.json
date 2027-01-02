@@ -1,0 +1,171 @@
+{
+  "request_v02_checks_ok": true,
+  "mixed_background_true_ne_and_charge_ledger_ok": true,
+  "accepted_response_ok": true,
+  "accepted_charge_neutrality_relative_error": 0.0,
+  "accepted_ar_star_not_spectroscopic": true,
+  "mixed_background_ions": [
+    "Al+",
+    "Cu+"
+  ],
+  "truth_electron_density_m3": 1.3e+16,
+  "ledger_total_ion_charge_density_m3": 1.3e+16,
+  "mutations_total": 30,
+  "mutations_rejected": 30,
+  "all_mutations_rejected": true,
+  "mutations": {
+    "nonfinite_radiance": {
+      "rejected": true,
+      "n_failures": 3,
+      "first_failure": "non-finite or unsupported numeric value at result.lines[0].radiance_W_m2_sr"
+    },
+    "infinite_wavelength": {
+      "rejected": true,
+      "n_failures": 4,
+      "first_failure": "non-finite or unsupported numeric value at result.lines[0].wavelength_nm"
+    },
+    "request_id_mismatch": {
+      "rejected": true,
+      "n_failures": 3,
+      "first_failure": "request_id does not match request"
+    },
+    "request_hash_mismatch": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "request_content_sha256 does not match request identity"
+    },
+    "source_state_id_mismatch": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "source_state_id does not match request source_state.state_id"
+    },
+    "data_version_mismatch": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "data_version.dataset_sha256 must match top-level dataset_sha256"
+    },
+    "out_of_declared_temperature_domain": {
+      "rejected": true,
+      "n_failures": 3,
+      "first_failure": "input electron_temperature_eV=2.500000e+00 is outside declared spectral applicability domain [5.000000e+00, 1.000000e+01]"
+    },
+    "wavelength_range_mismatch": {
+      "rejected": true,
+      "n_failures": 6,
+      "first_failure": "wavelength_range_nm must match applicability"
+    },
+    "missing_applicability": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "applicability mapping is required for v0.2 spectrum response"
+    },
+    "constraint_residual_violation": {
+      "rejected": true,
+      "n_failures": 4,
+      "first_failure": "constraint_residuals.by_species_m3[ArI] inconsistent with species total minus target"
+    },
+    "external_source_sink_violation": {
+      "rejected": true,
+      "n_failures": 3,
+      "first_failure": "replaced_equilibrium_equations external source/sink for ArI must equal -A p"
+    },
+    "constraint_external_not_distinguished": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "replaced_equilibrium_equations.distinct_from_constraint_residuals must be true"
+    },
+    "incomplete_charge_ledger": {
+      "rejected": true,
+      "n_failures": 6,
+      "first_failure": "charge_ledger_m3.ion_densities_m3 keys must preserve every ion in the request ledger"
+    },
+    "zero_background_ion_density": {
+      "rejected": true,
+      "n_failures": 6,
+      "first_failure": "background_ion_densities_m3['Cu+'] does not preserve request background"
+    },
+    "empty_validity_domain": {
+      "rejected": true,
+      "n_failures": 3,
+      "first_failure": "applicability.validity_domain must not be an empty mapping when not null"
+    },
+    "unknown_validity_domain_axis": {
+      "rejected": true,
+      "n_failures": 3,
+      "first_failure": "applicability.validity_domain contains unsupported key(s) ['unknown_axis']; expected ['electron_temperature_eV', 'electron_density_m3']"
+    },
+    "unbounded_validity_domain": {
+      "rejected": true,
+      "n_failures": 3,
+      "first_failure": "applicability.validity_domain.electron_temperature_eV must be two finite numbers"
+    },
+    "legacy_charge_ledger_relative_key": {
+      "rejected": true,
+      "n_failures": 3,
+      "first_failure": "charge_ledger_m3.relative_error_to_true_ne is not a v0.2 field; use charge_neutrality_relative_error"
+    },
+    "missing_charge_ledger_relative_error": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "charge_ledger_m3.charge_neutrality_relative_error required in v0.2 response"
+    },
+    "inconsistent_charge_ledger_relative_error": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "charge_ledger_m3.charge_neutrality_relative_error inconsistent with ion ledger and true ne"
+    },
+    "missing_top_charge_neutrality_error": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "charge_neutrality_relative_error required in v0.2 response"
+    },
+    "inconsistent_top_charge_neutrality_error": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "declared charge_neutrality_relative_error inconsistent with species totals/ne"
+    },
+    "missing_external_source_alias": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "removed_row_external_source_m3_s alias required in v0.2 response"
+    },
+    "malformed_external_source_alias": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "removed_row_external_source_m3_s must be a mapping with ArI and ArII"
+    },
+    "inconsistent_external_source_alias": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "removed_row_external_source_m3_s[ArI] must equal external_source_sink_term_S_m3_s"
+    },
+    "invalid_ion_charge": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "charge_ledger_m3.ion_charges['Al+'] must equal canonical charge 1"
+    },
+    "invalid_ion_charge_density": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "charge_ledger_m3.ion_charge_densities_m3['Al+'] inconsistent with ion density and charge"
+    },
+    "inconsistent_ar_charge_ledger": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "charge_ledger_m3.ar_charge_density_m3 inconsistent with solved Ar species totals"
+    },
+    "inconsistent_background_charge_ledger": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "charge_ledger_m3.background_ion_charge_density_m3 inconsistent with preserved background ions"
+    },
+    "invalid_background_policy": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "charge_ledger_m3.background_policy must declare inactive background ions without metal CR"
+    }
+  },
+  "contract_test_physical_spectrum": false,
+  "arspec_repository_modified": false,
+  "state_modified": false
+}

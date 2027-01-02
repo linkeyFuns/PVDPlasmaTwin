@@ -564,6 +564,34 @@ def _device_ar_parameters(device: DeviceConfig, parameters: Mapping[str, Any]) -
 
 
 def _device_irm_parameters(device: DeviceConfig, parameters: Mapping[str, Any]) -> IrmParameters:
+    extension_kwargs: dict[str, Any] = {
+        "couple_neutral_gas_dynamic": bool(parameters.get("couple_neutral_gas_dynamic", False)),
+        "couple_ar_star_penning": bool(parameters.get("couple_ar_star_penning", False)),
+        "couple_two_group_electrons": bool(parameters.get("couple_two_group_electrons", False)),
+    }
+    extension_float_keys = (
+        "neutral_gas_refill_frequency_per_s",
+        "neutral_gas_pressure_exchange_volume_flow_m3_s",
+        "neutral_gas_sputter_wind_thermalization_efficiency",
+        "neutral_gas_sputter_wind_speed_m_s",
+        "neutral_gas_wall_energy_loss_frequency_per_s",
+        "ar_star_initial_density_m3",
+        "ar_star_quenching_frequency_per_s",
+        "ar_star_wall_loss_frequency_per_s",
+        "ar_star_stepwise_rate_m3_s",
+        "ar_star_penning_rate_m3_s",
+        "ar_star_excitation_energy_eV",
+        "two_group_hot_fraction",
+        "two_group_input_hot_fraction",
+        "two_group_intergroup_exchange_frequency_per_s",
+        "two_group_cold_ionization_rate_m3_s",
+        "two_group_hot_ionization_rate_m3_s",
+        "two_group_cold_excitation_rate_m3_s",
+        "two_group_hot_excitation_rate_m3_s",
+    )
+    for key in extension_float_keys:
+        if key in parameters:
+            extension_kwargs[key] = float(parameters[key])
     try:
         return IrmParameters(
             volume_ir_m3=device.volume_ir_m3,
@@ -601,6 +629,7 @@ def _device_irm_parameters(device: DeviceConfig, parameters: Mapping[str, Any]) 
             elastic_process_id=str(parameters.get("elastic_process_id", "ar_elastic_momentum_transfer")),
             ionization_process_id=str(parameters.get("ionization_process_id", "ar_ionization")),
             excitation_process_id=str(parameters.get("excitation_process_id", "ar_excitation_lumped")),
+            **extension_kwargs,
         )
     except (TypeError, ValueError) as exc:
         raise ConfigError(f"invalid IRM parameters: {exc}") from exc

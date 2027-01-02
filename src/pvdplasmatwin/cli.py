@@ -39,10 +39,22 @@ from pvdplasmatwin.discharge.waveform_io import (
     WaveformImportSpec,
     import_waveform_csv,
 )
+from pvdplasmatwin.batch import (
+    BatchError,
+    check_batch_compatibility,
+    load_batch_spec,
+    load_batch_status,
+    run_batch,
+    validate_batch_spec,
+)
 from pvdplasmatwin.interop import (
     build_arspec_cr_request,
     load_arspec_cr_request,
     write_arspec_cr_request,
+)
+from pvdplasmatwin.spectral_pipeline import (
+    SpectralPipelineError,
+    run_spectral_pipeline,
 )
 from pvdplasmatwin.workflows import (
     load_condition_config,
@@ -144,7 +156,7 @@ def cmd_info(args: argparse.Namespace) -> int:
         "plasma_state_schema": SCHEMA_VERSION,
         "rate_manifest_version": RATE_MANIFEST_VERSION,
         "rate_data_version": RATE_DATA_VERSION,
-        "phase": "Phase 0-6 complete (numerical/software and synthetic benchmark scope); physical validation blocked pending independent licensed benchmark data",
+        "phase": "Phase 0-6 complete; Phase 7-16B software/model scope delivered (synthetic/protocol and module-level local benchmarks); device-level physical validation blocked",
         "phase1_required_species": list(PHASE1_REQUIRED_SPECIES),
         "phase1_optional_species": list(PHASE1_OPTIONAL_SPECIES),
         "phase2_metal_species": ["Al", "Al+", "Cu", "Cu+"],
@@ -159,6 +171,13 @@ def cmd_info(args: argparse.Namespace) -> int:
             "adaptive_operating_domain_scan",
         ],
         "phase15_status": "model_scope_validation_with_explicit_blocked_data_and_multispecies_gaps; device validation BLOCKED",
+        "phase16b_models": [
+            "plasma_state_v0.2_dynamic_gas_and_species_totals",
+            "fixed_charge_state_spectral_consistency_v0.2",
+            "spectral_pipeline_multi_time_dual_zone_aggregation",
+            "batch_orchestration_cache_resume",
+        ],
+        "phase16b_status": "numerical/software scope with synthetic contract-test spectra and explicitly domain-limited local real pipeline cases; device validation BLOCKED",
         "arspec_dependency": "none (independent development; versioned file adapter only)",
     }
     print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -1081,6 +1100,142 @@ def cmd_validate_arspec_request(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_spectral_run(args: argparse.Namespace) -> int:
+    backend_config: dict[str, Any] = {}
+    for key, value in (
+        ("model_id", args.model_id),
+        ("python_executable", args.python_executable),
+        ("asset_root", args.asset_root),
+        ("arspectwin_src", args.arspectwin_src),
+        ("consumer_script", args.consumer_script),
+        ("cache_dir", args.cache_dir),
+        ("response_dir", args.response_dir),
+    ):
+        if value is not None:
+            backend_config[key] = value
+    if args.response_paths:
+        backend_config["response_paths"] = list(args.response_paths)
+    if args.zone_weights_json is not None:
+        zone_weights = json.loads(args.zone_weights_json)
+        if not isinstance(zone_weights, dict):
+            raise ValueError("--zone-weights-json must be a JSON object mapping zone id to weight")
+    else:
+        zone_weights = None
+    result = run_spectral_pipeline(
+        Path(args.state),
+        backend=args.backend,
+        backend_config=backend_config,
+        request_id=args.request_id,
+        created_utc=args.created_utc,
+        request_path=args.request_path,
+        time_indices=args.time_indices,
+        zone_ids=args.zone_ids,
+        zone_weights=zone_weights,
+        output_dir=args.output_dir,
+        include_transitions=not args.no_transitions,
+        rel_tol=args.rel_tol,
+        write_csv=not args.no_csv,
+    )
+    aggregation = result.get("aggregation") or {}
+    payload = {
+        "schema": result.get("schema"),
+        "version": result.get("version"),
+        "ok": bool((result.get("validation") or {}).get("all_records_ok")),
+        "request_id": result.get("request_id"),
+        "request_content_sha256": result.get("request_content_sha256"),
+        "source_state": result.get("source_state"),
+        "backend": result.get("backend"),
+        "selection": result.get("selection"),
+        "validation": result.get("validation"),
+        "aggregation": {
+            "period_s": aggregation.get("period_s"),
+            "complete_period": aggregation.get("complete_period"),
+            "integration_method": aggregation.get("integration_method"),
+            "integration_span_s": aggregation.get("integration_span_s"),
+            "selected_time_indices": aggregation.get("selected_time_indices"),
+            "selected_zone_ids": aggregation.get("selected_zone_ids"),
+            "zone_weights_normalized": aggregation.get("zone_weights_normalized"),
+            "top_integrated_lines": aggregation.get("top_integrated_lines"),
+        },
+        "artifact_paths": result.get("artifact_paths"),
+        "limitations": result.get("limitations"),
+        "state_modified": result.get("state_modified"),
+        "arspec_repository_modified": result.get("arspec_repository_modified"),
+    }
+    print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
+    return 0
+
+
+def cmd_batch_validate(args: argparse.Namespace) -> int:
+    spec_path = Path(args.spec)
+    spec = load_batch_spec(spec_path)
+    validation = validate_batch_spec(spec, spec_path=spec_path)
+    compatibility = check_batch_compatibility(spec, spec_path=spec_path)
+    payload = {
+        "validation": validation,
+        "compatibility": compatibility,
+        "ok": bool(compatibility["ok"]),
+        "prerequisites_ok": bool(compatibility["prerequisites_ok"]),
+    }
+    print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
+    return 0 if compatibility["ok"] and compatibility["prerequisites_ok"] else 3
+
+
+def cmd_batch_run(args: argparse.Namespace) -> int:
+    result = run_batch(
+        Path(args.spec),
+        output_dir=args.output_dir,
+        resume=not args.no_resume,
+        only_tasks=args.only_tasks,
+        max_retries_override=args.max_retries,
+    )
+    payload = {
+        "batch_id": result.get("batch_id"),
+        "output_root": result.get("output_root"),
+        "status_path": result.get("status_path"),
+        "counts": result.get("counts"),
+        "tasks": {
+            task_id: {
+                "task_id": entry.get("task_id"),
+                "kind": entry.get("kind"),
+                "status": entry.get("status"),
+                "cache_hit": entry.get("cache_hit"),
+                "attempts_total": entry.get("attempts_total"),
+                "error": entry.get("error"),
+                "cache_key": entry.get("cache_key"),
+            }
+            for task_id, entry in (result.get("tasks") or {}).items()
+        },
+    }
+    print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
+    failed = bool((result.get("counts") or {}).get("failed")) or bool((result.get("counts") or {}).get("skipped"))
+    return 0 if not failed else 4
+
+
+def cmd_batch_status(args: argparse.Namespace) -> int:
+    status = load_batch_status(Path(args.output_dir))
+    payload = {
+        "schema": status.get("schema"),
+        "version": status.get("version"),
+        "batch_id": status.get("batch_id"),
+        "counts": status.get("counts"),
+        "updated_utc": status.get("updated_utc"),
+        "tasks": {
+            task_id: {
+                "task_id": entry.get("task_id"),
+                "kind": entry.get("kind"),
+                "status": entry.get("status"),
+                "cache_hit": entry.get("cache_hit"),
+                "attempts_total": entry.get("attempts_total"),
+                "error": entry.get("error"),
+            }
+            for task_id, entry in (status.get("tasks") or {}).items()
+        },
+    }
+    print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
+    return 0
+
+
 def cmd_app(args: argparse.Namespace) -> int:
     root = Path(__file__).resolve().parents[2]
     return subprocess.call([sys.executable, "-m", "streamlit", "run", str(root / "app.py")])
@@ -1447,6 +1602,48 @@ def build_parser() -> argparse.ArgumentParser:
     p_arspec_val.add_argument("path")
     p_arspec_val.set_defaults(func=cmd_validate_arspec_request)
 
+    p_spectral = sub.add_parser(
+        "spectral-run",
+        help="Run multi-timepoint dual-zone spectral pipeline for a PlasmaState",
+    )
+    p_spectral.add_argument("--state", required=True, help="PlasmaState manifest JSON path")
+    p_spectral.add_argument("--output-dir", default=None)
+    p_spectral.add_argument("--backend", choices=["contract_test", "precomputed", "external_consumer"], default="contract_test")
+    p_spectral.add_argument("--model-id", default=None)
+    p_spectral.add_argument("--python-executable", default=None)
+    p_spectral.add_argument("--asset-root", default=None)
+    p_spectral.add_argument("--arspectwin-src", default=None)
+    p_spectral.add_argument("--consumer-script", default=None)
+    p_spectral.add_argument("--cache-dir", default=None)
+    p_spectral.add_argument("--response-dir", default=None)
+    p_spectral.add_argument("--response-paths", nargs="+", default=None)
+    p_spectral.add_argument("--request-id", default=None)
+    p_spectral.add_argument("--created-utc", default=None)
+    p_spectral.add_argument("--request-path", default=None)
+    p_spectral.add_argument("--time-indices", nargs="+", type=int, default=None)
+    p_spectral.add_argument("--zone-ids", nargs="+", default=None)
+    p_spectral.add_argument("--zone-weights-json", default=None)
+    p_spectral.add_argument("--no-transitions", action="store_true")
+    p_spectral.add_argument("--no-csv", action="store_true")
+    p_spectral.add_argument("--rel-tol", type=float, default=1.0e-6)
+    p_spectral.set_defaults(func=cmd_spectral_run)
+
+    p_batch_val = sub.add_parser("batch-validate", help="Validate a batch spec and check model/state/backend compatibility")
+    p_batch_val.add_argument("--spec", required=True)
+    p_batch_val.set_defaults(func=cmd_batch_validate)
+
+    p_batch_run = sub.add_parser("batch-run", help="Run a batch spec with caching, status tracking and failure recovery")
+    p_batch_run.add_argument("--spec", required=True)
+    p_batch_run.add_argument("--output-dir", default=None)
+    p_batch_run.add_argument("--no-resume", action="store_true")
+    p_batch_run.add_argument("--only-tasks", nargs="+", default=None)
+    p_batch_run.add_argument("--max-retries", type=int, default=None)
+    p_batch_run.set_defaults(func=cmd_batch_run)
+
+    p_batch_status = sub.add_parser("batch-status", help="Print persisted batch status for an output directory")
+    p_batch_status.add_argument("--output-dir", required=True)
+    p_batch_status.set_defaults(func=cmd_batch_status)
+
     p_app = sub.add_parser("app", help="Launch the Streamlit research workbench")
     p_app.set_defaults(func=cmd_app)
     return parser
@@ -1466,6 +1663,8 @@ def main(argv: list[str] | None = None) -> int:
         MetalTransientSolveError,
         HipimsPeriodicSolveError,
         CoupledSolveError,
+        BatchError,
+        SpectralPipelineError,
     ) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

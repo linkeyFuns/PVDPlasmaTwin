@@ -34,7 +34,7 @@ from pvdplasmatwin.inference import (  # noqa: E402
     optimize_nitride_process_window,
     run_assimilation_study,
 )
-from pvdplasmatwin.state import load_plasma_state, save_plasma_state  # noqa: E402
+from pvdplasmatwin.state import SCHEMA_VERSION, load_plasma_state, save_plasma_state  # noqa: E402
 from pvdplasmatwin.state.io import to_jsonable  # noqa: E402
 from pvdplasmatwin.surface import al_n2_synthetic_case  # noqa: E402
 from pvdplasmatwin.visualization.phase5_figs import (  # noqa: E402
@@ -458,7 +458,7 @@ def main() -> int:
     _write_json(TABLES / "export_summary_phase5.json", export_payload)
     export_ok = bool(
         loaded.mode == "C"
-        and loaded.schema_version == "0.1.0"
+        and loaded.schema_version == SCHEMA_VERSION
         and set(loaded.uncertainty.keys()) == {"electron_density_m3", "electron_temperature_eV", "species/Al", "species/Al+"}
         and all(float(np.asarray(v).reshape(-1)[0]) > 0.0 for v in loaded.uncertainty.values())
         and loaded.provenance["power_input"] == "mode_C_assimilated_absorbed_power"
@@ -478,7 +478,7 @@ def main() -> int:
     )
     add_check(
         "P5-EXPORT-01",
-        "Mode C PlasmaState v0.1 export validates/roundtrips with parameter-propagated uncertainties and full assimilation provenance",
+        "Mode C PlasmaState export validates/roundtrips with parameter-propagated uncertainties and full assimilation provenance",
         export_ok,
         {
             "mode": loaded.mode,
@@ -490,7 +490,7 @@ def main() -> int:
             "physics_prediction_Te_eV": export_payload["physics_prediction_Te_eV"],
             "physics_prediction_ne_m3": export_payload["physics_prediction_ne_m3"],
         },
-        "mode C; uncertainty 4 positive keys; provenance assimilation rank3/heldout; applicability synthetic Mode C; schema 0.1.0; roundtrip exact",
+        f"mode C; uncertainty 4 positive keys; provenance assimilation rank3/heldout; applicability synthetic Mode C; schema {SCHEMA_VERSION} (v0.1 load migration preserved); roundtrip exact",
         "tables/export_summary_phase5.json; states/ar_al_assimilated_mode_c.json",
     )
 
@@ -663,9 +663,9 @@ def main() -> int:
             "id": "E8_plasma_state_schema_extension",
             "kind": "exclusion",
             "scope": "New PlasmaState fields for observation/UQ/surrogate metadata",
-            "condition": "None added; Mode C reuses v0.1 fields, uncertainty mapping and provenance/applicability",
+            "condition": "No Phase 5-specific fields added; Mode C reuses core state fields, uncertainty mapping and provenance/applicability",
             "evidence": "tables/export_summary_phase5.json; docs/plasma_state_contract.md",
-            "notes": "Schema remains 0.1.0; new metadata stored in existing provenance/applicability/uncertainty; any future field requires schema bump + ADR + migration.",
+            "notes": "Current additive schema is 0.2.0 (Phase 16B ADR-0018) and v0.1 manifests migrate on load; Phase 5 metadata remains in provenance/applicability/uncertainty.",
         },
     ]
     registry = pd.DataFrame(registry_rows)
@@ -801,7 +801,7 @@ def main() -> int:
     lines.append(f"- **留出工况验证**：6 个未见 DC 工况×3 通道=18 残差；总体 RMSE/σ=`{validation['overall']['rmse_over_sigma']:.3f}`，MAE/σ=`{validation['overall']['mae_over_sigma']:.3f}`，最大 |标准化残差| `{validation['overall']['max_abs_standardized_residual']:.2f}`；分工况 RMSE/σ 最大 `{validation['per_condition']['rmse_over_sigma'].max():.3f}`。")
     lines.append(f"- **UQ**：全融合参数 95% 线性区间均覆盖真值；完整融合 η_abs 95% 剖面区间 `[{full_interval['lower']:.4f}, {full_interval['upper']:.4f}]`（有界，含真值 0.70）；电学单源剖面完全平坦（max Δχ² `{profile_frames['electrical_only']['delta_cost'].max():.2e}`）且区间无界；输出线性 vs 代理 MC 相对 1σ 比值范围 `[{ratios.min():.3f}, {ratios.max():.3f}]`，真值均落在 2σ 线性区间与 MC 90% 区间内。")
     lines.append(f"- **代理误差/加速**：独立内点测试最大相对误差 `{max_surrogate_error*100:.2f}%`（各输出见 `surrogate_error_summary.csv`）；单次前向加速 `{speed.speedup:.0f}×`（物理 `{speed.physics_per_eval_s*1e3:.1f} ms` vs 代理 `{speed.surrogate_per_eval_s*1e6:.1f} µs`）；仅拟合耗时 `{assisted.timing['assisted_fit_only_time_s']:.2f} s` vs 物理基线 `{baseline['time_s']:.2f} s`（`{fit_only_speedup:.2f}×`）；含 27 点训练 `{assisted.timing['assisted_including_training_s']:.2f} s`（`{speed_payload['speedup_including_training']:.2f}×`，重复反演摊销拐点约 `{speed_payload['amortized_break_even_fits']:.1f}` 次拟合）。")
-    lines.append(f"- **Mode C 状态导出**：`mode=C`、schema `0.1.0`、`power_input=mode_C_assimilated_absorbed_power`；不确定度键 `{sorted(loaded.uncertainty.keys())}`；状态 Te=`{loaded.electron_temperature_eV[0,0]:.4f} eV`、ne=`{loaded.electron_density_m3[0,0]:.4e} m⁻³`；保存/回读一致。")
+    lines.append(f"- **Mode C 状态导出**：`mode=C`、schema `{loaded.schema_version}`、`power_input=mode_C_assimilated_absorbed_power`；不确定度键 `{sorted(loaded.uncertainty.keys())}`；状态 Te=`{loaded.electron_temperature_eV[0,0]:.4f} eV`、ne=`{loaded.electron_density_m3[0,0]:.4e} m⁻³`；保存/回读一致。")
     lines.append(f"- **仿真层工艺窗口优化**：Q 扫描 [0.50,1.20] sccm，约束 `θ_t≤0.5`、稳定态、最大化化合物沉积通量；最优 Q=`{float(best['flow_sccm']):.4f}` sccm（`θ_t={float(best['theta_target']):.3f}`、mode={best['mode']}、branch={best['branch']}），化合物沉积通量 `{float(best['compound_deposition_flux_m2_s']):.3e}` m⁻² s⁻¹，相对基线 Q=0.80 sccm 提升 `{float(improvement)*100:.2f}%`。")
     lines.append("")
     lines.append("## 4. 有限域与排除项")
@@ -825,7 +825,7 @@ def main() -> int:
     lines.append("- 模式 C 同化仅在稳态单 DC 工况训练 + 留出 DC 工况验证；未做时间分辨/脉冲或反应溅射模式 C 同化。")
     lines.append("- 代理为受限参数域 Chebyshev 响应面，仅用于搜索/轮廓加速，最终参数/协方差/状态均由物理模型精修/校验；不是端到端黑箱工艺→Te/ne 模型；域外抛错或回退物理。")
     lines.append("- 工艺窗口优化仅为一维仿真层 Berg 稳态扫描；无多目标/鲁棒优化、无硬件执行与闭环控制。")
-    lines.append("- 未引入新 PlasmaState 字段（v0.1 schema 0.1.0）；观测/UQ/代理信息存入 provenance/applicability/uncertainty；未来如需新字段须升版 + ADR。")
+    lines.append(f"- Phase 5 未引入专属 PlasmaState 字段；当前 PlasmaState schema 为加法升级后的 `{SCHEMA_VERSION}`（保留 v0.1 加载迁移，ADR-0018），观测/UQ/代理信息仍存入 provenance/applicability/uncertainty。")
     lines.append("- 未包含金属 CR/光谱、详细 N₂ 等离子体化学、脉冲分辨表面耦合或 ArSpecTwin 耦合；真实数据采集/标定留待后续。")
     lines.append("")
     with (RESULTS / "phase5_report.md").open("w", encoding="utf-8", newline="\n") as handle:

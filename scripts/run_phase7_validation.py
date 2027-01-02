@@ -1723,10 +1723,16 @@ def main(argv: list[str] | None = None) -> int:
         pure_ar_state = pure_states["nifs_ieej"]
         dcms_al_state = dcms_states["al_real_ieej_lit_target"]
         hipims_state = base_real["state"] if base_real is not None else None
-        pure_req = build_arspec_cr_request(pure_ar_state, request_id="phase7-pure-ar-real-ieeej")
-        dcms_req = build_arspec_cr_request(dcms_al_state, request_id="phase7-ar-al-dcms-real-ieeej")
+        pure_req = build_arspec_cr_request(
+            pure_ar_state, request_id="phase7-pure-ar-real-ieeej", schema_version="0.1.0"
+        )
+        dcms_req = build_arspec_cr_request(
+            dcms_al_state, request_id="phase7-ar-al-dcms-real-ieeej", schema_version="0.1.0"
+        )
         hipims_req = (
-            build_arspec_cr_request(hipims_state, request_id="phase7-ar-al-hipims-real-ieeej")
+            build_arspec_cr_request(
+                hipims_state, request_id="phase7-ar-al-hipims-real-ieeej", schema_version="0.1.0"
+            )
             if hipims_state is not None
             else None
         )

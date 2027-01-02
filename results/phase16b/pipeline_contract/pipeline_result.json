@@ -1,0 +1,1464 @@
+{
+  "schema": "pvdplasmatwin_spectral_pipeline_result",
+  "version": "0.1.0",
+  "request_id": "phase16b-validation-periodic",
+  "request_content_sha256": "39bdc43b8aa1cb1c67596f5ebf5a91e1ecd62c6a49e7dd799d0b34cfe80e8124",
+  "request_schema_version": "0.2.0",
+  "source_state": {
+    "state_id": "phase16b-validation-periodic-mixed",
+    "schema_version": "0.2.0",
+    "mode": "B",
+    "n_times": 3,
+    "n_zones": 2,
+    "zone_ids": [
+      "IR",
+      "bulk"
+    ],
+    "state_applicability_status": "synthetic_protocol_contract_fixture",
+    "device_validation_eligible": false
+  },
+  "backend": {
+    "name": "contract_test",
+    "spectral_origin": "contract_test_synthetic_not_physical",
+    "contract_test": true,
+    "contract_test_any_record": true,
+    "physical_spectrum": false,
+    "physical_spectrum_any_record": false,
+    "experimental_validation": false,
+    "notes": "Synthetic contract-test spectra, not a physical ArSpecTwin calculation.",
+    "options": {}
+  },
+  "selection": {
+    "selected_time_indices": [
+      0,
+      1,
+      2
+    ],
+    "selected_times_s": [
+      0.0,
+      0.0001,
+      0.0002
+    ],
+    "selected_zone_ids": [
+      "IR",
+      "bulk"
+    ],
+    "n_records_requested": 6,
+    "zone_weights_source": "explicit_zone_weights",
+    "zone_weights_normalized": {
+      "IR": 0.25,
+      "bulk": 0.75
+    }
+  },
+  "records": [
+    {
+      "record_index": 0,
+      "time_index": 0,
+      "time_s": 0.0,
+      "zone_id": "IR",
+      "response_source": "contract_test_synthetic",
+      "response_file": "records\\record_0000_IR.json",
+      "validation_ok": true,
+      "validation_failures": [],
+      "schema_version": "0.2.0",
+      "request_content_sha256": "39bdc43b8aa1cb1c67596f5ebf5a91e1ecd62c6a49e7dd799d0b34cfe80e8124",
+      "species_totals_m3": {
+        "ArI": 1e+20,
+        "ArII": 1e+16,
+        "ArIII": 0.0
+      },
+      "input_targets_m3": {
+        "ArI": 1e+20,
+        "ArII": 1e+16,
+        "ArIII": 0.0,
+        "total_ar_m3": 1.000101e+20,
+        "electron_density_m3": 1.3e+16,
+        "ar_star_effective_lumped_m3": 100000000000000.0
+      },
+      "electron_density_m3": 1.3e+16,
+      "charge_density_m3": 1.3e+16,
+      "ar_charge_density_m3": 1e+16,
+      "background_ion_densities_m3": {
+        "Al+": 2000000000000000.0,
+        "Cu+": 1000000000000000.0
+      },
+      "background_ion_charge_density_m3": 3000000000000000.0,
+      "charge_neutrality_relative_error": 0.0,
+      "constraint_residuals": {
+        "by_species_m3": {
+          "ArI": 0.0,
+          "ArII": 0.0,
+          "ArIII": 0.0
+        },
+        "relative_by_species": {
+          "ArI": 0.0,
+          "ArII": 0.0,
+          "ArIII": 0.0
+        },
+        "tolerance_relative": 1e-08,
+        "ok": true,
+        "semantics": "constraint-row residuals: solved species population total minus imposed particle-number target; distinct from steady-state equilibrium equation residuals",
+        "distinct_from_replaced_equilibrium_rows": true
+      },
+      "equilibrium_residuals": {
+        "nonconstraint_max_abs_m3_s": 0.0,
+        "nonconstraint_normalized": 0.0,
+        "row_count": 2,
+        "ok": true,
+        "semantics": "contract-test placeholder residual for non-constraint steady-state balance rows only"
+      },
+      "replaced_equilibrium_equations": {
+        "replaced_rows_by_species": {
+          "ArI": 0,
+          "ArII": 2
+        },
+        "replaced_row_balance_residual_Ap_m3_s": {
+          "ArI": 1.01,
+          "ArII": -1.000001
+        },
+        "external_source_sink_term_S_m3_s": {
+          "ArI": -1.01,
+          "ArII": 1.000001
+        },
+        "sign_convention": "A p + S_ext = 0 on each replaced balance row; S_ext = -A p",
+        "distinct_from_constraint_residuals": true,
+        "semantics": "replaced equilibrium-equation external source/sink term (negative of replaced-row balance residual A p), distinct from constraint residuals (population total minus target)"
+      },
+      "data_version": {
+        "model_id": "phase16b_contract_test_backend_not_physical",
+        "dataset_sha256": "471d06f85b6d68fd63c9dee68367d3f9650f50b7cf65168ff353a5fe1eda67ee",
+        "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
+        "consumer_version": "0.1.0",
+        "request_schema_version": "0.2.0"
+      },
+      "applicability": {
+        "model_id": "phase16b_contract_test_backend_not_physical",
+        "dataset_sha256": "471d06f85b6d68fd63c9dee68367d3f9650f50b7cf65168ff353a5fe1eda67ee",
+        "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
+        "wavelength_range_nm": [
+          300.0,
+          900.0
+        ],
+        "los_m": 0.05,
+        "validity_domain": null,
+        "domain_status": "not_declared_by_spectral_dataset",
+        "simulation_assumption_only": true,
+        "experimental_validation": false,
+        "contract_test_backend": true,
+        "physical_spectrum": false,
+        "warnings": [
+          "contract-test synthetic backend: no physical CR model, no ArSpecTwin dataset and no validity domain; used only to validate pipeline protocol/aggregation"
+        ]
+      },
+      "solver_acceptance": {
+        "full_matrix_residual_ok": true,
+        "nonnegative_ok": true,
+        "particle_number_conservation_ok": true,
+        "fixed_charge_state_conservation_ok": true,
+        "charge_neutrality_ok": true,
+        "all_imposed_targets_exact": true,
+        "request_identity_ok": true,
+        "data_version_ok": true,
+        "applicability_domain_ok": true,
+        "charge_ledger_complete_ok": true,
+        "constraint_residual_ok": true,
+        "equilibrium_rows_residual_ok": true,
+        "replaced_row_source_sink_distinguished_ok": true
+      },
+      "line_count": 4,
+      "line_counts_by_species": {
+        "ArI": 2,
+        "ArII": 2,
+        "ArIII": 0
+      },
+      "key_lines": [
+        {
+          "name": "ArI_811p75",
+          "transition_id": "rad:contract:ArI:811p75",
+          "upper_level_id": "ArI:contract_upper_811p75",
+          "lower_level_id": "ArI:contract_lower_4s",
+          "species": "ArI",
+          "wavelength_nm": 811.7542274493547,
+          "radiance_W_m2_sr": 0.001000000001,
+          "status": "defined"
+        },
+        {
+          "name": "ArI_750p59",
+          "transition_id": "rad:contract:ArI:750p59",
+          "upper_level_id": "ArI:contract_upper_750p59",
+          "lower_level_id": "ArI:contract_lower_4s",
+          "species": "ArI",
+          "wavelength_nm": 750.5934312306978,
+          "radiance_W_m2_sr": 0.000370000001,
+          "status": "defined"
+        },
+        {
+          "name": "ArII_434p93",
+          "transition_id": "rad:contract:ArII:434p93",
+          "upper_level_id": "ArII:contract_upper_434p93",
+          "lower_level_id": "ArII:contract_lower_4s",
+          "species": "ArII",
+          "wavelength_nm": 434.92857895810477,
+          "radiance_W_m2_sr": 0.000100000001,
+          "status": "defined"
+        },
+        {
+          "name": "ArII_480p74",
+          "transition_id": "rad:contract:ArII:480p74",
+          "upper_level_id": "ArII:contract_upper_480p74",
+          "lower_level_id": "ArII:contract_lower_4s",
+          "species": "ArII",
+          "wavelength_nm": 480.7363410436666,
+          "radiance_W_m2_sr": 6.2000001e-05,
+          "status": "defined"
+        }
+      ],
+      "contract_test_backend": true,
+      "physical_spectrum": false
+    },
+    {
+      "record_index": 1,
+      "time_index": 0,
+      "time_s": 0.0,
+      "zone_id": "bulk",
+      "response_source": "contract_test_synthetic",
+      "response_file": "records\\record_0001_bulk.json",
+      "validation_ok": true,
+      "validation_failures": [],
+      "schema_version": "0.2.0",
+      "request_content_sha256": "39bdc43b8aa1cb1c67596f5ebf5a91e1ecd62c6a49e7dd799d0b34cfe80e8124",
+      "species_totals_m3": {
+        "ArI": 5e+19,
+        "ArII": 1000000000000000.0,
+        "ArIII": 0.0
+      },
+      "input_targets_m3": {
+        "ArI": 5e+19,
+        "ArII": 1000000000000000.0,
+        "ArIII": 0.0,
+        "total_ar_m3": 5.000105e+19,
+        "electron_density_m3": 1700000000000000.0,
+        "ar_star_effective_lumped_m3": 50000000000000.0
+      },
+      "electron_density_m3": 1700000000000000.0,
+      "charge_density_m3": 1700000000000000.0,
+      "ar_charge_density_m3": 1000000000000000.0,
+      "background_ion_densities_m3": {
+        "Al+": 500000000000000.0,
+        "Cu+": 200000000000000.0
+      },
+      "background_ion_charge_density_m3": 700000000000000.0,
+      "charge_neutrality_relative_error": 0.0,
+      "constraint_residuals": {
+        "by_species_m3": {
+          "ArI": 0.0,
+          "ArII": 0.0,
+          "ArIII": 0.0
+        },
+        "relative_by_species": {
+          "ArI": 0.0,
+          "ArII": 0.0,
+          "ArIII": 0.0
+        },
+        "tolerance_relative": 1e-08,
+        "ok": true,
+        "semantics": "constraint-row residuals: solved species population total minus imposed particle-number target; distinct from steady-state equilibrium equation residuals",
+        "distinct_from_replaced_equilibrium_rows": true
+      },
+      "equilibrium_residuals": {
+        "nonconstraint_max_abs_m3_s": 0.0,
+        "nonconstraint_normalized": 0.0,
+        "row_count": 2,
+        "ok": true,
+        "semantics": "contract-test placeholder residual for non-constraint steady-state balance rows only"
+      },
+      "replaced_equilibrium_equations": {
+        "replaced_rows_by_species": {
+          "ArI": 0,
+          "ArII": 2
+        },
+        "replaced_row_balance_residual_Ap_m3_s": {
+          "ArI": 1.005,
+          "ArII": -1.0000001
+        },
+        "external_source_sink_term_S_m3_s": {
+          "ArI": -1.005,
+          "ArII": 1.0000001
+        },
+        "sign_convention": "A p + S_ext = 0 on each replaced balance row; S_ext = -A p",
+        "distinct_from_constraint_residuals": true,
+        "semantics": "replaced equilibrium-equation external source/sink term (negative of replaced-row balance residual A p), distinct from constraint residuals (population total minus target)"
+      },
+      "data_version": {
+        "model_id": "phase16b_contract_test_backend_not_physical",
+        "dataset_sha256": "471d06f85b6d68fd63c9dee68367d3f9650f50b7cf65168ff353a5fe1eda67ee",
+        "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
+        "consumer_version": "0.1.0",
+        "request_schema_version": "0.2.0"
+      },
+      "applicability": {
+        "model_id": "phase16b_contract_test_backend_not_physical",
+        "dataset_sha256": "471d06f85b6d68fd63c9dee68367d3f9650f50b7cf65168ff353a5fe1eda67ee",
+        "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
+        "wavelength_range_nm": [
+          300.0,
+          900.0
+        ],
+        "los_m": 0.05,
+        "validity_domain": null,
+        "domain_status": "not_declared_by_spectral_dataset",
+        "simulation_assumption_only": true,
+        "experimental_validation": false,
+        "contract_test_backend": true,
+        "physical_spectrum": false,
+        "warnings": [
+          "contract-test synthetic backend: no physical CR model, no ArSpecTwin dataset and no validity domain; used only to validate pipeline protocol/aggregation"
+        ]
+      },
+      "solver_acceptance": {
+        "full_matrix_residual_ok": true,
+        "nonnegative_ok": true,
+        "particle_number_conservation_ok": true,
+        "fixed_charge_state_conservation_ok": true,
+        "charge_neutrality_ok": true,
+        "all_imposed_targets_exact": true,
+        "request_identity_ok": true,
+        "data_version_ok": true,
+        "applicability_domain_ok": true,
+        "charge_ledger_complete_ok": true,
+        "constraint_residual_ok": true,
+        "equilibrium_rows_residual_ok": true,
+        "replaced_row_source_sink_distinguished_ok": true
+      },
+      "line_count": 4,
+      "line_counts_by_species": {
+        "ArI": 2,
+        "ArII": 2,
+        "ArIII": 0
+      },
+      "key_lines": [
+        {
+          "name": "ArI_811p75",
+          "transition_id": "rad:contract:ArI:811p75",
+          "upper_level_id": "ArI:contract_upper_811p75",
+          "lower_level_id": "ArI:contract_lower_4s",
+          "species": "ArI",
+          "wavelength_nm": 811.7542274493547,
+          "radiance_W_m2_sr": 0.00044721359649995795,
+          "status": "defined"
+        },
+        {
+          "name": "ArI_750p59",
+          "transition_id": "rad:contract:ArI:750p59",
+          "upper_level_id": "ArI:contract_upper_750p59",
+          "lower_level_id": "ArI:contract_lower_4s",
+          "species": "ArI",
+          "wavelength_nm": 750.5934312306978,
+          "radiance_W_m2_sr": 0.00016546903133498445,
+          "status": "defined"
+        },
+        {
+          "name": "ArII_434p93",
+          "transition_id": "rad:contract:ArII:434p93",
+          "upper_level_id": "ArII:contract_upper_434p93",
+          "lower_level_id": "ArII:contract_lower_4s",
+          "species": "ArII",
+          "wavelength_nm": 434.92857895810477,
+          "radiance_W_m2_sr": 8.94427290999916e-06,
+          "status": "defined"
+        },
+        {
+          "name": "ArII_480p74",
+          "transition_id": "rad:contract:ArII:480p74",
+          "upper_level_id": "ArII:contract_upper_480p74",
+          "lower_level_id": "ArII:contract_lower_4s",
+          "species": "ArII",
+          "wavelength_nm": 480.7363410436666,
+          "radiance_W_m2_sr": 5.545449584199479e-06,
+          "status": "defined"
+        }
+      ],
+      "contract_test_backend": true,
+      "physical_spectrum": false
+    },
+    {
+      "record_index": 2,
+      "time_index": 1,
+      "time_s": 0.0001,
+      "zone_id": "IR",
+      "response_source": "contract_test_synthetic",
+      "response_file": "records\\record_0002_IR.json",
+      "validation_ok": true,
+      "validation_failures": [],
+      "schema_version": "0.2.0",
+      "request_content_sha256": "39bdc43b8aa1cb1c67596f5ebf5a91e1ecd62c6a49e7dd799d0b34cfe80e8124",
+      "species_totals_m3": {
+        "ArI": 1.2e+20,
+        "ArII": 2e+16,
+        "ArIII": 0.0
+      },
+      "input_targets_m3": {
+        "ArI": 1.2e+20,
+        "ArII": 2e+16,
+        "ArIII": 0.0,
+        "total_ar_m3": 1.200202e+20,
+        "electron_density_m3": 2.42e+16,
+        "ar_star_effective_lumped_m3": 200000000000000.0
+      },
+      "electron_density_m3": 2.42e+16,
+      "charge_density_m3": 2.42e+16,
+      "ar_charge_density_m3": 2e+16,
+      "background_ion_densities_m3": {
+        "Al+": 3000000000000000.0,
+        "Cu+": 1200000000000000.0
+      },
+      "background_ion_charge_density_m3": 4200000000000000.0,
+      "charge_neutrality_relative_error": 0.0,
+      "constraint_residuals": {
+        "by_species_m3": {
+          "ArI": 0.0,
+          "ArII": 0.0,
+          "ArIII": 0.0
+        },
+        "relative_by_species": {
+          "ArI": 0.0,
+          "ArII": 0.0,
+          "ArIII": 0.0
+        },
+        "tolerance_relative": 1e-08,
+        "ok": true,
+        "semantics": "constraint-row residuals: solved species population total minus imposed particle-number target; distinct from steady-state equilibrium equation residuals",
+        "distinct_from_replaced_equilibrium_rows": true
+      },
+      "equilibrium_residuals": {
+        "nonconstraint_max_abs_m3_s": 0.0,
+        "nonconstraint_normalized": 0.0,
+        "row_count": 2,
+        "ok": true,
+        "semantics": "contract-test placeholder residual for non-constraint steady-state balance rows only"
+      },
+      "replaced_equilibrium_equations": {
+        "replaced_rows_by_species": {
+          "ArI": 0,
+          "ArII": 2
+        },
+        "replaced_row_balance_residual_Ap_m3_s": {
+          "ArI": 1.012,
+          "ArII": -1.000002
+        },
+        "external_source_sink_term_S_m3_s": {
+          "ArI": -1.012,
+          "ArII": 1.000002
+        },
+        "sign_convention": "A p + S_ext = 0 on each replaced balance row; S_ext = -A p",
+        "distinct_from_constraint_residuals": true,
+        "semantics": "replaced equilibrium-equation external source/sink term (negative of replaced-row balance residual A p), distinct from constraint residuals (population total minus target)"
+      },
+      "data_version": {
+        "model_id": "phase16b_contract_test_backend_not_physical",
+        "dataset_sha256": "471d06f85b6d68fd63c9dee68367d3f9650f50b7cf65168ff353a5fe1eda67ee",
+        "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
+        "consumer_version": "0.1.0",
+        "request_schema_version": "0.2.0"
+      },
+      "applicability": {
+        "model_id": "phase16b_contract_test_backend_not_physical",
+        "dataset_sha256": "471d06f85b6d68fd63c9dee68367d3f9650f50b7cf65168ff353a5fe1eda67ee",
+        "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
+        "wavelength_range_nm": [
+          300.0,
+          900.0
+        ],
+        "los_m": 0.05,
+        "validity_domain": null,
+        "domain_status": "not_declared_by_spectral_dataset",
+        "simulation_assumption_only": true,
+        "experimental_validation": false,
+        "contract_test_backend": true,
+        "physical_spectrum": false,
+        "warnings": [
+          "contract-test synthetic backend: no physical CR model, no ArSpecTwin dataset and no validity domain; used only to validate pipeline protocol/aggregation"
+        ]
+      },
+      "solver_acceptance": {
+        "full_matrix_residual_ok": true,
+        "nonnegative_ok": true,
+        "particle_number_conservation_ok": true,
+        "fixed_charge_state_conservation_ok": true,
+        "charge_neutrality_ok": true,
+        "all_imposed_targets_exact": true,
+        "request_identity_ok": true,
+        "data_version_ok": true,
+        "applicability_domain_ok": true,
+        "charge_ledger_complete_ok": true,
+        "constraint_residual_ok": true,
+        "equilibrium_rows_residual_ok": true,
+        "replaced_row_source_sink_distinguished_ok": true
+      },
+      "line_count": 4,
+      "line_counts_by_species": {
+        "ArI": 2,
+        "ArII": 2,
+        "ArIII": 0
+      },
+      "key_lines": [
+        {
+          "name": "ArI_811p75",
+          "transition_id": "rad:contract:ArI:811p75",
+          "upper_level_id": "ArI:contract_upper_811p75",
+          "lower_level_id": "ArI:contract_lower_4s",
+          "species": "ArI",
+          "wavelength_nm": 811.7542274493547,
+          "radiance_W_m2_sr": 0.0013145341390123984,
+          "status": "defined"
+        },
+        {
+          "name": "ArI_750p59",
+          "transition_id": "rad:contract:ArI:750p59",
+          "upper_level_id": "ArI:contract_upper_750p59",
+          "lower_level_id": "ArI:contract_lower_4s",
+          "species": "ArI",
+          "wavelength_nm": 750.5934312306978,
+          "radiance_W_m2_sr": 0.0004863776320645874,
+          "status": "defined"
+        },
+        {
+          "name": "ArII_434p93",
+          "transition_id": "rad:contract:ArII:434p93",
+          "upper_level_id": "ArII:contract_upper_434p93",
+          "lower_level_id": "ArII:contract_lower_4s",
+          "species": "ArII",
+          "wavelength_nm": 434.92857895810477,
+          "radiance_W_m2_sr": 0.00021908902400206642,
+          "status": "defined"
+        },
+        {
+          "name": "ArII_480p74",
+          "transition_id": "rad:contract:ArII:480p74",
+          "upper_level_id": "ArII:contract_upper_480p74",
+          "lower_level_id": "ArII:contract_lower_4s",
+          "species": "ArII",
+          "wavelength_nm": 480.7363410436666,
+          "radiance_W_m2_sr": 0.0001358351952612812,
+          "status": "defined"
+        }
+      ],
+      "contract_test_backend": true,
+      "physical_spectrum": false
+    },
+    {
+      "record_index": 3,
+      "time_index": 1,
+      "time_s": 0.0001,
+      "zone_id": "bulk",
+      "response_source": "contract_test_synthetic",
+      "response_file": "records\\record_0003_bulk.json",
+      "validation_ok": true,
+      "validation_failures": [],
+      "schema_version": "0.2.0",
+      "request_content_sha256": "39bdc43b8aa1cb1c67596f5ebf5a91e1ecd62c6a49e7dd799d0b34cfe80e8124",
+      "species_totals_m3": {
+        "ArI": 6e+19,
+        "ArII": 2000000000000000.0,
+        "ArIII": 0.0
+      },
+      "input_targets_m3": {
+        "ArI": 6e+19,
+        "ArII": 2000000000000000.0,
+        "ArIII": 0.0,
+        "total_ar_m3": 6.00021e+19,
+        "electron_density_m3": 2950000000000000.0,
+        "ar_star_effective_lumped_m3": 100000000000000.0
+      },
+      "electron_density_m3": 2950000000000000.0,
+      "charge_density_m3": 2950000000000000.0,
+      "ar_charge_density_m3": 2000000000000000.0,
+      "background_ion_densities_m3": {
+        "Al+": 700000000000000.0,
+        "Cu+": 250000000000000.0
+      },
+      "background_ion_charge_density_m3": 950000000000000.0,
+      "charge_neutrality_relative_error": 0.0,
+      "constraint_residuals": {
+        "by_species_m3": {
+          "ArI": 0.0,
+          "ArII": 0.0,
+          "ArIII": 0.0
+        },
+        "relative_by_species": {
+          "ArI": 0.0,
+          "ArII": 0.0,
+          "ArIII": 0.0
+        },
+        "tolerance_relative": 1e-08,
+        "ok": true,
+        "semantics": "constraint-row residuals: solved species population total minus imposed particle-number target; distinct from steady-state equilibrium equation residuals",
+        "distinct_from_replaced_equilibrium_rows": true
+      },
+      "equilibrium_residuals": {
+        "nonconstraint_max_abs_m3_s": 0.0,
+        "nonconstraint_normalized": 0.0,
+        "row_count": 2,
+        "ok": true,
+        "semantics": "contract-test placeholder residual for non-constraint steady-state balance rows only"
+      },
+      "replaced_equilibrium_equations": {
+        "replaced_rows_by_species": {
+          "ArI": 0,
+          "ArII": 2
+        },
+        "replaced_row_balance_residual_Ap_m3_s": {
+          "ArI": 1.006,
+          "ArII": -1.0000002
+        },
+        "external_source_sink_term_S_m3_s": {
+          "ArI": -1.006,
+          "ArII": 1.0000002
+        },
+        "sign_convention": "A p + S_ext = 0 on each replaced balance row; S_ext = -A p",
+        "distinct_from_constraint_residuals": true,
+        "semantics": "replaced equilibrium-equation external source/sink term (negative of replaced-row balance residual A p), distinct from constraint residuals (population total minus target)"
+      },
+      "data_version": {
+        "model_id": "phase16b_contract_test_backend_not_physical",
+        "dataset_sha256": "471d06f85b6d68fd63c9dee68367d3f9650f50b7cf65168ff353a5fe1eda67ee",
+        "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
+        "consumer_version": "0.1.0",
+        "request_schema_version": "0.2.0"
+      },
+      "applicability": {
+        "model_id": "phase16b_contract_test_backend_not_physical",
+        "dataset_sha256": "471d06f85b6d68fd63c9dee68367d3f9650f50b7cf65168ff353a5fe1eda67ee",
+        "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
+        "wavelength_range_nm": [
+          300.0,
+          900.0
+        ],
+        "los_m": 0.05,
+        "validity_domain": null,
+        "domain_status": "not_declared_by_spectral_dataset",
+        "simulation_assumption_only": true,
+        "experimental_validation": false,
+        "contract_test_backend": true,
+        "physical_spectrum": false,
+        "warnings": [
+          "contract-test synthetic backend: no physical CR model, no ArSpecTwin dataset and no validity domain; used only to validate pipeline protocol/aggregation"
+        ]
+      },
+      "solver_acceptance": {
+        "full_matrix_residual_ok": true,
+        "nonnegative_ok": true,
+        "particle_number_conservation_ok": true,
+        "fixed_charge_state_conservation_ok": true,
+        "charge_neutrality_ok": true,
+        "all_imposed_targets_exact": true,
+        "request_identity_ok": true,
+        "data_version_ok": true,
+        "applicability_domain_ok": true,
+        "charge_ledger_complete_ok": true,
+        "constraint_residual_ok": true,
+        "equilibrium_rows_residual_ok": true,
+        "replaced_row_source_sink_distinguished_ok": true
+      },
+      "line_count": 4,
+      "line_counts_by_species": {
+        "ArI": 2,
+        "ArII": 2,
+        "ArIII": 0
+      },
+      "key_lines": [
+        {
+          "name": "ArI_811p75",
+          "transition_id": "rad:contract:ArI:811p75",
+          "upper_level_id": "ArI:contract_upper_811p75",
+          "lower_level_id": "ArI:contract_lower_4s",
+          "species": "ArI",
+          "wavelength_nm": 811.7542274493547,
+          "radiance_W_m2_sr": 0.0005628498921788115,
+          "status": "defined"
+        },
+        {
+          "name": "ArI_750p59",
+          "transition_id": "rad:contract:ArI:750p59",
+          "upper_level_id": "ArI:contract_upper_750p59",
+          "lower_level_id": "ArI:contract_lower_4s",
+          "species": "ArI",
+          "wavelength_nm": 750.5934312306978,
+          "radiance_W_m2_sr": 0.00020825446073616027,
+          "status": "defined"
+        },
+        {
+          "name": "ArII_434p93",
+          "transition_id": "rad:contract:ArII:434p93",
+          "upper_level_id": "ArII:contract_upper_434p93",
+          "lower_level_id": "ArII:contract_lower_4s",
+          "species": "ArII",
+          "wavelength_nm": 434.92857895810477,
+          "radiance_W_m2_sr": 1.876166403929372e-05,
+          "status": "defined"
+        },
+        {
+          "name": "ArII_480p74",
+          "transition_id": "rad:contract:ArII:480p74",
+          "upper_level_id": "ArII:contract_upper_480p74",
+          "lower_level_id": "ArII:contract_lower_4s",
+          "species": "ArII",
+          "wavelength_nm": 480.7363410436666,
+          "radiance_W_m2_sr": 1.1632232084362108e-05,
+          "status": "defined"
+        }
+      ],
+      "contract_test_backend": true,
+      "physical_spectrum": false
+    },
+    {
+      "record_index": 4,
+      "time_index": 2,
+      "time_s": 0.0002,
+      "zone_id": "IR",
+      "response_source": "contract_test_synthetic",
+      "response_file": "records\\record_0004_IR.json",
+      "validation_ok": true,
+      "validation_failures": [],
+      "schema_version": "0.2.0",
+      "request_content_sha256": "39bdc43b8aa1cb1c67596f5ebf5a91e1ecd62c6a49e7dd799d0b34cfe80e8124",
+      "species_totals_m3": {
+        "ArI": 1.1e+20,
+        "ArII": 1.5e+16,
+        "ArIII": 0.0
+      },
+      "input_targets_m3": {
+        "ArI": 1.1e+20,
+        "ArII": 1.5e+16,
+        "ArIII": 0.0,
+        "total_ar_m3": 1.1001515e+20,
+        "electron_density_m3": 1.86e+16,
+        "ar_star_effective_lumped_m3": 150000000000000.0
+      },
+      "electron_density_m3": 1.86e+16,
+      "charge_density_m3": 1.86e+16,
+      "ar_charge_density_m3": 1.5e+16,
+      "background_ion_densities_m3": {
+        "Al+": 2500000000000000.0,
+        "Cu+": 1100000000000000.0
+      },
+      "background_ion_charge_density_m3": 3600000000000000.0,
+      "charge_neutrality_relative_error": 0.0,
+      "constraint_residuals": {
+        "by_species_m3": {
+          "ArI": 0.0,
+          "ArII": 0.0,
+          "ArIII": 0.0
+        },
+        "relative_by_species": {
+          "ArI": 0.0,
+          "ArII": 0.0,
+          "ArIII": 0.0
+        },
+        "tolerance_relative": 1e-08,
+        "ok": true,
+        "semantics": "constraint-row residuals: solved species population total minus imposed particle-number target; distinct from steady-state equilibrium equation residuals",
+        "distinct_from_replaced_equilibrium_rows": true
+      },
+      "equilibrium_residuals": {
+        "nonconstraint_max_abs_m3_s": 0.0,
+        "nonconstraint_normalized": 0.0,
+        "row_count": 2,
+        "ok": true,
+        "semantics": "contract-test placeholder residual for non-constraint steady-state balance rows only"
+      },
+      "replaced_equilibrium_equations": {
+        "replaced_rows_by_species": {
+          "ArI": 0,
+          "ArII": 2
+        },
+        "replaced_row_balance_residual_Ap_m3_s": {
+          "ArI": 1.011,
+          "ArII": -1.0000015
+        },
+        "external_source_sink_term_S_m3_s": {
+          "ArI": -1.011,
+          "ArII": 1.0000015
+        },
+        "sign_convention": "A p + S_ext = 0 on each replaced balance row; S_ext = -A p",
+        "distinct_from_constraint_residuals": true,
+        "semantics": "replaced equilibrium-equation external source/sink term (negative of replaced-row balance residual A p), distinct from constraint residuals (population total minus target)"
+      },
+      "data_version": {
+        "model_id": "phase16b_contract_test_backend_not_physical",
+        "dataset_sha256": "471d06f85b6d68fd63c9dee68367d3f9650f50b7cf65168ff353a5fe1eda67ee",
+        "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
+        "consumer_version": "0.1.0",
+        "request_schema_version": "0.2.0"
+      },
+      "applicability": {
+        "model_id": "phase16b_contract_test_backend_not_physical",
+        "dataset_sha256": "471d06f85b6d68fd63c9dee68367d3f9650f50b7cf65168ff353a5fe1eda67ee",
+        "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
+        "wavelength_range_nm": [
+          300.0,
+          900.0
+        ],
+        "los_m": 0.05,
+        "validity_domain": null,
+        "domain_status": "not_declared_by_spectral_dataset",
+        "simulation_assumption_only": true,
+        "experimental_validation": false,
+        "contract_test_backend": true,
+        "physical_spectrum": false,
+        "warnings": [
+          "contract-test synthetic backend: no physical CR model, no ArSpecTwin dataset and no validity domain; used only to validate pipeline protocol/aggregation"
+        ]
+      },
+      "solver_acceptance": {
+        "full_matrix_residual_ok": true,
+        "nonnegative_ok": true,
+        "particle_number_conservation_ok": true,
+        "fixed_charge_state_conservation_ok": true,
+        "charge_neutrality_ok": true,
+        "all_imposed_targets_exact": true,
+        "request_identity_ok": true,
+        "data_version_ok": true,
+        "applicability_domain_ok": true,
+        "charge_ledger_complete_ok": true,
+        "constraint_residual_ok": true,
+        "equilibrium_rows_residual_ok": true,
+        "replaced_row_source_sink_distinguished_ok": true
+      },
+      "line_count": 4,
+      "line_counts_by_species": {
+        "ArI": 2,
+        "ArII": 2,
+        "ArIII": 0
+      },
+      "key_lines": [
+        {
+          "name": "ArI_811p75",
+          "transition_id": "rad:contract:ArI:811p75",
+          "upper_level_id": "ArI:contract_upper_811p75",
+          "lower_level_id": "ArI:contract_lower_4s",
+          "species": "ArI",
+          "wavelength_nm": 811.7542274493547,
+          "radiance_W_m2_sr": 0.0011431535339954592,
+          "status": "defined"
+        },
+        {
+          "name": "ArI_750p59",
+          "transition_id": "rad:contract:ArI:750p59",
+          "upper_level_id": "ArI:contract_upper_750p59",
+          "lower_level_id": "ArI:contract_lower_4s",
+          "species": "ArI",
+          "wavelength_nm": 750.5934312306978,
+          "radiance_W_m2_sr": 0.0004229668082083199,
+          "status": "defined"
+        },
+        {
+          "name": "ArII_434p93",
+          "transition_id": "rad:contract:ArII:434p93",
+          "upper_level_id": "ArII:contract_upper_434p93",
+          "lower_level_id": "ArII:contract_lower_4s",
+          "species": "ArII",
+          "wavelength_nm": 434.92857895810477,
+          "radiance_W_m2_sr": 0.00015588457368119897,
+          "status": "defined"
+        },
+        {
+          "name": "ArII_480p74",
+          "transition_id": "rad:contract:ArII:480p74",
+          "upper_level_id": "ArII:contract_upper_480p74",
+          "lower_level_id": "ArII:contract_lower_4s",
+          "species": "ArII",
+          "wavelength_nm": 480.7363410436666,
+          "radiance_W_m2_sr": 9.664843606234335e-05,
+          "status": "defined"
+        }
+      ],
+      "contract_test_backend": true,
+      "physical_spectrum": false
+    },
+    {
+      "record_index": 5,
+      "time_index": 2,
+      "time_s": 0.0002,
+      "zone_id": "bulk",
+      "response_source": "contract_test_synthetic",
+      "response_file": "records\\record_0005_bulk.json",
+      "validation_ok": true,
+      "validation_failures": [],
+      "schema_version": "0.2.0",
+      "request_content_sha256": "39bdc43b8aa1cb1c67596f5ebf5a91e1ecd62c6a49e7dd799d0b34cfe80e8124",
+      "species_totals_m3": {
+        "ArI": 5.5e+19,
+        "ArII": 1500000000000000.0,
+        "ArIII": 0.0
+      },
+      "input_targets_m3": {
+        "ArI": 5.5e+19,
+        "ArII": 1500000000000000.0,
+        "ArIII": 0.0,
+        "total_ar_m3": 5.500157e+19,
+        "electron_density_m3": 2320000000000000.0,
+        "ar_star_effective_lumped_m3": 70000000000000.0
+      },
+      "electron_density_m3": 2320000000000000.0,
+      "charge_density_m3": 2320000000000000.0,
+      "ar_charge_density_m3": 1500000000000000.0,
+      "background_ion_densities_m3": {
+        "Al+": 600000000000000.0,
+        "Cu+": 220000000000000.0
+      },
+      "background_ion_charge_density_m3": 820000000000000.0,
+      "charge_neutrality_relative_error": 0.0,
+      "constraint_residuals": {
+        "by_species_m3": {
+          "ArI": 0.0,
+          "ArII": 0.0,
+          "ArIII": 0.0
+        },
+        "relative_by_species": {
+          "ArI": 0.0,
+          "ArII": 0.0,
+          "ArIII": 0.0
+        },
+        "tolerance_relative": 1e-08,
+        "ok": true,
+        "semantics": "constraint-row residuals: solved species population total minus imposed particle-number target; distinct from steady-state equilibrium equation residuals",
+        "distinct_from_replaced_equilibrium_rows": true
+      },
+      "equilibrium_residuals": {
+        "nonconstraint_max_abs_m3_s": 0.0,
+        "nonconstraint_normalized": 0.0,
+        "row_count": 2,
+        "ok": true,
+        "semantics": "contract-test placeholder residual for non-constraint steady-state balance rows only"
+      },
+      "replaced_equilibrium_equations": {
+        "replaced_rows_by_species": {
+          "ArI": 0,
+          "ArII": 2
+        },
+        "replaced_row_balance_residual_Ap_m3_s": {
+          "ArI": 1.0055,
+          "ArII": -1.00000015
+        },
+        "external_source_sink_term_S_m3_s": {
+          "ArI": -1.0055,
+          "ArII": 1.00000015
+        },
+        "sign_convention": "A p + S_ext = 0 on each replaced balance row; S_ext = -A p",
+        "distinct_from_constraint_residuals": true,
+        "semantics": "replaced equilibrium-equation external source/sink term (negative of replaced-row balance residual A p), distinct from constraint residuals (population total minus target)"
+      },
+      "data_version": {
+        "model_id": "phase16b_contract_test_backend_not_physical",
+        "dataset_sha256": "471d06f85b6d68fd63c9dee68367d3f9650f50b7cf65168ff353a5fe1eda67ee",
+        "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
+        "consumer_version": "0.1.0",
+        "request_schema_version": "0.2.0"
+      },
+      "applicability": {
+        "model_id": "phase16b_contract_test_backend_not_physical",
+        "dataset_sha256": "471d06f85b6d68fd63c9dee68367d3f9650f50b7cf65168ff353a5fe1eda67ee",
+        "temperature_policy": "contract_test_exact_target_no_physical_upsilon",
+        "wavelength_range_nm": [
+          300.0,
+          900.0
+        ],
+        "los_m": 0.05,
+        "validity_domain": null,
+        "domain_status": "not_declared_by_spectral_dataset",
+        "simulation_assumption_only": true,
+        "experimental_validation": false,
+        "contract_test_backend": true,
+        "physical_spectrum": false,
+        "warnings": [
+          "contract-test synthetic backend: no physical CR model, no ArSpecTwin dataset and no validity domain; used only to validate pipeline protocol/aggregation"
+        ]
+      },
+      "solver_acceptance": {
+        "full_matrix_residual_ok": true,
+        "nonnegative_ok": true,
+        "particle_number_conservation_ok": true,
+        "fixed_charge_state_conservation_ok": true,
+        "charge_neutrality_ok": true,
+        "all_imposed_targets_exact": true,
+        "request_identity_ok": true,
+        "data_version_ok": true,
+        "applicability_domain_ok": true,
+        "charge_ledger_complete_ok": true,
+        "constraint_residual_ok": true,
+        "equilibrium_rows_residual_ok": true,
+        "replaced_row_source_sink_distinguished_ok": true
+      },
+      "line_count": 4,
+      "line_counts_by_species": {
+        "ArI": 2,
+        "ArII": 2,
+        "ArIII": 0
+      },
+      "key_lines": [
+        {
+          "name": "ArI_811p75",
+          "transition_id": "rad:contract:ArI:811p75",
+          "upper_level_id": "ArI:contract_upper_811p75",
+          "lower_level_id": "ArI:contract_lower_4s",
+          "species": "ArI",
+          "wavelength_nm": 811.7542274493547,
+          "radiance_W_m2_sr": 0.0005040833274451425,
+          "status": "defined"
+        },
+        {
+          "name": "ArI_750p59",
+          "transition_id": "rad:contract:ArI:750p59",
+          "upper_level_id": "ArI:contract_upper_750p59",
+          "lower_level_id": "ArI:contract_lower_4s",
+          "species": "ArI",
+          "wavelength_nm": 750.5934312306978,
+          "radiance_W_m2_sr": 0.00018651083178470272,
+          "status": "defined"
+        },
+        {
+          "name": "ArII_434p93",
+          "transition_id": "rad:contract:ArII:434p93",
+          "upper_level_id": "ArII:contract_upper_434p93",
+          "lower_level_id": "ArII:contract_lower_4s",
+          "species": "ArII",
+          "wavelength_nm": 434.92857895810477,
+          "radiance_W_m2_sr": 1.3747728084867521e-05,
+          "status": "defined"
+        },
+        {
+          "name": "ArII_480p74",
+          "transition_id": "rad:contract:ArII:480p74",
+          "upper_level_id": "ArII:contract_upper_480p74",
+          "lower_level_id": "ArII:contract_lower_4s",
+          "species": "ArII",
+          "wavelength_nm": 480.7363410436666,
+          "radiance_W_m2_sr": 8.523591792617863e-06,
+          "status": "defined"
+        }
+      ],
+      "contract_test_backend": true,
+      "physical_spectrum": false
+    }
+  ],
+  "aggregation": {
+    "zone_weights_raw": {
+      "IR": 0.25,
+      "bulk": 0.75
+    },
+    "zone_weights_normalized": {
+      "IR": 0.25,
+      "bulk": 0.75
+    },
+    "times_s": [
+      0.0,
+      0.0001,
+      0.0002
+    ],
+    "selected_time_indices": [
+      0,
+      1,
+      2
+    ],
+    "selected_zone_ids": [
+      "IR",
+      "bulk"
+    ],
+    "steady": false,
+    "integration_method": "trapezoidal",
+    "integration_span_s": 0.0002,
+    "period_s": 0.0002,
+    "complete_period": true,
+    "top_integrated_lines": {
+      "zones": {
+        "IR": [
+          {
+            "transition_id": "rad:contract:ArI:811p75",
+            "species": "ArI",
+            "wavelength_nm": 811.7542274493547,
+            "integrated_radiance_J_m2_sr": 2.386110906510128e-07,
+            "time_averaged_radiance_W_m2_sr": 0.001193055453255064
+          },
+          {
+            "transition_id": "rad:contract:ArI:750p59",
+            "species": "ArI",
+            "wavelength_nm": 750.5934312306978,
+            "integrated_radiance_J_m2_sr": 8.828610366687473e-08,
+            "time_averaged_radiance_W_m2_sr": 0.00044143051833437367
+          },
+          {
+            "transition_id": "rad:contract:ArII:434p93",
+            "species": "ArII",
+            "wavelength_nm": 434.92857895810477,
+            "integrated_radiance_J_m2_sr": 3.470313113426659e-08,
+            "time_averaged_radiance_W_m2_sr": 0.00017351565567133294
+          },
+          {
+            "transition_id": "rad:contract:ArII:480p74",
+            "species": "ArII",
+            "wavelength_nm": 480.7363410436666,
+            "integrated_radiance_J_m2_sr": 2.1515941379245287e-08,
+            "time_averaged_radiance_W_m2_sr": 0.00010757970689622643
+          }
+        ],
+        "bulk": [
+          {
+            "transition_id": "rad:contract:ArI:811p75",
+            "species": "ArI",
+            "wavelength_nm": 811.7542274493547,
+            "integrated_radiance_J_m2_sr": 1.0384983541513618e-07,
+            "time_averaged_radiance_W_m2_sr": 0.0005192491770756809
+          },
+          {
+            "transition_id": "rad:contract:ArI:750p59",
+            "species": "ArI",
+            "wavelength_nm": 750.5934312306978,
+            "integrated_radiance_J_m2_sr": 3.842443922960038e-08,
+            "time_averaged_radiance_W_m2_sr": 0.0001921221961480019
+          },
+          {
+            "transition_id": "rad:contract:ArII:434p93",
+            "species": "ArII",
+            "wavelength_nm": 434.92857895810477,
+            "integrated_radiance_J_m2_sr": 3.010766453672706e-09,
+            "time_averaged_radiance_W_m2_sr": 1.5053832268363528e-05
+          },
+          {
+            "transition_id": "rad:contract:ArII:480p74",
+            "species": "ArII",
+            "wavelength_nm": 480.7363410436666,
+            "integrated_radiance_J_m2_sr": 1.866675277277078e-09,
+            "time_averaged_radiance_W_m2_sr": 9.333376386385389e-06
+          }
+        ]
+      },
+      "spatial_weighted": [
+        {
+          "transition_id": "rad:contract:ArI:811p75",
+          "species": "ArI",
+          "wavelength_nm": 811.7542274493547,
+          "integrated_radiance_J_m2_sr": 1.3754014922410534e-07,
+          "time_averaged_radiance_W_m2_sr": 0.0006877007461205267
+        },
+        {
+          "transition_id": "rad:contract:ArI:750p59",
+          "species": "ArI",
+          "wavelength_nm": 750.5934312306978,
+          "integrated_radiance_J_m2_sr": 5.0889855338918976e-08,
+          "time_averaged_radiance_W_m2_sr": 0.0002544492766945949
+        },
+        {
+          "transition_id": "rad:contract:ArII:434p93",
+          "species": "ArII",
+          "wavelength_nm": 434.92857895810477,
+          "integrated_radiance_J_m2_sr": 1.0933857623821178e-08,
+          "time_averaged_radiance_W_m2_sr": 5.466928811910589e-05
+        },
+        {
+          "transition_id": "rad:contract:ArII:480p74",
+          "species": "ArII",
+          "wavelength_nm": 480.7363410436666,
+          "integrated_radiance_J_m2_sr": 6.778991802769131e-09,
+          "time_averaged_radiance_W_m2_sr": 3.389495901384565e-05
+        }
+      ]
+    },
+    "time_resolved": {
+      "zones": {
+        "IR": {
+          "times_s": [
+            0.0,
+            0.0001,
+            0.0002
+          ],
+          "transition_count": 4,
+          "transitions": [
+            {
+              "transition_id": "rad:contract:ArII:434p93",
+              "species": "ArII",
+              "wavelength_nm": 434.92857895810477,
+              "values": [
+                0.000100000001,
+                0.00021908902400206642,
+                0.00015588457368119897
+              ]
+            },
+            {
+              "transition_id": "rad:contract:ArII:480p74",
+              "species": "ArII",
+              "wavelength_nm": 480.7363410436666,
+              "values": [
+                6.2000001e-05,
+                0.0001358351952612812,
+                9.664843606234335e-05
+              ]
+            },
+            {
+              "transition_id": "rad:contract:ArI:750p59",
+              "species": "ArI",
+              "wavelength_nm": 750.5934312306978,
+              "values": [
+                0.000370000001,
+                0.0004863776320645874,
+                0.0004229668082083199
+              ]
+            },
+            {
+              "transition_id": "rad:contract:ArI:811p75",
+              "species": "ArI",
+              "wavelength_nm": 811.7542274493547,
+              "values": [
+                0.001000000001,
+                0.0013145341390123984,
+                0.0011431535339954592
+              ]
+            }
+          ]
+        },
+        "bulk": {
+          "times_s": [
+            0.0,
+            0.0001,
+            0.0002
+          ],
+          "transition_count": 4,
+          "transitions": [
+            {
+              "transition_id": "rad:contract:ArII:434p93",
+              "species": "ArII",
+              "wavelength_nm": 434.92857895810477,
+              "values": [
+                8.94427290999916e-06,
+                1.876166403929372e-05,
+                1.3747728084867521e-05
+              ]
+            },
+            {
+              "transition_id": "rad:contract:ArII:480p74",
+              "species": "ArII",
+              "wavelength_nm": 480.7363410436666,
+              "values": [
+                5.545449584199479e-06,
+                1.1632232084362108e-05,
+                8.523591792617863e-06
+              ]
+            },
+            {
+              "transition_id": "rad:contract:ArI:750p59",
+              "species": "ArI",
+              "wavelength_nm": 750.5934312306978,
+              "values": [
+                0.00016546903133498445,
+                0.00020825446073616027,
+                0.00018651083178470272
+              ]
+            },
+            {
+              "transition_id": "rad:contract:ArI:811p75",
+              "species": "ArI",
+              "wavelength_nm": 811.7542274493547,
+              "values": [
+                0.00044721359649995795,
+                0.0005628498921788115,
+                0.0005040833274451425
+              ]
+            }
+          ]
+        }
+      },
+      "spatial_weighted": {
+        "times_s": [
+          0.0,
+          0.0001,
+          0.0002
+        ],
+        "weights": {
+          "IR": 0.25,
+          "bulk": 0.75
+        },
+        "transition_count": 4,
+        "transitions": [
+          {
+            "transition_id": "rad:contract:ArII:434p93",
+            "species": "ArII",
+            "wavelength_nm": 434.92857895810477,
+            "values": [
+              3.170820493249937e-05,
+              6.88435040299869e-05,
+              4.9281939483950384e-05
+            ]
+          },
+          {
+            "transition_id": "rad:contract:ArII:480p74",
+            "species": "ArII",
+            "wavelength_nm": 480.7363410436666,
+            "values": [
+              1.965908743814961e-05,
+              4.268297287859188e-05,
+              3.0554802860049235e-05
+            ]
+          },
+          {
+            "transition_id": "rad:contract:ArI:750p59",
+            "species": "ArI",
+            "wavelength_nm": 750.5934312306978,
+            "values": [
+              0.00021660177375123834,
+              0.00027778525356826703,
+              0.00024562482589060705
+            ]
+          },
+          {
+            "transition_id": "rad:contract:ArI:811p75",
+            "species": "ArI",
+            "wavelength_nm": 811.7542274493547,
+            "values": [
+              0.0005854101976249684,
+              0.0007507709538872083,
+              0.0006638508790827217
+            ]
+          }
+        ]
+      }
+    },
+    "pulse_integrated": {
+      "zones": {
+        "IR": {
+          "transition_count": 4,
+          "transitions": [
+            {
+              "transition_id": "rad:contract:ArII:434p93",
+              "species": "ArII",
+              "wavelength_nm": 434.92857895810477,
+              "integrated_radiance_J_m2_sr": 3.470313113426659e-08,
+              "time_averaged_radiance_W_m2_sr": 0.00017351565567133294
+            },
+            {
+              "transition_id": "rad:contract:ArII:480p74",
+              "species": "ArII",
+              "wavelength_nm": 480.7363410436666,
+              "integrated_radiance_J_m2_sr": 2.1515941379245287e-08,
+              "time_averaged_radiance_W_m2_sr": 0.00010757970689622643
+            },
+            {
+              "transition_id": "rad:contract:ArI:750p59",
+              "species": "ArI",
+              "wavelength_nm": 750.5934312306978,
+              "integrated_radiance_J_m2_sr": 8.828610366687473e-08,
+              "time_averaged_radiance_W_m2_sr": 0.00044143051833437367
+            },
+            {
+              "transition_id": "rad:contract:ArI:811p75",
+              "species": "ArI",
+              "wavelength_nm": 811.7542274493547,
+              "integrated_radiance_J_m2_sr": 2.386110906510128e-07,
+              "time_averaged_radiance_W_m2_sr": 0.001193055453255064
+            }
+          ]
+        },
+        "bulk": {
+          "transition_count": 4,
+          "transitions": [
+            {
+              "transition_id": "rad:contract:ArII:434p93",
+              "species": "ArII",
+              "wavelength_nm": 434.92857895810477,
+              "integrated_radiance_J_m2_sr": 3.010766453672706e-09,
+              "time_averaged_radiance_W_m2_sr": 1.5053832268363528e-05
+            },
+            {
+              "transition_id": "rad:contract:ArII:480p74",
+              "species": "ArII",
+              "wavelength_nm": 480.7363410436666,
+              "integrated_radiance_J_m2_sr": 1.866675277277078e-09,
+              "time_averaged_radiance_W_m2_sr": 9.333376386385389e-06
+            },
+            {
+              "transition_id": "rad:contract:ArI:750p59",
+              "species": "ArI",
+              "wavelength_nm": 750.5934312306978,
+              "integrated_radiance_J_m2_sr": 3.842443922960038e-08,
+              "time_averaged_radiance_W_m2_sr": 0.0001921221961480019
+            },
+            {
+              "transition_id": "rad:contract:ArI:811p75",
+              "species": "ArI",
+              "wavelength_nm": 811.7542274493547,
+              "integrated_radiance_J_m2_sr": 1.0384983541513618e-07,
+              "time_averaged_radiance_W_m2_sr": 0.0005192491770756809
+            }
+          ]
+        }
+      },
+      "spatial_weighted": {
+        "transition_count": 4,
+        "transitions": [
+          {
+            "transition_id": "rad:contract:ArII:434p93",
+            "species": "ArII",
+            "wavelength_nm": 434.92857895810477,
+            "integrated_radiance_J_m2_sr": 1.0933857623821178e-08,
+            "time_averaged_radiance_W_m2_sr": 5.466928811910589e-05
+          },
+          {
+            "transition_id": "rad:contract:ArII:480p74",
+            "species": "ArII",
+            "wavelength_nm": 480.7363410436666,
+            "integrated_radiance_J_m2_sr": 6.778991802769131e-09,
+            "time_averaged_radiance_W_m2_sr": 3.389495901384565e-05
+          },
+          {
+            "transition_id": "rad:contract:ArI:750p59",
+            "species": "ArI",
+            "wavelength_nm": 750.5934312306978,
+            "integrated_radiance_J_m2_sr": 5.0889855338918976e-08,
+            "time_averaged_radiance_W_m2_sr": 0.0002544492766945949
+          },
+          {
+            "transition_id": "rad:contract:ArI:811p75",
+            "species": "ArI",
+            "wavelength_nm": 811.7542274493547,
+            "integrated_radiance_J_m2_sr": 1.3754014922410534e-07,
+            "time_averaged_radiance_W_m2_sr": 0.0006877007461205267
+          }
+        ]
+      }
+    },
+    "transitions_included_in_result_json": true
+  },
+  "validation": {
+    "all_records_ok": true,
+    "n_records": 6,
+    "n_failed": 0,
+    "max_charge_neutrality_relative_error": 0.0,
+    "max_constraint_relative_error": 0.0,
+    "max_equilibrium_normalized_residual": 0.0,
+    "request_identity_all_match": true,
+    "data_version_all_present": true,
+    "applicability_all_present": true,
+    "constraint_vs_external_source_sink_distinguished": true,
+    "effective_ar_star_not_mapped_to_spectroscopic_level": true,
+    "metal_cr_included": false,
+    "background_ions_ledger_preserved": true
+  },
+  "limitations": [
+    "Spectral radiance is a simulation assumption only; no experimental validation and no device validation.",
+    "Effective lumped Ar* is never mapped to a real spectroscopic level; Ar III is excluded.",
+    "Background ions (Al+/Cu+) are preserved in the charge ledger and true ne only; no metal CR or metal lines.",
+    "Pulse integration is trapezoidal over the selected time grid; complete_period=False means a partial-period or subset integral unless the full state grid was selected.",
+    "Spatial weighting uses normalized specified zone weights (default equal weights), not radiative-transfer line-of-sight physics.",
+    "Contract-test backend responses are synthetic protocol tests, not physical ArSpecTwin spectra."
+  ],
+  "artifact_paths": {
+    "request_json": "arspec_request.json",
+    "records_dir": "records",
+    "time_resolved_spectra_csv": "time_resolved_spectra.csv",
+    "spatial_weighted_time_resolved_csv": "spatial_weighted_time_resolved_spectra.csv",
+    "pulse_integrated_spectra_csv": "pulse_integrated_spectra.csv",
+    "spatial_weighted_pulse_integrated_csv": "spatial_weighted_pulse_integrated_spectra.csv",
+    "pipeline_result_json": "pipeline_result.json"
+  },
+  "state_modified": false,
+  "arspec_repository_modified": false
+}

@@ -797,7 +797,9 @@ def main() -> int:
     # ---------------------------------------------------------------- W6.5 interop
     print("[7/9] ArSpecTwin CR request file adapter, sample fixture and mapping tests")
     dcms_state = load_plasma_state(CONFIG_RESULTS / "dcms_steady" / "plasma_state.json")
-    dcms_request = build_arspec_cr_request(dcms_state, request_id="phase6-sample-ar-al-dcms-steady")
+    dcms_request = build_arspec_cr_request(
+        dcms_state, request_id="phase6-sample-ar-al-dcms-steady", schema_version="0.1.0"
+    )
     validate_arspec_cr_request(dcms_request)
     sample_path = write_arspec_cr_request(dcms_request, INTEROP_DIR / "sample_arspec_cr_request_v0.1.json")
     docs_interop = ROOT / "docs" / "interop"
@@ -805,7 +807,9 @@ def main() -> int:
     write_arspec_cr_request(dcms_request, docs_interop / "sample_arspec_cr_request_v0.1.json")
     loaded_sample = load_arspec_cr_request(sample_path)
     hipims_state = load_plasma_state(CONFIG_RESULTS / "hipims_csv" / "plasma_state.json")
-    hipims_request = build_arspec_cr_request(hipims_state, request_id="phase6-ar-al-hipims-csv")
+    hipims_request = build_arspec_cr_request(
+        hipims_state, request_id="phase6-ar-al-hipims-csv", schema_version="0.1.0"
+    )
     validate_arspec_cr_request(hipims_request)
     record = loaded_sample["records"][0]
     mapping_ok = bool(
