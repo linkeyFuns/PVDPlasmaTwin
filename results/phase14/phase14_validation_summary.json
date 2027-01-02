@@ -1,0 +1,461 @@
+{
+  "phase": 14,
+  "date": "2027-01-02",
+  "gate_status": "PARTIAL_PASS_REAL_CASE_WP3_WP4_AND_WP5_CONSUMER_BLOCKED",
+  "core_checks_passed": true,
+  "failed_check_ids": [],
+  "blocked_check_ids": [
+    "P14-WP1-REAL-CASE-CONVERGENCE-01",
+    "P14-WP3-EVALUATED-DATA-GAPS-01",
+    "P14-WP4-FULL-PERIOD-VALID-DOMAIN-01",
+    "P14-WP5-MULTISPECIES-FIXED-STATE-CONSUMER-01"
+  ],
+  "checks": [
+    {
+      "id": "P14-WP0-REVIEW-CLOSURES-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp0_review_closures",
+      "name": "WP0: bounded circuit solver, Penning audit separation, failed-scan unknown classification and Workbench sync verified",
+      "value": {
+        "penning_missing_entries": 1,
+        "resolved_cu_included_entries": 1,
+        "penning_not_marked_equation_used": true,
+        "prior_scan_failed_classified_unknown": true,
+        "prior_circuit_max_kcl_residual": 2.5669830194508813e-13,
+        "workbench_circuit_controls_present": true
+      },
+      "threshold": "Penning blocked/not online; bounded circuit residuals recorded; numerical failures classified unknown; Workbench exposes circuit controls",
+      "evidence": "results/phase14/tables/wp0_review_closures.json"
+    },
+    {
+      "id": "P14-WP1-REAL-CASE-DIAGNOSIS-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp1_real_case_diagnosis",
+      "name": "WP1: real Cu Case I resolved-Cu multi-method and bounded-continuation diagnosis with trigger variable evidence",
+      "value": {
+        "method_attempts": [
+          {
+            "method": "BDF",
+            "current_scale": 1.0,
+            "converged": false,
+            "elapsed_s": 10.59271560000343,
+            "error": "period 3/5: periodic integration failed: state must contain only finite values: ir_cu_2d5_density_m3=inf",
+            "period_index": 3,
+            "trigger_component": "ir_cu_2d5_density_m3",
+            "last_time_s": 0.0
+          },
+          {
+            "method": "Radau",
+            "current_scale": 1.0,
+            "converged": false,
+            "elapsed_s": 0.8610735000038403,
+            "error": "period 1/4: periodic integration failed: state must contain only finite values: ir_metal_neutral_density_m3=inf",
+            "period_index": 1,
+            "trigger_component": "ir_metal_neutral_density_m3",
+            "last_time_s": 0.0
+          }
+        ],
+        "scale_attempts": [
+          {
+            "method": "BDF",
+            "current_scale": 0.5,
+            "converged": false,
+            "elapsed_s": 22.96876890000567,
+            "error": "periodic IRM did not converge within 5 periods: last max log state change=1.883e-01 (tol 0.0001), max closure=8.855e-06 (tol 1e-05)",
+            "period_index": 5,
+            "trigger_component": null,
+            "last_time_s": 0.0017857142857142857
+          },
+          {
+            "method": "BDF",
+            "current_scale": 0.75,
+            "converged": false,
+            "elapsed_s": 7.217117200001667,
+            "error": "period 3/5: periodic integration failed: state must contain only finite values: ir_cu_2d5_density_m3=inf",
+            "period_index": 3,
+            "trigger_component": "ir_cu_2d5_density_m3",
+            "last_time_s": 0.0
+          },
+          {
+            "method": "BDF",
+            "current_scale": 1.0,
+            "converged": false,
+            "elapsed_s": 7.3918256999968435,
+            "error": "period 3/5: periodic integration failed: state must contain only finite values: ir_cu_2d5_density_m3=inf",
+            "period_index": 3,
+            "trigger_component": "ir_cu_2d5_density_m3",
+            "last_time_s": 0.0
+          }
+        ],
+        "continuation": {
+          "converged": false,
+          "reached_parameter": 0.75,
+          "start_parameter": 0.15,
+          "target_parameter": 1.0,
+          "message": "continuation stopped after max_total_attempts=4",
+          "attempts": [
+            {
+              "parameter_value": 0.15,
+              "status": "converged",
+              "converged": true,
+              "elapsed_s": 107.74457580000308,
+              "n_periods": 34,
+              "error_type": null,
+              "error_message": null,
+              "period_index": null,
+              "last_state_finite": null
+            },
+            {
+              "parameter_value": 0.35,
+              "status": "converged",
+              "converged": true,
+              "elapsed_s": 170.2781834999987,
+              "n_periods": 33,
+              "error_type": null,
+              "error_message": null,
+              "period_index": null,
+              "last_state_finite": null
+            },
+            {
+              "parameter_value": 0.55,
+              "status": "converged",
+              "converged": true,
+              "elapsed_s": 102.42515860000276,
+              "n_periods": 20,
+              "error_type": null,
+              "error_message": null,
+              "period_index": null,
+              "last_state_finite": null
+            },
+            {
+              "parameter_value": 0.75,
+              "status": "converged",
+              "converged": true,
+              "elapsed_s": 115.04384819999541,
+              "n_periods": 20,
+              "error_type": null,
+              "error_message": null,
+              "period_index": null,
+              "last_state_finite": null
+            }
+          ]
+        },
+        "diagnosis": "Real Case I resolved-Cu low-Te attempt fails with non-finite Cu 2D5/2 density during early periods; BDF/Radau and bounded continuation attempts are recorded with period/component."
+      },
+      "threshold": "failure period/component recorded; BDF vs Radau and bounded continuation attempts documented without forcing convergence",
+      "evidence": "results/phase14/tables/real_case1_diagnosis.json"
+    },
+    {
+      "id": "P14-WP1-REAL-CASE-CONVERGENCE-01",
+      "status": "BLOCKED",
+      "passed": false,
+      "validation_type": "wp1_real_case_convergence",
+      "name": "WP1: real Cu Case I resolved-Cu full-period convergence",
+      "value": {
+        "full_converged": false,
+        "continuation_reached": 0.75
+      },
+      "threshold": "full real-current resolved-Cu periodic solution obtained without forcing floors",
+      "evidence": "results/phase14/tables/real_case1_diagnosis.json"
+    },
+    {
+      "id": "P14-WP2-NEUTRAL-GAS-CLOSURE-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp2_neutral_gas",
+      "name": "WP2: conservative two-zone neutral gas density/temperature closure with sputter wind heating and pressure-driven rarefaction",
+      "value": {
+        "wind_on": {
+          "peak_T_g_ir_K": 1544.8181156312269,
+          "final_argon_depletion_ir": 0.012949603152867972,
+          "particle_balance_residual_m3": -0.5764947883126457,
+          "energy_balance_residual_J": -5.5870590977020324e-11
+        },
+        "wind_off": {
+          "peak_T_g_ir_K": 300.0,
+          "final_argon_depletion_ir": 0.0
+        },
+        "parameter_status": "explicit effective model assumptions; not device-calibrated"
+      },
+      "threshold": "wind heats IR gas and drives positive pressure rarefaction; particle/energy balance residuals bounded",
+      "evidence": "results/phase14/tables/neutral_gas_closure.csv"
+    },
+    {
+      "id": "P14-WP3-AR-STAR-ONLINE-PENNING-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp3_ar_star_pool",
+      "name": "WP3: dynamic effective Ar* pool with online Cu Penning coupling and Cu particle conservation",
+      "value": {
+        "peak_n_star_m3": 1.3764811240379096e+16,
+        "integrated_penning_source_m3": 31560348287752.586,
+        "copper_balance_residual_m3": -256.0,
+        "ar_star_balance_residual_m3": 77945318.0,
+        "penning_rate_m3_s": 4.2e-15,
+        "qss": {
+          "n_star_qss_m3": 1.1029085826583685e+17,
+          "penning_source_qss_m3_s": 4.632069852824938e+20
+        }
+      },
+      "threshold": "positive Ar* and online Penning source; Cu nuclei conserved; QSS comparison finite",
+      "evidence": "results/phase14/tables/ar_star_pool_online.json"
+    },
+    {
+      "id": "P14-WP3-TWO-GROUP-ELECTRON-BALANCE-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp3_two_group",
+      "name": "WP3: initial two-group cold/hot electron particle and energy equations with explicit exchange/ionization/excitation terms",
+      "value": {
+        "peak_Te_cold_eV": 2.061267894643116,
+        "peak_Te_hot_eV": 11.022154698481732,
+        "particle_balance_residual_m3": 41785835900.5,
+        "energy_balance_residual_J_m3": -1.0550790662672282e-07
+      },
+      "threshold": "finite two-group states, hot/cold separation and bounded particle/energy residuals (synthetic model scope)",
+      "evidence": "results/phase14/tables/two_group_electron_balance.json"
+    },
+    {
+      "id": "P14-WP3-EVALUATED-DATA-GAPS-01",
+      "status": "BLOCKED",
+      "passed": false,
+      "validation_type": "wp3_data_gaps",
+      "name": "WP3: explicit evaluated-data and online-coupling gaps for Cu high levels, Al resolved network, Ar* quenching/stepwise data",
+      "value": {
+        "cu_high_lying_excited_levels": "blocked_missing_rates_for_4P/4D/4F/5s/5p4d and evaluated elastic",
+        "al_resolved_level_network": "blocked_missing_traceable_resolved_Al_rates",
+        "ar_star_quenching_and_stepwise_evaluated_data": "blocked_no_evaluated_Ar_star_quenching/stepwise dataset; effective pool parameters uncalibrated",
+        "online_ar_star_state_inside_default_irm": "not coupled into default 10/14-state IRM; pool is reduced external closure"
+      },
+      "threshold": "must remain explicit blocked items unless traceable data are acquired; no fabricated rates",
+      "evidence": "results/phase14/tables/collision_usage_audit.json"
+    },
+    {
+      "id": "P14-WP4-FULL-PERIOD-VALID-DOMAIN-01",
+      "status": "BLOCKED",
+      "passed": false,
+      "validation_type": "wp4_valid_domain_map",
+      "name": "WP4: representative 24-case full-period Al/Cu map with five-way outcome classification",
+      "value": {
+        "n_cases": 24,
+        "elapsed_s": 206.95998569999938,
+        "classification_counts": {
+          "numerical_failure": 24
+        },
+        "completed_count": 0,
+        "status_note": "all 24 full-period attempts did not reach convergence within 15-period BDF budget; recorded as numerical_failure/unknown, physical valid-domain map not established"
+      },
+      "threshold": "24 full-period cases classified into stable maintained / ignition limited / periodic extinction / out-of-valid-domain / numerical failure",
+      "evidence": "results/phase14/tables/full_periodic_valid_domain_map.csv"
+    },
+    {
+      "id": "P14-WP5-PVD-TO-AR-I-II-SPECTRUM-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp5_pvd_arspec_spectrum",
+      "name": "WP5: actual PVD pure-Ar PlasmaState -> ArSpecTwin theoretical Ar I/Ar II spectrum via read-only consumer CLI",
+      "value": {
+        "source_state": "results/phase14/states/pure_ar/plasma_state.json",
+        "pvd_te_eV": 2.4733411546912936,
+        "pvd_ne_m3": 3.8484475796017754e+17,
+        "pvd_total_ar_m3": 1.2110102002529267e+20,
+        "arspec_te_node_eV": 2.5,
+        "te_node_snap_delta_eV": -0.026658845308706436,
+        "arspec_te_node_relative_delta": -0.010663538123482575,
+        "arspec_model_id": "crv13_mcelroy45_r494_integrated_research_candidate",
+        "dataset_sha256": "eb1943c1e99e89e3f7a9c807347347ea2f3a4f3453e690d6c70be93673deaff5",
+        "condition_identity": "fd379f4f6ae4d6f7a07cdd7340aecfa4ed960f922ca77b9f3341a6838dffcc03",
+        "applicability_status": "VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE",
+        "solver_acceptance": {
+          "full_matrix_residual_ok": true,
+          "nonnegative_ok": true,
+          "particle_number_conservation_ok": true,
+          "charge_neutrality_ok": null
+        },
+        "fractions": {
+          "ArI": 0.002851882656145512,
+          "ArII": 0.5692829938764964,
+          "ArIII": 0.4278651234673573
+        },
+        "line_count": 82655,
+        "key_lines": [
+          {
+            "name": "ArI_811p75",
+            "transition_id": "rad:ArI:T07->ArI:T02",
+            "wavelength_nm": 811.7542,
+            "radiance_W_m2_sr": 0.007169771406410246,
+            "status": "defined"
+          },
+          {
+            "name": "ArI_750p59",
+            "transition_id": "rad:ArI:T15->ArI:T05",
+            "wavelength_nm": 750.5934,
+            "radiance_W_m2_sr": 0.0007869495063886128,
+            "status": "defined"
+          },
+          {
+            "name": "ArII_480p74",
+            "transition_id": "rad:ArII:T24->ArII:T08",
+            "wavelength_nm": 480.7363,
+            "radiance_W_m2_sr": 0.25475799692165313,
+            "status": "defined"
+          },
+          {
+            "name": "ArII_434p93",
+            "transition_id": "rad:ArII:T27->ArII:T08",
+            "wavelength_nm": 434.9286,
+            "radiance_W_m2_sr": 0.4796864833517072,
+            "status": "defined"
+          }
+        ],
+        "main_lines_top": [
+          {
+            "transition_id": "rad:ArII:T27->ArII:T08",
+            "upper_level_id": "ArII:T27",
+            "lower_level_id": "ArII:T08",
+            "wavelength_nm": 434.92857895810477,
+            "wavelength_medium": "vacuum",
+            "radiance_W_m2_sr": 0.4796864833517072
+          },
+          {
+            "transition_id": "rad:ArII:T24->ArII:T08",
+            "upper_level_id": "ArII:T24",
+            "lower_level_id": "ArII:T08",
+            "wavelength_nm": 480.7363410436666,
+            "wavelength_medium": "vacuum",
+            "radiance_W_m2_sr": 0.25475799692165313
+          },
+          {
+            "transition_id": "rad:ArII:T28->ArII:T09",
+            "upper_level_id": "ArII:T28",
+            "lower_level_id": "ArII:T09",
+            "wavelength_nm": 442.7243599649735,
+            "wavelength_medium": "vacuum",
+            "radiance_W_m2_sr": 0.19878031780224886
+          },
+          {
+            "transition_id": "akd87_rad:ArII:T34->ArII:T11",
+            "upper_level_id": "ArII:T34",
+            "lower_level_id": "ArII:T11",
+            "wavelength_nm": 488.12263130155736,
+            "wavelength_medium": "vacuum",
+            "radiance_W_m2_sr": 0.1445660793951739
+          },
+          {
+            "transition_id": "rad:ArII:T24->ArII:T04",
+            "upper_level_id": "ArII:T24",
+            "lower_level_id": "ArII:T04",
+            "wavelength_nm": 440.2222183977184,
+            "wavelength_medium": "vacuum",
+            "radiance_W_m2_sr": 0.10842808863085537
+          },
+          {
+            "transition_id": "rad:MC250NIST:047->023",
+            "upper_level_id": "ArII:MC2024:L047",
+            "lower_level_id": "ArII:T21",
+            "wavelength_nm": 461.085819,
+            "wavelength_medium": "vacuum",
+            "radiance_W_m2_sr": 0.10351601136320102
+          },
+          {
+            "transition_id": "rad:ArII:T25->ArII:T08",
+            "upper_level_id": "ArII:T25",
+            "lower_level_id": "ArII:T08",
+            "wavelength_nm": 473.7230169053257,
+            "wavelength_medium": "vacuum",
+            "radiance_W_m2_sr": 0.1033095678260087
+          },
+          {
+            "transition_id": "rad:ArII:T26->ArII:T09",
+            "upper_level_id": "ArII:T26",
+            "lower_level_id": "ArII:T09",
+            "wavelength_nm": 484.9163916563271,
+            "wavelength_medium": "vacuum",
+            "radiance_W_m2_sr": 0.06606701777652689
+          },
+          {
+            "transition_id": "akd87_rad:ArII:AKD87_4P2P32->ArII:T12",
+            "upper_level_id": "ArII:AKD87_4P2P32",
+            "lower_level_id": "ArII:T12",
+            "wavelength_nm": 476.6196812227798,
+            "wavelength_medium": "vacuum",
+            "radiance_W_m2_sr": 0.05376808162854965
+          },
+          {
+            "transition_id": "rad:MC250NIST:046->022",
+            "upper_level_id": "ArII:MC2024:L046",
+            "lower_level_id": "ArII:T20",
+            "wavelength_nm": 459.118365,
+            "wavelength_medium": "vacuum",
+            "radiance_W_m2_sr": 0.05292005652731412
+          }
+        ],
+        "full_spectrum_local_file": "data_local/phase14/arspec/pvd_pure_ar_te2p5_source_spectrum.json",
+        "full_spectrum_license_access": "Derived research data using author-authorized McElroy 2024 Ar II data (DOI 10.1016/j.jqsrt.2024.109080; citation required) and existing M10 local-only material; local-only in this repository; restore by explicit local copy only. Includes FAC-derived rates qualified for research use.",
+        "consumer_scope": "ArSpecTwin R4.11 cr-research CLI read-only; nearest verified McElroy node; no ArSpecTwin repo modification",
+        "arspec_cli_exit_code": 0,
+        "full_spectrum_bytes": 35567064,
+        "full_spectrum_sha256": "6e5f936b674e753528d690eba2b2810683cf0a409bd559ca9e663cf3bcc3b647"
+      },
+      "threshold": "non-empty spectrum, solver acceptance true, ArI/ArII lines present; node snapping and applicability status documented; full local spectrum stays in data_local/phase14",
+      "evidence": "results/phase14/tables/arspec_pvd_pure_ar_spectrum_summary.json"
+    },
+    {
+      "id": "P14-WP5-MULTISPECIES-FIXED-STATE-CONSUMER-01",
+      "status": "BLOCKED",
+      "passed": false,
+      "validation_type": "wp5_multispecies_consumer",
+      "name": "WP5: multi-species fixed charge-state Ar/Al/Cu consumer integration",
+      "value": {
+        "consumer_status": "BLOCKED_CONSUMER_NO_VERSIONED_REQUEST_READER_OR_FIXED_MULTI_CHARGE_STATE_CONSTRAINT",
+        "detail": "ArSpecTwin R4.11 CLI supports fixed-ne pure-Ar source spectrum (used above), but has no versioned arspec_cr_request reader or fixed per-charge-state population constraint for Ar/Al/Cu multi-species states; ArSpecTwin repo was not modified.",
+        "pvd_request_validated": true,
+        "request_file": "results/phase14/interop/arspec_request_phase14_pure_ar.json"
+      },
+      "threshold": "requires synchronized consumer reader and fixed charge-state constraint; repo boundary preserved",
+      "evidence": "results/phase14/tables/arspec_consumer_multispecies_probe.json"
+    },
+    {
+      "id": "P14-WP0-EVIDENCE-PATHS-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp0_evidence_hygiene",
+      "name": "WP0: generated Phase 14 public evidence contains no local absolute paths",
+      "value": {
+        "absolute_path_hits": []
+      },
+      "threshold": "no local absolute-path prefixes in results/phase14",
+      "evidence": "results/phase14/tables/evidence_hashes.csv"
+    }
+  ],
+  "headline": {
+    "real_case_full_converged": false,
+    "real_case_trigger_components": [
+      "ir_cu_2d5_density_m3",
+      "ir_metal_neutral_density_m3"
+    ],
+    "neutral_gas_ok": true,
+    "ar_star_online_ok": true,
+    "two_group_ok": true,
+    "valid_domain_map_counts": {
+      "numerical_failure": 24
+    },
+    "arspec_pvd_spectrum_ok": true,
+    "arspec_line_count": 82655,
+    "arspec_applicability_status": "VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE"
+  },
+  "limitations": [
+    "Real Cu Case I resolved-Cu full-period convergence remains BLOCKED; multi-method/continuation diagnosis records early-period non-finite component ir_cu_2d5_density_m3.",
+    "Neutral gas and two-group closures are explicit reduced model-scope implementations; effective transport/wind/exchange parameters are uncalibrated and not device-validated.",
+    "Ar* pool is a reduced external/online closure with effective quenching/wall/stepwise assumptions; default 10/14-state IRM does not yet carry dynamic Ar* state; evaluated Cu high-level/Al resolved data gaps remain explicit.",
+    "ArSpecTwin actual Ar I/Ar II spectrum uses R4.11 read-only CLI at nearest verified Te node 2.5 eV vs PVD Te=2.473 eV; status VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE and local-only full spectrum retained in data_local/phase14.",
+    "Multi-species fixed charge-state consumer integration remains BLOCKED; ArSpecTwin repo not modified.",
+    "Device-level validation remains BLOCKED."
+  ],
+  "reproduce": [
+    "python scripts/run_phase14_validation.py --require-local-data",
+    "python scripts/run_phase14_validation.py --interface-only"
+  ]
+}

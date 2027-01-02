@@ -149,7 +149,9 @@
         "IR-bulk particle and electron-energy exchange conserving totals",
         "flux-weighted species target loss split (n_i u_b) and composition-weighted sputter/SEE",
         "optional conservative Cu(2S,2D5/2,2D3/2,2P-QSS,Cu+) level balance with radiative decay and Ar+ charge transfer",
-        "optional explicit theoretical screened-Coulomb Born Cu/Al elastic energy loss (source_class=theoretical)"
+        "optional explicit theoretical screened-Coulomb Born Cu/Al elastic energy loss (source_class=theoretical)",
+        "Phase 15 optional integrated extension states: dynamic two-zone neutral gas density/internal energy, dynamic Ar* pool with online stepwise ionization and Penning pathway, and optional two-group hot/cold electron energy partition without double-counting base losses",
+        "Phase 15 continuation checkpoint save/resume and adaptive operating-domain scan with separate numerical/physical/maintenance axes"
       ],
       "operating_envelope": {
         "electron_temperature_eV_rate_table": [
@@ -163,21 +165,21 @@
         "geometry": "reduced two-zone IR/bulk 0D",
         "eedf": "Maxwellian (not stored for multi-time/zone state; eedf=None)"
       },
-      "numerical_validation": "Phase 3/6/10/11 regression + Phase 12 WP0 units/conservation/ratio + single-vs-two-zone + two-tolerance BDF numerical checks",
-      "physical_validation": "not_validated (module/numerical/model scope only; strict published-fit full-period credible cycle NOT_ESTABLISHED; explicit low-Te cross-section extension yields a model-scope 0.15x full-period credible case with published-fit scope false; strict v0.5 same-time literature Al/Cu NOT_MATCHED; ArSpecTwin consumer boundary blocked; device validation BLOCKED)",
+      "numerical_validation": "Phase 3/6/10/11 regression + Phase 12 WP0 units/conservation/ratio + single-vs-two-zone + two-tolerance BDF numerical checks + Phase 15 WP1 real-case continuation/checkpoint/conservation + WP3 integrated coupling conservation + WP4 adaptive operating-domain anchors",
+      "physical_validation": "not_validated (module/numerical/model scope only; strict published-fit full-period credible cycle NOT_ESTABLISHED; explicit low-Te cross-section extension yields a model-scope full-period real Cu Case I current continuation case with published-fit scope false; strict v0.5 same-time literature Al/Cu NOT_MATCHED; fixed_charge_state pure-Ar Ar I/Ar II spectral loop demonstrated read-only with exact species preservation; metal/Ar* fixed-state spectra blocked; device validation BLOCKED)",
       "known_limitations": [
         "reduced two-zone closure not spatial/PIC",
         "published Cu Table 1 cold-electron fits valid Te=1-7 eV and Ar 0.03-5 eV; afterglow Te min ~0.013-0.021 eV is outside strict range and flagged; low-Te ALADDIN cross-section integral audited instead of silent fit extrapolation",
-        "resolved Cu IRM couples 2S/2D5/2D3 dynamically and 2P algebraically QSS (7 ns radiative lifetime); Ar* Penning is available only in offline kinetics because IRM lacks Ar* population; Ar* quenching remains data-blocked",
+        "resolved Cu IRM couples 2S/2D5/2D3 dynamically and 2P algebraically QSS (7 ns radiative lifetime); Phase 15 optional dynamic Ar* pool with online Penning exists in main IRM with explicit effective/uncalibrated quenching/wall/stepwise rates; evaluated Ar* data remain blocked",
         "Cu higher excited levels (4P/4D/4F,5s,5p/4d) and Shorifuddoza evaluated elastic data are unavailable; Fig.1 epsilon_c audit shows explicit -12% to -33% residuals; no reference fitting",
         "screened-Coulomb Born Cu/Al elastic model is theoretical (not evaluated data), omits low-energy polarization/exchange/resonances",
         "predicted-current mode without external circuit impedance/current limit is numerically unstable for Case I; waveform-constrained bohm_limited remains the stable closure",
-        "Al elastic/charge-exchange/metastable-resolved processes and Ar* quenching missing; no rates fabricated",
+        "Al elastic/charge-exchange/metastable-resolved processes are missing; integrated Ar* and two-group effective parameters are model-scope assumptions, not calibrated or evaluated data",
         "SEE/other heating efficiencies and rarefaction coupling are effective parameters; no parameter calibration to literature observables",
-        "no per-time/per-zone EEDF in PlasmaState v0.1; ArSpecTwin currently lacks arspec_cr_request reader and fixed charge-state constraint (consumer boundary BLOCKED)",
+        "no per-time/per-zone EEDF in PlasmaState v0.1; Phase 15 fixed-charge-state consumer preserves Ar I/Ar II species totals and charge neutrality but remains pure-Ar Ar I/Ar II scope; multi-species metal/Ar* fixed-state consumption remains BLOCKED",
         "no metal CR/spectra; device-level physical validation remains BLOCKED",
         "explicit low-Temperature cross-section extension (floor 0.01 eV) uses Eq.3/Eq.4 excitation, ALADDIN scaled ionization, step-threshold fine-structure mixing anchored at 1 eV and theoretical elastic; it is a documented model-scope approximation, not evaluated low-energy data; published-fit validity [1,5] eV and published-fit full-period credibility remain separately false.",
-        "Phase 13: real-case resolved-Cu full-period solve fails early (period 3 non-finite); dynamic Ar* pool/online Penning, Cu high excited levels, resolved Al levels and independent hot-electron group remain blocked; ArSpecTwin consumer lacks fixed charge-state reader; device validation BLOCKED."
+        "Phase 15: real Cu Case I 15%->100% continuation converges under the explicit low-Te cross-section extension model-scope approximation; published-fit full-period credible solution still not established; ArSpecTwin was not modified and no runtime dependency was added; device validation BLOCKED."
       ],
       "excluded_features": [
         "first-principles gas heating/expansion",

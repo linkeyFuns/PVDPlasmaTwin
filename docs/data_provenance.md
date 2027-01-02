@@ -131,3 +131,9 @@ Phase 3 未新增任何真实 HiPIMS 波形/材料数据：周期梯形脉冲由
 - Phase 13 未新增受限原始数据入库；新增 5 态单区 IRM、串联电阻电路耦合、Ar 稀化消融与 162 组参数扫描仅使用已有本地速率/波形数据与公开文献协议元数据。
 - Ar–Cu HiPIMS 电路预测状态（含受限数字化波形电压/电流）与对应 ArSpec 请求只写 gitignored `data_local/phase13/`；`results/phase13/` 仅保留相对路径的摘要表/JSON/报告与纯 Ar/Ar–Al DCMS 公共状态请求。
 - ArSpecTwin 仓库未修改；端到端光谱输出消费端阻塞（无 arspec_cr_request reader、无固定各价态布居约束）。
+
+## 13. Phase 14 边界与受限输出
+
+- 未新增受限原始数据入库；WP2 中性气体候选闭合、WP3 Ar* 池/双群电子方程与 WP4 全周期有效工况图均使用显式参数/既有本地数据集，所有未标定有效参数均明确标注，不冒充 evaluated 数据。
+- WP5 通过只读调用本地 ArSpecTwin R4.11 `cr-research` CLI 生成 PVD 纯 Ar 态理论源谱；因输出依赖本地受限原子数据（McElroy 2024 / local-only），完整 300–900 nm 谱文件仅保存在 gitignored `data_local/phase14/arspec/`，公开仓库只保留摘要 JSON、条件/数据哈希、关键线列表引用与哈希，不复制原始受限谱数组。
+- ArSpecTwin 仓库未修改；多物种固定各电荷态布居约束与 versioned `arspec_cr_request` reader 缺失保持显式 BLOCKED。

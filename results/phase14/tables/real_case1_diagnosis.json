@@ -1,0 +1,110 @@
+{
+  "method_attempts": [
+    {
+      "method": "BDF",
+      "current_scale": 1.0,
+      "converged": false,
+      "elapsed_s": 10.59271560000343,
+      "error": "period 3/5: periodic integration failed: state must contain only finite values: ir_cu_2d5_density_m3=inf",
+      "period_index": 3,
+      "trigger_component": "ir_cu_2d5_density_m3",
+      "last_time_s": 0.0
+    },
+    {
+      "method": "Radau",
+      "current_scale": 1.0,
+      "converged": false,
+      "elapsed_s": 0.8610735000038403,
+      "error": "period 1/4: periodic integration failed: state must contain only finite values: ir_metal_neutral_density_m3=inf",
+      "period_index": 1,
+      "trigger_component": "ir_metal_neutral_density_m3",
+      "last_time_s": 0.0
+    }
+  ],
+  "scale_attempts": [
+    {
+      "method": "BDF",
+      "current_scale": 0.5,
+      "converged": false,
+      "elapsed_s": 22.96876890000567,
+      "error": "periodic IRM did not converge within 5 periods: last max log state change=1.883e-01 (tol 0.0001), max closure=8.855e-06 (tol 1e-05)",
+      "period_index": 5,
+      "trigger_component": null,
+      "last_time_s": 0.0017857142857142857
+    },
+    {
+      "method": "BDF",
+      "current_scale": 0.75,
+      "converged": false,
+      "elapsed_s": 7.217117200001667,
+      "error": "period 3/5: periodic integration failed: state must contain only finite values: ir_cu_2d5_density_m3=inf",
+      "period_index": 3,
+      "trigger_component": "ir_cu_2d5_density_m3",
+      "last_time_s": 0.0
+    },
+    {
+      "method": "BDF",
+      "current_scale": 1.0,
+      "converged": false,
+      "elapsed_s": 7.3918256999968435,
+      "error": "period 3/5: periodic integration failed: state must contain only finite values: ir_cu_2d5_density_m3=inf",
+      "period_index": 3,
+      "trigger_component": "ir_cu_2d5_density_m3",
+      "last_time_s": 0.0
+    }
+  ],
+  "continuation": {
+    "converged": false,
+    "reached_parameter": 0.75,
+    "start_parameter": 0.15,
+    "target_parameter": 1.0,
+    "message": "continuation stopped after max_total_attempts=4",
+    "attempts": [
+      {
+        "parameter_value": 0.15,
+        "status": "converged",
+        "converged": true,
+        "elapsed_s": 107.74457580000308,
+        "n_periods": 34,
+        "error_type": null,
+        "error_message": null,
+        "period_index": null,
+        "last_state_finite": null
+      },
+      {
+        "parameter_value": 0.35,
+        "status": "converged",
+        "converged": true,
+        "elapsed_s": 170.2781834999987,
+        "n_periods": 33,
+        "error_type": null,
+        "error_message": null,
+        "period_index": null,
+        "last_state_finite": null
+      },
+      {
+        "parameter_value": 0.55,
+        "status": "converged",
+        "converged": true,
+        "elapsed_s": 102.42515860000276,
+        "n_periods": 20,
+        "error_type": null,
+        "error_message": null,
+        "period_index": null,
+        "last_state_finite": null
+      },
+      {
+        "parameter_value": 0.75,
+        "status": "converged",
+        "converged": true,
+        "elapsed_s": 115.04384819999541,
+        "n_periods": 20,
+        "error_type": null,
+        "error_message": null,
+        "period_index": null,
+        "last_state_finite": null
+      }
+    ]
+  },
+  "diagnosis": "Real Case I resolved-Cu low-Te attempt fails with non-finite Cu 2D5/2 density during early periods; BDF/Radau and bounded continuation attempts are recorded with period/component."
+}

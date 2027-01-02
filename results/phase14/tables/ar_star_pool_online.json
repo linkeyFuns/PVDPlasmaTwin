@@ -1,0 +1,29 @@
+{
+  "parameters": {
+    "electron_density_m3": 1e+18,
+    "argon_ground_density_m3": 1e+20,
+    "excitation_rate_m3_s": 1.3698109977182914e-16,
+    "stepwise_ionization_rate_m3_s": 0.0,
+    "quenching_frequency_per_s": 100000.0,
+    "wall_loss_frequency_per_s": 20000.0,
+    "penning_rate_m3_s": 4.2e-15,
+    "electron_temperature_eV": 2.5,
+    "star_excitation_energy_eV": 11.55,
+    "copper_ionization_energy_eV": 7.726
+  },
+  "result": {
+    "peak_n_star_m3": 1.3764811240379096e+16,
+    "final_n_star_m3": 1.3764811240379096e+16,
+    "final_n_cu_ground_m3": 9.999684396542129e+17,
+    "final_n_cu_plus_m3": 32560345786855.883,
+    "integrated_penning_source_m3": 31560348287752.586,
+    "ar_star_balance_residual_m3": 77945318.0,
+    "copper_nuclei_balance_residual_m3": -256.0,
+    "qss_comparison": {
+      "n_star_qss_m3": 1.1029085826583685e+17,
+      "penning_source_qss_m3_s": 4.632069852824938e+20
+    },
+    "nfev": 56
+  },
+  "rate_source": "Ar excitation rate from local IEEJ Maxwellian table; Cu Penning rate from Gudmundsson 2022 Table 1; stepwise=0 and quenching/wall frequencies explicit uncalibrated assumptions"
+}

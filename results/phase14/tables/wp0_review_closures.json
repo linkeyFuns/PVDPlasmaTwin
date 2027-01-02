@@ -1,0 +1,8 @@
+{
+  "penning_missing_entries": 1,
+  "resolved_cu_included_entries": 1,
+  "penning_not_marked_equation_used": true,
+  "prior_scan_failed_classified_unknown": true,
+  "prior_circuit_max_kcl_residual": 2.5669830194508813e-13,
+  "workbench_circuit_controls_present": true
+}

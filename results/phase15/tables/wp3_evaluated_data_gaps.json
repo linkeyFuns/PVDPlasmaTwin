@@ -1,0 +1,9 @@
+{
+  "status": "BLOCKED",
+  "items": [
+    "evaluated Ar* quenching/stepwise/Penning cross sections",
+    "Cu resolved high-lying levels (n>=5) and back-coupling data",
+    "Al resolved level network data"
+  ],
+  "note": "integrated couplings use explicit effective/uncalibrated model-scope parameters; no fabricated rates"
+}

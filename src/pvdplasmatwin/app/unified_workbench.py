@@ -596,6 +596,60 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
     else:
         fast_recapture = 0.0
         fast_bulk = 0.0
+    with st.expander("Phase 15 综合耦合（可选；默认关闭保持回归兼容）", expanded=False):
+        pc = st.columns(3)
+        couple_neutral_gas_dynamic = pc[0].checkbox(
+            "中性气体动态密度/内能（两区）", key="unified_couple_neutral_gas_dynamic"
+        )
+        couple_ar_star_penning = pc[1].checkbox(
+            "动态 Ar* 池 + 在线 Penning 电离", key="unified_couple_ar_star_penning"
+        )
+        couple_two_group_electrons = pc[2].checkbox(
+            "冷/热双群电子能量（不重复计入损失）", key="unified_couple_two_group_electrons"
+        )
+        pg = st.columns(3)
+        neutral_gas_refill = pg[0].number_input(
+            "中性气体回填频率 (1/s)", min_value=0.0, value=1000.0, step=100.0,
+            disabled=not couple_neutral_gas_dynamic, key="unified_neutral_gas_refill",
+        )
+        neutral_gas_flow = pg[1].number_input(
+            "中性气体压力交换流量 (m³/s)", min_value=0.0, value=1.0e-4, format="%.2e",
+            disabled=not couple_neutral_gas_dynamic, key="unified_neutral_gas_flow",
+        )
+        neutral_gas_wall_loss = pg[2].number_input(
+            "中性气体壁面能量损失频率 (1/s)", min_value=0.0, value=0.0, step=10.0,
+            disabled=not couple_neutral_gas_dynamic, key="unified_neutral_gas_wall_loss",
+        )
+        pa = st.columns(4)
+        ar_star_initial = pa[0].number_input(
+            "Ar* 初始密度 (m⁻³)", min_value=0.0, value=1.0e12, format="%.2e",
+            disabled=not couple_ar_star_penning, key="unified_ar_star_initial_density",
+        )
+        ar_star_quench = pa[1].number_input(
+            "Ar* 猝灭频率 (1/s)", min_value=0.0, value=1.0e5, format="%.2e",
+            disabled=not couple_ar_star_penning, key="unified_ar_star_quench",
+        )
+        ar_star_wall = pa[2].number_input(
+            "Ar* 壁面损失频率 (1/s)", min_value=0.0, value=2.0e4, format="%.2e",
+            disabled=not couple_ar_star_penning, key="unified_ar_star_wall",
+        )
+        ar_star_penning = pa[3].number_input(
+            "Ar* Penning 速率 (m³/s)", min_value=0.0, value=4.2e-15, format="%.2e",
+            disabled=not couple_ar_star_penning, key="unified_ar_star_penning",
+        )
+        pt = st.columns(3)
+        two_group_hot_fraction = pt[0].number_input(
+            "热电子损失分配比例", min_value=0.0, max_value=1.0, value=0.05, step=0.01,
+            disabled=not couple_two_group_electrons, key="unified_two_group_hot_fraction",
+        )
+        two_group_input_hot = pt[1].number_input(
+            "输入热电子分配比例", min_value=0.0, max_value=1.0, value=0.5, step=0.05,
+            disabled=not couple_two_group_electrons, key="unified_two_group_input_hot",
+        )
+        two_group_exchange = pt[2].number_input(
+            "群间交换频率 (1/s)", min_value=0.0, value=1.0e3, format="%.2e",
+            disabled=not couple_two_group_electrons, key="unified_two_group_exchange",
+        )
     if st.button("运行 HiPIMS 周期求解", key="btn_unified_hipims_run", type="primary"):
         try:
             if kind == "trapezoidal":
@@ -665,6 +719,19 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
                 target_edge_to_center_ratio=device.target_edge_to_center_ratio,
                 wall_kinetic_energy_factor=device.wall_kinetic_energy_factor,
                 wall_sheath_energy_eV=device.wall_sheath_energy_eV,
+                couple_neutral_gas_dynamic=bool(couple_neutral_gas_dynamic),
+                neutral_gas_refill_frequency_per_s=float(neutral_gas_refill),
+                neutral_gas_pressure_exchange_volume_flow_m3_s=float(neutral_gas_flow),
+                neutral_gas_wall_energy_loss_frequency_per_s=float(neutral_gas_wall_loss),
+                couple_ar_star_penning=bool(couple_ar_star_penning),
+                ar_star_initial_density_m3=float(ar_star_initial),
+                ar_star_quenching_frequency_per_s=float(ar_star_quench),
+                ar_star_wall_loss_frequency_per_s=float(ar_star_wall),
+                ar_star_penning_rate_m3_s=float(ar_star_penning),
+                couple_two_group_electrons=bool(couple_two_group_electrons),
+                two_group_hot_fraction=float(two_group_hot_fraction),
+                two_group_input_hot_fraction=float(two_group_input_hot),
+                two_group_intergroup_exchange_frequency_per_s=float(two_group_exchange),
             )
             model = HipimsIrmModel(assets["ar_rates"], assets["metal_rates"], assets["target"], params, waveform)
             solution = solve_periodic_hipims(
@@ -686,6 +753,13 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
                         "summary": dict(solution.summary),
                         "period_metrics": dict(solution.period_metrics),
                         "waveform_info": waveform_info,
+                        "phase15_coupling": {
+                            "neutral_gas_dynamic": bool(couple_neutral_gas_dynamic),
+                            "ar_star_penning": bool(couple_ar_star_penning),
+                            "two_group_electrons": bool(couple_two_group_electrons),
+                            "state_size": int(model.state_size),
+                            "state_names": list(model.state_names),
+                        },
                     },
                     "unified_hipims_frame": frame,
                 },
@@ -720,6 +794,7 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
         st.caption(
             f"电流闭合 {summary.get('current_closure')} · 功率模型 {summary.get('power_deposition_model')} · "
             f"活跃阶段电流供给赤字 {summary.get('current_supply_deficit_fraction_during_active_current', float('nan')):.3f} · "
+            f"Phase15 耦合状态数 {result.get('phase15_coupling', {}).get('state_size', 10)} · "
             "器件级验证：未完成（仅模型范围分析）"
         )
         frame = st.session_state.get("unified_hipims_frame")
@@ -927,6 +1002,21 @@ def _render_data_tab(assets: dict[str, Any]) -> None:
         "（无真实许可基准数据时保持阻塞，不把合成结果当真实物理验证）"
     )
     st.json(status)
+    phase15_summary_path = Path(__file__).resolve().parents[3] / "results" / "phase15" / "phase15_validation_summary.json"
+    with st.expander("Phase 15 综合物理与固定电荷态光谱验证摘要", expanded=False):
+        if phase15_summary_path.is_file():
+            try:
+                phase15_summary = json.loads(phase15_summary_path.read_text(encoding="utf-8"))
+                st.caption(
+                    f"gate=`{phase15_summary.get('gate_status')}` · "
+                    f"core_checks_passed={phase15_summary.get('core_checks_passed')} · "
+                    f"blocked={phase15_summary.get('blocked_check_ids')}"
+                )
+                st.json(phase15_summary.get("headline", {}))
+            except Exception as exc:  # noqa: BLE001
+                st.warning(f"无法读取 Phase 15 验证摘要：{exc}")
+        else:
+            st.info("尚无 Phase 15 公共验证摘要；运行 scripts/run_phase15_validation.py 后显示。")
 
 
 def _render_export_tab(assets: dict[str, Any]) -> None:

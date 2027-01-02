@@ -1,0 +1,472 @@
+{
+  "phase": 15,
+  "date": "2027-01-02",
+  "gate_status": "PARTIAL_PASS_MODEL_SCOPE_WITH_EXPLICIT_BLOCKED_DATA_AND_MULTISPECIES_GAPS",
+  "core_checks_passed": true,
+  "failed_check_ids": [],
+  "blocked_check_ids": [
+    "P15-WP3-EVALUATED-DATA-GAPS-01",
+    "P15-WP2-MULTISPECIES-SCOPE-01"
+  ],
+  "checks": [
+    {
+      "id": "P15-WP3-NEUTRAL-GAS-INTEGRATION-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp3_neutral_gas_integration",
+      "name": "WP3: dynamic neutral gas coupled into main IRM state/RHS with flow-direction upstream temperature and energy ledger",
+      "value": {
+        "state_size": 12,
+        "forward_gas_flow_ir_to_bulk_m3_s": 2.41432350534664e+16,
+        "forward_donor_temperature_ir_K": 900.0,
+        "forward_bulk_exchange_W_m3": 0.05,
+        "forward_bulk_exchange_expected_W_m3": 0.05,
+        "reverse_gas_flow_ir_to_bulk_m3_s": -3.62148525801996e+16,
+        "reverse_donor_temperature_bulk_K": 1200.0,
+        "reverse_ir_exchange_W_m3": 0.9,
+        "reverse_ir_exchange_expected_W_m3": 0.9,
+        "gas_energy_residual_ir_W_m3": 0.0,
+        "gas_energy_residual_bulk_W_m3": 0.0,
+        "reverse_energy_residual_ir_W_m3": 0.0,
+        "reverse_energy_residual_bulk_W_m3": 0.0,
+        "upstream_temperature_selected_by_flow_direction": true
+      },
+      "threshold": "reverse and forward exchange select upstream donor temperature; gas energy residual within 1e-6 relative scale",
+      "evidence": "results/phase15/tables/wp3_integrated_coupling_checks.json"
+    },
+    {
+      "id": "P15-WP3-AR-STAR-PENNING-INTEGRATION-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp3_ar_star_penning_integration",
+      "name": "WP3: dynamic Ar* pool with online stepwise ionization and Penning pathway conserves Ar/e/M nuclei and energy",
+      "value": {
+        "state_size": 12,
+        "ar_star_source_ir_m3_s": 1.4926844281018827e+21,
+        "penning_source_ir_m3_s": 2100000000000.0,
+        "stepwise_source_ir_m3_s": 5000000000000001.0,
+        "ar_star_density_ir_m3": 50000000000000.0,
+        "argon_nuclei_residual_global_s": 0.0,
+        "electron_particle_residual_global_s": 1024.0,
+        "metal_nuclei_residual_global_s": 128.0,
+        "electron_energy_residual_global_W": -7.105427357601002e-15,
+        "effective_parameters": {
+          "ar_star_quenching_frequency_per_s": 100000.0,
+          "ar_star_wall_loss_frequency_per_s": 20000.0,
+          "ar_star_stepwise_rate_m3_s": 1e-15,
+          "ar_star_penning_rate_m3_s": 4.2e-15,
+          "source_note": "explicit effective/uncalibrated model-scope assumptions; not evaluated Ar* data"
+        }
+      },
+      "threshold": "Ar* source/quench/wall/stepwise/Penning terms explicit; global electron/metal/argon/energy residuals <=1e-9 scaled",
+      "evidence": "results/phase15/tables/wp3_integrated_coupling_checks.json"
+    },
+    {
+      "id": "P15-WP3-TWO-GROUP-INTEGRATION-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp3_two_group_integration",
+      "name": "WP3: optional two-group hot/cold electron partition preserves total base electron energy RHS without double-counting losses",
+      "value": {
+        "state_size": 12,
+        "base_rhs_relative_difference": 0.0,
+        "hot_temperature_ir_eV": 25.0,
+        "cold_temperature_ir_eV": 1.3157894736842106,
+        "hot_loss_fraction_ir": 0.3448275862068966,
+        "hot_loss_fraction_bulk": 0.3448275862068966,
+        "p_inelastic_ir_W_m3": 4512.362750603941,
+        "base_p_inelastic_ir_W_m3": 4512.362750603941,
+        "loss_ir_W_m3": 5532.667438290628,
+        "base_loss_ir_W_m3": 5532.667438290628,
+        "total_electron_energy_rhs_preserved": true,
+        "electron_energy_residual_global_W": -7.105427357601002e-15,
+        "effective_parameters": {
+          "two_group_hot_fraction": 0.05,
+          "two_group_input_hot_fraction": 0.5,
+          "two_group_intergroup_exchange_frequency_per_s": 1000.0,
+          "two_group_cold_ionization_rate_m3_s": 1e-16,
+          "two_group_hot_ionization_rate_m3_s": 1e-15,
+          "source_note": "explicit illustrative model-scope assumptions; no double counting of base electron energy losses"
+        }
+      },
+      "threshold": "base 10-state electron energy RHS relative difference <=1e-12; total P_inelastic and loss unchanged",
+      "evidence": "results/phase15/tables/wp3_integrated_coupling_checks.json"
+    },
+    {
+      "id": "P15-WP3-EVALUATED-DATA-GAPS-01",
+      "status": "BLOCKED",
+      "passed": false,
+      "validation_type": "wp3_evaluated_data_gaps",
+      "name": "WP3: evaluated Ar*/Cu-high-level/Al-resolved data gaps remain explicitly blocked",
+      "value": {
+        "status": "BLOCKED",
+        "items": [
+          "evaluated Ar* quenching/stepwise/Penning cross sections",
+          "Cu resolved high-lying levels (n>=5) and back-coupling data",
+          "Al resolved level network data"
+        ],
+        "note": "integrated couplings use explicit effective/uncalibrated model-scope parameters; no fabricated rates"
+      },
+      "threshold": "must remain BLOCKED until traceable evaluated data are available; no fabricated rates",
+      "evidence": "results/phase15/tables/wp3_evaluated_data_gaps.json"
+    },
+    {
+      "id": "P15-WP1-REAL-CASE-CONTINUATION-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp1_real_case_continuation",
+      "name": "WP1: real Cu Case I 15%->100% current continuation with checkpointing and failure diagnostics",
+      "value": {
+        "converged": true,
+        "start_parameter": 0.15,
+        "target_parameter": 1.0,
+        "reached_parameter": 1.0,
+        "resumed_from_parameter": 1.0,
+        "checkpoint_saves_this_run": 0,
+        "prior_checkpoint_saves": 6,
+        "message": "resumed continuation checkpoint already at target parameter 1",
+        "attempts": [
+          {
+            "parameter_value": 0.15,
+            "status": "converged",
+            "converged": true,
+            "elapsed_s": 62.57515989999956,
+            "n_periods": 34,
+            "error_type": null,
+            "error_message": null,
+            "period_index": null
+          },
+          {
+            "parameter_value": 0.35,
+            "status": "converged",
+            "converged": true,
+            "elapsed_s": 87.21395499999926,
+            "n_periods": 33,
+            "error_type": null,
+            "error_message": null,
+            "period_index": null
+          },
+          {
+            "parameter_value": 0.55,
+            "status": "converged",
+            "converged": true,
+            "elapsed_s": 57.16192130000127,
+            "n_periods": 20,
+            "error_type": null,
+            "error_message": null,
+            "period_index": null
+          },
+          {
+            "parameter_value": 0.75,
+            "status": "converged",
+            "converged": true,
+            "elapsed_s": 68.82286300000123,
+            "n_periods": 20,
+            "error_type": null,
+            "error_message": null,
+            "period_index": null
+          },
+          {
+            "parameter_value": 0.95,
+            "status": "converged",
+            "converged": true,
+            "elapsed_s": 66.57928520000132,
+            "n_periods": 23,
+            "error_type": null,
+            "error_message": null,
+            "period_index": null
+          },
+          {
+            "parameter_value": 1.0,
+            "status": "converged",
+            "converged": true,
+            "elapsed_s": 48.95094419999805,
+            "n_periods": 17,
+            "error_type": null,
+            "error_message": null,
+            "period_index": null
+          }
+        ],
+        "attempts_source": "local_prior_summary_resumed_at_target",
+        "n_attempts_live": 0,
+        "checkpoint_path": "data_local/phase15/case1_cont_checkpoint.json"
+      },
+      "threshold": "continuation reaches target current scale 1.0 without lowering density floors or heating coefficients; attempts and checkpoint metadata recorded",
+      "evidence": "results/phase15/tables/wp1_real_case_full_period_conservation.json"
+    },
+    {
+      "id": "P15-WP1-REAL-CASE-CONSERVATION-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp1_real_case_conservation",
+      "name": "WP1: full-period particle and energy conservation for the real Cu Case I resolved-Cu target solution",
+      "value": {
+        "available": true,
+        "converged": true,
+        "n_periods": 3,
+        "strict_solve_attempts": [
+          {
+            "method": "BDF",
+            "rtol": 1e-08,
+            "final_rtol": 1e-08,
+            "max_periods": 15,
+            "status": "converged",
+            "elapsed_s": 28.27172079999582,
+            "n_periods": 3,
+            "final_resolved_max_log_state_change": 4.103971209919692e-05,
+            "max_closure_relative": 6.823093931368615e-08,
+            "pulse_energy_imbalance_relative": 2.8762205677714273e-08
+          }
+        ],
+        "target_seed_source": "continuation_last_converged_state",
+        "period_metrics": {
+          "electron_particle_closure_relative": 1.038709033528323e-08,
+          "argon_nuclei_closure_relative": 2.595481852899457e-10,
+          "metal_nuclei_closure_relative": 6.823093931368615e-08,
+          "electron_energy_closure_relative": 3.3012076927637287e-08,
+          "max_closure_relative": 6.823093931368615e-08,
+          "pulse_energy_input_J": 0.02491587755303349,
+          "pulse_energy_loss_J": 0.024915878269669105,
+          "pulse_energy_delta_stored_J": 1.0588927472484841e-10,
+          "pulse_energy_imbalance_relative": 2.8762205677714273e-08,
+          "pulse_energy_closure_relative": 3.3012076927637287e-08,
+          "final_resolved_max_log_state_change": 4.103971209919692e-05,
+          "last_iteration_max_log_state_change": 5.297844080845876e-05,
+          "n_periods_iterated": 3
+        },
+        "summary": {
+          "peak_Te_ir_eV": 2.5776110494124116,
+          "min_Te_ir_eV": 0.012543794970556549,
+          "peak_ne_ir_m3": 7.810200938754723e+19,
+          "peak_effective_current_A": 20.58616090407281,
+          "peak_bohm_supply_current_A": 39.14704385929959,
+          "max_ir_argon_depletion_fraction": 0.9989814126226635,
+          "current_maintained_during_main_current_phase": true,
+          "current_maintained_during_active_phase": true,
+          "within_rates_validity_main_current_phase": true,
+          "credible_for_full_period_analysis": true,
+          "physical_validity_status": "valid_model_scope_with_low_te_cross_section_extension"
+        },
+        "state_finite_positive": true
+      },
+      "threshold": "max particle/electron-energy closure <=1e-5; pulse energy imbalance <=1e-5; final resolved period convergence <=1e-4",
+      "evidence": "results/phase15/tables/wp1_real_case_full_period_conservation.csv"
+    },
+    {
+      "id": "P15-WP1-CHECKPOINT-RECOVERY-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp1_checkpoint_recovery",
+      "name": "WP1: versioned continuation checkpoint validation/resume is active and auditable",
+      "value": {
+        "checkpoint_ok": true,
+        "checkpoint_error": null,
+        "resumed_from_parameter": 1.0,
+        "checkpoint_saves_this_run": 0,
+        "attempts_source": "local_prior_summary_resumed_at_target",
+        "n_recorded_attempts": 6
+      },
+      "threshold": "valid schema/version/target/state_names/finite positive state; resume metadata and attempt history recorded",
+      "evidence": "results/phase15/tables/wp1_real_case_full_period_conservation.json"
+    },
+    {
+      "id": "P15-WP2-FIXED-CHARGE-SPECIES-PRESERVATION-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp2_fixed_charge_state_preservation",
+      "name": "WP2: fixed-charge-state spectrum preserves exact Ar I and Ar II particle numbers and emits exact species lines",
+      "value": {
+        "validation_ok": true,
+        "failures": [],
+        "input_targets_m3": {
+          "ArI": 1.2071617526733249e+20,
+          "ArII": 3.8484475796017754e+17,
+          "ArIII": 0.0,
+          "total_ar_m3": 1.2110102002529267e+20,
+          "electron_density_m3": 3.8484475796017754e+17,
+          "ar_star_effective_lumped_m3": 0.0
+        },
+        "species_totals_m3": {
+          "ArI": 1.2071617526733246e+20,
+          "ArII": 3.848447579601779e+17,
+          "ArIII": 0.0
+        },
+        "species_relative_errors": {
+          "ArI": 2.714466385919989e-16,
+          "ArII": 9.978049383739692e-16,
+          "ArIII": 0.0
+        },
+        "line_counts_by_species": {
+          "ArI": 7422,
+          "ArII": 773,
+          "ArIII": 0
+        },
+        "key_line_species": [
+          "ArI",
+          "ArII"
+        ],
+        "solver_acceptance": {
+          "full_matrix_residual_ok": true,
+          "nonnegative_ok": true,
+          "particle_number_conservation_ok": true,
+          "fixed_charge_state_conservation_ok": true,
+          "charge_neutrality_ok": true,
+          "all_imposed_targets_exact": true
+        },
+        "consumer_exit_code": 0
+      },
+      "threshold": "input Ar I and Ar II targets each preserved within 1e-6 relative; positive ArI and ArII exact-species lines; ArIII zero",
+      "evidence": "results/phase15/tables/wp2_fixed_state_spectrum_summary.json"
+    },
+    {
+      "id": "P15-WP2-CHARGE-NEUTRALITY-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp2_charge_neutrality",
+      "name": "WP2: fixed-state spectrum charge neutrality and input quasi-neutrality are explicitly checked",
+      "value": {
+        "validation_ok": true,
+        "charge_density_m3": 3.848447579601779e+17,
+        "electron_density_m3": 3.8484475796017754e+17,
+        "charge_neutrality_relative_error": 9.978049383739692e-16,
+        "input_charge_neutrality_relative_error": 0.0,
+        "solver_acceptance": {
+          "full_matrix_residual_ok": true,
+          "nonnegative_ok": true,
+          "particle_number_conservation_ok": true,
+          "fixed_charge_state_conservation_ok": true,
+          "charge_neutrality_ok": true,
+          "all_imposed_targets_exact": true
+        }
+      },
+      "threshold": "charge neutrality relative error <=1e-6 for input and output; solver_acceptance.charge_neutrality_ok true",
+      "evidence": "results/phase15/tables/wp2_fixed_state_spectrum_summary.json"
+    },
+    {
+      "id": "P15-WP2-MULTISPECIES-SCOPE-01",
+      "status": "BLOCKED",
+      "passed": false,
+      "validation_type": "wp2_multispecies_scope",
+      "name": "WP2: multi-species metal/Ar* fixed-state spectral consumer scope",
+      "value": {
+        "status": "BLOCKED",
+        "detail": "Standalone fixed-charge-state reader is demonstrated for pure-Ar Ar I/Ar II. Ar/Al/Cu multi-species fixed-state consumption and Ar* spectroscopic mapping remain blocked; ArSpecTwin repo was not modified and no ArSpecTwin runtime dependency was introduced.",
+        "request_file": "results/phase15/interop/arspec_request_phase15_pure_ar.json"
+      },
+      "threshold": "remains BLOCKED; pure-Ar fixed charge-state Ar I/Ar II loop is validated separately",
+      "evidence": "results/phase15/tables/wp2_multispecies_scope.json"
+    },
+    {
+      "id": "P15-WP4-OPERATING-DOMAIN-ANCHORS-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp4_operating_domain_anchors",
+      "name": "WP4: 2-4 reliable physically valid periodic anchors with adaptive continuation budget and checkpointed failure recovery",
+      "value": {
+        "n_cases": 24,
+        "reliable_anchors": [
+          "Al_p0.5_V600_I2",
+          "Al_p0.5_V600_I5"
+        ],
+        "reliable_anchor_count": 2,
+        "numerically_reliable_anchors": [
+          "Al_p0.5_V600_I2",
+          "Al_p0.5_V600_I5",
+          "Cu_p0.5_V600_I2",
+          "Cu_p0.5_V600_I5"
+        ],
+        "completed_count": 14,
+        "classification_counts": {
+          "numerical_failure": 10,
+          "stable_maintained": 7,
+          "out_of_validity_domain": 5,
+          "periodic_extinction": 2
+        },
+        "adaptive_budget_schedule": [
+          15,
+          30,
+          60
+        ],
+        "warm_start_policy": "nearest completed numerically converged anchor state by normalized pressure/voltage/current distance; warm start is numerical only and physical validity is recorded separately",
+        "checkpoint_schema": "pvdplasmatwin_operating_domain_checkpoint",
+        "elapsed_s": 257.1137368999989,
+        "bounded_claim": "classification axes numerical_convergence/physical_validity/discharge_maintenance recorded separately; numerical failures remain explicit and are not re-labelled as physical extinction"
+      },
+      "threshold": "24-48 cases; 2-4 physically valid stable-maintained anchors satisfying convergence/closure/pulse-energy thresholds; separate numerical/physical/maintenance axes; explicit failure labels",
+      "evidence": "results/phase15/tables/wp4_operating_domain_adaptive_scan.csv"
+    },
+    {
+      "id": "P15-WP5-DATA-WORKBENCH-SYNC-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp5_sync_and_layering",
+      "name": "WP5: coupled models, continuation checkpoints and valid-domain results are synchronized into CLI/Workbench/capability manifest",
+      "value": {
+        "capability_manifest_updated": true,
+        "cli_integrated_coupling_flags": true,
+        "workbench_integrated_coupling_controls": true,
+        "cli_continuation_checkpoint_support": true,
+        "capability_manifest": "src/pvdplasmatwin/data/manifests/model_capabilities_v0.1.json",
+        "synthetic_vs_real_layering": {
+          "synthetic": [
+            "bundled synthetic rate/target datasets",
+            "interface fixed-state fixture",
+            "integrated coupling synthetic conservation checks"
+          ],
+          "local_real_or_literature": [
+            "ArSpecTwin local dataset/model asset root",
+            "NIFS/IEEJ/ALADDIN local rate manifests",
+            "Gudmundsson 2022 digitized waveform and Cu reduced/real local rates",
+            "Raadu 2011 Al geometry",
+            "Marcak/Buschhaus SEE local/CC-BY targets"
+          ],
+          "boundary": "restricted local raw data and full spectrum stay in data_local/; public evidence contains only derived metrics and hashes"
+        }
+      },
+      "threshold": "capability manifest mentions fixed-charge-state Phase 15 status; CLI/Workbench expose integrated couplings and continuation checkpoint controls",
+      "evidence": "results/phase15/tables/wp5_sync_and_layering.json"
+    },
+    {
+      "id": "P15-WP5-EVIDENCE-PATHS-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp5_evidence_hygiene",
+      "name": "WP5: generated Phase 15 public evidence contains no local absolute paths",
+      "value": {
+        "absolute_path_hits": []
+      },
+      "threshold": "no local absolute-path prefixes in results/phase15",
+      "evidence": "results/phase15/tables/evidence_hashes.csv"
+    }
+  ],
+  "headline": {
+    "real_case_continuation_converged": true,
+    "real_case_conservation_ok": true,
+    "fixed_state_spectrum_ok": true,
+    "fixed_state_neutrality_ok": true,
+    "integrated_neutral_gas_ok": true,
+    "integrated_ar_star_penning_ok": true,
+    "integrated_two_group_ok": true,
+    "reliable_anchors": [
+      "Al_p0.5_V600_I2",
+      "Al_p0.5_V600_I5"
+    ],
+    "numerically_reliable_anchors": [
+      "Al_p0.5_V600_I2",
+      "Al_p0.5_V600_I5",
+      "Cu_p0.5_V600_I2",
+      "Cu_p0.5_V600_I5"
+    ],
+    "operating_domain_completed": 14,
+    "operating_domain_cases": 24,
+    "operating_domain_classification_counts": {
+      "numerical_failure": 10,
+      "stable_maintained": 7,
+      "out_of_validity_domain": 5,
+      "periodic_extinction": 2
+    },
+    "local_full_spectrum": "data_local/phase15/arspec/pvd_pure_ar_fixed_state_spectrum.json",
+    "physical_validation_status": "BLOCKED_DEVICE_LEVEL_VALIDATION"
+  },
+  "bounded_claim": "Phase 15 closes review defects and delivers a resolved-Cu model-scope converged period -> state -> fixed-charge-state Ar I/Ar II spectrum chain; pure-Ar fixed-state line-preserving solve with local ArSpecTwin assets is demonstrated. Published-fit full-period credible solution, metal/Ar* fixed-state spectra, evaluated Ar*/Cu-high/Al-resolved data and device validation remain BLOCKED."
+}
