@@ -385,6 +385,13 @@ def test_batch_state_cache_tracks_manifest_arrays_file(tmp_path: Path):
     assert pair["tasks"]["spectra_custom_arrays"]["status"] == "cached"
     assert pair["tasks"]["spectra_custom_arrays"]["cache_key"] == first_key
 
+    manifest["written_utc"] = "2027-01-01T00:00:00Z"
+    manifest["provenance"]["created_utc"] = "2027-01-01T00:00:00Z"
+    state_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    timestamp_only = run_batch(spec_file, output_dir=output_dir, resume=True)
+    assert timestamp_only["tasks"]["spectra_custom_arrays"]["status"] == "cached"
+    assert timestamp_only["tasks"]["spectra_custom_arrays"]["cache_key"] == first_key
+
     alternate_path = tmp_path / "alternate.json"
     save_plasma_state(_synthetic_state(scale=1.4), alternate_path)
     custom_arrays.write_bytes((tmp_path / "alternate.npz").read_bytes())

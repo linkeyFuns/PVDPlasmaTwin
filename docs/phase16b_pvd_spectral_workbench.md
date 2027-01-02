@@ -94,7 +94,7 @@ $$\bar L_{\ell,z}=\frac{E_{\ell,z}}{t_{N-1}-t_0},\qquad \bar L_{\ell}^{\mathrm{s
   - `spectral`：`state_path` 或 `state_from_task`（依赖任务的导出状态），参数透传流水线（`backend`/`backend_config`/`request_id`/`created_utc`/`request_path`/`time_indices`/`zone_ids`/`zone_weights`/`include_transitions`/`write_csv`/`rel_tol`）。
 - 严格校验：schema/版本、未知字段、`task_id` 唯一/格式、未知依赖、循环依赖、`state_from_task` 必须列入 `depends_on`、`output_subdir` 禁止路径穿越/指向 tasks 根目录/任务间父子目录重叠；依赖拓扑排序执行。
 - 兼容/前提检查（`check_task_compatibility`/`check_batch_compatibility`）区分硬失败与前提缺失：条件配置/设备文件、状态文件、支持的 schema、模型能力、谱后端、外部消费环境 `python_executable`/`asset_root`/脚本/ArSpecTwin src 等显式记录；缺失前提时状态 `failed` 且错误类型 `PrerequisiteError`，不以缓存命中掩盖。
-- 缓存：每任务确定性 cache key 覆盖任务定义、规范版本、配置/状态文件内容哈希（状态数组按 manifest `arrays_file` 解析并哈希）、相关选项与外部资产配置指纹；命中前对任务输出目录做精确文件/目录索引与 SHA256 完整性校验，产物被增删改即失效重跑；相同输入二次运行全部 `cached` 且不增加 attempt；依赖上游状态的 `spectral` 任务将缓存判定推迟到依赖任务完成后，用当前上游输出重算 cache key，上游工况变更时自动失效重跑。
+- 缓存：每任务确定性 cache key 覆盖任务定义、规范版本、配置/状态文件内容哈希（状态 manifest 归一化运行时间戳，状态数组按 manifest `arrays_file` 解析并哈希）、相关选项与外部资产配置指纹；命中前对任务输出目录做精确文件/目录索引与 SHA256 完整性校验，产物被增删改即失效重跑；相同输入二次运行全部 `cached` 且不增加 attempt；依赖上游状态的 `spectral` 任务将缓存判定推迟到依赖任务完成后，用当前上游输出重算 cache key，上游工况变更时自动失效重跑。
 - 状态/失败恢复：`batch_status.json` 原子更新，每任务记录 `status`（`pending/running/success/cached/failed/skipped`）、`attempts_total`、历史、错误类型/消息、缓存命中、产物摘要；`resume=true` 支持修复规范后恢复失败任务；依赖失败的任务标记 `skipped`/`DependencyFailed`，独立任务继续执行；`only_tasks` 选择性执行不触碰未选任务；`max_retries` 有界重试并记录失败尝试历史。
 - 失败分类：`PrerequisiteError`（外部前提/输入文件缺失）、`DependencyFailed`、配置/解析错误、任务执行异常（未知）等，不把失败改写为成功或物理结论。
 

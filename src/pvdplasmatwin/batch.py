@@ -642,6 +642,19 @@ def _spectral_task_config(task: Mapping[str, Any], *, spec_dir: Path, state_path
     return pipeline_kwargs, cache_material
 
 
+def _normalize_state_manifest_for_cache(value: Any) -> Any:
+    """Drop run-time timestamp metadata so identical state content keeps the same cache key."""
+    if isinstance(value, Mapping):
+        return {
+            key: _normalize_state_manifest_for_cache(item)
+            for key, item in value.items()
+            if key not in {"written_utc", "created_utc", "migrated_utc"}
+        }
+    if isinstance(value, list):
+        return [_normalize_state_manifest_for_cache(item) for item in value]
+    return value
+
+
 def _task_cache_key(task: Mapping[str, Any], *, spec_dir: Path, state_path: Path | None) -> str:
     material: dict[str, Any] = {
         "producer_version": __version__,
@@ -675,18 +688,25 @@ def _task_cache_key(task: Mapping[str, Any], *, spec_dir: Path, state_path: Path
         pipeline_kwargs, cache_material = _spectral_task_config(task, spec_dir=spec_dir, state_path=state_path)
         material.update(cache_material)
         if state_path is not None and state_path.is_file():
-            material["state_manifest_sha256"] = _sha256_file(state_path)
             arrays_path = None
             try:
                 manifest = _load_json_strict(state_path)
             except Exception as exc:  # noqa: BLE001
+                material["state_manifest_sha256"] = _sha256_file(state_path)
                 material["state_manifest_error"] = str(exc)
             else:
-                arrays_file = manifest.get("arrays_file") if isinstance(manifest, Mapping) else None
-                if isinstance(arrays_file, str) and arrays_file:
-                    material["state_arrays_file"] = arrays_file
-                    arrays_path = (state_path.parent / arrays_file).resolve()
+                if isinstance(manifest, Mapping):
+                    material["state_manifest_sha256"] = _sha256_json(
+                        _normalize_state_manifest_for_cache(manifest)
+                    )
+                    arrays_file = manifest.get("arrays_file")
+                    if isinstance(arrays_file, str) and arrays_file:
+                        material["state_arrays_file"] = arrays_file
+                        arrays_path = (state_path.parent / arrays_file).resolve()
+                    else:
+                        material["state_arrays_file"] = None
                 else:
+                    material["state_manifest_sha256"] = _sha256_file(state_path)
                     material["state_arrays_file"] = None
             material["state_arrays_sha256"] = (
                 _sha256_file(arrays_path) if arrays_path is not None and arrays_path.is_file() else None
