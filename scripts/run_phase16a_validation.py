@@ -485,7 +485,7 @@ def _wp3_two_group_checks() -> dict[str, Any]:
 
     y_group = model.initial_state_guess(electron_density_m3=1.0e17, electron_temperature_eV=2.5)
     y_group[hot_slice.start] = 0.5 * y_group[4]
-    y_group[hot_slice.start + 1] = 0.5 * y_group[9]
+    y_group[hot_slice.start + 1] = 0.25 * y_group[9]
     f_group, group_terms = model.rhs_and_balance(t, y_group)
     f_hot = model.params.two_group_hot_fraction
     n_e_ir = y_group[1] + y_group[3]
@@ -507,6 +507,12 @@ def _wp3_two_group_checks() -> dict[str, Any]:
         and group_terms["group_averaged_rate_ratio_ir"] == pytest_approx(expected_rate / rates_cold)
         and group_terms["group_averaged_to_hot_rate_ratio_ir"] == pytest_approx(expected_rate / rates_hot)
     )
+    p_ex_hot_ir = group_terms["hot_cold_interzone_exchange_ir_W_m3"]
+    p_ex_hot_b = group_terms["hot_cold_interzone_exchange_bulk_W_m3"]
+    v_ir = model.params.volume_ir_m3
+    v_b = model.params.volume_bulk_m3
+    exchange_global = v_ir * (-p_ex_hot_ir) + v_b * p_ex_hot_b
+    exchange_scale = max(abs(v_ir * p_ex_hot_ir), abs(v_b * p_ex_hot_b), 1.0)
     energy_identity_ok = bool(
         abs(f_group[4] - (group_terms["p_in_ir_density"] - group_terms["loss_ir"] - group_terms["p_ex_ir"]))
         <= 1e-10 * max(abs(f_group[4]), 1.0)
@@ -516,10 +522,23 @@ def _wp3_two_group_checks() -> dict[str, Any]:
                 group_terms["two_group_input_hot_fraction_used"] * group_terms["p_in_ir_density"]
                 - group_terms["hot_electron_loss_ir_W_m3"]
                 - group_terms["hot_cold_exchange_ir_W_m3"]
-                - group_terms["hot_cold_interzone_exchange_ir_W_m3"]
+                - p_ex_hot_ir
             )
         )
         <= 1e-10 * max(abs(f_group[hot_slice.start]), 1.0)
+        and abs(
+            f_group[hot_slice.start + 1]
+            - (
+                group_terms["two_group_input_hot_fraction_used"] * group_terms["p_in_b_density"]
+                - group_terms["hot_electron_loss_bulk_W_m3"]
+                - group_terms["hot_cold_exchange_bulk_W_m3"]
+                + p_ex_hot_b
+            )
+        )
+        <= 1e-10 * max(abs(f_group[hot_slice.start + 1]), 1.0)
+        and abs(exchange_global) <= 1e-12 * exchange_scale
+        and p_ex_hot_ir != 0.0
+        and p_ex_hot_b == pytest_approx((v_ir / v_b) * p_ex_hot_ir)
     )
     signature = model.solver_transform_signature()
     all_ok = bool(
@@ -538,6 +557,9 @@ def _wp3_two_group_checks() -> dict[str, Any]:
         "invalid_domain_rejections": rejections,
         "group_rate_identity_ok": rate_identity_ok,
         "energy_rhs_identity_ok": energy_identity_ok,
+        "interzone_hot_exchange_ir_W_m3": p_ex_hot_ir,
+        "interzone_hot_exchange_bulk_W_m3": p_ex_hot_b,
+        "interzone_hot_exchange_volume_weighted_residual_W": exchange_global,
         "solver_transform_signature": signature,
         "state_size": model.state_size,
         "extension_slices": {k: [v.start, v.stop] for k, v in model._extension_slices.items()},
@@ -547,6 +569,8 @@ def _wp3_two_group_checks() -> dict[str, Any]:
         "group_averaged_rate_ratio_ir": group_terms["group_averaged_rate_ratio_ir"],
         "hot_temperature_ir_eV": group_terms["hot_electron_temperature_ir_eV"],
         "cold_temperature_ir_eV": group_terms["cold_electron_temperature_ir_eV"],
+        "hot_temperature_bulk_eV": group_terms["hot_electron_temperature_bulk_eV"],
+        "cold_temperature_bulk_eV": group_terms["cold_electron_temperature_bulk_eV"],
     }
 
 

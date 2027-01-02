@@ -30,8 +30,8 @@
 - `wp6_al_resolved_inventory_present`: `true`
 - `wp7_handoff_ok`: `true`
 - `wp7_handoff_path`: `"results/phase16a/interop/phase16a_periodic_state_handoff.json"`
-- `wp7_handoff_sha256`: `"0eb372731c0d3fa1b570062734568f7ed0c0a8b54414879622aad7b0bd532ef6"`
-- `total_elapsed_s`: `431.90798730000006`
+- `wp7_handoff_sha256`: `"50ada8cf1c26a8820202d4ddf064160db0fbf22b1bd451a90be3b7357fe98716"`
+- `total_elapsed_s`: `702.8322634000015`
 - `package_version`: `"0.2.0"`
 - `physical_validation_status`: `"BLOCKED_DEVICE_LEVEL_VALIDATION"`
 

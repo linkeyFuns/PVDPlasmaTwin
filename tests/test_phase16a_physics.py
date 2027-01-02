@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 import pytest
 
+from pvdplasmatwin.constants import ELEMENTARY_CHARGE_C
 from pvdplasmatwin.data import (
     get_bundled_synthetic_target,
     load_bundled_synthetic_dataset,
@@ -32,7 +34,7 @@ from pvdplasmatwin.discharge.state_handoff import (
 )
 
 
-def _coupled_model(**overrides):
+def _coupled_model(*, metal_rates=None, **overrides):
     base = dict(
         volume_ir_m3=0.001,
         volume_bulk_m3=0.009,
@@ -61,7 +63,7 @@ def _coupled_model(**overrides):
     )
     return HipimsIrmModel(
         load_bundled_synthetic_dataset(),
-        load_bundled_synthetic_metal_dataset(),
+        load_bundled_synthetic_metal_dataset() if metal_rates is None else metal_rates,
         get_bundled_synthetic_target("Al"),
         IrmParameters(**base),
         waveform,
@@ -171,6 +173,139 @@ def test_group_resolved_rates_weighted_by_group_density_and_feedback_to_main_net
     )
     assert "two_group_group_resolved_collision_rates" in model.solver_transform_signature()
     assert model.solver_transform_signature()["two_group_group_resolved_collision_rates"] is True
+
+
+def test_asymmetric_two_group_bulk_hot_exchange_balances_ir_transfer():
+    model = _coupled_model(couple_two_group_electrons=True)
+    hot_slice = model._extension_slices["two_group_hot"]
+    y = model.initial_state_guess(electron_density_m3=1.0e17, electron_temperature_eV=2.5)
+    y[hot_slice.start] = 0.5 * y[4]
+    y[hot_slice.start + 1] = 0.25 * y[9]
+    t = 4.0e-5
+    f, terms = model.rhs_and_balance(t, y)
+    p_ex_ir = terms["hot_cold_interzone_exchange_ir_W_m3"]
+    p_ex_b = terms["hot_cold_interzone_exchange_bulk_W_m3"]
+    volume_ratio = model.params.volume_ir_m3 / model.params.volume_bulk_m3
+    assert abs(p_ex_ir) > 0.0
+    assert p_ex_b == pytest.approx(volume_ratio * p_ex_ir, rel=1e-12)
+
+    input_hot = terms["two_group_input_hot_fraction_used"]
+    ir_expected = (
+        input_hot * terms["p_in_ir_density"]
+        - terms["hot_electron_loss_ir_W_m3"]
+        - terms["hot_cold_exchange_ir_W_m3"]
+        - p_ex_ir
+    )
+    ir_scale = max(
+        abs(f[hot_slice.start]), abs(input_hot * terms["p_in_ir_density"]),
+        abs(terms["hot_electron_loss_ir_W_m3"]), abs(p_ex_ir), 1.0e-30,
+    )
+    assert abs(f[hot_slice.start] - ir_expected) <= 1e-10 * ir_scale
+
+    bulk_expected = (
+        input_hot * terms["p_in_b_density"]
+        - terms["hot_electron_loss_bulk_W_m3"]
+        - terms["hot_cold_exchange_bulk_W_m3"]
+        + p_ex_b
+    )
+    bulk_scale = max(
+        abs(f[hot_slice.start + 1]), abs(input_hot * terms["p_in_b_density"]),
+        abs(terms["hot_electron_loss_bulk_W_m3"]), abs(p_ex_b), 1.0e-30,
+    )
+    assert abs(f[hot_slice.start + 1] - bulk_expected) <= 1e-10 * bulk_scale
+
+    v_ir = model.params.volume_ir_m3
+    v_b = model.params.volume_bulk_m3
+    weighted = v_ir * (-p_ex_ir) + v_b * p_ex_b
+    weighted_scale = max(abs(v_ir * p_ex_ir), abs(v_b * p_ex_b), 1.0)
+    assert abs(weighted) <= 1e-12 * weighted_scale
+
+
+def test_two_group_rate_validity_includes_group_temperatures():
+    model = _coupled_model(couple_two_group_electrons=True)
+    lo, hi = model.rates_validity_electron_temperature_eV
+    hot_slice = model._extension_slices["two_group_hot"]
+    f_hot = model.params.two_group_hot_fraction
+    t = 4.0e-5
+
+    y_in = model.initial_state_guess(electron_density_m3=1.0e17, electron_temperature_eV=2.5)
+    y_in[hot_slice.start] = f_hot * y_in[4]
+    y_in[hot_slice.start + 1] = f_hot * y_in[9]
+    diag_in = model.diagnostics(t, y_in)
+    assert lo <= diag_in.Te_ir_eV <= hi and lo <= diag_in.Te_bulk_eV <= hi
+    assert lo <= diag_in.cold_electron_temperature_ir_eV <= hi
+    assert lo <= diag_in.hot_electron_temperature_ir_eV <= hi
+    assert diag_in.within_rates_validity is True
+
+    y_out = model.initial_state_guess(electron_density_m3=1.0e17, electron_temperature_eV=2.5)
+    y_out[hot_slice.start] = 0.5 * y_out[4]
+    y_out[hot_slice.start + 1] = 0.5 * y_out[9]
+    diag_out = model.diagnostics(t, y_out)
+    assert lo <= diag_out.Te_ir_eV <= hi and lo <= diag_out.Te_bulk_eV <= hi
+    assert lo <= diag_out.cold_electron_temperature_ir_eV <= hi
+    assert lo <= diag_out.cold_electron_temperature_bulk_eV <= hi
+    assert diag_out.hot_electron_temperature_ir_eV > hi
+    assert diag_out.hot_electron_temperature_bulk_eV > hi
+    assert diag_out.within_rates_validity is False
+
+    base = _coupled_model()
+    y_base = base.initial_state_guess(electron_density_m3=1.0e17, electron_temperature_eV=2.5)
+    assert base.diagnostics(t, y_base).within_rates_validity is True
+
+
+def test_two_group_lumped_metal_energy_loss_sums_cold_and_hot_group_losses():
+    metal = load_bundled_synthetic_metal_dataset()
+    base_process = metal.processes["al_ionization"]
+    temperature_process = replace(
+        base_process,
+        energy_loss_rule="temperature_table",
+        rate_model="maxwellian_table",
+        maxwellian_temperature_eV=np.array([0.1, 1.0, 10.0, 100.0]),
+        maxwellian_rate_m3_s=np.array([1.0e-17, 1.0e-16, 1.0e-15, 1.0e-14]),
+        maxwellian_energy_loss_eV=np.array([10.0, 15.0, 25.0, 50.0]),
+    )
+    metal_temperature = replace(
+        metal,
+        processes={**metal.processes, "al_ionization": temperature_process},
+    )
+    model = _coupled_model(
+        metal_rates=metal_temperature,
+        couple_two_group_electrons=True,
+    )
+    hot_slice = model._extension_slices["two_group_hot"]
+    y = model.initial_state_guess(electron_density_m3=1.0e17, electron_temperature_eV=2.5)
+    y[hot_slice.start] = 0.5 * y[4]
+    y[hot_slice.start + 1] = 0.25 * y[9]
+    _, terms = model.rhs_and_balance(4.0e-5, y)
+    quantities = model.state_quantities(y)
+    f_hot = model.params.two_group_hot_fraction
+    for zone_index, (total_key, mean_rate_key) in enumerate(
+        (("metal_energy_loss_ir_W_m3", "rates_ir"), ("metal_energy_loss_bulk_W_m3", "rates_bulk"))
+    ):
+        n_e = quantities["electron_density_m3"][zone_index]
+        n_m = quantities["metal_neutral_density_m3"][zone_index]
+        n_hot = f_hot * n_e
+        n_cold = (1.0 - f_hot) * n_e
+        te_hot = quantities["hot_electron_temperature_eV"][zone_index]
+        te_cold = quantities["cold_electron_temperature_eV"][zone_index]
+        k_hot = model._rate_value("metal_ionization", te_hot)
+        k_cold = model._rate_value("metal_ionization", te_cold)
+        loss_hot = model._metal_ionization.energy_loss_at_temperature_eV(te_hot)
+        loss_cold = model._metal_ionization.energy_loss_at_temperature_eV(te_cold)
+        expected = ELEMENTARY_CHARGE_C * n_m * (
+            n_hot * k_hot * loss_hot + n_cold * k_cold * loss_cold
+        )
+        actual = terms[total_key]
+        assert actual == pytest.approx(expected, rel=1e-12)
+        te_mean = quantities["Te_ir_eV"] if zone_index == 0 else quantities["Te_bulk_eV"]
+        mean_based = (
+            ELEMENTARY_CHARGE_C
+            * n_e
+            * n_m
+            * terms[mean_rate_key]["metal_ionization"]
+            * model._metal_ionization.energy_loss_at_temperature_eV(te_mean)
+        )
+        assert abs(actual - mean_based) > 1e-6 * max(abs(actual), 1.0)
 
 
 def test_checkpoint_dataset_fingerprint_hashes_actual_file_bytes(tmp_path):

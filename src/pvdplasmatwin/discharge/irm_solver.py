@@ -798,6 +798,19 @@ def solve_periodic_hipims(
             (fine_te_ir_for_pub >= p_lo) & (fine_te_ir_for_pub <= p_hi)
             & (fine_te_bulk_for_pub >= p_lo) & (fine_te_bulk_for_pub <= p_hi)
         )
+        if "two_group_hot" in getattr(model, "_extension_slices", {}):
+            for column in (
+                "cold_electron_temperature_ir_eV",
+                "hot_electron_temperature_ir_eV",
+                "cold_electron_temperature_bulk_eV",
+                "hot_electron_temperature_bulk_eV",
+            ):
+                fine_group_te = fine_array(column)
+                fine_published_within = (
+                    fine_published_within
+                    & (fine_group_te >= p_lo)
+                    & (fine_group_te <= p_hi)
+                )
         within_published_full = bool(np.all(fine_published_within))
         fraction_published_active = (
             float(np.mean(fine_published_within[active_current_mask])) if active_indices.size else 1.0

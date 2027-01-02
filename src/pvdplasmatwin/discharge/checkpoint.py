@@ -70,19 +70,14 @@ def _dataset_fingerprint(dataset: Any) -> dict[str, Any] | None:
     files = []
     for entry in getattr(dataset, "files", ()) or ():
         path = entry.get("path") if isinstance(entry, Mapping) else getattr(entry, "path", None)
-        name = Path(str(path)).name if path is not None else None
+        path_text = None if path is None else str(path).replace("\\", "/")
+        name = None if path_text is None else Path(path_text).name
         sha = entry.get("sha256") if isinstance(entry, Mapping) else getattr(entry, "sha256", None)
         actual_sha = None
-        if manifest_dir is not None and path is not None:
-            raw_path = Path(str(path))
-            candidates = [manifest_dir / raw_path]
-            if "\\" in str(path):
-                candidates.append(manifest_dir / Path(str(path).replace("\\", "/")))
-            for candidate in candidates:
-                resolved = candidate.resolve()
-                if resolved.is_file():
-                    actual_sha = file_sha256(resolved)
-                    break
+        if manifest_dir is not None and path_text is not None:
+            resolved = (manifest_dir / Path(path_text)).resolve()
+            if resolved.is_file():
+                actual_sha = file_sha256(resolved)
         files.append(
             {
                 "name": name,

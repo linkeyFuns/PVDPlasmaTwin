@@ -27,6 +27,9 @@
         },
         "group_rate_identity_ok": true,
         "energy_rhs_identity_ok": true,
+        "interzone_hot_exchange_ir_W_m3": 75.10202971874999,
+        "interzone_hot_exchange_bulk_W_m3": 8.344669968749999,
+        "interzone_hot_exchange_volume_weighted_residual_W": 0.0,
         "solver_transform_signature": {
           "name": "phase16a_hybrid_solver_state_transform",
           "version": "1.0.0",
@@ -56,7 +59,9 @@
         "rates_hot_m3_s": 5.3149303836616896e-14,
         "group_averaged_rate_ratio_ir": 18753.904368576015,
         "hot_temperature_ir_eV": 25.0,
-        "cold_temperature_ir_eV": 1.3157894736842106
+        "cold_temperature_ir_eV": 1.3157894736842106,
+        "hot_temperature_bulk_eV": 12.5,
+        "cold_temperature_bulk_eV": 1.9736842105263162
       },
       "threshold": "strict hot boundary, analytic transform derivative, density-weighted rate identity, total/hot energy RHS identities",
       "evidence": "results/phase16a/tables/wp3_two_group_boundary_and_feedback.json"

@@ -8,7 +8,7 @@
     "success": true,
     "message": "The solver successfully reached the end of the integration interval.",
     "nfev": 17444,
-    "elapsed_s": 11.387574000000313,
+    "elapsed_s": 17.92085219999899,
     "points": 801,
     "state_size": 14
   },

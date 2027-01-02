@@ -2088,11 +2088,13 @@ class HipimsIrmModel:
                 + rates_b.get("metal_excitation", 0.0) * metal_exc_loss_b
             )
             if group_ir is not None:
-                _, metal_hot_ir = _lumped_metal_energy(group_ir, n_m_ir)
+                metal_cold_ir, metal_hot_ir = _lumped_metal_energy(group_ir, n_m_ir)
+                metal_energy_loss_ir = metal_cold_ir + metal_hot_ir
             else:
                 metal_hot_ir = metal_energy_loss_ir
             if group_b is not None:
-                _, metal_hot_b = _lumped_metal_energy(group_b, n_m_b)
+                metal_cold_b, metal_hot_b = _lumped_metal_energy(group_b, n_m_b)
+                metal_energy_loss_b = metal_cold_b + metal_hot_b
             else:
                 metal_hot_b = metal_energy_loss_b
 
@@ -2415,7 +2417,7 @@ class HipimsIrmModel:
             p_ex_hot_ir = nu_ee * (group_ir["w_hot"] - group_b["w_hot"])
             p_ex_hot_b = r_v * p_ex_hot_ir
             f_hot_ir = input_hot * p_in_ir_density - loss_hot_ir - q_hc_ir - p_ex_hot_ir
-            f_hot_b = input_hot * p_in_b_density - loss_hot_b - q_hc_b - p_ex_hot_b
+            f_hot_b = input_hot * p_in_b_density - loss_hot_b - q_hc_b + p_ex_hot_b
             coupling_terms.update(
                 {
                     "hot_electron_temperature_ir_eV": float(te_hot_ir),
@@ -2429,6 +2431,7 @@ class HipimsIrmModel:
                     "hot_cold_exchange_ir_W_m3": float(q_hc_ir),
                     "hot_cold_exchange_bulk_W_m3": float(q_hc_b),
                     "hot_cold_interzone_exchange_ir_W_m3": float(p_ex_hot_ir),
+                    "hot_cold_interzone_exchange_bulk_W_m3": float(p_ex_hot_b),
                     "group_averaged_rate_ratio_ir": float(
                         rates_ir["ar_ionization"]
                         / max(rates_cold_ir.get("ar_ionization", 0.0), 1.0e-300)
@@ -2810,7 +2813,18 @@ class HipimsIrmModel:
         validity = self.rates_validity_electron_temperature_eV
         within = True
         if validity is not None:
-            within = bool(validity[0] <= terms["te_ir"] <= validity[1] and validity[0] <= terms["te_bulk"] <= validity[1])
+            temperatures = [terms["te_ir"], terms["te_bulk"]]
+            if hot_slice is not None:
+                temperatures.extend(
+                    terms[key]
+                    for key in (
+                        "cold_electron_temperature_ir_eV",
+                        "hot_electron_temperature_ir_eV",
+                        "cold_electron_temperature_bulk_eV",
+                        "hot_electron_temperature_bulk_eV",
+                    )
+                )
+            within = bool(all(validity[0] <= float(value) <= validity[1] for value in temperatures))
         n_res = p.reservoir_density_m3
         return IrmDiagnostics(
             time_s=float(t),
