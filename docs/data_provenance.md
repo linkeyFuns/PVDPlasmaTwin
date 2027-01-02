@@ -110,3 +110,11 @@ Phase 3 未新增任何真实 HiPIMS 波形/材料数据：周期梯形脉冲由
 - **Raadu et al. 2011**（PSST 20, 065007）：KTH DiVA green OA PDF 与 Figure 4(a) 数字化波形 JSON 仅本地 `data_local/sources/raadu2011_al_irm/`；未发现明确再分发许可，不提交原始 PDF/图线数组。
 - **访问受阻未伪造**：Freund et al. 1990（APS PDF HTTP 401）、Zatsarinny et al. 2010（APS 订阅墙/无开放全文）、Shorifuddoza et al. 2021（Cloudflare 挑战）原始文件均未获取；`local_physical_sources_v0.1.json` 的 `access_blocked_sources` 记录状态与替代使用边界（Gudmundsson R20/ Eq.(3) 公式等），Cu 弹性动量转移仍缺失。
 - **公开 manifest**：`ar_al_cu_literature_hipims_benchmarks_v0.3.json` 只包含文献条件、几何/映射假设、数字化元数据与本地波形哈希，不含原始波形数组；实验 Cu Ar⁺ SEE 锚点（CC BY 4.0）与 BEB 理论 Ar* 公开数据集继续保留原许可/归属。
+
+
+## 10. Phase 11 严格文献协议、动态 Cu 亚稳态离线耦合与碰撞网络审计
+
+- **公开 manifest**：`ar_al_cu_literature_hipims_benchmarks_v0.4.json` 仅包含作者整理的对比协议、同时间窗口、不可比项说明与 DOI 引用（Raadu 2011；Gudmundsson 2022 Case I）；不含论文正文、图线或数字化波形数组；数字化波形仍仅存 `data_local/`。
+- **动态 Cu 亚稳态模块**：`data/cu_network.py::simulate_reduced_cu_metastables_periodic` 仅使用本地受限 `ar_metal_cu_gudmundsson2022_reduced` 的 Table 1 冷电子拟合与重粒子参数（Gudmundsson 2022 CC BY-NC-ND，本地研究使用、不再分发）与公开代码；驱动轨迹来自本地模型，不新增外部原始数据。返回值为离线单向诊断，明确 `two_way_coupling_to_irm=false`、`elastic_channel_included=false`，不改变 10 态 IRM 数据/模型资产。
+- **碰撞网络审计**：`data/collision_network_audit.py` 仅依据现有 Ar/Cu/Al 数据集与本地 Cu manifest 的 process 元数据分类；Cu 弹性、Cu 重粒子耦合进 10 态 IRM、Al 弹性/电荷交换/亚稳态分辨与 `Ar*` 猝灭列为缺失/阻塞，不生成或填充任何速率。
+- **许可与边界不变**：Phase 7–10 的本地受限数据（OPEN-ADAS ADF04、Gudmundsson 2022、Bogaerts 1998、Raadu 2011、Marcak 2015、LXCat Puech、NIFS/IEEJ、NIFS ALADDIN、CC BY 4.0 公开 Cu SEE 与 BEB 理论 Ar* 等）许可与分发边界保持原样；Phase 11 未新增受限原始数据入库。

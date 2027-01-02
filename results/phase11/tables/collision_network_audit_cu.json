@@ -1,0 +1,164 @@
+{
+  "target_element": "Cu",
+  "ar_dataset_id": "ar_nifs_ieej_20261224",
+  "metal_dataset_id": "ar_metal_cu_gudmundsson2022_reduced",
+  "ar_process_ids": [
+    "ar_elastic_momentum_transfer",
+    "ar_excitation_lumped",
+    "ar_ionization"
+  ],
+  "ar_process_kinds": {
+    "elastic_momentum_transfer": [
+      "ar_elastic_momentum_transfer"
+    ],
+    "excitation_lumped": [
+      "ar_excitation_lumped"
+    ],
+    "ionization": [
+      "ar_ionization"
+    ]
+  },
+  "metal_process_ids": [
+    "cu_excitation_2d3_2",
+    "cu_excitation_2d5_2",
+    "cu_excitation_2p",
+    "cu_excitation_lumped",
+    "cu_ionization",
+    "cu_mixing_2d5_to_2d3",
+    "cu_stepwise_ionization_2d3",
+    "cu_stepwise_ionization_2d5",
+    "cu_stepwise_ionization_2p",
+    "cu_stepwise_ionization_lumped"
+  ],
+  "metal_process_kinds": {
+    "excitation_lumped": [
+      "cu_excitation_2d3_2",
+      "cu_excitation_2d5_2",
+      "cu_excitation_2p",
+      "cu_excitation_lumped",
+      "cu_mixing_2d5_to_2d3"
+    ],
+    "ionization": [
+      "cu_ionization"
+    ],
+    "stepwise_ionization": [
+      "cu_stepwise_ionization_2d3",
+      "cu_stepwise_ionization_2d5",
+      "cu_stepwise_ionization_2p",
+      "cu_stepwise_ionization_lumped"
+    ]
+  },
+  "included_channels": [
+    {
+      "process": "Ar electron elastic momentum transfer",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "ar_elastic_momentum_transfer"
+      ],
+      "note": "Engine electron energy loss uses elastic_mass_ratio energy-loss rule."
+    },
+    {
+      "process": "Ar electron-impact excitation",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "ar_excitation_lumped"
+      ]
+    },
+    {
+      "process": "Cu electron-impact excitation",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "cu_excitation_2d3_2",
+        "cu_excitation_2d5_2",
+        "cu_excitation_2p",
+        "cu_excitation_lumped",
+        "cu_mixing_2d5_to_2d3"
+      ],
+      "dataset_id": "ar_metal_cu_gudmundsson2022_reduced"
+    },
+    {
+      "process": "Ar electron-impact ionization",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "ar_ionization"
+      ]
+    },
+    {
+      "process": "Cu electron-impact ionization",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "cu_ionization"
+      ],
+      "dataset_id": "ar_metal_cu_gudmundsson2022_reduced"
+    },
+    {
+      "process": "Cu stepwise ionization (lumped excited pool)",
+      "status": "included_in_10_state_irm_lumped",
+      "process_ids": [
+        "cu_stepwise_ionization_2d3",
+        "cu_stepwise_ionization_2d5",
+        "cu_stepwise_ionization_2p",
+        "cu_stepwise_ionization_lumped"
+      ],
+      "note": "Excited metal density is a lumped excited-state pool, not resolved 2D5/2, 2D3/2 and 2P levels."
+    }
+  ],
+  "offline_diagnostic_channels": [
+    {
+      "process": "Cu resolved metastable dynamics and stepwise ionization",
+      "status": "available_offline_diagnostic_not_10_state_irm",
+      "process_ids": [
+        "cu_excitation_2d5_2",
+        "cu_excitation_2d3_2",
+        "cu_excitation_2p",
+        "cu_mixing_2d5_to_2d3",
+        "cu_stepwise_ionization_2d5",
+        "cu_stepwise_ionization_2d3",
+        "cu_stepwise_ionization_2p"
+      ],
+      "note": "Periodic reduced Cu(2D5,2D3,2P) ODE is driven one-way by the IRM trajectory; not back-coupled into the 10-state IRM and valid only in the published Cu Te window [1, 7] eV."
+    },
+    {
+      "process": "Cu Ar+ charge transfer and Ar* Penning ionization",
+      "status": "available_offline_diagnostic_not_10_state_irm",
+      "process_ids": [
+        "cu_charge_transfer_ar_plus",
+        "cu_penning_ar_metastable"
+      ]
+    },
+    {
+      "process": "Ar* stepwise ionization (BEB theoretical cross section / optional lumped pool)",
+      "status": "optional_effective_pool_only",
+      "requirement_id": "DATA-AR-STEPWISE-IONIZATION",
+      "note": "No resolved spectroscopic Ar* state in the 10-state IRM; optional lumped pool uses an effective closure."
+    }
+  ],
+  "missing_or_blocked_channels": [
+    {
+      "process": "Cu electron elastic momentum transfer",
+      "status": "blocked_missing_data",
+      "requirement_id": "DATA-CU-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
+      "blocking_reason": "No traceable evaluated/theoretical dataset acquired; not fabricated.",
+      "effect": "Metal elastic electron cooling omitted; Cu energy loss includes excitation/ionization only."
+    },
+    {
+      "process": "Cu heavy-particle losses coupled into 10-state IRM",
+      "status": "blocked_not_coupled_in_10_state_irm",
+      "requirement_id": "DATA-CU-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
+      "blocking_reason": "Table rates exist in the offline reduced-network diagnostic, but the 10-state IRM does not carry resolved Cu metastable or Ar* populations."
+    },
+    {
+      "process": "Ar* quenching (electron/atom/wall)",
+      "status": "blocked_missing_data",
+      "requirement_id": "DATA-AR-QUENCHING",
+      "blocking_reason": "No reliable traceable quenching dataset; only explicit user/effective star_quench_frequency_per_s."
+    }
+  ],
+  "all_missing_explicit": true,
+  "no_fabricated_rates": true,
+  "counts": {
+    "included": 6,
+    "offline_diagnostic": 3,
+    "missing_or_blocked": 3
+  }
+}

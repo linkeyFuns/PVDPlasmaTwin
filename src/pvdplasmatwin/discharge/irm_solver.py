@@ -11,7 +11,6 @@ from typing import Any, Callable, Mapping, Sequence
 import numpy as np
 import pandas as pd
 from scipy.integrate import solve_ivp
-from scipy.interpolate import PchipInterpolator
 
 from pvdplasmatwin.discharge.irm import (
     IRM_CUMULATIVE_NAMES,
@@ -116,6 +115,21 @@ class HipimsPeriodicSolution:
     final_nfev: int
     message: str
     wall_time_s: float
+    dense_solution: Any | None = None
+
+    def states_at_times(self, times_s: Sequence[float]) -> np.ndarray:
+        """Evaluate final-period states at arbitrary times using stored dense output."""
+        if self.dense_solution is None:
+            raise ValueError("solution has no dense output for interpolation")
+        times = np.asarray(times_s, dtype=float)
+        if times.ndim != 1:
+            raise ValueError("times_s must be a 1-D array")
+        if np.any(times < 0.0) or np.any(times > self.period_s):
+            raise ValueError("times_s must lie within [0, period_s]")
+        z = np.asarray(self.dense_solution(times), dtype=float)
+        if z.ndim == 1:
+            z = z.reshape(17, 1)
+        return np.exp(z[:10, :].T)
 
     @property
     def n_times(self) -> int:
@@ -248,7 +262,8 @@ def _integrate_one_period(
     rtol: float,
     t_eval: Sequence[float] | None,
     method: str = "BDF",
-) -> tuple[np.ndarray, np.ndarray, int, str]:
+    dense_output: bool = False,
+) -> tuple[np.ndarray, np.ndarray, int, str, Any | None]:
     period = model.waveform.period_s
     y0 = np.asarray(y_start, dtype=float)
     model.rhs(0.0, y0)
@@ -317,6 +332,7 @@ def _integrate_one_period(
             rtol=float(rtol),
             atol=atol,
             events=[density_floor_event, te_floor_event],
+            dense_output=bool(dense_output),
         )
     except Exception as exc:  # solve_ivp can raise several integration errors
         raise HipimsPeriodicSolveError(
@@ -350,7 +366,10 @@ def _integrate_one_period(
     cumulative = result.y[10:, :].T
     if not np.all(np.isfinite(states)) or not np.all(np.isfinite(cumulative)):
         raise HipimsPeriodicSolveError("periodic integration produced non-finite values")
-    return states, cumulative, int(result.nfev), str(result.message)
+    dense_solution = getattr(result, "sol", None) if dense_output else None
+    if dense_output and dense_solution is None:
+        raise HipimsPeriodicSolveError("dense output was requested but not produced by solve_ivp", last_state=y0)
+    return states, cumulative, int(result.nfev), str(result.message), dense_solution
 
 
 def _build_diagnostics_frame(
@@ -421,7 +440,7 @@ def solve_periodic_hipims(
 
     for period_index in range(1, max_p + 1):
         try:
-            states, cumulative, nfev, message = _integrate_one_period(
+            states, cumulative, nfev, message, _ = _integrate_one_period(
                 model, y, rtol=rtol_value, t_eval=None, method=method
             )
         except HipimsPeriodicSolveError as exc:
@@ -478,8 +497,13 @@ def solve_periodic_hipims(
     times = np.linspace(0.0, period, n_out)
     final_start = final_end_state.copy()
     try:
-        final_states, final_cumulative, final_nfev, final_message = _integrate_one_period(
-            model, final_start, rtol=min(final_rtol_value, rtol_value), t_eval=times, method=method
+        final_states, final_cumulative, final_nfev, final_message, final_dense = _integrate_one_period(
+            model,
+            final_start,
+            rtol=min(final_rtol_value, rtol_value),
+            t_eval=times,
+            method=method,
+            dense_output=True,
         )
     except HipimsPeriodicSolveError as exc:
         last_state = exc.last_state if exc.last_state is not None else final_start
@@ -538,69 +562,33 @@ def solve_periodic_hipims(
         "final_period_message": final_message,
     }
 
-    # Energy-weighted summary quantities use a dense independent grid so the
-    # short pulse ramps are resolved for integration (the output grid may be coarser).
+    # Dense fused-period diagnostics from the final-period dense output so short
+    # pulses are resolved even when the requested output grid is coarse.
     fine_points = 4001
     fine_times = np.linspace(0.0, period, fine_points + 1)
-    fine_voltage, fine_current = model.waveform.sampled(fine_times)
-    # Use the solved IR ion composition for the composition-weighted SEE yield
-    # in the dense energy summary, matching the state-dependent RHS/cumulative terms.
-    ir_ar = final_states[:, 1]
-    ir_metal = final_states[:, 3]
-    ir_total = ir_ar + ir_metal
-    ir_metal_fraction = np.where(ir_total > 0.0, ir_metal / ir_total, 0.0)
-    fine_metal_fraction = np.clip(
-        PchipInterpolator(times, ir_metal_fraction, extrapolate=True)(fine_times),
-        0.0,
-        1.0,
-    )
-    fine_ir_n_iA = np.maximum(
-        PchipInterpolator(times, final_states[:, 1], extrapolate=True)(fine_times), 0.0
-    )
-    fine_ir_n_iM = np.maximum(
-        PchipInterpolator(times, final_states[:, 3], extrapolate=True)(fine_times), 0.0
-    )
-    fine_te_ir = np.maximum(
-        PchipInterpolator(times, diagnostics["Te_ir_eV"].to_numpy(), extrapolate=True)(fine_times), 0.0
-    )
-    fine_power = {
-        "electrical_power_W": np.empty(fine_times.size),
-        "ion_target_power_W": np.empty(fine_times.size),
-        "see_sheath_power_W": np.empty(fine_times.size),
-        "plasma_potential_power_W": np.empty(fine_times.size),
-        "see_heating_power_W": np.empty(fine_times.size),
-        "other_heating_power_W": np.empty(fine_times.size),
-        "absorbed_heating_power_W": np.empty(fine_times.size),
-    }
-    fine_effective_current = np.empty(fine_times.size)
-    fine_bohm_supply = np.empty(fine_times.size)
-    fine_current_limited = np.zeros(fine_times.size, dtype=bool)
-    for index in range(fine_times.size):
-        effective_current, bohm_supply, _ = model.effective_target_current(
-            float(fine_voltage[index]),
-            float(fine_current[index]),
-            n_iA_ir=float(fine_ir_n_iA[index]),
-            n_iM_ir=float(fine_ir_n_iM[index]),
-            te_ir=float(fine_te_ir[index]),
-            metal_ion_fraction=float(fine_metal_fraction[index]),
-        )
-        effective_current = float(effective_current)
-        terms = model.electrical_terms(
-            float(fine_voltage[index]),
-            effective_current,
-            metal_ion_fraction=float(fine_metal_fraction[index]),
-        )
-        fine_effective_current[index] = effective_current
-        fine_bohm_supply[index] = float(bohm_supply)
-        fine_current_limited[index] = bool(
-            float(fine_current[index]) > 0.0
-            and effective_current < float(fine_current[index]) - 1.0e-12 * max(float(fine_current[index]), 1.0)
-        )
-        for key in fine_power:
-            fine_power[key][index] = terms[key]
+    if final_dense is None:
+        raise HipimsPeriodicSolveError("final resolved period lacks dense output", last_state=final_end)
+    fine_z = np.asarray(final_dense(fine_times), dtype=float)
+    if fine_z.ndim != 2 or fine_z.shape[0] != 17 or fine_z.shape[1] != fine_times.size:
+        raise HipimsPeriodicSolveError("unexpected dense-output shape for final period", last_state=final_end)
+    fine_states = np.exp(fine_z[:10, :].T)
+    fine_diagnostics = _build_diagnostics_frame(model, fine_times, fine_states)
 
-    def fine_integral(key: str) -> float:
-        return float(np.trapezoid(fine_power[key], fine_times))
+    def fine_array(column: str) -> np.ndarray:
+        return fine_diagnostics[column].to_numpy(dtype=float)
+
+    def fine_integral(column: str) -> float:
+        return float(np.trapezoid(fine_array(column), fine_times))
+
+    def masked_integral(values: np.ndarray, mask: np.ndarray) -> float:
+        if not np.any(mask):
+            return 0.0
+        total = 0.0
+        indices = np.flatnonzero(mask)
+        for segment in np.split(indices, np.where(np.diff(indices) > 1)[0] + 1):
+            if segment.size >= 2:
+                total += float(np.trapezoid(values[segment], fine_times[segment]))
+        return total
 
     elec_energy = fine_integral("electrical_power_W")
     absorbed_energy = fine_integral("absorbed_heating_power_W")
@@ -609,46 +597,339 @@ def solve_periodic_hipims(
     ion_target_energy = fine_integral("ion_target_power_W")
     plasma_pot_energy = fine_integral("plasma_potential_power_W")
     other_heating_energy = fine_integral("other_heating_power_W")
-    active_current_mask = fine_current > 0.0
-    if np.any(active_current_mask):
-        ratio_active = fine_bohm_supply[active_current_mask] / fine_current[active_current_mask]
+
+    fine_input_current = fine_array("input_current_A")
+    fine_effective_current = fine_array("effective_current_A")
+    fine_bohm_supply = fine_array("bohm_supply_current_A")
+    fine_current_limited = fine_diagnostics["current_limited"].to_numpy(dtype=bool)
+    active_current_mask = fine_input_current > 0.0
+    off_current_mask = ~active_current_mask
+    active_indices = np.flatnonzero(active_current_mask)
+    peak_input_current = float(np.max(fine_input_current))
+    if active_indices.size:
+        ratio_active = fine_bohm_supply[active_current_mask] / fine_input_current[active_current_mask]
         current_limited_fraction = float(np.mean(fine_current_limited[active_current_mask]))
         min_ratio_active = float(np.min(ratio_active))
+        max_ratio_active = float(np.max(ratio_active))
         mean_ratio_active = float(np.mean(ratio_active))
+        supply_sufficient_fraction = float(np.mean(ratio_active >= 1.0 - 1.0e-6))
+        supply_deficit_fraction = float(np.mean(np.clip(1.0 - ratio_active, 0.0, 1.0)))
+        current_maintained = bool(min_ratio_active >= 1.0 - 1.0e-6)
     else:
         current_limited_fraction = 0.0
         min_ratio_active = float("nan")
+        max_ratio_active = float("nan")
         mean_ratio_active = float("nan")
+        supply_sufficient_fraction = 0.0
+        supply_deficit_fraction = 0.0
+        current_maintained = False
+
+    fine_within = fine_diagnostics["within_rates_validity"].to_numpy(dtype=bool)
+    within_full = bool(np.all(fine_within))
+    within_active = (
+        bool(np.all(fine_within[active_current_mask])) if active_indices.size else True
+    )
+    within_afterglow = (
+        bool(np.all(fine_within[off_current_mask])) if np.any(off_current_mask) else True
+    )
+    high_current_mask = (
+        active_current_mask & (fine_input_current >= 0.1 * peak_input_current)
+        if active_indices.size and peak_input_current > 0.0
+        else np.zeros_like(active_current_mask)
+    )
+    main_current_mask = (
+        active_current_mask & (fine_input_current >= 0.25 * peak_input_current)
+        if active_indices.size and peak_input_current > 0.0
+        else np.zeros_like(active_current_mask)
+    )
+    within_high_current = (
+        bool(np.all(fine_within[high_current_mask])) if np.any(high_current_mask) else True
+    )
+    within_main_current = (
+        bool(np.all(fine_within[main_current_mask])) if np.any(main_current_mask) else True
+    )
+    fraction_within_active = (
+        float(np.mean(fine_within[active_current_mask])) if active_indices.size else 1.0
+    )
+    fraction_within_afterglow = (
+        float(np.mean(fine_within[off_current_mask])) if np.any(off_current_mask) else 1.0
+    )
+    fraction_within_high_current = (
+        float(np.mean(fine_within[high_current_mask])) if np.any(high_current_mask) else 1.0
+    )
+    fraction_within_main_current = (
+        float(np.mean(fine_within[main_current_mask])) if np.any(main_current_mask) else 1.0
+    )
+    if np.any(main_current_mask):
+        ratio_main = (
+            fine_bohm_supply[main_current_mask] / fine_input_current[main_current_mask]
+        )
+        min_ratio_main = float(np.min(ratio_main))
+        mean_ratio_main = float(np.mean(ratio_main))
+        max_ratio_main = float(np.max(ratio_main))
+        supply_sufficient_fraction_main = float(np.mean(ratio_main >= 1.0 - 1.0e-6))
+        supply_deficit_fraction_main = float(np.mean(np.clip(1.0 - ratio_main, 0.0, 1.0)))
+        current_maintained_main = bool(min_ratio_main >= 1.0 - 1.0e-6)
+    else:
+        min_ratio_main = float("nan")
+        mean_ratio_main = float("nan")
+        max_ratio_main = float("nan")
+        supply_sufficient_fraction_main = 0.0
+        supply_deficit_fraction_main = 0.0
+        current_maintained_main = False
+    if np.any(high_current_mask):
+        ratio_high = (
+            fine_bohm_supply[high_current_mask] / fine_input_current[high_current_mask]
+        )
+        min_ratio_high = float(np.min(ratio_high))
+        mean_ratio_high = float(np.mean(ratio_high))
+        max_ratio_high = float(np.max(ratio_high))
+        supply_sufficient_fraction_high = float(np.mean(ratio_high >= 1.0 - 1.0e-6))
+        supply_deficit_fraction_high = float(np.mean(np.clip(1.0 - ratio_high, 0.0, 1.0)))
+        current_maintained_high = bool(min_ratio_high >= 1.0 - 1.0e-6)
+    else:
+        min_ratio_high = float("nan")
+        mean_ratio_high = float("nan")
+        max_ratio_high = float("nan")
+        supply_sufficient_fraction_high = 0.0
+        supply_deficit_fraction_high = 0.0
+        current_maintained_high = False
+
+    fine_ne_ir = fine_array("n_e_ir")
+    fine_ne_bulk = fine_array("n_e_bulk")
+    fine_te_ir = fine_array("Te_ir_eV")
+    fine_te_bulk = fine_array("Te_bulk_eV")
+    te_floor = NONPHYSICAL_MIN_ELECTRON_TEMPERATURE_EV
+    nonphysical_detected = bool(
+        np.min(fine_ne_ir) <= NONPHYSICAL_MIN_ELECTRON_DENSITY_M3
+        or np.min(fine_ne_bulk) <= NONPHYSICAL_MIN_ELECTRON_DENSITY_M3
+        or np.min(fine_te_ir) <= te_floor
+        or np.min(fine_te_bulk) <= te_floor
+    )
+
+    # Afterglow / re-ignition diagnostics from the dense periodic period.
+    v_ir = float(model.params.volume_ir_m3)
+    v_b = float(model.params.volume_bulk_m3)
+    afterglow_time_s = masked_integral(np.ones_like(fine_times), off_current_mask)
+    active_time_s = masked_integral(np.ones_like(fine_times), active_current_mask)
+    afterglow_metrics: dict[str, Any] = {
+        "afterglow_time_s": float(afterglow_time_s),
+        "active_current_time_s": float(active_time_s),
+        "afterglow_time_fraction": float(afterglow_time_s / period),
+        "active_current_time_fraction": float(active_time_s / period),
+        "residual_Te_ir_eV": float(fine_te_ir[-1]),
+        "residual_Te_bulk_eV": float(fine_te_bulk[-1]),
+        "residual_ne_ir_m3": float(fine_ne_ir[-1]),
+        "residual_ne_bulk_m3": float(fine_ne_bulk[-1]),
+        "residual_metal_ion_fraction_ir": float(fine_array("metal_ion_fraction_ir")[-1]),
+        "pulse_end_Te_ir_eV": float("nan"),
+        "pulse_end_ne_ir_m3": float("nan"),
+        "afterglow_min_Te_ir_eV": float("nan"),
+        "afterglow_min_ne_ir_m3": float("nan"),
+        "afterglow_ne_retention_fraction": float("nan"),
+        "afterglow_electron_loss_fraction": float("nan"),
+        "reignition_time_to_Te_1eV_s": float("nan"),
+        "reignition_ne_recovery_factor": float("nan"),
+        "afterglow_integrated_ionization_source_m3": 0.0,
+        "afterglow_integrated_electron_loss_m3": 0.0,
+        "afterglow_wall_loss_fraction_of_electron_loss": float("nan"),
+        "afterglow_target_loss_fraction_of_electron_loss": float("nan"),
+        "afterglow_net_electron_loss_fraction_of_pulse_end_count": float("nan"),
+    }
+    if active_indices.size:
+        first_active = int(active_indices[0])
+        last_active = int(active_indices[-1])
+        pulse_end_ne_ir = float(fine_ne_ir[last_active])
+        pulse_end_ne_bulk = float(fine_ne_bulk[last_active])
+        pulse_end_te_ir = float(fine_te_ir[last_active])
+        if off_current_mask.any():
+            off_min_te = float(np.min(fine_te_ir[off_current_mask]))
+            off_min_ne = float(np.min(fine_ne_ir[off_current_mask]))
+        else:
+            off_min_te = pulse_end_te_ir
+            off_min_ne = pulse_end_ne_ir
+        residual_ne_ir = float(fine_ne_ir[-1])
+        retention = residual_ne_ir / pulse_end_ne_ir if pulse_end_ne_ir > 0.0 else float("nan")
+        loss_fraction = float(np.clip(1.0 - retention, 0.0, 1.0)) if math.isfinite(retention) else float("nan")
+        te_reignition_candidates = np.flatnonzero(
+            active_current_mask & (np.arange(fine_times.size) >= first_active) & (fine_te_ir >= 1.0)
+        )
+        reignition_time = (
+            float(fine_times[int(te_reignition_candidates[0])] - fine_times[first_active])
+            if te_reignition_candidates.size
+            else float("nan")
+        )
+        src_ir = fine_array("ionization_source_ir_m3_s")
+        src_b = fine_array("ionization_source_bulk_m3_s")
+        loss_ir = fine_array("electron_loss_ir_m3_s")
+        loss_b = fine_array("electron_loss_bulk_m3_s")
+        wall_ir = fine_array("wall_loss_ir_ar_ion_m3_s") + fine_array("wall_loss_ir_metal_ion_m3_s")
+        wall_b = fine_array("wall_loss_bulk_ar_ion_m3_s") + fine_array("wall_loss_bulk_metal_ion_m3_s")
+        target_ir = fine_array("target_loss_ar_ion_ir_m3_s") + fine_array("target_loss_metal_ion_ir_m3_s")
+        source_global = v_ir * src_ir + v_b * src_b
+        loss_global = v_ir * loss_ir + v_b * loss_b
+        wall_global = v_ir * wall_ir + v_b * wall_b
+        target_global = v_ir * target_ir
+        off_source_int = masked_integral(source_global, off_current_mask)
+        off_loss_int = masked_integral(loss_global, off_current_mask)
+        off_wall_int = masked_integral(wall_global, off_current_mask)
+        off_target_int = masked_integral(target_global, off_current_mask)
+        pulse_end_count = v_ir * pulse_end_ne_ir + v_b * pulse_end_ne_bulk
+        net_loss_fraction = (
+            (off_loss_int - off_source_int) / pulse_end_count
+            if pulse_end_count > 0.0
+            else float("nan")
+        )
+        afterglow_metrics.update(
+            {
+                "pulse_end_Te_ir_eV": pulse_end_te_ir,
+                "pulse_end_ne_ir_m3": pulse_end_ne_ir,
+                "afterglow_min_Te_ir_eV": off_min_te,
+                "afterglow_min_ne_ir_m3": off_min_ne,
+                "afterglow_ne_retention_fraction": float(retention),
+                "afterglow_electron_loss_fraction": loss_fraction,
+                "reignition_time_to_Te_1eV_s": reignition_time,
+                "reignition_ne_recovery_factor": (
+                    float(pulse_end_ne_ir / off_min_ne) if off_min_ne > 0.0 else float("nan")
+                ),
+                "afterglow_integrated_ionization_source_m3": float(off_source_int),
+                "afterglow_integrated_electron_loss_m3": float(off_loss_int),
+                "afterglow_wall_loss_fraction_of_electron_loss": (
+                    float(off_wall_int / off_loss_int) if off_loss_int > 0.0 else float("nan")
+                ),
+                "afterglow_target_loss_fraction_of_electron_loss": (
+                    float(off_target_int / off_loss_int) if off_loss_int > 0.0 else float("nan")
+                ),
+                "afterglow_net_electron_loss_fraction_of_pulse_end_count": float(net_loss_fraction),
+            }
+        )
+
+    validity = model.rates_validity_electron_temperature_eV
+    status_flags: list[str] = []
+    if nonphysical_detected:
+        status_flags.append("nonphysical_condition_detected")
+    if not within_active:
+        status_flags.append("outside_rates_validity_active_phase")
+    if not within_high_current and np.any(high_current_mask):
+        status_flags.append("outside_rates_validity_high_current_phase")
+    if not within_main_current and np.any(main_current_mask):
+        status_flags.append("outside_rates_validity_main_current_phase")
+    if not within_afterglow and np.any(off_current_mask):
+        status_flags.append("outside_rates_validity_afterglow")
+    if active_indices.size and not current_maintained:
+        status_flags.append("current_supply_limited")
+        if model.params.current_closure == "imposed":
+            status_flags.append("imposed_current_exceeds_bohm_supply_not_clipped")
+    if np.any(main_current_mask) and not current_maintained_main:
+        status_flags.append("current_supply_limited_main_current_phase")
+    if nonphysical_detected:
+        physical_validity_status = "nonphysical_condition_detected"
+    elif not within_main_current and np.any(main_current_mask):
+        physical_validity_status = "rate_extrapolation_main_current_phase"
+    elif np.any(main_current_mask) and not current_maintained_main:
+        physical_validity_status = "current_supply_limited"
+    elif not within_active or not within_afterglow:
+        physical_validity_status = "transition_or_afterglow_rate_extrapolation"
+    else:
+        physical_validity_status = "valid_model_scope"
+    credible_main_phase = bool(
+        current_maintained_main and within_main_current and not nonphysical_detected
+    )
+    credible_active_phase = bool(current_maintained and within_active and not nonphysical_detected)
+    credible_full_period = bool(current_maintained and within_full and not nonphysical_detected)
+    warnings_list = sorted(status_flags)
+    credibility = {
+        "numerical_convergence": True,
+        "periodic_convergence": True,
+        "max_closure_relative": float(final_closures["max_closure_relative"]),
+        "pulse_energy_imbalance_relative": float(
+            final_closures["pulse_energy_imbalance_relative"]
+        ),
+        "within_rates_validity_full_period": within_full,
+        "within_rates_validity_active_phase": within_active,
+        "within_rates_validity_high_current_phase": within_high_current,
+        "within_rates_validity_main_current_phase": within_main_current,
+        "within_rates_validity_afterglow": within_afterglow,
+        "within_rates_validity_fraction_active_phase": fraction_within_active,
+        "within_rates_validity_fraction_afterglow": fraction_within_afterglow,
+        "within_rates_validity_fraction_high_current_phase": fraction_within_high_current,
+        "within_rates_validity_fraction_main_current_phase": fraction_within_main_current,
+        "main_current_phase_definition": "input current >= 25% of peak input current",
+        "high_current_phase_definition": "input current >= 10% of peak input current",
+        "rates_validity_electron_temperature_eV": (
+            [float(validity[0]), float(validity[1])] if validity is not None else None
+        ),
+        "current_closure_mode": str(model.params.current_closure),
+        "current_maintained_during_active_phase": current_maintained,
+        "current_maintained_during_high_current_phase": current_maintained_high,
+        "current_maintained_during_main_current_phase": current_maintained_main,
+        "current_maintenance_criterion": (
+            "min(I_Bohm_supply / I_input) >= 1 - 1e-6 over input-current-active samples; "
+            "independent of whether the closure clips the current. Phase-scoped variants "
+            "use high-current (>=10% peak) and main-current (>=25% peak) windows."
+        ),
+        "current_supply_sufficient_fraction_active_phase": supply_sufficient_fraction,
+        "current_supply_deficit_fraction_active_phase": supply_deficit_fraction,
+        "current_limited_fraction_active_phase": current_limited_fraction,
+        "current_supply_sufficient_fraction_high_current_phase": supply_sufficient_fraction_high,
+        "current_supply_deficit_fraction_high_current_phase": supply_deficit_fraction_high,
+        "current_supply_sufficient_fraction_main_current_phase": supply_sufficient_fraction_main,
+        "current_supply_deficit_fraction_main_current_phase": supply_deficit_fraction_main,
+        "nonphysical_condition_detected": nonphysical_detected,
+        "physical_validity_status": physical_validity_status,
+        "status_flags": list(status_flags),
+        "warnings": warnings_list,
+        "credible_for_main_current_phase_analysis": credible_main_phase,
+        "credible_for_active_phase_analysis": credible_active_phase,
+        "credible_for_full_period_analysis": credible_full_period,
+        "device_validation_eligible": False,
+    }
+
     summary = {
         "period_s": float(period),
         "current_closure": str(model.params.current_closure),
         "current_limited_any": bool(np.any(fine_current_limited)),
         "current_limited_fraction_during_active_current": current_limited_fraction,
-        "peak_input_current_A": float(np.max(fine_current)),
+        "current_clipped_by_closure_fraction_active": current_limited_fraction,
+        "peak_input_current_A": peak_input_current,
         "peak_effective_current_A": float(np.max(fine_effective_current)),
         "peak_bohm_supply_current_A": float(np.max(fine_bohm_supply)),
         "min_current_maintenance_ratio_during_active_current": min_ratio_active,
         "mean_current_maintenance_ratio_during_active_current": mean_ratio_active,
+        "max_current_maintenance_ratio_during_active_current": max_ratio_active,
+        "current_supply_deficit_fraction_during_active_current": supply_deficit_fraction,
+        "min_current_maintenance_ratio_during_high_current_phase": min_ratio_high,
+        "mean_current_maintenance_ratio_during_high_current_phase": mean_ratio_high,
+        "max_current_maintenance_ratio_during_high_current_phase": max_ratio_high,
+        "min_current_maintenance_ratio_during_main_current_phase": min_ratio_main,
+        "mean_current_maintenance_ratio_during_main_current_phase": mean_ratio_main,
+        "max_current_maintenance_ratio_during_main_current_phase": max_ratio_main,
+        "current_maintained_during_high_current_phase": current_maintained_high,
+        "current_maintained_during_main_current_phase": current_maintained_main,
+        "within_rates_validity_fraction_high_current_phase": fraction_within_high_current,
+        "within_rates_validity_fraction_main_current_phase": fraction_within_main_current,
         "outputs_per_period": int(n_out),
-        "peak_Te_ir_eV": float(diagnostics["Te_ir_eV"].max()),
-        "min_Te_ir_eV": float(diagnostics["Te_ir_eV"].min()),
-        "peak_Te_bulk_eV": float(diagnostics["Te_bulk_eV"].max()),
-        "min_Te_bulk_eV": float(diagnostics["Te_bulk_eV"].min()),
-        "peak_ne_ir_m3": float(diagnostics["n_e_ir"].max()),
-        "peak_ne_bulk_m3": float(diagnostics["n_e_bulk"].max()),
-        "peak_metal_ion_fraction_ir": float(diagnostics["metal_ion_fraction_ir"].max()),
-        "peak_metal_ion_fraction_bulk": float(diagnostics["metal_ion_fraction_bulk"].max()),
-        "min_ir_argon_depletion_fraction": float(diagnostics["ir_argon_depletion_fraction"].min()),
-        "max_ir_argon_depletion_fraction": float(diagnostics["ir_argon_depletion_fraction"].max()),
-        "peak_self_sputter_fraction": float(diagnostics["self_sputter_fraction"].max()),
-        "peak_effective_sputter_yield": float(diagnostics["sputter_yield_effective"].max()),
-        "peak_secondary_electron_yield": float(diagnostics["secondary_electron_yield"].max()),
-        "peak_electrical_power_W": float(diagnostics["electrical_power_W"].max()),
-        "peak_absorbed_heating_power_W": float(diagnostics["absorbed_heating_power_W"].max()),
-        "peak_see_heating_power_W": float(diagnostics["see_heating_power_W"].max()),
-        "peak_ion_target_power_W": float(diagnostics["ion_target_power_W"].max()),
-        "peak_target_ion_flux_m2_s": float(diagnostics["target_ion_flux_m2_s"].max()),
-        "peak_rarefaction_frequency_per_s": float(diagnostics["rarefaction_frequency_per_s"].max()),
+        "summary_diagnostics_grid_points": int(fine_times.size),
+        "summary_peak_values_source": "dense_fused_period_diagnostics",
+        "peak_Te_ir_eV": float(np.max(fine_te_ir)),
+        "min_Te_ir_eV": float(np.min(fine_te_ir)),
+        "peak_Te_bulk_eV": float(np.max(fine_te_bulk)),
+        "min_Te_bulk_eV": float(np.min(fine_te_bulk)),
+        "peak_ne_ir_m3": float(np.max(fine_ne_ir)),
+        "peak_ne_bulk_m3": float(np.max(fine_ne_bulk)),
+        "peak_metal_ion_fraction_ir": float(fine_array("metal_ion_fraction_ir").max()),
+        "peak_metal_ion_fraction_bulk": float(fine_array("metal_ion_fraction_bulk").max()),
+        "min_ir_argon_depletion_fraction": float(fine_array("ir_argon_depletion_fraction").min()),
+        "max_ir_argon_depletion_fraction": float(fine_array("ir_argon_depletion_fraction").max()),
+        "peak_self_sputter_fraction": float(fine_array("self_sputter_fraction").max()),
+        "peak_effective_sputter_yield": float(fine_array("sputter_yield_effective").max()),
+        "peak_secondary_electron_yield": float(fine_array("secondary_electron_yield").max()),
+        "peak_electrical_power_W": float(fine_array("electrical_power_W").max()),
+        "peak_absorbed_heating_power_W": float(fine_array("absorbed_heating_power_W").max()),
+        "peak_see_heating_power_W": float(fine_array("see_heating_power_W").max()),
+        "peak_ion_target_power_W": float(fine_array("ion_target_power_W").max()),
+        "peak_target_ion_flux_m2_s": float(fine_array("target_ion_flux_m2_s").max()),
+        "peak_rarefaction_frequency_per_s": float(fine_array("rarefaction_frequency_per_s").max()),
         "electrical_energy_per_pulse_J": elec_energy,
         "absorbed_heating_energy_per_pulse_J": absorbed_energy,
         "other_heating_energy_per_pulse_J": other_heating_energy,
@@ -671,23 +952,44 @@ def solve_periodic_hipims(
         "plasma_potential_fraction_of_electrical_energy": (
             plasma_pot_energy / elec_energy if elec_energy > 0.0 else 0.0
         ),
-        "within_rates_validity_fraction_all_zones": float(diagnostics["within_rates_validity"].mean()),
+        "within_rates_validity_fraction_all_zones": float(np.mean(fine_within)),
+        "within_rates_validity_fraction_active_phase": fraction_within_active,
+        "within_rates_validity_fraction_afterglow": fraction_within_afterglow,
         "power_deposition_model": str(model.params.power_deposition_model),
         "peak_fast_secondary_heating_power_W": float(
-            (diagnostics["fast_secondary_ir_power_W"] + diagnostics["fast_secondary_bulk_power_W"]).max()
+            (
+                fine_array("fast_secondary_ir_power_W")
+                + fine_array("fast_secondary_bulk_power_W")
+            ).max()
         ),
-        "peak_bulk_thermal_heating_power_W": float(diagnostics["bulk_thermal_heating_power_W"].max()),
-        "peak_ir_thermal_heating_power_W": float(diagnostics["ir_thermal_heating_power_W"].max()),
-        "min_ne_ir_m3": float(diagnostics["n_e_ir"].min()),
-        "min_ne_bulk_m3": float(diagnostics["n_e_bulk"].min()),
-        "current_maintained_full_waveform": bool(current_limited_fraction == 0.0),
-        "nonphysical_condition_detected": bool(not diagnostics["within_rates_validity"].all()),
+        "peak_bulk_thermal_heating_power_W": float(
+            fine_array("bulk_thermal_heating_power_W").max()
+        ),
+        "peak_ir_thermal_heating_power_W": float(
+            fine_array("ir_thermal_heating_power_W").max()
+        ),
+        "min_ne_ir_m3": float(np.min(fine_ne_ir)),
+        "min_ne_bulk_m3": float(np.min(fine_ne_bulk)),
+        "current_maintained_full_waveform": bool(current_maintained),
+        "current_maintained_during_active_phase": bool(current_maintained),
+        "current_supply_sufficient_fraction_active_phase": supply_sufficient_fraction,
+        "nonphysical_condition_detected": nonphysical_detected,
         "time_averaged_absorbed_power_W": absorbed_energy / period,
         "time_averaged_electrical_power_W": elec_energy / period,
         "waveform": model.waveform.to_dict(),
         "wall_time_s": float(wall_time),
         "nfev_total": int(total_nfev),
-        "within_rates_validity": bool(diagnostics["within_rates_validity"].all()),
+        "within_rates_validity": within_full,
+        "within_rates_validity_active_phase": within_active,
+        "within_rates_validity_high_current_phase": within_high_current,
+        "within_rates_validity_main_current_phase": within_main_current,
+        "within_rates_validity_afterglow": within_afterglow,
+        "credible_for_main_current_phase_analysis": credible_main_phase,
+        "credible_for_active_phase_analysis": credible_active_phase,
+        "credible_for_full_period_analysis": credible_full_period,
+        "afterglow_extrapolation_flagged": bool(
+            np.any(off_current_mask) and not within_afterglow
+        ),
         "energy_integration_grid_points": int(fine_times.size),
         "ode_pulse_energy_input_J": float(final_closures["pulse_energy_input_J"]),
         "ode_pulse_energy_loss_J": float(final_closures["pulse_energy_loss_J"]),
@@ -695,6 +997,8 @@ def solve_periodic_hipims(
             abs(absorbed_energy - final_closures["pulse_energy_input_J"])
             / max(abs(absorbed_energy), abs(final_closures["pulse_energy_input_J"]), 1.0e-30)
         ),
+        "afterglow": afterglow_metrics,
+        "credibility": credibility,
     }
 
     return HipimsPeriodicSolution(
@@ -723,6 +1027,7 @@ def solve_periodic_hipims(
         final_nfev=int(final_nfev),
         message=str(message),
         wall_time_s=float(wall_time),
+        dense_solution=final_dense,
     )
 
 
@@ -811,6 +1116,10 @@ def solve_periodic_hipims_continuation(
         "mean_current_maintenance_ratio_during_active_current",
         "min_current_maintenance_ratio_during_active_current",
         "absorbed_fraction_of_electrical_energy",
+        "current_maintained_full_waveform",
+        "within_rates_validity_active_phase",
+        "within_rates_validity",
+        "physical_validity_status",
     )
     pending_target = start_value
     converged = False

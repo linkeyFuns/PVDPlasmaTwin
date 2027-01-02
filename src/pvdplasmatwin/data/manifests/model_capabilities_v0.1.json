@@ -119,7 +119,8 @@
         "power_partition_diagnostics",
         "current_closure_imposed_or_bohm_limited",
         "power_deposition_simplified_or_two_channel",
-        "solver_event_detection_failure_snapshot_continuation"
+        "solver_event_detection_failure_snapshot_continuation",
+        "maintenance_credibility_and_afterglow_diagnostics"
       ],
       "species": [
         "Ar",
@@ -147,11 +148,13 @@
         "geometry": "reduced two-zone IR/bulk 0D",
         "eedf": "Maxwellian (not stored for multi-time/zone state; eedf=None)"
       },
-      "numerical_validation": "Phase 3 8/8 + Phase 6 closure audit + CSV waveform validation + Phase 10 current/power/solver/literature validation",
-      "physical_validation": "not_validated (synthetic waveform/rates/target; no real device)",
+      "numerical_validation": "Phase 3 8/8 + Phase 6 closure audit + CSV waveform validation + Phase 10/11 current/power/solver/afterglow/credibility/literature-protocol validation",
+      "physical_validation": "not_validated (synthetic waveform/rates/target; no real device; strict Phase 11 same-time literature comparisons NOT_MATCHED)",
       "known_limitations": [
         "reduced two-zone closure not spatial/PIC",
-        "afterglow Te below synthetic validity marker [1,5] eV is extrapolated and flagged",
+        "afterglow Te below validity domain (Cu 1-7 eV, Ar 0.03-5 eV, combined 1-5 eV) is extrapolated and flagged",
+        "offline one-way reduced Cu(2D5,2D3,2P) metastable ODE is not back-coupled into the 10-state IRM; Cu elastic momentum transfer is missing",
+        "Al elastic/charge-exchange/metastable-resolved processes and Ar* quenching are missing; no rates fabricated",
         "SEE/other heating efficiencies and rarefaction coupling are effective parameters",
         "no per-time/per-zone EEDF in PlasmaState v0.1",
         "no metal CR/spectra",

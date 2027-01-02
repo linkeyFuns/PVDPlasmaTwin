@@ -123,6 +123,8 @@ Phase 7 在本地 `data_local/` 实际摄取了 5 个真实外部数据集（不
 
 Phase 8–9 历史状态：27 项口径下 Phase 9 当前计数曾为 `acquired_callable=9`、`partially_acquired_callable=5`、`theoretically_supplemented=7`、`no_reliable_data=6`；Phase 10 拆分与数据状态更新后以 28 项登记为准。详见 [phase9_physics_credibility_convergence.md](phase9_physics_credibility_convergence.md) 与 [validation_phase9.md](validation_phase9.md)。
 
+**Phase 11 状态**：数据需求登记仍为 Phase 10 的 28 项，未新增伪造速率或受限原始数据。Phase 11 碰撞网络审计（`results/phase11/tables/collision_network_audit.csv`）确认：Ar 电子弹性/激发/电离在 10 态 IRM 内；Cu 分辨亚稳态/逐级电离与 Cu–Ar⁺ 电荷转移/Ar* Penning 仅为离线约化网络诊断；**Cu 电子弹性动量转移、Cu 重粒子/亚稳态反耦合进 10 态 IRM、Al 弹性/电荷交换/亚稳态分辨、`Ar*` 猝灭（`DATA-AR-QUENCHING`，仍 `no_reliable_data`）为显式缺失/阻塞项**，未生成任何替代速率。Cu 有效域修正为发表区间 1–7 eV（与 Ar 交集 1–5 eV），其余数据来源/许可/状态不变。详见 [phase11_hipims_maintenance_credibility_closure.md](phase11_hipims_maintenance_credibility_closure.md) 与 [validation_phase11.md](validation_phase11.md)。
+
 本地重建步骤：
 1. 将合法获得的 raw 文件放入 `data_local/sources/` 对应路径并核对 `src/pvdplasmatwin/data/manifests/local_physical_sources_v0.1.json` 中的 SHA256（raw 不入库）；
 2. 运行 `python scripts/ingest_local_physical_data.py` 生成 `data_local/rates/*.manifest.json`（`origin=external`、`source_class=evaluated/literature`、`redistributable=false`）与 `data_local/ingest_report_phase7.json`；

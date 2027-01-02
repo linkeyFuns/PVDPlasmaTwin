@@ -918,6 +918,8 @@ def hipims_periodic_to_plasma_state(
         model_id="ar_metal_hipims_irm_0d_two_zone",
     )
     capability = capability_reference("ar_metal_hipims_irm_0d_two_zone")
+    discharge_credibility = dict(summary.get("credibility") or {})
+    afterglow = dict(summary.get("afterglow") or {})
     base_applicability: dict[str, Any] = {
         "status": credibility["status"],
         "model": "ar_metal_hipims_irm_0d_two_zone",
@@ -932,8 +934,56 @@ def hipims_periodic_to_plasma_state(
             "supplied_uncertainty" if uncertainty else "not_calibrated_no_measurement_uncertainty"
         ),
         "afterglow_extrapolation_flagged": bool(
-            float(summary.get("within_rates_validity_fraction_all_zones", 1.0)) < 1.0
+            summary.get("afterglow_extrapolation_flagged")
+            or float(summary.get("within_rates_validity_fraction_all_zones", 1.0)) < 1.0
         ),
+        "discharge_credibility": discharge_credibility,
+        "physical_validity_status": discharge_credibility.get("physical_validity_status"),
+        "status_flags": list(discharge_credibility.get("status_flags") or []),
+        "warnings": list(discharge_credibility.get("warnings") or []),
+        "credible_for_main_current_phase_analysis": bool(
+            discharge_credibility.get("credible_for_main_current_phase_analysis", False)
+        ),
+        "credible_for_active_phase_analysis": bool(
+            discharge_credibility.get("credible_for_active_phase_analysis", False)
+        ),
+        "credible_for_full_period_analysis": bool(
+            discharge_credibility.get("credible_for_full_period_analysis", False)
+        ),
+        "device_validation_eligible": False,
+        "current_closure": str(params.current_closure),
+        "power_deposition_model": str(params.power_deposition_model),
+        "current_maintained_full_waveform": bool(
+            summary.get("current_maintained_full_waveform", False)
+        ),
+        "current_maintained_during_active_phase": bool(
+            discharge_credibility.get("current_maintained_during_active_phase", False)
+        ),
+        "current_maintained_during_main_current_phase": bool(
+            discharge_credibility.get("current_maintained_during_main_current_phase", False)
+        ),
+        "current_supply_deficit_fraction_during_active_current": summary.get(
+            "current_supply_deficit_fraction_during_active_current"
+        ),
+        "within_rates_validity_active_phase": bool(
+            discharge_credibility.get("within_rates_validity_active_phase", False)
+        ),
+        "within_rates_validity_main_current_phase": bool(
+            discharge_credibility.get("within_rates_validity_main_current_phase", False)
+        ),
+        "within_rates_validity_afterglow": bool(
+            discharge_credibility.get("within_rates_validity_afterglow", False)
+        ),
+        "within_rates_validity_fraction_active_phase": summary.get(
+            "within_rates_validity_fraction_active_phase"
+        ),
+        "within_rates_validity_fraction_main_current_phase": summary.get(
+            "within_rates_validity_fraction_main_current_phase"
+        ),
+        "within_rates_validity_fraction_afterglow": summary.get(
+            "within_rates_validity_fraction_afterglow"
+        ),
+        "afterglow": afterglow,
         "chemistry": chemistry,
         "zones": ["IR", "bulk"],
         "target_element": target.element,
@@ -954,9 +1004,10 @@ def hipims_periodic_to_plasma_state(
         "metal_spectra_or_cr_included": False,
         "time_resolved_periodic": True,
         "notes": (
-            "Phase 3 reduced two-zone HiPIMS IRM periodic steady-state output on synthetic Ar/metal "
-            "rate and target closures. Not real-device or real-material validation; afterglow Te may "
-            "fall below the W1 synthetic rate validity marker and is flagged as extrapolation. "
+            "Reduced two-zone HiPIMS IRM periodic steady-state output. Not device or experimental "
+            "validation; rate-validity windows (full period, active current, main current, afterglow), "
+            "current-maintenance capability and model-scope credibility are carried explicitly in "
+            "discharge_credibility/status_flags, and device_validation_eligible is false. "
             "PlasmaState v0.1 stores no per-time/per-zone EEDF (eedf=None); metal CR/spectra are out of scope."
         ),
     }
@@ -994,9 +1045,26 @@ def hipims_periodic_to_plasma_state(
             "mean_current_maintenance_ratio_during_active_current": summary.get(
                 "mean_current_maintenance_ratio_during_active_current"
             ),
+            "min_current_maintenance_ratio_during_active_current": summary.get(
+                "min_current_maintenance_ratio_during_active_current"
+            ),
+            "min_current_maintenance_ratio_during_main_current_phase": summary.get(
+                "min_current_maintenance_ratio_during_main_current_phase"
+            ),
+            "current_supply_deficit_fraction_during_active_current": summary.get(
+                "current_supply_deficit_fraction_during_active_current"
+            ),
             "peak_bohm_supply_current_A": summary.get("peak_bohm_supply_current_A"),
             "current_maintained_full_waveform": summary.get("current_maintained_full_waveform"),
+            "current_maintained_during_active_phase": discharge_credibility.get(
+                "current_maintained_during_active_phase"
+            ),
+            "current_maintained_during_main_current_phase": discharge_credibility.get(
+                "current_maintained_during_main_current_phase"
+            ),
+            "criterion": discharge_credibility.get("current_maintenance_criterion"),
         },
+        "discharge_credibility": discharge_credibility,
         "power_input": "mode_B_periodic_waveform_eta_see_eta_other",
         "power_deposition_model": str(params.power_deposition_model),
         "heating_partition": {
@@ -1039,10 +1107,29 @@ def hipims_periodic_to_plasma_state(
             "within_rates_validity_fraction_all_zones": summary.get(
                 "within_rates_validity_fraction_all_zones"
             ),
+            "within_rates_validity_active_phase": discharge_credibility.get(
+                "within_rates_validity_active_phase"
+            ),
+            "within_rates_validity_main_current_phase": discharge_credibility.get(
+                "within_rates_validity_main_current_phase"
+            ),
+            "within_rates_validity_afterglow": discharge_credibility.get(
+                "within_rates_validity_afterglow"
+            ),
+            "within_rates_validity_fraction_active_phase": summary.get(
+                "within_rates_validity_fraction_active_phase"
+            ),
+            "within_rates_validity_fraction_main_current_phase": summary.get(
+                "within_rates_validity_fraction_main_current_phase"
+            ),
+            "within_rates_validity_fraction_afterglow": summary.get(
+                "within_rates_validity_fraction_afterglow"
+            ),
+            "afterglow": afterglow,
             "note": (
                 "Te outside the declared rate validity range is evaluated by time/zone rate-table "
                 "extrapolation (cold-limit zero below the table floor) and flagged; it is not "
-                "supported by evaluated atomic data."
+                "supported by evaluated atomic data. Phase-scoped fractions are reported separately."
             ),
         },
         "rates": _metal_rates_provenance(model),

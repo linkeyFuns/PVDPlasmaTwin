@@ -1,0 +1,165 @@
+{
+  "cli_params_ok": true,
+  "device_config_ok": true,
+  "invalid_config_rejected": true,
+  "workbench_static_wiring": {
+    "current_closure_selector": true,
+    "power_deposition_selector": true,
+    "fast_secondary_fractions": true,
+    "maintenance_diagnostics": true,
+    "credibility_status": true
+  },
+  "workbench_note": "Static source wiring check only; Streamlit UI was not interactively rendered in this validation script.",
+  "synthetic_proxy_export_interop_ok": true,
+  "synthetic_proxy_export_note": "synthetic periodic export->ArSpec request credibility propagated",
+  "real_solution_interop": {
+    "case1_bohm_limited": {
+      "status": "ok",
+      "state_discharge_credibility": {
+        "numerical_convergence": true,
+        "periodic_convergence": true,
+        "max_closure_relative": 3.156441822158188e-07,
+        "pulse_energy_imbalance_relative": 3.45224604704165e-07,
+        "within_rates_validity_full_period": false,
+        "within_rates_validity_active_phase": false,
+        "within_rates_validity_high_current_phase": false,
+        "within_rates_validity_main_current_phase": true,
+        "within_rates_validity_afterglow": false,
+        "within_rates_validity_fraction_active_phase": 0.8522727272727273,
+        "within_rates_validity_fraction_afterglow": 0.0,
+        "within_rates_validity_fraction_high_current_phase": 0.9866666666666667,
+        "within_rates_validity_fraction_main_current_phase": 1.0,
+        "main_current_phase_definition": "input current >= 25% of peak input current",
+        "high_current_phase_definition": "input current >= 10% of peak input current",
+        "rates_validity_electron_temperature_eV": [
+          1.0,
+          5.0
+        ],
+        "current_closure_mode": "bohm_limited",
+        "current_maintained_during_active_phase": false,
+        "current_maintained_during_high_current_phase": false,
+        "current_maintained_during_main_current_phase": false,
+        "current_maintenance_criterion": "min(I_Bohm_supply / I_input) >= 1 - 1e-6 over input-current-active samples; independent of whether the closure clips the current. Phase-scoped variants use high-current (>=10% peak) and main-current (>=25% peak) windows.",
+        "current_supply_sufficient_fraction_active_phase": 0.09090909090909091,
+        "current_supply_deficit_fraction_active_phase": 0.5632149749245756,
+        "current_limited_fraction_active_phase": 0.9090909090909091,
+        "current_supply_sufficient_fraction_high_current_phase": 0.0,
+        "current_supply_deficit_fraction_high_current_phase": 0.6409305508421227,
+        "current_supply_sufficient_fraction_main_current_phase": 0.0,
+        "current_supply_deficit_fraction_main_current_phase": 0.6454825117688485,
+        "nonphysical_condition_detected": false,
+        "physical_validity_status": "current_supply_limited",
+        "status_flags": [
+          "outside_rates_validity_active_phase",
+          "outside_rates_validity_high_current_phase",
+          "outside_rates_validity_afterglow",
+          "current_supply_limited",
+          "current_supply_limited_main_current_phase"
+        ],
+        "warnings": [
+          "current_supply_limited",
+          "current_supply_limited_main_current_phase",
+          "outside_rates_validity_active_phase",
+          "outside_rates_validity_afterglow",
+          "outside_rates_validity_high_current_phase"
+        ],
+        "credible_for_main_current_phase_analysis": false,
+        "credible_for_active_phase_analysis": false,
+        "credible_for_full_period_analysis": false,
+        "device_validation_eligible": false
+      },
+      "state_device_validation_eligible": false,
+      "request_source_credibility_status_flags": [
+        "outside_rates_validity_active_phase",
+        "outside_rates_validity_high_current_phase",
+        "outside_rates_validity_afterglow",
+        "current_supply_limited",
+        "current_supply_limited_main_current_phase"
+      ],
+      "request_applicability_device_validation_eligible": false,
+      "warnings_count": 9,
+      "warnings": [
+        "Discharge credibility flag: current_supply_limited",
+        "Discharge credibility flag: current_supply_limited_main_current_phase",
+        "Discharge credibility flag: outside_rates_validity_active_phase",
+        "Discharge credibility flag: outside_rates_validity_afterglow",
+        "Discharge credibility flag: outside_rates_validity_high_current_phase",
+        "No EEDF stored in source state; downstream CR must explicitly choose an EEDF assumption.",
+        "Source discharge state is not marked credible for full-period analysis; main/active/afterglow scoped flags and device-validation status must be respected.",
+        "Source discharge state is not marked credible for main-current-phase analysis.",
+        "State is time/zone resolved: one CR input record is emitted per (time_s, zone_id) without silent averaging. Downstream must explicitly select or aggregate records."
+      ],
+      "propagated": true
+    },
+    "scaled_0p15": {
+      "status": "ok",
+      "state_discharge_credibility": {
+        "numerical_convergence": true,
+        "periodic_convergence": true,
+        "max_closure_relative": 3.872919368033742e-07,
+        "pulse_energy_imbalance_relative": 3.695268198415391e-07,
+        "within_rates_validity_full_period": false,
+        "within_rates_validity_active_phase": false,
+        "within_rates_validity_high_current_phase": false,
+        "within_rates_validity_main_current_phase": true,
+        "within_rates_validity_afterglow": false,
+        "within_rates_validity_fraction_active_phase": 0.8068181818181818,
+        "within_rates_validity_fraction_afterglow": 0.000510986203372509,
+        "within_rates_validity_fraction_high_current_phase": 0.92,
+        "within_rates_validity_fraction_main_current_phase": 1.0,
+        "main_current_phase_definition": "input current >= 25% of peak input current",
+        "high_current_phase_definition": "input current >= 10% of peak input current",
+        "rates_validity_electron_temperature_eV": [
+          1.0,
+          5.0
+        ],
+        "current_closure_mode": "bohm_limited",
+        "current_maintained_during_active_phase": true,
+        "current_maintained_during_high_current_phase": true,
+        "current_maintained_during_main_current_phase": true,
+        "current_maintenance_criterion": "min(I_Bohm_supply / I_input) >= 1 - 1e-6 over input-current-active samples; independent of whether the closure clips the current. Phase-scoped variants use high-current (>=10% peak) and main-current (>=25% peak) windows.",
+        "current_supply_sufficient_fraction_active_phase": 1.0,
+        "current_supply_deficit_fraction_active_phase": 0.0,
+        "current_limited_fraction_active_phase": 0.0,
+        "current_supply_sufficient_fraction_high_current_phase": 1.0,
+        "current_supply_deficit_fraction_high_current_phase": 0.0,
+        "current_supply_sufficient_fraction_main_current_phase": 1.0,
+        "current_supply_deficit_fraction_main_current_phase": 0.0,
+        "nonphysical_condition_detected": false,
+        "physical_validity_status": "transition_or_afterglow_rate_extrapolation",
+        "status_flags": [
+          "outside_rates_validity_active_phase",
+          "outside_rates_validity_high_current_phase",
+          "outside_rates_validity_afterglow"
+        ],
+        "warnings": [
+          "outside_rates_validity_active_phase",
+          "outside_rates_validity_afterglow",
+          "outside_rates_validity_high_current_phase"
+        ],
+        "credible_for_main_current_phase_analysis": true,
+        "credible_for_active_phase_analysis": false,
+        "credible_for_full_period_analysis": false,
+        "device_validation_eligible": false
+      },
+      "state_device_validation_eligible": false,
+      "request_source_credibility_status_flags": [
+        "outside_rates_validity_active_phase",
+        "outside_rates_validity_high_current_phase",
+        "outside_rates_validity_afterglow"
+      ],
+      "request_applicability_device_validation_eligible": false,
+      "warnings_count": 6,
+      "warnings": [
+        "Discharge credibility flag: outside_rates_validity_active_phase",
+        "Discharge credibility flag: outside_rates_validity_afterglow",
+        "Discharge credibility flag: outside_rates_validity_high_current_phase",
+        "No EEDF stored in source state; downstream CR must explicitly choose an EEDF assumption.",
+        "Source discharge state is not marked credible for full-period analysis; main/active/afterglow scoped flags and device-validation status must be respected.",
+        "State is time/zone resolved: one CR input record is emitted per (time_s, zone_id) without silent averaging. Downstream must explicitly select or aggregate records."
+      ],
+      "propagated": true
+    }
+  },
+  "real_solution_interop_ok": true
+}

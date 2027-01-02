@@ -62,6 +62,28 @@ def build_arspec_cr_request(
         sid for sid in species if get_species_spec(sid).symbol == "Ar"
     ]
     warnings: list[str] = []
+    state_applicability = dict(state.applicability) if state.applicability else {}
+    discharge_credibility = state_applicability.get("discharge_credibility")
+    if not isinstance(discharge_credibility, Mapping):
+        discharge_credibility = state.provenance.get("discharge_credibility")
+    if isinstance(discharge_credibility, Mapping):
+        for flag in discharge_credibility.get("status_flags") or []:
+            warnings.append(f"Discharge credibility flag: {flag}")
+        if not bool(discharge_credibility.get("credible_for_full_period_analysis", False)):
+            warnings.append(
+                "Source discharge state is not marked credible for full-period analysis; "
+                "main/active/afterglow scoped flags and device-validation status must be respected."
+            )
+        if not bool(discharge_credibility.get("credible_for_main_current_phase_analysis", False)):
+            warnings.append(
+                "Source discharge state is not marked credible for main-current-phase analysis."
+            )
+    def _cred_field(key: str, default: Any = None) -> Any:
+        value = state_applicability.get(key)
+        if value is None and isinstance(discharge_credibility, Mapping):
+            value = discharge_credibility.get(key)
+        return default if value is None else value
+
     if ar_star is not None:
         warnings.append(
             "Ar* is an effective lumped pool (not a spectroscopic level). It is included only in "
@@ -262,6 +284,20 @@ def build_arspec_cr_request(
             "model": state.provenance.get("model"),
             "model_capability": applicability.get("model_capability"),
             "data_credibility": applicability.get("data_credibility"),
+            "discharge_credibility": discharge_credibility,
+            "physical_validity_status": _cred_field("physical_validity_status"),
+            "status_flags": _cred_field("status_flags"),
+            "current_maintained_full_waveform": _cred_field("current_maintained_full_waveform"),
+            "credible_for_main_current_phase_analysis": _cred_field(
+                "credible_for_main_current_phase_analysis"
+            ),
+            "credible_for_active_phase_analysis": _cred_field(
+                "credible_for_active_phase_analysis"
+            ),
+            "credible_for_full_period_analysis": _cred_field(
+                "credible_for_full_period_analysis"
+            ),
+            "device_validation_eligible": bool(_cred_field("device_validation_eligible", False)),
             "physical_validation": applicability.get("physical_validation"),
             "uncertainty_status": applicability.get("uncertainty_status"),
             "provenance_keys": sorted(state.provenance.keys()),
@@ -270,6 +306,27 @@ def build_arspec_cr_request(
             "status": applicability.get("status"),
             "validated_domain": applicability.get("validated_domain"),
             "physical_validation": applicability.get("physical_validation"),
+            "physical_validity_status": _cred_field("physical_validity_status"),
+            "status_flags": _cred_field("status_flags"),
+            "afterglow_extrapolation_flagged": _cred_field(
+                "afterglow_extrapolation_flagged"
+            ),
+            "current_closure": _cred_field("current_closure"),
+            "power_deposition_model": _cred_field("power_deposition_model"),
+            "current_maintained_full_waveform": _cred_field("current_maintained_full_waveform"),
+            "current_maintained_during_main_current_phase": _cred_field(
+                "current_maintained_during_main_current_phase"
+            ),
+            "credible_for_main_current_phase_analysis": _cred_field(
+                "credible_for_main_current_phase_analysis"
+            ),
+            "credible_for_active_phase_analysis": _cred_field(
+                "credible_for_active_phase_analysis"
+            ),
+            "credible_for_full_period_analysis": _cred_field(
+                "credible_for_full_period_analysis"
+            ),
+            "device_validation_eligible": bool(_cred_field("device_validation_eligible", False)),
             "notes": applicability.get("notes"),
         },
         "warnings": sorted(set(warnings)),

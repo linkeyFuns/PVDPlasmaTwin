@@ -56,6 +56,16 @@ it does **not** relicense third-party datasets or local-only restricted data.
   or digitized waveform arrays are redistributed; digitized arrays remain
   gitignored under `data_local/`.
 
+- `src/pvdplasmatwin/data/manifests/ar_al_cu_literature_hipims_benchmarks_v0.4.json`:
+  repository-authored Phase 11 strict same-time comparison protocol with DOI
+  citations to Raadu et al. 2011 (Al) and Gudmundsson et al. 2022 (Cu Case I).
+  It stores comparison time, required observables, explicit acceptance windows,
+  non-comparable items (FPWR, Cu2+, two-electron population) and limitations.
+  No paper text, figures or digitized waveform arrays are redistributed;
+  digitized arrays remain gitignored under `data_local/`. The offline dynamic
+  Cu metastable module uses only the local Gudmundsson 2022 Table 1 fits under
+  the same CC BY-NC-ND local-only boundary and redistributes no new data.
+
 ## Local-only datasets (not included in this repository)
 
 The following real physical datasets are ingested locally under `data_local/`

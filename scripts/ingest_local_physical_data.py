@@ -512,13 +512,17 @@ def build_assets(source_root: dict[str, dict[str, Any]], output_dir: Path) -> di
                     _source_entry(bog_src),
                 ],
                 validity={
-                    "electron_temperature_eV": [0.05, 15.0],
+                    "electron_temperature_eV": [1.0, 7.0],
                     "published_fit_range_eV": [1.0, 7.0],
+                    "table_grid_eV": [0.05, 15.0],
+                    "extrapolation_grid_eV": [0.05, 15.0],
                     "notes": (
-                        "Table 1 cold-electron fits are stated for Te=1-7 eV; tables extend to 0.05-15 eV for the "
-                        "solver grid and extrapolate outside 1-7 eV. Maxwellian EEDF is assumed. Individual "
-                        "metastable stepwise-ionization processes are stored for network/benchmark use; the "
-                        "10-state IRM consumes the lumped excitation table and ground ionization."
+                        "Table 1 cold-electron fits are stated for Te=1-7 eV and that is the effective validity "
+                        "range. Tables are evaluated on a 0.05-15 eV numerical grid only so the solver can "
+                        "interpolate smoothly; values outside 1-7 eV are extrapolation and are explicitly "
+                        "flagged as outside validity, not as evaluated data. Maxwellian EEDF is assumed. "
+                        "Individual metastable stepwise-ionization processes are stored for network/benchmark "
+                        "use; the 10-state IRM consumes the lumped excitation table and ground ionization."
                     ),
                 },
                 species_ids=["Cu", "Cu+"],

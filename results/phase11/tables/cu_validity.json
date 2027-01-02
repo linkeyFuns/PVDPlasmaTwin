@@ -1,0 +1,44 @@
+{
+  "cu_reduced_validity": {
+    "electron_temperature_eV": [
+      1.0,
+      7.0
+    ],
+    "published_fit_range_eV": [
+      1.0,
+      7.0
+    ],
+    "table_grid_eV": [
+      0.05,
+      15.0
+    ],
+    "extrapolation_grid_eV": [
+      0.05,
+      15.0
+    ],
+    "notes": "Table 1 cold-electron fits are stated for Te=1-7 eV and that is the effective validity range. Tables are evaluated on a 0.05-15 eV numerical grid only so the solver can interpolate smoothly; values outside 1-7 eV are extrapolation and are explicitly flagged as outside validity, not as evaluated data. Maxwellian EEDF is assumed. Individual metastable stepwise-ionization processes are stored for network/benchmark use; the 10-state IRM consumes the lumped excitation table and ground ionization."
+  },
+  "ar_validity": {
+    "electron_temperature_eV": [
+      0.03,
+      5.0
+    ],
+    "notes": "Maxwellian rate integration over IEEJ cross sections tabulated on 0-120 eV (elastic to 100 eV); tail above table is negligible at Te<=5 eV (EEDF grid extends to 30 Te). Low-Te floor 0.03 eV is the solver table floor; Maxwell EEDF and lumped excitation effective loss are model assumptions."
+  },
+  "cu_effective_Te_range_eV": [
+    1.0,
+    7.0
+  ],
+  "cu_grid_Te_range_eV": [
+    0.05,
+    15.0
+  ],
+  "published_fit_range_eV": [
+    1.0,
+    7.0
+  ],
+  "combined_model_rates_validity_eV": [
+    1.0,
+    5.0
+  ]
+}

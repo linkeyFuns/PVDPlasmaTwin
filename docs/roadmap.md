@@ -261,6 +261,19 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 - [x] **求解稳定性**：电子密度/Te 事件检测、失败前状态快照（异常属性 + JSON）、真实参数连续延拓 `solve_periodic_hipims_continuation`。
 - [x] **文献工况对照**：`ar_al_cu_literature_hipims_benchmarks_v0.3.json` + 本地数字化波形；Raadu 2011 Al 脉冲相偏高 ≥2×（不匹配，如实记录）；Gudmundsson 2022 Cu Case I 单脉冲相简化 η_other=0.1 bohm_limited 落在文献范围，Cu+ SEE≈0 显式对照；全 560 Hz 周期 bohm_limited 解为电流饥饿/低 Te 非维持状态，显式标记。
 - [x] **数据管理**：Ar* 需求拆分为 `DATA-AR-STEPWISE-IONIZATION`（theoretical_supplemented）与 `DATA-AR-QUENCHING`（no_reliable_data），共 28 项；Phase 7 acquired=9 保持；新增公开 v0.3 文献 manifest 与本地源/受阻源记录。
-- [x] **验证**：`scripts/run_phase10_validation.py` 本地完整模式 7/7（P10-CURRENT-01、P10-CU-NETWORK-01、P10-SOLVER-01、P10-POWER-01、P10-LIT-AL-01、P10-LIT-CU-01、P10-DATA-01）；`docs/phase10_self_consistent_closure_and_cu_network.md`、`docs/validation_phase10.md`、ADR-0012。
+- [x] **验证**：`scripts/run_phase10_validation.py` 初版 7/7；经 Phase 11.1 v0.4 严格同时间协议复核后为 5/7 PASS（`P10-LIT-AL-01`、`P10-LIT-CU-01` 改判 FAIL/NOT_MATCHED，其余 5 项 PASS）；`docs/phase10_self_consistent_closure_and_cu_network.md`、`docs/validation_phase10.md`、ADR-0012。
 
-**Phase 10 状态**：`PASS_FOR_PHASE10_SELF_CONSISTENT_CLOSURE_AND_LITERATURE_CONDITION_SCOPE_DEVICE_VALIDATION_BLOCKED`；器件级验证、全周期自洽维持 Cu/Al 放电、Cu 弹性动量转移、原始 Freund/Zatsarinny 数据、Ar* 猝灭仍阻塞。
+**Phase 10 状态（经 Phase 11.1 严格复核修订）**：`FAIL`（原 `PASS_FOR_PHASE10_SELF_CONSISTENT_CLOSURE_AND_LITERATURE_CONDITION_SCOPE_DEVICE_VALIDATION_BLOCKED` 中两项文献 PASS 已被 v0.4 同时间协议改判为 FAIL/NOT_MATCHED；模块/数值/数据检查 5 项保持 PASS）；器件级验证、全周期自洽维持 Cu/Al 放电、Cu 弹性动量转移、原始 Freund/Zatsarinny 数据、Ar* 猝灭仍阻塞。
+
+---
+
+## Phase 11：HiPIMS 放电维持机制与完整周期物理闭合（已完成，可信度整改/余辉/离线碰撞网络审计/严格文献协议/接口闭合；器件级验证 BLOCKED）
+
+- [x] **11.1 可信度整改**：Cu 约化网络有效域修正为发表 Te=1–7 eV（0.05–15 eV 仅数值网格；与 Ar 交集 1–5 eV）；维持判据统一为 `min(I_Bohm_supply/I_input)>=1`，imposed 供流不足显式标记且不判维持；SEE 采样索引对齐；v0.4 严格同时间文献协议（无仅完成即 PASS）；Phase 10 文献 2 项改判 FAIL/NOT_MATCHED。
+- [x] **11.2 余辉与重燃**：周期轨迹关断期 Te/ne 衰减、密度保留、重燃时间/密度恢复、积分电离源/电子损失/壁损失/靶损失粒子预算；定量解释 560 Hz Case I 不能维持（供流峰值 4.63 A vs 输入 20.59 A、活性最小维持比 0.184、余辉 97.8%、残留 Te 0.014 eV、余辉有效比例 0）；0.15× 模型范围主电流相位可信但全周期不可信，未调密度下限/加热系数。
+- [x] **11.3 碰撞网络补齐与审计**：离线单向周期 Cu(2D5,2D3,2P) 动态亚稳态 ODE（Table 1 冷电子拟合、无弹性、不反耦合 10 态 IRM）；碰撞网络审计显式分离 IRM 已含/离线诊断/缺失通道（Cu 弹性、Cu 重粒子耦合、Al 弹性/电荷交换/亚稳态、Ar* 猝灭），不伪造速率。
+- [x] **11.4 严格文献基准**：v0.4 同时间比较 Al @ 50 µs 与 Cu @ 40 µs（单脉冲+周期）均 NOT_MATCHED，失败观测量与数值写入 `results/phase11/tables/`，不调参掩盖。
+- [x] **11.5 软件闭合**：CLI/DeviceConfig/Workbench 同步闭合与功率沉积模式；PlasmaState 导出与 ArSpec CR 请求传播 `discharge_credibility`/`status_flags`/`credible_for_*`/`device_validation_eligible=False`；不引入 ArSpecTwin 运行时依赖。
+- [x] **验证**：`scripts/run_phase11_validation.py --require-local-data`（gate `PARTIAL_PASS_LITERATURE_NOT_MATCHED`，9 PASS/2 NOT_MATCHED，文献未匹配时退出码 1）与 `--interface-only`（`INTERFACE_ONLY_PASS`）；`docs/phase11_hipims_maintenance_credibility_closure.md`、`docs/validation_phase11.md`、ADR-0013。
+
+**Phase 11 状态**：`PARTIAL_PASS_LITERATURE_NOT_MATCHED`（核心 11.1/11.2/11.3/11.5 与协议完整性 PASS；严格同时间文献 Al/Cu NOT_MATCHED；器件级验证 BLOCKED）。后续阻塞：10 态 IRM 反耦合 Cu 亚稳态与 Cu 弹性、Al 完整碰撞/冷却与 Ar* 猝灭、后辉电子加热/磁约束/双电子群映射、文献数字化波形与未标定加热参数。

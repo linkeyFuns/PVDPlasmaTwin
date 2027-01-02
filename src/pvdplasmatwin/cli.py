@@ -683,12 +683,16 @@ def _hipims_model_from_args(args: argparse.Namespace):
         see_heating_efficiency=args.see_efficiency,
         other_heating_efficiency=args.other_efficiency,
         other_heating_ir_fraction=args.other_ir_fraction,
+        power_deposition_model=args.power_deposition_model,
+        fast_secondary_recapture_fraction=args.fast_secondary_recapture_fraction,
+        fast_secondary_bulk_fraction=args.fast_secondary_bulk_fraction,
         self_sputter_yield_ratio=args.self_sputter_ratio,
         plasma_potential_V=args.plasma_potential_V,
         edge_to_center_ratio=args.edge_to_center,
         target_edge_to_center_ratio=args.target_edge_to_center,
         wall_kinetic_energy_factor=args.wall_kinetic_factor,
         wall_sheath_energy_eV=args.wall_sheath_eV,
+        current_closure=args.current_closure,
     )
     model = HipimsIrmModel(ar_rates, metal_rates, target, params, waveform)
     return ar_rates, metal_rates, target, model
@@ -1056,6 +1060,20 @@ def _add_hipims_model_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--see-efficiency", type=float, default=0.7)
     parser.add_argument("--other-efficiency", type=float, default=0.1)
     parser.add_argument("--other-ir-fraction", type=float, default=0.5)
+    parser.add_argument(
+        "--power-deposition-model",
+        choices=["simplified", "two_channel"],
+        default="simplified",
+        help="Power deposition routing model (Phase 10)",
+    )
+    parser.add_argument("--fast-secondary-recapture-fraction", type=float, default=0.0)
+    parser.add_argument("--fast-secondary-bulk-fraction", type=float, default=0.0)
+    parser.add_argument(
+        "--current-closure",
+        choices=["imposed", "bohm_limited"],
+        default="imposed",
+        help="Target current closure: imposed I(t) or Bohm-supply-limited I_eff=min(I_input, I_supply)",
+    )
     parser.add_argument("--self-sputter-ratio", type=float, default=1.2)
     parser.add_argument("--plasma-potential-V", type=float, default=0.0)
     parser.add_argument("--edge-to-center", type=float, default=0.5)
