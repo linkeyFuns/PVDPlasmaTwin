@@ -164,6 +164,26 @@ def test_batch_spec_validation_dependencies_and_rejections(tmp_path: Path):
     )
     with pytest.raises(BatchError, match="output_subdir"):
         validate_batch_spec(traversal)
+    tasks_root = _spec(
+        [
+            {
+                "task_id": "a",
+                "kind": "condition",
+                "config_path": "x.json",
+                "output_subdir": ".",
+            }
+        ]
+    )
+    with pytest.raises(BatchError, match="output_subdir"):
+        validate_batch_spec(tasks_root)
+    overlapping = _spec(
+        [
+            {"task_id": "a", "kind": "condition", "config_path": "x.json", "output_subdir": "nested/a"},
+            {"task_id": "b", "kind": "condition", "config_path": "y.json", "output_subdir": "nested"},
+        ]
+    )
+    with pytest.raises(BatchError, match="overlapping output_subdir"):
+        validate_batch_spec(overlapping)
     unknown_field = _spec([{"task_id": "a", "kind": "condition", "config_path": "x.json", "bogus": 1}])
     with pytest.raises(BatchError, match="unknown field"):
         validate_batch_spec(unknown_field)
@@ -270,6 +290,108 @@ def test_batch_run_cache_resume_and_invalidation(tmp_path: Path):
     assert fifth["tasks"]["spectra_explicit"]["status"] == "success"
     assert fifth["tasks"]["cond"]["status"] == "cached"
     assert fifth["tasks"]["spectra_from_cond"]["status"] == "cached"
+
+
+def test_batch_dependent_spectrum_cache_invalidates_after_condition_change(tmp_path: Path):
+    base_config = json.loads(Path(_repo_config("condition_pure_ar_steady_v0.1.json")).read_text(encoding="utf-8"))
+    device_path = (Path(_repo_config("condition_pure_ar_steady_v0.1.json")).parent / base_config["device_config"]).resolve()
+    config_a = tmp_path / "condition_a.json"
+    config_b = tmp_path / "condition_b.json"
+    base_config["device_config"] = str(device_path)
+    base_config["parameters"]["power_W"] = 180.0
+    config_a.write_text(json.dumps(base_config, indent=2) + "\n", encoding="utf-8")
+    changed = json.loads(json.dumps(base_config))
+    changed["parameters"]["power_W"] = 240.0
+    config_b.write_text(json.dumps(changed, indent=2) + "\n", encoding="utf-8")
+
+    spec = _spec(
+        [
+            {
+                "task_id": "cond",
+                "kind": "condition",
+                "config_path": str(config_a),
+                "output_subdir": "cond",
+            },
+            {
+                "task_id": "spectra",
+                "kind": "spectral",
+                "depends_on": ["cond"],
+                "state_from_task": "cond",
+                "backend": "contract_test",
+                "request_id": "req-dependent-cache",
+                "created_utc": "2027-01-02T00:00:00Z",
+                "output_subdir": "spectra",
+                "include_transitions": False,
+            },
+        ],
+        batch_id="dependent-cache-batch",
+    )
+    spec_file = _write_spec(tmp_path / "dependent.json", spec)
+    output_dir = tmp_path / "dependent_out"
+    first = run_batch(spec_file, output_dir=output_dir, resume=True)
+    assert first["tasks"]["cond"]["status"] == "success"
+    assert first["tasks"]["spectra"]["status"] == "success"
+    first_spectra_key = first["tasks"]["spectra"]["cache_key"]
+    assert first_spectra_key is not None
+
+    second = run_batch(spec_file, output_dir=output_dir, resume=True)
+    assert second["tasks"]["cond"]["status"] == "cached"
+    assert second["tasks"]["spectra"]["status"] == "cached"
+    assert second["tasks"]["spectra"]["cache_key"] == first_spectra_key
+
+    changed_spec = json.loads(spec_file.read_text(encoding="utf-8"))
+    changed_spec["tasks"][0]["config_path"] = str(config_b)
+    spec_file.write_text(json.dumps(changed_spec, indent=2) + "\n", encoding="utf-8")
+    third = run_batch(spec_file, output_dir=output_dir, resume=True)
+    assert third["tasks"]["cond"]["status"] == "success"
+    assert third["tasks"]["cond"]["cache_hit"] is False
+    assert third["tasks"]["spectra"]["status"] == "success"
+    assert third["tasks"]["spectra"]["cache_hit"] is False
+    assert third["tasks"]["spectra"]["cache_key"] != first_spectra_key
+
+
+def test_batch_state_cache_tracks_manifest_arrays_file(tmp_path: Path):
+    state_path = tmp_path / "custom_state.json"
+    save_plasma_state(_synthetic_state(scale=1.0), state_path)
+    default_arrays = tmp_path / "custom_state.npz"
+    custom_arrays = tmp_path / "payload_arrays.npz"
+    default_arrays.rename(custom_arrays)
+    manifest = json.loads(state_path.read_text(encoding="utf-8"))
+    manifest["arrays_file"] = custom_arrays.name
+    state_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+    spec = _spec(
+        [
+            {
+                "task_id": "spectra_custom_arrays",
+                "kind": "spectral",
+                "state_path": str(state_path),
+                "backend": "contract_test",
+                "request_id": "req-custom-arrays",
+                "created_utc": "2027-01-02T00:00:00Z",
+                "output_subdir": "spectra_custom_arrays",
+                "include_transitions": False,
+            }
+        ],
+        batch_id="arrays-file-batch",
+    )
+    spec_file = _write_spec(tmp_path / "arrays_file.json", spec)
+    output_dir = tmp_path / "arrays_out"
+    first = run_batch(spec_file, output_dir=output_dir, resume=True)
+    assert first["tasks"]["spectra_custom_arrays"]["status"] == "success"
+    first_key = first["tasks"]["spectra_custom_arrays"]["cache_key"]
+
+    pair = run_batch(spec_file, output_dir=output_dir, resume=True)
+    assert pair["tasks"]["spectra_custom_arrays"]["status"] == "cached"
+    assert pair["tasks"]["spectra_custom_arrays"]["cache_key"] == first_key
+
+    alternate_path = tmp_path / "alternate.json"
+    save_plasma_state(_synthetic_state(scale=1.4), alternate_path)
+    custom_arrays.write_bytes((tmp_path / "alternate.npz").read_bytes())
+    third = run_batch(spec_file, output_dir=output_dir, resume=True)
+    assert third["tasks"]["spectra_custom_arrays"]["status"] == "success"
+    assert third["tasks"]["spectra_custom_arrays"]["cache_hit"] is False
+    assert third["tasks"]["spectra_custom_arrays"]["cache_key"] != first_key
 
 
 def test_batch_failure_dependency_skip_and_resume_recovery(tmp_path: Path):

@@ -22,7 +22,7 @@ import hashlib
 import json
 import math
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shutil
 import time
@@ -160,7 +160,10 @@ def _validate_output_subdir(value: Any, default: str, label: str) -> str:
     candidate = Path(text)
     if candidate.is_absolute() or ".." in candidate.parts:
         raise BatchError(f"{label}: output_subdir must be a relative path without '..'")
-    return candidate.as_posix()
+    normalized = candidate.as_posix()
+    if normalized in {"", "."} or all(part == "." for part in PurePosixPath(normalized).parts):
+        raise BatchError(f"{label}: output_subdir must name a task subdirectory, not the tasks root")
+    return normalized
 
 
 def load_batch_spec(path: str | Path) -> dict[str, Any]:
@@ -297,6 +300,13 @@ def validate_batch_spec(spec: Mapping[str, Any], *, spec_path: str | Path | None
         subdir = _validate_output_subdir(task.get("output_subdir"), task_id, f"task {task_id!r}")
         if subdir in output_subdirs:
             raise BatchError(f"duplicate output_subdir {subdir!r}")
+        subdir_path = PurePosixPath(subdir)
+        for existing in output_subdirs:
+            existing_path = PurePosixPath(existing)
+            if existing_path in subdir_path.parents or subdir_path in existing_path.parents:
+                raise BatchError(
+                    f"overlapping output_subdir {subdir!r} conflicts with existing {existing!r}"
+                )
         output_subdirs.add(subdir)
 
     # Topological order with explicit cycle detection.
@@ -666,8 +676,21 @@ def _task_cache_key(task: Mapping[str, Any], *, spec_dir: Path, state_path: Path
         material.update(cache_material)
         if state_path is not None and state_path.is_file():
             material["state_manifest_sha256"] = _sha256_file(state_path)
-            arrays_path = state_path.with_suffix(".npz")
-            material["state_arrays_sha256"] = _sha256_file(arrays_path) if arrays_path.is_file() else None
+            arrays_path = None
+            try:
+                manifest = _load_json_strict(state_path)
+            except Exception as exc:  # noqa: BLE001
+                material["state_manifest_error"] = str(exc)
+            else:
+                arrays_file = manifest.get("arrays_file") if isinstance(manifest, Mapping) else None
+                if isinstance(arrays_file, str) and arrays_file:
+                    material["state_arrays_file"] = arrays_file
+                    arrays_path = (state_path.parent / arrays_file).resolve()
+                else:
+                    material["state_arrays_file"] = None
+            material["state_arrays_sha256"] = (
+                _sha256_file(arrays_path) if arrays_path is not None and arrays_path.is_file() else None
+            )
         for key in ("request_path",):
             value = pipeline_kwargs.get(key)
             if value and Path(str(value)).is_file():
@@ -993,17 +1016,26 @@ def run_batch(
     for task_id in order:
         task = tasks[task_id]
         task_dir = _task_output_dir(output_root, task)
-        state_path = _dependency_state_path(task) if task["kind"] == "spectral" else None
-        if task["kind"] == "spectral" and state_path is None and task.get("state_path") is not None:
-            state_path = _resolve_relative(task["state_path"], spec_dir)
-        cache_key = _task_cache_key(task, spec_dir=spec_dir, state_path=state_path)
+        defer_dependent_cache = task["kind"] == "spectral" and task.get("state_from_task") is not None
+        state_path = None
+        if not defer_dependent_cache and task["kind"] == "spectral":
+            state_path = _dependency_state_path(task)
+            if state_path is None and task.get("state_path") is not None:
+                state_path = _resolve_relative(task["state_path"], spec_dir)
+        cache_key = None if defer_dependent_cache else _task_cache_key(task, spec_dir=spec_dir, state_path=state_path)
         entry = status["tasks"][task_id]
         entry["cache_key"] = cache_key
         entry["output_dir"] = str(task_dir)
 
         old = old_tasks.get(task_id) if isinstance(old_tasks, Mapping) else None
         preserve = False
-        if resume and isinstance(old, Mapping) and old.get("status") in {"success", "cached"} and old.get("cache_key") == cache_key:
+        if (
+            not defer_dependent_cache
+            and resume
+            and isinstance(old, Mapping)
+            and old.get("status") in {"success", "cached"}
+            and old.get("cache_key") == cache_key
+        ):
             cache_entry = _read_cache_entry(output_root, cache_key, task_id)
             if cache_entry is not None and _artifact_index_valid(task_dir, cache_entry.get("artifact_index") or {}):
                 preserve = True
