@@ -41,7 +41,7 @@
       0.19931253839145244
     ]
   ],
-  "elapsed_s": 90.03,
+  "elapsed_s": 90.56,
   "bounded_note": "in-domain subset only (time_indices [1,2,3,4]); full periodic period contains afterglow electron temperatures below the declared external model domain; state/spectrum artifacts stay local-only",
   "full_period_blocked": true,
   "local_artifact_dir": "data_local/phase16b/pipeline_real_periodic_in_domain",

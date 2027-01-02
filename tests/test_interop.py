@@ -165,10 +165,46 @@ def test_interop_request_validation_rejects_tampering_and_missing_species():
 
 
 def test_sample_request_file_is_valid_and_matches_version(tmp_path):
-    sample = Path(__file__).resolve().parents[1] / "docs" / "interop" / "sample_arspec_cr_request_v0.1.json"
-    if not sample.is_file():
+    interop_dir = Path(__file__).resolve().parents[1] / "docs" / "interop"
+    sample_v01 = interop_dir / "sample_arspec_cr_request_v0.1.json"
+    if not sample_v01.is_file():
         pytest.skip("sample request not yet generated")
-    payload = load_arspec_cr_request(sample)
-    assert payload["schema_version"] == ARSPEC_CR_REQUEST_VERSION
+    payload = load_arspec_cr_request(sample_v01)
+    assert payload["schema_version"] == "0.1.0"
+    assert "request_content_sha256" not in payload
+    assert "charge_ledger_m3" not in payload["records"][0]
     assert payload["spectral_forward"]["included"] is False
     assert payload["records"]
+    sample_v02 = interop_dir / "sample_arspec_cr_request_v0.2.json"
+    if not sample_v02.is_file():
+        pytest.skip("v0.2 sample request not yet generated")
+    payload_v02 = load_arspec_cr_request(sample_v02)
+    assert payload_v02["schema_version"] == ARSPEC_CR_REQUEST_VERSION
+    assert payload_v02["request_content_sha256"]
+    assert payload_v02["records"][0]["charge_ledger_m3"]["includes_all_state_ions"] is True
+    assert payload_v02["spectral_forward"]["included"] is False
+
+
+def test_build_legacy_v01_request_shape_and_reject_unknown_version(tmp_path):
+    state = _steady_state()
+    request_v01 = build_arspec_cr_request(state, request_id="req-v01", schema_version="0.1.0")
+    assert request_v01["schema_version"] == "0.1.0"
+    assert "request_content_sha256" not in request_v01
+    assert set(request_v01["mapping"].keys()) == {
+        "ar_ground_m3",
+        "ar_ion_m3",
+        "total_ar_m3",
+        "ar_star_effective_lumped_m3",
+        "ar_star_is_spectroscopic_level",
+        "ar_excited_level_populations_m3",
+        "excluded_as_excited_levels",
+    }
+    assert "metal_cr_included" not in request_v01["handling"]
+    assert "charge_ledger_m3" not in request_v01["records"][0]
+    validate_arspec_cr_request(request_v01)
+    path = tmp_path / "legacy_v01.json"
+    write_arspec_cr_request(request_v01, path)
+    loaded = load_arspec_cr_request(path)
+    assert loaded["schema_version"] == "0.1.0"
+    with pytest.raises(ArspecAdapterError, match="schema_version"):
+        build_arspec_cr_request(state, schema_version="9.9.9")

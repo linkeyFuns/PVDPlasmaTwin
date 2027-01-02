@@ -116,6 +116,18 @@ def _normalize_electron_groups(
         return None
     if not isinstance(raw, Mapping):
         raise ValueError("electron_groups must be a mapping or None")
+    allowed_keys = {
+        "model",
+        *_ELECTRON_GROUP_DENSITY_KEYS,
+        *_ELECTRON_GROUP_TEMPERATURE_KEYS,
+        *_ELECTRON_GROUP_ENERGY_KEYS,
+    }
+    unknown_keys = sorted(str(key) for key in raw.keys() if key not in allowed_keys)
+    if unknown_keys:
+        raise ValueError(
+            f"electron_groups contains unsupported key(s) {unknown_keys}; "
+            f"expected subset of {sorted(allowed_keys)}"
+        )
     model = str(raw.get("model", "two_group_effective")).strip()
     if not model:
         raise ValueError("electron_groups.model must not be empty")

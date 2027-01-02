@@ -507,6 +507,86 @@ def _check_spectral_protocol_and_mixed_background() -> tuple[bool, dict[str, Any
             target["background_ion_densities_m3"].__setitem__("Cu+", 0.0),
         ),
     )
+    add_mutation(
+        "empty_validity_domain",
+        lambda target: target["applicability"].__setitem__("validity_domain", {}),
+    )
+    add_mutation(
+        "unknown_validity_domain_axis",
+        lambda target: target["applicability"].__setitem__(
+            "validity_domain", {"unknown_axis": [1.0, 2.0]}
+        ),
+    )
+    add_mutation(
+        "unbounded_validity_domain",
+        lambda target: target["applicability"].__setitem__(
+            "validity_domain", {"electron_temperature_eV": None}
+        ),
+    )
+
+    def move_ledger_relative_to_legacy_alias(target):
+        ledger = target["charge_ledger_m3"]
+        ledger["relative_error_to_true_ne"] = ledger.pop("charge_neutrality_relative_error")
+
+    add_mutation("legacy_charge_ledger_relative_key", move_ledger_relative_to_legacy_alias)
+    add_mutation(
+        "missing_charge_ledger_relative_error",
+        lambda target: target["charge_ledger_m3"].pop("charge_neutrality_relative_error"),
+    )
+    add_mutation(
+        "inconsistent_charge_ledger_relative_error",
+        lambda target: target["charge_ledger_m3"].__setitem__(
+            "charge_neutrality_relative_error", 0.25
+        ),
+    )
+    add_mutation(
+        "missing_top_charge_neutrality_error",
+        lambda target: target.pop("charge_neutrality_relative_error"),
+    )
+    add_mutation(
+        "inconsistent_top_charge_neutrality_error",
+        lambda target: target.__setitem__("charge_neutrality_relative_error", 0.5),
+    )
+    add_mutation(
+        "missing_external_source_alias",
+        lambda target: target.pop("removed_row_external_source_m3_s"),
+    )
+    add_mutation(
+        "malformed_external_source_alias",
+        lambda target: target.__setitem__("removed_row_external_source_m3_s", []),
+    )
+    add_mutation(
+        "inconsistent_external_source_alias",
+        lambda target: target["removed_row_external_source_m3_s"].__setitem__(
+            "ArI", target["removed_row_external_source_m3_s"]["ArI"] + 0.5
+        ),
+    )
+    add_mutation(
+        "invalid_ion_charge",
+        lambda target: target["charge_ledger_m3"]["ion_charges"].__setitem__("Al+", 2),
+    )
+    add_mutation(
+        "invalid_ion_charge_density",
+        lambda target: target["charge_ledger_m3"]["ion_charge_densities_m3"].__setitem__(
+            "Al+", 0.0
+        ),
+    )
+    add_mutation(
+        "inconsistent_ar_charge_ledger",
+        lambda target: target["charge_ledger_m3"].__setitem__("ar_charge_density_m3", 0.0),
+    )
+    add_mutation(
+        "inconsistent_background_charge_ledger",
+        lambda target: target["charge_ledger_m3"].__setitem__(
+            "background_ion_charge_density_m3", 0.0
+        ),
+    )
+    add_mutation(
+        "invalid_background_policy",
+        lambda target: target["charge_ledger_m3"].__setitem__(
+            "background_policy", "metal_cr_solved"
+        ),
+    )
     mutations_rejected = sum(1 for item in mutations.values() if item["rejected"])
     all_mutations_rejected = mutations_rejected == len(mutations)
 

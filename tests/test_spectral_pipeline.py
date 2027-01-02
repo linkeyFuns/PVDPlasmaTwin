@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import csv
 import json
 from pathlib import Path
@@ -9,7 +10,16 @@ import sys
 
 import pytest
 
-from pvdplasmatwin.spectral_pipeline import SpectralPipelineError, run_spectral_pipeline
+from pvdplasmatwin.interop import (
+    arspec_request_content_sha256,
+    build_arspec_cr_request,
+    write_arspec_cr_request,
+)
+from pvdplasmatwin.spectral_pipeline import (
+    SpectralPipelineError,
+    _aggregate_spectra,
+    run_spectral_pipeline,
+)
 from pvdplasmatwin.state import PlasmaState, Zone
 
 
@@ -219,6 +229,14 @@ def test_pipeline_selection_partial_period_and_validation_errors(tmp_path: Path)
         run_spectral_pipeline(state, time_indices=[0, 0])
     with pytest.raises(SpectralPipelineError, match="out of range"):
         run_spectral_pipeline(state, time_indices=[9])
+    with pytest.raises(SpectralPipelineError, match="only integers"):
+        run_spectral_pipeline(state, time_indices=[True])
+    with pytest.raises(SpectralPipelineError, match="only integers"):
+        run_spectral_pipeline(state, time_indices=[0.0])
+    with pytest.raises(SpectralPipelineError, match="sequence of integers"):
+        run_spectral_pipeline(state, time_indices="0")
+    with pytest.raises(SpectralPipelineError, match="sequence of integers"):
+        run_spectral_pipeline(state, time_indices={"0": 0})
     with pytest.raises(SpectralPipelineError, match="zone_weights missing"):
         run_spectral_pipeline(state, zone_weights={"IR": 1.0})
     with pytest.raises(SpectralPipelineError, match="strictly positive"):
@@ -227,6 +245,119 @@ def test_pipeline_selection_partial_period_and_validation_errors(tmp_path: Path)
         run_spectral_pipeline(state, backend="demo")
     with pytest.raises(SpectralPipelineError, match="wavelength range"):
         run_spectral_pipeline(state, backend="contract_test", backend_config={"min_nm": 800.0, "max_nm": 900.0})
+
+
+def test_request_path_requires_v02_exact_records_and_content_hash(tmp_path: Path):
+    state = _periodic_state()
+    output = tmp_path / "source"
+    run_spectral_pipeline(
+        state,
+        backend="contract_test",
+        request_id="req-path-integrity",
+        created_utc="2027-01-02T00:00:00Z",
+        time_indices=[0],
+        zone_ids=["IR"],
+        output_dir=output,
+    )
+    request_path = output / "arspec_request.json"
+    payload = json.loads(request_path.read_text(encoding="utf-8"))
+
+    # Content changed but hash/identity left stale: rejected by request validation.
+    stale = copy.deepcopy(payload)
+    stale["assumptions"] = [*stale["assumptions"], "unexpected metadata"]
+    stale_path = tmp_path / "stale_request.json"
+    stale_path.write_text(json.dumps(stale), encoding="utf-8")
+    with pytest.raises(Exception, match="request_content_sha256"):
+        run_spectral_pipeline(
+            state,
+            backend="contract_test",
+            request_path=stale_path,
+            time_indices=[0],
+            zone_ids=["IR"],
+        )
+
+    # Content changed and hash recomputed: records still match, hash differs from rebuilt state request.
+    metadata = copy.deepcopy(payload)
+    metadata["assumptions"] = [*metadata["assumptions"], "unexpected metadata"]
+    metadata["request_content_sha256"] = arspec_request_content_sha256(metadata)
+    metadata_path = tmp_path / "metadata_request.json"
+    metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+    with pytest.raises(SpectralPipelineError, match="content/identity hash"):
+        run_spectral_pipeline(
+            state,
+            backend="contract_test",
+            request_path=metadata_path,
+            time_indices=[0],
+            zone_ids=["IR"],
+        )
+
+    # Records modified and hash recomputed: state mismatch is reported explicitly.
+    records = copy.deepcopy(payload)
+    records["records"][0]["gas_pressure_Pa"] = 0.75
+    records["request_content_sha256"] = arspec_request_content_sha256(records)
+    records_path = tmp_path / "records_request.json"
+    records_path.write_text(json.dumps(records), encoding="utf-8")
+    with pytest.raises(SpectralPipelineError, match="records do not match"):
+        run_spectral_pipeline(
+            state,
+            backend="contract_test",
+            request_path=records_path,
+            time_indices=[0],
+            zone_ids=["IR"],
+        )
+
+    # Historical v0.1 request files are not accepted by the identity-bound pipeline.
+    legacy = build_arspec_cr_request(
+        state, request_id="req-path-legacy", created_utc="2027-01-02T00:00:00Z", schema_version="0.1.0"
+    )
+    legacy_path = tmp_path / "legacy_request.json"
+    write_arspec_cr_request(legacy, legacy_path)
+    with pytest.raises(SpectralPipelineError, match="schema_version 0.2.0"):
+        run_spectral_pipeline(
+            state,
+            backend="contract_test",
+            request_path=legacy_path,
+            time_indices=[0],
+            zone_ids=["IR"],
+        )
+
+
+def test_aggregation_rejects_cross_zone_transition_metadata_mismatch():
+    state = _periodic_state()
+    selected = [
+        {
+            "time_index": 0,
+            "zone_id": "IR",
+            "record_index": 0,
+            "response": {
+                "lines": [
+                    {
+                        "transition_id": "tid-1",
+                        "species": "ArI",
+                        "wavelength_nm": 811.75,
+                        "radiance_W_m2_sr": 1.0,
+                    }
+                ]
+            },
+        },
+        {
+            "time_index": 0,
+            "zone_id": "bulk",
+            "record_index": 1,
+            "response": {
+                "lines": [
+                    {
+                        "transition_id": "tid-1",
+                        "species": "ArI",
+                        "wavelength_nm": 811.80,
+                        "radiance_W_m2_sr": 0.5,
+                    }
+                ]
+            },
+        },
+    ]
+    with pytest.raises(SpectralPipelineError, match="across zones"):
+        _aggregate_spectra(state, selected, {"IR": 1.0, "bulk": 1.0})
 
 
 def test_precomputed_backend_identity_strictness_and_validation_rejection(tmp_path: Path):
@@ -455,14 +586,34 @@ def test_external_consumer_backend_cache_and_failure_handling(tmp_path: Path):
             zone_ids=["IR"],
         )
 
+    # Changing the external asset root produces a distinct cache entry/provenance key.
+    other_assets = tmp_path / "other_assets"
+    other_assets.mkdir()
+    fourth = run_spectral_pipeline(
+        state,
+        backend="external_consumer",
+        backend_config={**options, "asset_root": str(other_assets)},
+        request_id="req-external",
+        created_utc="2027-01-02T00:00:00Z",
+        time_indices=[0],
+        zone_ids=["IR"],
+        include_transitions=False,
+    )
+    assert fourth["validation"]["all_records_ok"] is True
+    assert (tmp_path / "invocations.txt").read_text(encoding="utf-8") == "3"
+    assert len(list((cache_dir / "spectral_consumer_cache").glob("*.json"))) == 2
+
     failing_script = tmp_path / "failing_consumer.py"
     failing_script.write_text("import sys\nsys.stderr.write('simulated failure')\nsys.exit(7)\n", encoding="utf-8")
+    failure_cache = tmp_path / "cache2"
     with pytest.raises(SpectralPipelineError, match="external consumer failed"):
         run_spectral_pipeline(
             state,
             backend="external_consumer",
-            backend_config={**options, "consumer_script": str(failing_script), "cache_dir": str(tmp_path / "cache2")},
+            backend_config={**options, "consumer_script": str(failing_script), "cache_dir": str(failure_cache)},
             request_id="req-external",
             time_indices=[0],
             zone_ids=["IR"],
         )
+    assert not list((failure_cache / "spectral_consumer_cache").glob("*.tmp"))
+    assert not list((failure_cache / "spectral_consumer_cache").glob("*.json"))

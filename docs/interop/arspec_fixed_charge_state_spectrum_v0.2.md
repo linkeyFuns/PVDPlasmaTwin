@@ -37,7 +37,8 @@ Key v0.2 fields:
 ## Validation rules (`validate_spectral_charge_state_consistency`)
 
 - Rejects `NaN`/`Infinity` and non-finite numeric values recursively.
-- Verifies request identity, data version and applicability domain; rejects out-of-domain states and missing applicability; requires explicit warning when validity domain is undeclared.
-- Preserves true `ne`: total charge ledger (Ar ions + background ions) must close to `electron_density_m3` within `rel_tol=1e-6`; pure-Ar `Ar+ == ne` is a special case, not imposed on mixed backgrounds.
+- Verifies request identity, data version and applicability domain; rejects out-of-domain states, missing applicability and malformed `validity_domain` (must be a non-empty mapping of supported axes (`electron_temperature_eV`, `electron_density_m3`) to finite positive ascending `[lo, hi]` bounds, with at least one valid axis and status consistent with in-domain/out-of-domain); requires explicit warning when validity domain is undeclared.
+- Preserves true `ne`: total charge ledger (Ar ions + background ions) must close to `electron_density_m3` within `rel_tol=1e-6`; pure-Ar `Ar+ == ne` is a special case, not imposed on mixed backgrounds. Ledger requires `ion_charges` and `ion_charge_densities_m3` matching `ion_densities_m3` key sets, canonical integer charges (`z_i n_i`), canonical `charge_neutrality_relative_error` matching recomputation, matching `ar_charge_density_m3` / `background_ion_charge_density_m3`, the exact background policy string, and top-level/canonical ledger consistency; legacy `relative_error_to_true_ne` is rejected.
+- Requires `replaced_equilibrium_equations.removed_row_external_source_m3_s` to contain exactly `ArI` and `ArII`, each equal to the corresponding `external_source_sink_term_S_m3_s` within tolerance.
 - Enforces exact Ar I / Ar II particle totals, non-negative populations, exact line species identifiers (`ArI`/`ArII` only, no `ArIII` lines), key lines for both Ar I and Ar II, and line wavelengths inside the declared range.
 - Requires consistency between declared and recomputed constraint/equilibrium/source-sink quantities and acceptance flags.

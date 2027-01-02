@@ -39,6 +39,7 @@ from pvdplasmatwin.interop import (
     build_arspec_cr_request,
 )
 from pvdplasmatwin.spectral_pipeline import (
+    DEFAULT_CONSUMER_SCRIPT,
     SUPPORTED_BACKENDS,
     run_spectral_pipeline,
 )
@@ -382,11 +383,12 @@ def _compatibility_prerequisites(task: Mapping[str, Any], *, spec_dir: Path, sta
             details["asset_root"] = str(asset_path)
             if not asset_path.is_dir():
                 missing.append(f"asset_root not found: {asset_path}")
-        if script:
-            script_path = _resolve_relative(script, spec_dir)
-            details["consumer_script"] = str(script_path)
-            if not script_path.is_file():
-                missing.append(f"consumer_script not found: {script_path}")
+        script_path = _resolve_relative(script, spec_dir) if script else DEFAULT_CONSUMER_SCRIPT
+        details["consumer_script"] = str(script_path)
+        details["consumer_script_source"] = "explicit" if script else "default"
+        if not script_path.is_file():
+            label = "consumer_script" if script else "default consumer_script"
+            missing.append(f"{label} not found: {script_path}")
     elif backend == "precomputed":
         response_dir = options.get("response_dir")
         response_paths = options.get("response_paths")
@@ -671,8 +673,9 @@ def _task_cache_key(task: Mapping[str, Any], *, spec_dir: Path, state_path: Path
             if value and Path(str(value)).is_file():
                 material[f"{key}_sha256"] = _sha256_file(Path(str(value)))
         options = pipeline_kwargs.get("backend_config") or {}
-        if options.get("consumer_script") and Path(str(options["consumer_script"])).is_file():
-            material["consumer_script_sha256"] = _sha256_file(Path(str(options["consumer_script"])))
+        script_for_cache = options.get("consumer_script") or str(DEFAULT_CONSUMER_SCRIPT)
+        if Path(str(script_for_cache)).is_file():
+            material["consumer_script_sha256"] = _sha256_file(Path(str(script_for_cache)))
         if pipeline_kwargs["backend"] == "precomputed":
             response_files = []
             if options.get("response_dir"):

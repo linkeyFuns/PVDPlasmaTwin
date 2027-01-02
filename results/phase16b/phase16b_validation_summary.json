@@ -40,7 +40,7 @@
             "metal_total_neutral"
           ],
           "extension_fields_exported": true,
-          "elapsed_s": 8.610477000000174
+          "elapsed_s": 9.836396000000605
         }
       },
       "threshold": "v0.2 save/load + legacy migration + Ar* not spectroscopic + dynamic gas periodic export varies in time and satisfies ideal-gas/internal-energy relations",
@@ -64,8 +64,8 @@
         ],
         "truth_electron_density_m3": 1.3e+16,
         "ledger_total_ion_charge_density_m3": 1.3e+16,
-        "mutations_total": 14,
-        "mutations_rejected": 14,
+        "mutations_total": 30,
+        "mutations_rejected": 30,
         "all_mutations_rejected": true,
         "mutations": {
           "nonfinite_radiance": {
@@ -130,13 +130,93 @@
           },
           "incomplete_charge_ledger": {
             "rejected": true,
-            "n_failures": 3,
+            "n_failures": 6,
             "first_failure": "charge_ledger_m3.ion_densities_m3 keys must preserve every ion in the request ledger"
           },
           "zero_background_ion_density": {
             "rejected": true,
-            "n_failures": 4,
+            "n_failures": 6,
             "first_failure": "background_ion_densities_m3['Cu+'] does not preserve request background"
+          },
+          "empty_validity_domain": {
+            "rejected": true,
+            "n_failures": 3,
+            "first_failure": "applicability.validity_domain must not be an empty mapping when not null"
+          },
+          "unknown_validity_domain_axis": {
+            "rejected": true,
+            "n_failures": 3,
+            "first_failure": "applicability.validity_domain contains unsupported key(s) ['unknown_axis']; expected ['electron_temperature_eV', 'electron_density_m3']"
+          },
+          "unbounded_validity_domain": {
+            "rejected": true,
+            "n_failures": 3,
+            "first_failure": "applicability.validity_domain.electron_temperature_eV must be two finite numbers"
+          },
+          "legacy_charge_ledger_relative_key": {
+            "rejected": true,
+            "n_failures": 3,
+            "first_failure": "charge_ledger_m3.relative_error_to_true_ne is not a v0.2 field; use charge_neutrality_relative_error"
+          },
+          "missing_charge_ledger_relative_error": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "charge_ledger_m3.charge_neutrality_relative_error required in v0.2 response"
+          },
+          "inconsistent_charge_ledger_relative_error": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "charge_ledger_m3.charge_neutrality_relative_error inconsistent with ion ledger and true ne"
+          },
+          "missing_top_charge_neutrality_error": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "charge_neutrality_relative_error required in v0.2 response"
+          },
+          "inconsistent_top_charge_neutrality_error": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "declared charge_neutrality_relative_error inconsistent with species totals/ne"
+          },
+          "missing_external_source_alias": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "removed_row_external_source_m3_s alias required in v0.2 response"
+          },
+          "malformed_external_source_alias": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "removed_row_external_source_m3_s must be a mapping with ArI and ArII"
+          },
+          "inconsistent_external_source_alias": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "removed_row_external_source_m3_s[ArI] must equal external_source_sink_term_S_m3_s"
+          },
+          "invalid_ion_charge": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "charge_ledger_m3.ion_charges['Al+'] must equal canonical charge 1"
+          },
+          "invalid_ion_charge_density": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "charge_ledger_m3.ion_charge_densities_m3['Al+'] inconsistent with ion density and charge"
+          },
+          "inconsistent_ar_charge_ledger": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "charge_ledger_m3.ar_charge_density_m3 inconsistent with solved Ar species totals"
+          },
+          "inconsistent_background_charge_ledger": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "charge_ledger_m3.background_ion_charge_density_m3 inconsistent with preserved background ions"
+          },
+          "invalid_background_policy": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "charge_ledger_m3.background_policy must declare inactive background ions without metal CR"
           }
         },
         "contract_test_physical_spectrum": false,
@@ -318,7 +398,7 @@
             "dl_unified_spectral_spatial_weighted_time_resolved_csv",
             "dl_unified_spectral_pulse_integrated_spectra_csv"
           ],
-          "elapsed_s": 1.6037102999998751
+          "elapsed_s": 1.7165826999998899
         }
       },
       "threshold": "six ordered top-level modules; UI condition/batch/spectral actions execute real backends; UI and CLI produce identical request_content_sha256 and validation",
@@ -373,7 +453,7 @@
             0.19931253839145244
           ]
         ],
-        "elapsed_s": 90.03,
+        "elapsed_s": 90.56,
         "bounded_note": "in-domain subset only (time_indices [1,2,3,4]); full periodic period contains afterglow electron temperatures below the declared external model domain; state/spectrum artifacts stay local-only",
         "full_period_blocked": true,
         "local_artifact_dir": "data_local/phase16b/pipeline_real_periodic_in_domain",
@@ -399,7 +479,7 @@
   "headline": {
     "plasma_state_schema_version": "0.2.0",
     "dynamic_gas_export_time_varying": true,
-    "strict_protocol_mutations_rejected": "14/14",
+    "strict_protocol_mutations_rejected": "30/30",
     "mixed_background_true_ne_ledger_ok": true,
     "pipeline_contract_records": 6,
     "pipeline_aggregation": "trapezoidal",

@@ -285,7 +285,7 @@
     },
     "total_ion_charge_density_m3": 2950000000000000.0,
     "electron_density_m3": 2950000000000000.0,
-    "relative_error_to_true_ne": 0.0,
+    "charge_neutrality_relative_error": 0.0,
     "ar_charge_density_m3": 2000000000000000.0,
     "background_ion_charge_density_m3": 950000000000000.0,
     "includes_all_state_ions": true,

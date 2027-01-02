@@ -223,7 +223,7 @@ def _v02_response(request):
             "ion_charges": {sid: 1 for sid in ledger_ions},
             "total_ion_charge_density_m3": total_charge,
             "electron_density_m3": ne,
-            "relative_error_to_true_ne": abs(total_charge - ne) / ne,
+            "charge_neutrality_relative_error": abs(total_charge - ne) / ne,
             "ar_charge_density_m3": ar_charge,
             "background_ion_charge_density_m3": background_charge,
             "includes_all_state_ions": True,
@@ -345,6 +345,27 @@ def test_state_v02_migrates_v01_and_validates_extensions(tmp_path):
                 "cold_density_m3": [[1.0e16]],
                 "hot_temperature_eV": [[8.0]],
                 "cold_temperature_eV": [[2.0]],
+            },
+        )
+
+    with pytest.raises(ValueError, match="unsupported key"):
+        PlasmaState(
+            state_id="unknown-group-key",
+            mode="A",
+            time_s=[0.0],
+            zones=[Zone(id="chamber", volume_m3=0.01)],
+            species_densities_m3={"Ar": [[1.0e20]], "Ar+": [[1.0e16]]},
+            electron_density_m3=[[1.0e16]],
+            electron_temperature_eV=[[2.0]],
+            gas_pressure_Pa=0.5,
+            gas_temperature_K=300.0,
+            electron_groups={
+                "model": "two_group_effective",
+                "hot_density_m3": [[1.0e15]],
+                "cold_density_m3": [[9.0e15]],
+                "hot_temperature_eV": [[8.0]],
+                "cold_temperature_eV": [[2.0]],
+                "unexpected_extra_group": [[1.0e14]],
             },
         )
 
@@ -502,3 +523,135 @@ def test_spectral_v02_rejects_constraint_and_external_source_confusion_and_bad_l
     result = validate_spectral_charge_state_consistency(request, response)
     assert not result["ok"]
     assert any("constraint_residual_ok" in failure for failure in result["failures"])
+
+
+def test_spectral_v02_rejects_empty_unknown_or_unbounded_validity_domain():
+    request = _request_for(_mixed_state())
+    base = _v02_response(request)
+
+    for domain, status, expected in (
+        ({}, "not_declared_by_spectral_dataset", "must not be an empty mapping"),
+        ({"unknown_axis": [1.0, 2.0]}, "not_declared_by_spectral_dataset", "unsupported key"),
+        ({"electron_temperature_eV": None}, "not_declared_by_spectral_dataset", "two finite numbers"),
+        ({"electron_temperature_eV": [None, 4.0]}, "not_declared_by_spectral_dataset", "two finite numbers"),
+        ({"electron_temperature_eV": [4.0, 1.0]}, "within_declared_validity_domain", "0 < min < max"),
+        ({"electron_temperature_eV": [1.0, 4.0]}, "not_declared_by_spectral_dataset", "within_declared_validity_domain"),
+    ):
+        response = copy.deepcopy(base)
+        response["applicability"]["validity_domain"] = domain
+        response["applicability"]["domain_status"] = status
+        result = validate_spectral_charge_state_consistency(request, response)
+        assert not result["ok"], domain
+        assert any(expected in failure for failure in result["failures"]), result["failures"]
+
+    response = copy.deepcopy(base)
+    response["applicability"]["validity_domain"] = {"electron_temperature_eV": [1.0, 4.0]}
+    response["applicability"]["domain_status"] = "within_declared_validity_domain"
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert result["ok"], result["failures"]
+
+
+def test_spectral_v02_requires_exact_external_source_alias_mapping():
+    request = _request_for(_mixed_state())
+    base = _v02_response(request)
+    expected_external = base["replaced_equilibrium_equations"]["external_source_sink_term_S_m3_s"]
+
+    response = copy.deepcopy(base)
+    del response["removed_row_external_source_m3_s"]
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert not result["ok"]
+    assert any("removed_row_external_source_m3_s" in failure for failure in result["failures"])
+
+    response = copy.deepcopy(base)
+    response["removed_row_external_source_m3_s"] = [expected_external]
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert not result["ok"]
+    assert any("must be a mapping" in failure for failure in result["failures"])
+
+    response = copy.deepcopy(base)
+    del response["removed_row_external_source_m3_s"]["ArII"]
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert not result["ok"]
+    assert any("exactly ArI and ArII" in failure for failure in result["failures"])
+
+    response = copy.deepcopy(base)
+    response["removed_row_external_source_m3_s"]["ArI"] = expected_external["ArI"] + 0.5
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert not result["ok"]
+    assert any("must equal external_source_sink_term_S_m3_s" in failure for failure in result["failures"])
+
+
+def test_spectral_v02_rejects_legacy_or_malformed_charge_ledger_fields():
+    request = _request_for(_mixed_state())
+    base = _v02_response(request)
+
+    # Canonical ledger relative error is mandatory; the old alias is rejected.
+    response = copy.deepcopy(base)
+    value = response["charge_ledger_m3"].pop("charge_neutrality_relative_error")
+    response["charge_ledger_m3"]["relative_error_to_true_ne"] = value
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert not result["ok"]
+    assert any("relative_error_to_true_ne" in failure for failure in result["failures"])
+    assert any("charge_neutrality_relative_error required" in failure for failure in result["failures"])
+
+    response = copy.deepcopy(base)
+    response["charge_ledger_m3"]["charge_neutrality_relative_error"] = 0.25
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert not result["ok"]
+    assert any("charge_neutrality_relative_error inconsistent" in failure for failure in result["failures"])
+
+    # Top-level charge neutrality error is mandatory in v0.2 and must match.
+    response = copy.deepcopy(base)
+    del response["charge_neutrality_relative_error"]
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert not result["ok"]
+    assert any("charge_neutrality_relative_error required" in failure for failure in result["failures"])
+
+    response = copy.deepcopy(base)
+    response["charge_neutrality_relative_error"] = -1.0
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert not result["ok"]
+    assert any("inconsistent with species totals/ne" in failure for failure in result["failures"])
+
+    # Per-ion charge and charge-density ledger entries are mandatory and canonical.
+    response = copy.deepcopy(base)
+    del response["charge_ledger_m3"]["ion_charges"]
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert not result["ok"]
+    assert any("ion_charges mapping required" in failure for failure in result["failures"])
+
+    response = copy.deepcopy(base)
+    response["charge_ledger_m3"]["ion_charges"]["Al+"] = 2
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert not result["ok"]
+    assert any("must equal canonical charge" in failure for failure in result["failures"])
+
+    response = copy.deepcopy(base)
+    del response["charge_ledger_m3"]["ion_charge_densities_m3"]["Al+"]
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert not result["ok"]
+    assert any("ion_charge_densities_m3 keys must match" in failure for failure in result["failures"])
+
+    response = copy.deepcopy(base)
+    response["charge_ledger_m3"]["ion_charge_densities_m3"]["Al+"] = 0.0
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert not result["ok"]
+    assert any("inconsistent with ion density and charge" in failure for failure in result["failures"])
+
+    response = copy.deepcopy(base)
+    response["charge_ledger_m3"]["ar_charge_density_m3"] = 0.0
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert not result["ok"]
+    assert any("ar_charge_density_m3" in failure for failure in result["failures"])
+
+    response = copy.deepcopy(base)
+    response["charge_ledger_m3"]["background_ion_charge_density_m3"] = 0.0
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert not result["ok"]
+    assert any("background_ion_charge_density_m3" in failure for failure in result["failures"])
+
+    response = copy.deepcopy(base)
+    response["charge_ledger_m3"]["background_policy"] = "metal_cr_solved"
+    result = validate_spectral_charge_state_consistency(request, response)
+    assert not result["ok"]
+    assert any("background_policy" in failure for failure in result["failures"])

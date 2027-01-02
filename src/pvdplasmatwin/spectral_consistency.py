@@ -286,15 +286,30 @@ def _validate_v02_identity_and_version(
         elif not isinstance(validity_domain, Mapping):
             add_failure("applicability.validity_domain must be a mapping or null", "applicability")
         else:
+            supported_domain_keys = ("electron_temperature_eV", "electron_density_m3")
+            unknown_domain_keys = sorted(
+                str(key) for key in validity_domain.keys() if key not in supported_domain_keys
+            )
+            if unknown_domain_keys:
+                add_failure(
+                    f"applicability.validity_domain contains unsupported key(s) {unknown_domain_keys}; "
+                    f"expected {list(supported_domain_keys)}",
+                    "applicability",
+                )
+            if not validity_domain:
+                add_failure(
+                    "applicability.validity_domain must not be an empty mapping when not null",
+                    "applicability",
+                )
             checked_any = False
             outside = False
             for key, response_key in (
                 ("electron_temperature_eV", "electron_temperature_eV"),
                 ("electron_density_m3", "electron_density_m3"),
             ):
-                bounds = validity_domain.get(key)
-                if bounds is None:
+                if key not in validity_domain:
                     continue
+                bounds = validity_domain[key]
                 if (
                     not isinstance(bounds, (list, tuple))
                     or len(bounds) != 2
@@ -317,6 +332,12 @@ def _validate_v02_identity_and_version(
                         f"input {key}={value:.6e} is outside declared spectral applicability domain [{lo:.6e}, {hi:.6e}]",
                         "applicability",
                     )
+            if not checked_any:
+                add_failure(
+                    "applicability.validity_domain must declare at least one valid positive finite [min, max] "
+                    "bound for electron_temperature_eV or electron_density_m3",
+                    "applicability",
+                )
             if checked_any and not outside and domain_status != "within_declared_validity_domain":
                 add_failure(
                     "applicability.domain_status must be 'within_declared_validity_domain' when input lies within declared bounds",
@@ -547,6 +568,30 @@ def validate_spectral_charge_state_consistency(
                         "charge_ledger_m3 Ar+ density inconsistent with solved ArII species total",
                         "charge_ledger",
                     )
+            response_ion_charge_densities = ledger_response.get("ion_charge_densities_m3")
+            response_ion_charges = ledger_response.get("ion_charges")
+            if not isinstance(response_ion_charge_densities, Mapping):
+                add_failure(
+                    "charge_ledger_m3.ion_charge_densities_m3 mapping required in v0.2 response",
+                    "charge_ledger",
+                )
+                response_ion_charge_densities = {}
+            if not isinstance(response_ion_charges, Mapping):
+                add_failure(
+                    "charge_ledger_m3.ion_charges mapping required in v0.2 response",
+                    "charge_ledger",
+                )
+                response_ion_charges = {}
+            if set(response_ion_charge_densities.keys()) != set(response_ion_densities.keys()):
+                add_failure(
+                    "charge_ledger_m3.ion_charge_densities_m3 keys must match ion_densities_m3",
+                    "charge_ledger",
+                )
+            if set(response_ion_charges.keys()) != set(response_ion_densities.keys()):
+                add_failure(
+                    "charge_ledger_m3.ion_charges keys must match ion_densities_m3",
+                    "charge_ledger",
+                )
             for sid, expected_density in background_densities_response.items():
                 if sid not in response_ion_densities:
                     continue
@@ -557,18 +602,46 @@ def validate_spectral_charge_state_consistency(
                     add_failure(f"charge_ledger_m3 ion density for {sid!r} inconsistent", "charge_ledger")
             recomputed_ledger_charge = 0.0
             for sid, density_raw in response_ion_densities.items():
+                sid_text = str(sid)
                 try:
-                    spec = get_species_spec(str(sid))
-                    canonical = canonical_species_id(str(sid))
+                    spec = get_species_spec(sid_text)
+                    canonical = canonical_species_id(sid_text)
                 except ValueError:
                     add_failure(f"charge_ledger_m3 invalid ion species {sid!r}", "charge_ledger")
                     continue
-                if canonical != str(sid) or spec.charge <= 0:
+                if canonical != sid_text or spec.charge <= 0:
                     add_failure(f"charge_ledger_m3[{sid!r}] is not a canonical ion species", "charge_ledger")
                     continue
                 density = _float_value(
                     density_raw, f"charge_ledger_m3.ion_densities_m3[{sid}]", failures
                 )
+                if sid in response_ion_charges:
+                    charge_raw = response_ion_charges[sid]
+                    if (
+                        isinstance(charge_raw, bool)
+                        or not isinstance(charge_raw, numbers.Integral)
+                        or int(charge_raw) != int(spec.charge)
+                    ):
+                        add_failure(
+                            f"charge_ledger_m3.ion_charges[{sid!r}] must equal canonical charge {spec.charge}",
+                            "charge_ledger",
+                        )
+                if sid in response_ion_charge_densities:
+                    declared_ion_charge = _float_value(
+                        response_ion_charge_densities[sid],
+                        f"charge_ledger_m3.ion_charge_densities_m3[{sid}]",
+                        failures,
+                    )
+                    if declared_ion_charge is not None and density is not None and not _close(
+                        declared_ion_charge,
+                        float(spec.charge) * density,
+                        rel_tol=rel_tol,
+                        abs_tol=1.0e-12,
+                    ):
+                        add_failure(
+                            f"charge_ledger_m3.ion_charge_densities_m3[{sid!r}] inconsistent with ion density and charge",
+                            "charge_ledger",
+                        )
                 if density is None:
                     continue
                 recomputed_ledger_charge += float(spec.charge) * density
@@ -591,6 +664,63 @@ def validate_spectral_charge_state_consistency(
             )
             if ledger_ne is None or not _close(ledger_ne, ne, rel_tol=rel_tol, abs_tol=1.0e-12):
                 add_failure("charge_ledger_m3.electron_density_m3 must equal true ne", "charge_ledger")
+            if "relative_error_to_true_ne" in ledger_response:
+                add_failure(
+                    "charge_ledger_m3.relative_error_to_true_ne is not a v0.2 field; "
+                    "use charge_neutrality_relative_error",
+                    "charge_ledger",
+                )
+            if "charge_neutrality_relative_error" not in ledger_response:
+                add_failure(
+                    "charge_ledger_m3.charge_neutrality_relative_error required in v0.2 response",
+                    "charge_ledger",
+                )
+            else:
+                ledger_rel = _float_value(
+                    ledger_response.get("charge_neutrality_relative_error"),
+                    "charge_ledger_m3.charge_neutrality_relative_error",
+                    failures,
+                )
+                expected_ledger_rel = abs(recomputed_ledger_charge - ne) / max(abs(ne), 1.0e-30)
+                if ledger_rel is not None and (
+                    ledger_rel < 0.0 or abs(ledger_rel - expected_ledger_rel) > 1.0e-6
+                ):
+                    add_failure(
+                        "charge_ledger_m3.charge_neutrality_relative_error inconsistent with ion ledger and true ne",
+                        "charge_ledger",
+                    )
+            ledger_ar_charge = _float_value(
+                ledger_response.get("ar_charge_density_m3"),
+                "charge_ledger_m3.ar_charge_density_m3",
+                failures,
+            )
+            if ledger_ar_charge is None or not _close(
+                ledger_ar_charge, ar_charge_density, rel_tol=rel_tol, abs_tol=1.0e-9
+            ):
+                add_failure(
+                    "charge_ledger_m3.ar_charge_density_m3 inconsistent with solved Ar species totals",
+                    "charge_ledger",
+                )
+            ledger_bg_charge = _float_value(
+                ledger_response.get("background_ion_charge_density_m3"),
+                "charge_ledger_m3.background_ion_charge_density_m3",
+                failures,
+            )
+            if ledger_bg_charge is None or not _close(
+                ledger_bg_charge, background_ion_charge, rel_tol=rel_tol, abs_tol=1.0e-9
+            ):
+                add_failure(
+                    "charge_ledger_m3.background_ion_charge_density_m3 inconsistent with preserved background ions",
+                    "charge_ledger",
+                )
+            if (
+                ledger_response.get("background_policy")
+                != "inactive_background_ions_preserved_not_solved_metal_cr_excluded"
+            ):
+                add_failure(
+                    "charge_ledger_m3.background_policy must declare inactive background ions without metal CR",
+                    "charge_ledger",
+                )
             if ledger_response.get("includes_all_state_ions") is not True:
                 add_failure("charge_ledger_m3.includes_all_state_ions must be true", "charge_ledger")
             if ledger_response.get("ar_star_in_charge_ledger") is not False:
@@ -625,12 +755,16 @@ def validate_spectral_charge_state_consistency(
             add_failure("charge_density_m3 required in v0.2 response", "charge_ledger")
 
     charge_rel = abs(charge_density - ne) / max(abs(ne), 1.0e-30)
+    if is_v02 and "charge_neutrality_relative_error" not in spectrum_result:
+        add_failure("charge_neutrality_relative_error required in v0.2 response", "charge")
     declared_charge_rel = spectrum_result.get("charge_neutrality_relative_error")
     if declared_charge_rel is not None:
         declared_rel_float = _float_value(
             declared_charge_rel, "charge_neutrality_relative_error", failures
         )
-        if declared_rel_float is not None and abs(declared_rel_float - charge_rel) > 1.0e-6:
+        if declared_rel_float is not None and (
+            declared_rel_float < 0.0 or abs(declared_rel_float - charge_rel) > 1.0e-6
+        ):
             add_failure(
                 "declared charge_neutrality_relative_error inconsistent with species totals/ne",
                 "charge",
@@ -856,12 +990,38 @@ def validate_spectral_charge_state_consistency(
                             f"replaced_equilibrium_equations external source/sink for {species} must equal -A p",
                             "replaced_equation",
                         )
-                    top_external = spectrum_result.get("removed_row_external_source_m3_s")
-                    if isinstance(top_external, Mapping) and species in top_external and external_value is not None:
-                        top_value = _float_value(
-                            top_external[species], f"removed_row_external_source_m3_s[{species}]", failures
+            top_external = spectrum_result.get("removed_row_external_source_m3_s")
+            if "removed_row_external_source_m3_s" not in spectrum_result:
+                add_failure(
+                    "removed_row_external_source_m3_s alias required in v0.2 response",
+                    "replaced_equation",
+                )
+            elif not isinstance(top_external, Mapping):
+                add_failure(
+                    "removed_row_external_source_m3_s must be a mapping with ArI and ArII",
+                    "replaced_equation",
+                )
+            else:
+                if set(top_external.keys()) != {"ArI", "ArII"}:
+                    add_failure(
+                        "removed_row_external_source_m3_s must contain exactly ArI and ArII",
+                        "replaced_equation",
+                    )
+                if isinstance(external, Mapping):
+                    for species in ("ArI", "ArII"):
+                        if species not in external or species not in top_external:
+                            continue
+                        external_value = _float_value(
+                            external[species],
+                            f"replaced_equilibrium_equations.external_source_sink_term_S_m3_s[{species}]",
+                            failures,
                         )
-                        if top_value is not None and not _close(
+                        top_value = _float_value(
+                            top_external[species],
+                            f"removed_row_external_source_m3_s[{species}]",
+                            failures,
+                        )
+                        if external_value is not None and top_value is not None and not _close(
                             top_value, external_value, rel_tol=rel_tol, abs_tol=1.0e-9
                         ):
                             add_failure(
@@ -878,11 +1038,6 @@ def validate_spectral_charge_state_consistency(
             if not isinstance(semantics, str) or "constraint" not in semantics.lower():
                 add_failure(
                     "replaced_equilibrium_equations.semantics must distinguish replaced-equation source/sink from constraint residuals",
-                    "replaced_equation",
-                )
-            if "removed_row_external_source_m3_s" not in spectrum_result:
-                add_failure(
-                    "removed_row_external_source_m3_s alias required in v0.2 response",
                     "replaced_equation",
                 )
 

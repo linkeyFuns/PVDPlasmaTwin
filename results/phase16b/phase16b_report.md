@@ -8,7 +8,7 @@
 
 - `plasma_state_schema_version`: `"0.2.0"`
 - `dynamic_gas_export_time_varying`: `true`
-- `strict_protocol_mutations_rejected`: `"14/14"`
+- `strict_protocol_mutations_rejected`: `"30/30"`
 - `mixed_background_true_ne_ledger_ok`: `true`
 - `pipeline_contract_records`: `6`
 - `pipeline_aggregation`: `"trapezoidal"`

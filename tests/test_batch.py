@@ -373,3 +373,35 @@ def test_batch_retry_and_external_prerequisite_checks(tmp_path: Path, monkeypatc
     assert history_statuses == ["failed_attempt", "success"]
     assert result["tasks"]["external_missing_env"]["status"] == "failed"
     assert result["tasks"]["external_missing_env"]["error"]["type"] == "PrerequisiteError"
+
+
+def test_batch_external_consumer_default_script_prerequisite(tmp_path: Path, monkeypatch):
+    state_path = tmp_path / "state.json"
+    save_plasma_state(_synthetic_state(), state_path)
+    task = {
+        "task_id": "external_default_script",
+        "kind": "spectral",
+        "state_path": str(state_path),
+        "backend": "external_consumer",
+        "backend_config": {
+            "model_id": "any_declared_model_id",
+            "python_executable": str(Path(__import__("sys").executable)),
+            "asset_root": str(tmp_path),
+        },
+        "output_subdir": "external_default_script",
+    }
+    spec = _spec([task], batch_id="default-script-batch")
+    validate_batch_spec(spec)
+    original_default = batch_mod.DEFAULT_CONSUMER_SCRIPT
+    compatible = check_task_compatibility(spec["tasks"][0], spec_dir=tmp_path, state_path=state_path)
+    assert compatible["ok"] is True
+    assert compatible["prerequisites_ok"] is True
+    assert compatible["checks"]["prerequisites"]["consumer_script"] == str(original_default)
+    assert compatible["checks"]["prerequisites"]["consumer_script_source"] == "default"
+
+    missing_default = tmp_path / "missing_default_consumer.py"
+    monkeypatch.setattr(batch_mod, "DEFAULT_CONSUMER_SCRIPT", missing_default)
+    missing = check_task_compatibility(spec["tasks"][0], spec_dir=tmp_path, state_path=state_path)
+    assert missing["ok"] is True
+    assert missing["prerequisites_ok"] is False
+    assert any("default consumer_script not found" in item for item in missing["missing_prerequisites"])

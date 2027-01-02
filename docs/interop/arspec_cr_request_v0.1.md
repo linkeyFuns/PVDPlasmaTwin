@@ -3,7 +3,7 @@
 - Schema：`arspec_cr_request`
 - Schema 版本：`0.1.0`（`pvdplasmatwin.interop.ARSPEC_CR_REQUEST_VERSION`）
 - 实现：`src/pvdplasmatwin/interop.py`
-- 样例：`docs/interop/sample_arspec_cr_request_v0.1.json`（由 Phase 6 验证脚本生成/校验）
+- 样例：`docs/interop/sample_arspec_cr_request_v0.1.json`（历史 v0.1 形状；Phase 6 验证脚本仍以 `schema_version="0.1.0"` 生成/校验）；当前 v0.2 样例见 `docs/interop/sample_arspec_cr_request_v0.2.json`，v0.2 严格协议见 `docs/phase16b_pvd_spectral_workbench.md` 与 `docs/interop/arspec_fixed_charge_state_spectrum_v0.2.md`
 - 性质：**独立、版本化文件适配规范**；本仓库不导入、不调用、不修改 ArSpecTwin，也不引入运行期依赖。
 
 ## 1. 目的与边界

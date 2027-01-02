@@ -89,13 +89,22 @@ def build_arspec_cr_request(
     *,
     request_id: str | None = None,
     created_utc: str | None = None,
+    schema_version: str = ARSPEC_CR_REQUEST_VERSION,
 ) -> dict[str, Any]:
     """Map a PlasmaState v0.2 (or migrated v0.1) to an ArSpec CR request payload.
 
     ``created_utc`` may be supplied explicitly (ISO-8601 UTC seconds, e.g.
     ``2027-01-02T00:00:00Z``) to make the request file and its content hash
     reproducible for precomputed-response identity matching and batch caches.
+    ``schema_version="0.1.0"`` emits the historical v0.1-compatible shape without
+    v0.2 ledger/hash fields; the default emits the current v0.2 shape.
     """
+    if schema_version not in ARSPEC_CR_REQUEST_SUPPORTED_VERSIONS:
+        raise ArspecAdapterError(
+            f"unsupported schema_version {schema_version!r}; "
+            f"supported {list(ARSPEC_CR_REQUEST_SUPPORTED_VERSIONS)!r}"
+        )
+    is_v02 = schema_version == "0.2.0"
     if not isinstance(state, PlasmaState):
         raise TypeError("state must be a PlasmaState")
     state.validate()
@@ -335,7 +344,7 @@ def build_arspec_cr_request(
     applicability = dict(state.applicability)
     payload: dict[str, Any] = {
         "schema": ARSPEC_CR_REQUEST_SCHEMA,
-        "schema_version": ARSPEC_CR_REQUEST_VERSION,
+        "schema_version": schema_version,
         "request_id": request_id
         or f"arspec-cr-{state.state_id}-{created.replace('-', '').replace(':', '')}",
         "created_utc": created,
@@ -473,7 +482,31 @@ def build_arspec_cr_request(
             "Physical validity of the source state follows the source state's own data credibility and model limits.",
         ],
     }
-    payload["request_content_sha256"] = arspec_request_content_sha256(payload)
+    if not is_v02:
+        payload["mapping"].pop("charge_ledger_m3", None)
+        payload["mapping"].pop("background_ions_policy", None)
+        payload["mapping"].pop("metal_cr_included", None)
+        for key in (
+            "charge_ledger_complete",
+            "background_ions",
+            "metal_cr_included",
+            "fixed_state_active_spectral_species",
+            "inactive_spectral_species",
+        ):
+            payload["handling"].pop(key, None)
+        for record in payload["records"]:
+            for key in (
+                "charge_ledger_m3",
+                "background_ion_densities_m3",
+                "background_ion_charge_density_m3",
+                "background_neutral_densities_m3",
+                "background_species",
+                "background_policy",
+                "metal_cr_included",
+            ):
+                record.pop(key, None)
+    else:
+        payload["request_content_sha256"] = arspec_request_content_sha256(payload)
     validate_arspec_cr_request(payload)
     return payload
 

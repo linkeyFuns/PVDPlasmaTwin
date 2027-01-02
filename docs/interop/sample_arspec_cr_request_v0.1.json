@@ -1,13 +1,13 @@
 {
   "schema": "arspec_cr_request",
-  "schema_version": "0.2.0",
-  "request_id": "phase16b-sample-ar-al-dcms-steady",
-  "created_utc": "2027-01-02T09:29:52Z",
+  "schema_version": "0.1.0",
+  "request_id": "phase6-sample-ar-al-dcms-steady",
+  "created_utc": "2026-12-31T04:43:16Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "source_state": {
     "state_id": "phase6-ar-al-dcms-config",
-    "schema_version": "0.2.0",
+    "schema_version": "0.1.0",
     "mode": "B",
     "n_times": 1,
     "n_zones": 1,
@@ -48,10 +48,7 @@
     "ar_excited_level_populations_m3": null,
     "excluded_as_excited_levels": [
       "Ar*"
-    ],
-    "charge_ledger_m3": "all ions in source PlasmaState with true electron_density_m3; no ion omitted",
-    "background_ions_policy": "preserved in charge ledger; inactive for Ar-only fixed-charge-state CR matrix",
-    "metal_cr_included": false
+    ]
   },
   "handling": {
     "time_zone_policy": "one_record_per_time_zone_no_silent_aggregation",
@@ -62,19 +59,7 @@
     "time_resolved": false,
     "multi_zone": false,
     "eedf_policy": "embedded_state_level_reference_eedf",
-    "ar_star_policy": "not_present",
-    "charge_ledger_complete": true,
-    "background_ions": [
-      "Al+"
-    ],
-    "metal_cr_included": false,
-    "fixed_state_active_spectral_species": [
-      "ArI",
-      "ArII"
-    ],
-    "inactive_spectral_species": [
-      "ArIII"
-    ]
+    "ar_star_policy": "not_present"
   },
   "eedf": {
     "available": true,
@@ -1310,39 +1295,6 @@
       "voltage_V": -350.0,
       "current_A": 2.0,
       "absorbed_power_W": 489.99999999999994,
-      "charge_ledger_m3": {
-        "ion_densities_m3": {
-          "Al+": 8.304569070958574e+16,
-          "Ar+": 8.90894179343114e+17
-        },
-        "ion_charge_densities_m3": {
-          "Al+": 8.304569070958574e+16,
-          "Ar+": 8.90894179343114e+17
-        },
-        "ion_charges": {
-          "Al+": 1,
-          "Ar+": 1
-        },
-        "total_ion_charge_density_m3": 9.739398700526998e+17,
-        "electron_density_m3": 9.739398700526998e+17,
-        "charge_neutrality_relative_error": 0.0,
-        "includes_all_state_ions": true,
-        "ar_star_in_charge_ledger": false,
-        "definition": "total_ion_charge_density_m3 = sum_species(charge * density) over all ions in PlasmaState species_densities_m3; must match true electron_density_m3"
-      },
-      "background_ion_densities_m3": {
-        "Al+": 8.304569070958574e+16
-      },
-      "background_ion_charge_density_m3": 8.304569070958574e+16,
-      "background_neutral_densities_m3": {
-        "Al": 3.9230873887514726e+17
-      },
-      "background_species": [
-        "Al",
-        "Al+"
-      ],
-      "background_policy": "inactive_background_ions_preserved_not_solved_metal_cr_excluded",
-      "metal_cr_included": false,
       "eedf": {
         "available": true,
         "source": "maxwellian",
@@ -1546,14 +1498,6 @@
         "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation."
       ]
     },
-    "discharge_credibility": null,
-    "physical_validity_status": null,
-    "status_flags": null,
-    "current_maintained_full_waveform": null,
-    "credible_for_main_current_phase_analysis": null,
-    "credible_for_active_phase_analysis": null,
-    "credible_for_full_period_analysis": null,
-    "device_validation_eligible": false,
     "physical_validation": {
       "status": "not_validated",
       "validated_domain": null,
@@ -1596,24 +1540,11 @@
       "validated_domain": null,
       "note": "not_validated (synthetic metal rates/target closures; no real device)"
     },
-    "physical_validity_status": null,
-    "status_flags": null,
-    "afterglow_extrapolation_flagged": null,
-    "current_closure": null,
-    "power_deposition_model": null,
-    "current_maintained_full_waveform": null,
-    "current_maintained_during_main_current_phase": null,
-    "credible_for_main_current_phase_analysis": null,
-    "credible_for_active_phase_analysis": null,
-    "credible_for_full_period_analysis": null,
-    "device_validation_eligible": false,
     "notes": "Phase 2 Ar-metal 0D DCMS global-model output (effective sputter/SEE closures). No real-device quantitative validation; bundled metal rates/targets are synthetic and are not evaluated material data. Metal CR/spectra are out of scope."
   },
-  "warnings": [
-    "Mixed background ions present (Al+): true electron density and complete ion charge ledger are preserved; only Ar I / Ar II are solved by the fixed-charge-state Ar CR matrix, while background ions are inactive ledger species. Metal CR and metal spectra are not built here."
-  ],
+  "warnings": [],
   "assumptions": [
-    "Records map PlasmaState v0.2 fields directly without changing units or equilibrium assumptions.",
+    "Records map PlasmaState v0.1 fields directly without changing units or equilibrium assumptions.",
     "Ar* is an effective lumped pool and is never mapped to a real excited level population.",
     "Time/zone-resolved states are not averaged; downstream selects or aggregates explicitly.",
     "EEDF is embedded only when PlasmaState stores one; otherwise downstream must choose an explicit EEDF assumption.",
@@ -1622,8 +1553,7 @@
   "limitations": [
     "No spectral forward model or calibration included.",
     "No direct uncertainty propagation to line intensities or CR outputs.",
-    "One EEDF per state in PlasmaState v0.2; per-time/per-zone EEDF remains unavailable.",
+    "One EEDF per state in PlasmaState v0.1; per-time/per-zone EEDF requires schema evolution.",
     "Physical validity of the source state follows the source state's own data credibility and model limits."
-  ],
-  "request_content_sha256": "a91491eb58e5cf50a2bb1462a561d9e23978cb47b1bac669187e565cc55bb34e"
+  ]
 }

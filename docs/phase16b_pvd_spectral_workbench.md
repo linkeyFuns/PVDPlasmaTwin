@@ -41,12 +41,12 @@ $$P_g = n_g k_B T_g,\qquad u_g = \frac{3}{2} n_g k_B T_g\quad[\mathrm{J\,m^{-3}}
 - 严格 JSON 解析拒绝 `NaN`/`Infinity` 常量并递归校验所有数值有限。
 - 校验请求/响应身份：`request_id`、`request_content_sha256`、`source_state_id`、`request_record_index`、`record_time_s`、`record_zone_id`、输入 Te/ne/Ar*。
 - 校验数据版本：`data_version` 的 `model_id`、`dataset_sha256`、`temperature_policy`、`consumer_version`、`request_schema_version` 与顶层/请求一致。
-- 校验光谱适用域：响应必须提供显式 `applicability`（声明波长范围、LOS、`validity_domain` 或 `null`、`domain_status`、告警、仅模拟/无实验验证标志）；声明域外请求拒绝；数据集未声明适用域时置 `null` 并给出告警，不伪造适用域；波长范围与响应谱线一致。
+- 校验光谱适用域：响应必须提供显式 `applicability`（声明波长范围、LOS、`validity_domain` 或 `null`、`domain_status`、告警、仅模拟/无实验验证标志）；`validity_domain` 若为映射则必须非空、仅含受支持轴（`electron_temperature_eV`、`electron_density_m3`）、每轴为有限正递增 `[lo, hi]` 二元界且至少一个有效轴，`domain_status` 必须与实际在域/域外一致；声明域外请求拒绝；数据集未声明适用域时置 `null` 并给出告警，不伪造适用域；波长范围与响应谱线一致。
 - 区分三类残差（`Ap + S_ext = 0` 约定）：
   - `constraint_residuals`：被替换行施加的物种总粒子数约束残差（目标 − 求得总量）；
   - `equilibrium_residuals`：未替换的 Ar I/Ar II 稳态矩阵行的完整残差范数；
   - `replaced_equilibrium_equations`：被替换平衡方程行的 `A p` 平衡残差与外部源汇 `S_ext = -A p`，并要求 `distinct_from_constraint_residuals=true`。
-- 验收扩展：保留旧六项 `solver_acceptance`，新增请求身份、数据版本、适用域、完整离子账本、约束/平衡残差、约束与外部源汇区分等标志；混合背景下总离子电荷账本闭合到真实 `ne`（相对容差 `1e-6`），纯 Ar `Ar+ == ne` 为特例而非通用约束。
+- 验收扩展：保留旧六项 `solver_acceptance`，新增请求身份、数据版本、适用域、完整离子账本、约束/平衡残差、约束与外部源汇区分等标志；混合背景下总离子电荷账本闭合到真实 `ne`（相对容差 `1e-6`），纯 Ar `Ar+ == ne` 为特例而非通用约束。账本必须给出与 `ion_densities_m3` 键集合一致的 `ion_charges` 与 `ion_charge_densities_m3`（离子电荷为规范整价且电荷密度 `= z_i n_i`），使用规范键 `charge_neutrality_relative_error`（拒绝旧 `relative_error_to_true_ne`）并与重算值一致；顶层准中性相对误差、`ar_charge_density_m3`/`background_ion_charge_density_m3`、策略字符串 `inactive_background_ions_preserved_not_solved_metal_cr_excluded` 必须一致；`replaced_equilibrium_equations` 必须含与 `ArI`/`ArII` 精确对应的 `removed_row_external_source_m3_s` 映射，且各项等于 `external_source_sink_term_S_m3_s`。
 - 消费者脚本 `scripts/arspec_fixed_charge_state_consumer.py` 独立只读运行；背景离子只进入电荷账本，不求解金属 CR、不产生金属谱线；有效 `Ar*` 不映射真实能级；不修改 ArSpecTwin 仓库、`state_modified=false`、`arspec_repository_modified=false`。旧 `0.1.0` 响应仍可由校验器读取。
 
 ## 3. WP4 多时间点、双区光谱流水线

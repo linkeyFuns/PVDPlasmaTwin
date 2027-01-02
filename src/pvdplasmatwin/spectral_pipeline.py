@@ -390,7 +390,7 @@ def _build_contract_test_response(
             "ion_charges": ledger_charges,
             "total_ion_charge_density_m3": ledger_total_charge,
             "electron_density_m3": ne,
-            "relative_error_to_true_ne": float(abs(ledger_total_charge - ne) / max(ne, 1.0e-30)),
+            "charge_neutrality_relative_error": float(abs(ledger_total_charge - ne) / max(ne, 1.0e-30)),
             "ar_charge_density_m3": float(ar_charge),
             "background_ion_charge_density_m3": float(background_charge),
             "includes_all_state_ions": True,
@@ -429,7 +429,7 @@ def _run_external_consumer(
 ) -> dict[str, Any]:
     python_executable = options.get("python_executable")
     asset_root = options.get("asset_root")
-    consumer_script = options.get("consumer_script", str(DEFAULT_CONSUMER_SCRIPT))
+    consumer_script = options.get("consumer_script") or str(DEFAULT_CONSUMER_SCRIPT)
     if not python_executable or not Path(str(python_executable)).is_file():
         raise SpectralPipelineError(
             "external_consumer backend requires backend_config['python_executable'] pointing to the "
@@ -466,6 +466,12 @@ def _run_external_consumer(
                     "los_m": los_m,
                     "target_tolerance": target_tol,
                     "consumer_script_sha256": _sha256_file(script_path),
+                    "consumer_script_path": str(script_path.resolve()),
+                    "python_executable": str(Path(str(python_executable)).resolve()),
+                    "asset_root": str(Path(str(asset_root)).resolve()),
+                    "arspectwin_src": (
+                        str(Path(str(arspectwin_src)).resolve()) if arspectwin_src else None
+                    ),
                 },
                 sort_keys=True,
                 separators=(",", ":"),
@@ -484,56 +490,66 @@ def _run_external_consumer(
                         return dict(cached)
             except Exception:  # noqa: BLE001 - corrupt cache is regenerated
                 pass
-    if cached_path is not None:
-        cached_path.parent.mkdir(parents=True, exist_ok=True)
-        out_file = cached_path
-    else:
-        fd, tmp_out = tempfile.mkstemp(prefix="pvd_spectrum_", suffix=".json")
-        os.close(fd)
-        out_file = Path(tmp_out)
-    cmd = [
-        str(python_executable),
-        str(script_path),
-        "--request", str(request_path),
-        "--out", str(out_file),
-        "--asset-root", str(asset_root),
-        "--model-id", model_id,
-        "--record-index", str(record_index),
-        "--temperature-policy", temperature_policy,
-        "--min-nm", str(min_nm),
-        "--max-nm", str(max_nm),
-        "--los-m", str(los_m),
-        "--target-tolerance", str(target_tol),
-    ]
-    if arspectwin_src:
-        cmd.extend(["--arspectwin-src", str(arspectwin_src)])
+    temp_path: Path | None = None
     try:
-        completed = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=timeout_s,
-            check=False,
-        )
-    except Exception as exc:  # noqa: BLE001
-        raise SpectralPipelineError(f"external consumer launch failed: {exc}") from exc
-    if completed.returncode != 0:
-        tail = (completed.stderr or completed.stdout or "")[-1200:]
-        raise SpectralPipelineError(
-            f"external consumer failed for record {record_index} "
-            f"({record.get('zone_id')} t={record.get('time_s')}): exit={completed.returncode}: {tail}"
-        )
-    if not out_file.is_file():
-        raise SpectralPipelineError(f"external consumer did not write output file {out_file}")
-    payload = _load_json_strict(out_file)
-    if cached_path is None:
+        if cached_path is not None:
+            cached_path.parent.mkdir(parents=True, exist_ok=True)
+            fd, tmp_out = tempfile.mkstemp(
+                prefix=".pvd_spectrum_", suffix=".json.tmp", dir=str(cached_path.parent)
+            )
+        else:
+            fd, tmp_out = tempfile.mkstemp(prefix="pvd_spectrum_", suffix=".json")
+        os.close(fd)
+        temp_path = Path(tmp_out)
+        cmd = [
+            str(python_executable),
+            str(script_path),
+            "--request", str(request_path),
+            "--out", str(temp_path),
+            "--asset-root", str(asset_root),
+            "--model-id", model_id,
+            "--record-index", str(record_index),
+            "--temperature-policy", temperature_policy,
+            "--min-nm", str(min_nm),
+            "--max-nm", str(max_nm),
+            "--los-m", str(los_m),
+            "--target-tolerance", str(target_tol),
+        ]
+        if arspectwin_src:
+            cmd.extend(["--arspectwin-src", str(arspectwin_src)])
         try:
-            out_file.unlink()
-        except OSError:
-            pass
-    if not isinstance(payload, Mapping):
-        raise SpectralPipelineError("external consumer output must be a JSON object")
-    return dict(payload)
+            completed = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=timeout_s,
+                check=False,
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise SpectralPipelineError(f"external consumer launch failed: {exc}") from exc
+        if completed.returncode != 0:
+            tail = (completed.stderr or completed.stdout or "")[-1200:]
+            raise SpectralPipelineError(
+                f"external consumer failed for record {record_index} "
+                f"({record.get('zone_id')} t={record.get('time_s')}): exit={completed.returncode}: {tail}"
+            )
+        if not temp_path.is_file():
+            raise SpectralPipelineError(f"external consumer did not write output file {temp_path}")
+        if temp_path.stat().st_size == 0:
+            raise SpectralPipelineError("external consumer wrote an empty output file")
+        payload = _load_json_strict(temp_path)
+        if not isinstance(payload, Mapping):
+            raise SpectralPipelineError("external consumer output must be a JSON object")
+        if cached_path is not None:
+            os.replace(temp_path, cached_path)
+            temp_path = None
+        return dict(payload)
+    finally:
+        if temp_path is not None:
+            try:
+                temp_path.unlink()
+            except OSError:
+                pass
 
 
 def _transition_aggregate(
@@ -641,7 +657,19 @@ def _aggregate_spectra(
     spatial_union: dict[str, tuple[str, float]] = {}
     for zone_id in selected_zone_ids:
         for tid, entry in zone_transitions[zone_id].items():
-            spatial_union.setdefault(tid, (entry["species"], entry["wavelength_nm"]))
+            species = str(entry["species"])
+            wavelength = float(entry["wavelength_nm"])
+            if tid in spatial_union:
+                old_species, old_wavelength = spatial_union[tid]
+                if old_species != species or not math.isclose(
+                    old_wavelength, wavelength, rel_tol=1.0e-9, abs_tol=1.0e-9
+                ):
+                    raise SpectralPipelineError(
+                        f"inconsistent transition metadata for {tid!r} across zones; "
+                        f"cannot build spatial-weighted spectrum"
+                    )
+            else:
+                spatial_union[tid] = (species, wavelength)
     spatial_transitions: dict[str, dict[str, Any]] = {}
     for tid in sorted(spatial_union, key=lambda key: (spatial_union[key][1], key)):
         species, wavelength = spatial_union[tid]
@@ -899,7 +927,18 @@ def _select_records(
     """Return selected (time_index, zone_index, record_index) triples."""
     if len(request["records"]) != state.n_times * state.n_zones:
         raise SpectralPipelineError("ArSpec request record count does not match state time/zone grid")
-    time_list = list(range(state.n_times)) if time_indices is None else [int(i) for i in time_indices]
+    if time_indices is None:
+        time_list = list(range(state.n_times))
+    else:
+        if isinstance(time_indices, (str, bytes, Mapping)) or not isinstance(time_indices, Sequence):
+            raise SpectralPipelineError("time_indices must be a sequence of integers")
+        time_list = []
+        for value in time_indices:
+            if isinstance(value, bool) or not isinstance(value, numbers.Integral):
+                raise SpectralPipelineError(
+                    f"time_indices must contain only integers, got {value!r} ({type(value).__name__})"
+                )
+            time_list.append(int(value))
     if len(set(time_list)) != len(time_list):
         raise SpectralPipelineError("time_indices contains duplicates")
     for index in time_list:
@@ -958,6 +997,11 @@ def run_spectral_pipeline(
 
     if request_path is not None:
         request = load_arspec_cr_request(request_path)
+        if str(request.get("schema_version")) != "0.2.0":
+            raise SpectralPipelineError(
+                "spectral pipeline request_path requires arspec_cr_request schema_version 0.2.0 "
+                f"for deterministic request identity, got {request.get('schema_version')!r}"
+            )
         if request_id is not None and str(request_id) != str(request["request_id"]):
             raise SpectralPipelineError(
                 f"request_id {request_id!r} does not match loaded request_path request_id "
@@ -971,19 +1015,25 @@ def run_spectral_pipeline(
         expected_request = build_arspec_cr_request(
             resolved_state,
             request_id=str(request["request_id"]),
-            created_utc=str(request["created_utc"]),
+            created_utc=str(request.get("created_utc")),
+            schema_version="0.2.0",
         )
         if expected_request["records"] != request["records"]:
             raise SpectralPipelineError(
                 "request_path records do not match the supplied PlasmaState; refusing to reuse "
                 "spectra for a different state"
             )
+        if expected_request["request_content_sha256"] != request.get("request_content_sha256"):
+            raise SpectralPipelineError(
+                "request_path content/identity hash does not match the v0.2 request rebuilt from the "
+                "supplied PlasmaState; metadata or producer content differs"
+            )
         request_id = str(request["request_id"])
     else:
         if request_id is None:
             request_id = f"phase16b-spectral-{backend}-{resolved_state.state_id}"
         request = build_arspec_cr_request(
-            resolved_state, request_id=request_id, created_utc=created_utc
+            resolved_state, request_id=request_id, created_utc=created_utc, schema_version="0.2.0"
         )
     validate_arspec_cr_request(request)
 

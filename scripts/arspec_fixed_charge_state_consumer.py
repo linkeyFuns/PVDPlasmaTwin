@@ -603,7 +603,7 @@ def main() -> int:
                     "ion_charges": ledger_ion_charges,
                     "total_ion_charge_density_m3": ledger_total_charge,
                     "electron_density_m3": ne_m3,
-                    "relative_error_to_true_ne": float(
+                    "charge_neutrality_relative_error": float(
                         abs(ledger_total_charge - ne_m3) / max(ne_m3, 1.0e-30)
                     ),
                     "ar_charge_density_m3": float(ar_charge_density),
