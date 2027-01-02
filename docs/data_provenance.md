@@ -118,3 +118,10 @@ Phase 3 未新增任何真实 HiPIMS 波形/材料数据：周期梯形脉冲由
 - **动态 Cu 亚稳态模块**：`data/cu_network.py::simulate_reduced_cu_metastables_periodic` 仅使用本地受限 `ar_metal_cu_gudmundsson2022_reduced` 的 Table 1 冷电子拟合与重粒子参数（Gudmundsson 2022 CC BY-NC-ND，本地研究使用、不再分发）与公开代码；驱动轨迹来自本地模型，不新增外部原始数据。返回值为离线单向诊断，明确 `two_way_coupling_to_irm=false`、`elastic_channel_included=false`，不改变 10 态 IRM 数据/模型资产。
 - **碰撞网络审计**：`data/collision_network_audit.py` 仅依据现有 Ar/Cu/Al 数据集与本地 Cu manifest 的 process 元数据分类；Cu 弹性、Cu 重粒子耦合进 10 态 IRM、Al 弹性/电荷交换/亚稳态分辨与 `Ar*` 猝灭列为缺失/阻塞，不生成或填充任何速率。
 - **许可与边界不变**：Phase 7–10 的本地受限数据（OPEN-ADAS ADF04、Gudmundsson 2022、Bogaerts 1998、Raadu 2011、Marcak 2015、LXCat Puech、NIFS/IEEJ、NIFS ALADDIN、CC BY 4.0 公开 Cu SEE 与 BEB 理论 Ar* 等）许可与分发边界保持原样；Phase 11 未新增受限原始数据入库。
+
+## 11. Phase 12 数据/理论模型边界
+
+- 新增公开 v0.5 文献协议 manifest `ar_al_cu_literature_hipims_benchmarks_v0.5.json`：只含作者整理的窗口/定义/协议和既有来源元数据；不复制论文图表或数字化波形；v0.4 保留为历史证据。
+- 新增公开理论模型 `collision_models.py`（screened-Coulomb Born Cu/Al 弹性）：`source_class=theoretical`、公式与参数来自基本物理常数（CODATA Bohr radius/Rydberg/电子质量）和 Thomas-Fermi 屏蔽因子 0.8853；不是 evaluated 文献表，不能用于文献 PASS 或器件验证；低能限制显式说明。
+- `cu_kinetics.py` 的速率拟合仍只从本地 `data_local/` 的 Gudmundsson 2022 Table 1 读取并在运行时传入；公开仓库不包含原始 PDF/表格数据；本地 manifest 的 `source_metadata` 增加辐射衰变常数（来自同一本地 Table 1），仍 gitignored。
+- 未新增/提交任何受限原始数据；未修改 ArSpecTwin；三案例 PlasmaState 与 ArSpec 请求仅使用本地数据生成，请求文件保留 `spectral_forward.included=false` 与 `ar_excited_level_populations_m3=null`。Ar–Cu HiPIMS 状态（含数字化受限波形电压/电流采样）及其 ArSpec 请求仅写 gitignored `data_local/phase12/`，不入公开提交；公开结果只保留摘要表/报告/示例图（不含原始波形采样序列）。

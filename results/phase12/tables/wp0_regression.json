@@ -1,0 +1,294 @@
+{
+  "zero_reaction": {
+    "conservation_error": 0.0,
+    "fraction_min": 1.0,
+    "fraction_max": 1.0
+  },
+  "known_energy_loss": {
+    "energy_loss_per_ionization_eV": 7.726,
+    "power_W_m3": 11123.96228333474,
+    "expected_W_m3": 11123.96228333474
+  },
+  "ratio_protocol": {
+    "good": {
+      "case_id": "cu_gudmundsson2022_case1",
+      "comparison_time_us": 40.0,
+      "actual_time_s": 4e-05,
+      "observables": {
+        "electron_temperature_eV": {
+          "model_value": 4.3,
+          "acceptance_window": [
+            3.3,
+            5.3
+          ],
+          "target": 4.3,
+          "inside_window": true
+        },
+        "electron_density_m3": {
+          "model_value": 1.1e+19,
+          "acceptance_window": [
+            5.5e+18,
+            2.2e+19
+          ],
+          "target": 1.1e+19,
+          "inside_window": true
+        },
+        "metal_ion_fraction": {
+          "model_value": 0.91,
+          "acceptance_window": [
+            0.7,
+            1.0
+          ],
+          "target": 0.8,
+          "inside_window": true
+        },
+        "argon_depletion_fraction": {
+          "model_value": 0.25,
+          "acceptance_window": [
+            0.15,
+            0.4
+          ],
+          "target": 0.25,
+          "inside_window": true
+        },
+        "Cu_plus_over_Ar_plus_ratio": {
+          "model_value": 9.1,
+          "acceptance_window": [
+            5.0,
+            20.0
+          ],
+          "target": "~10",
+          "inside_window": true,
+          "derived": true,
+          "definition": "n_Cu+/n_Ar+ = (metal_ion_fraction * electron_density_m3) / ar_plus_density_m3",
+          "n_Cu_plus_m3": 1.001e+19,
+          "n_Ar_plus_m3": 1.1e+18
+        }
+      },
+      "required_observables": [
+        "electron_temperature_eV",
+        "electron_density_m3",
+        "metal_ion_fraction",
+        "argon_depletion_fraction",
+        "Cu_plus_over_Ar_plus_ratio"
+      ],
+      "failed_observables": [],
+      "failure_reasons": {},
+      "matched_within_literature_range": true,
+      "literature_status": "PASS",
+      "completion_alone_pass": false
+    },
+    "bad_ratio": {
+      "case_id": "cu_gudmundsson2022_case1",
+      "comparison_time_us": 40.0,
+      "actual_time_s": 4e-05,
+      "observables": {
+        "electron_temperature_eV": {
+          "model_value": 4.3,
+          "acceptance_window": [
+            3.3,
+            5.3
+          ],
+          "target": 4.3,
+          "inside_window": true
+        },
+        "electron_density_m3": {
+          "model_value": 1.1e+19,
+          "acceptance_window": [
+            5.5e+18,
+            2.2e+19
+          ],
+          "target": 1.1e+19,
+          "inside_window": true
+        },
+        "metal_ion_fraction": {
+          "model_value": 0.91,
+          "acceptance_window": [
+            0.7,
+            1.0
+          ],
+          "target": 0.8,
+          "inside_window": true
+        },
+        "argon_depletion_fraction": {
+          "model_value": 0.25,
+          "acceptance_window": [
+            0.15,
+            0.4
+          ],
+          "target": 0.25,
+          "inside_window": true
+        },
+        "Cu_plus_over_Ar_plus_ratio": {
+          "model_value": 200.2,
+          "acceptance_window": [
+            5.0,
+            20.0
+          ],
+          "target": "~10",
+          "inside_window": false,
+          "derived": true,
+          "definition": "n_Cu+/n_Ar+ = (metal_ion_fraction * electron_density_m3) / ar_plus_density_m3",
+          "n_Cu_plus_m3": 1.001e+19,
+          "n_Ar_plus_m3": 5e+16
+        }
+      },
+      "required_observables": [
+        "electron_temperature_eV",
+        "electron_density_m3",
+        "metal_ion_fraction",
+        "argon_depletion_fraction",
+        "Cu_plus_over_Ar_plus_ratio"
+      ],
+      "failed_observables": [
+        "Cu_plus_over_Ar_plus_ratio"
+      ],
+      "failure_reasons": {
+        "Cu_plus_over_Ar_plus_ratio": "ratio outside acceptance window"
+      },
+      "matched_within_literature_range": false,
+      "literature_status": "NOT_MATCHED",
+      "completion_alone_pass": false
+    },
+    "invalid": {
+      "case_id": "cu_gudmundsson2022_case1",
+      "comparison_time_us": 40.0,
+      "actual_time_s": 4e-05,
+      "observables": {
+        "electron_temperature_eV": {
+          "model_value": 4.3,
+          "acceptance_window": [
+            3.3,
+            5.3
+          ],
+          "target": 4.3,
+          "inside_window": true
+        },
+        "electron_density_m3": {
+          "model_value": 1.1e+19,
+          "acceptance_window": [
+            5.5e+18,
+            2.2e+19
+          ],
+          "target": 1.1e+19,
+          "inside_window": true
+        },
+        "metal_ion_fraction": {
+          "model_value": 0.91,
+          "acceptance_window": [
+            0.7,
+            1.0
+          ],
+          "target": 0.8,
+          "inside_window": true
+        },
+        "argon_depletion_fraction": {
+          "model_value": 0.25,
+          "acceptance_window": [
+            0.15,
+            0.4
+          ],
+          "target": 0.25,
+          "inside_window": true
+        },
+        "Cu_plus_over_Ar_plus_ratio": {
+          "model_value": null,
+          "acceptance_window": [
+            5.0,
+            20.0
+          ],
+          "target": "~10",
+          "inside_window": false,
+          "derived": true,
+          "invalid_reason": "non-physical ne/Ar+ density or metal_ion_fraction"
+        }
+      },
+      "required_observables": [
+        "electron_temperature_eV",
+        "electron_density_m3",
+        "metal_ion_fraction",
+        "argon_depletion_fraction",
+        "Cu_plus_over_Ar_plus_ratio"
+      ],
+      "failed_observables": [
+        "Cu_plus_over_Ar_plus_ratio"
+      ],
+      "failure_reasons": {
+        "Cu_plus_over_Ar_plus_ratio": "non-physical ne/Ar+ density or metal_ion_fraction"
+      },
+      "matched_within_literature_range": false,
+      "literature_status": "NOT_MATCHED",
+      "completion_alone_pass": false
+    },
+    "conflict": {
+      "case_id": "cu_gudmundsson2022_case1",
+      "comparison_time_us": 40.0,
+      "actual_time_s": 4e-05,
+      "observables": {
+        "electron_temperature_eV": {
+          "model_value": 4.3,
+          "acceptance_window": [
+            3.3,
+            5.3
+          ],
+          "target": 4.3,
+          "inside_window": true
+        },
+        "electron_density_m3": {
+          "model_value": 1.1e+19,
+          "acceptance_window": [
+            5.5e+18,
+            2.2e+19
+          ],
+          "target": 1.1e+19,
+          "inside_window": true
+        },
+        "metal_ion_fraction": {
+          "model_value": 0.91,
+          "acceptance_window": [
+            0.7,
+            1.0
+          ],
+          "target": 0.8,
+          "inside_window": true
+        },
+        "argon_depletion_fraction": {
+          "model_value": 0.25,
+          "acceptance_window": [
+            0.15,
+            0.4
+          ],
+          "target": 0.25,
+          "inside_window": true
+        },
+        "Cu_plus_over_Ar_plus_ratio": {
+          "model_value": null,
+          "acceptance_window": [
+            5.0,
+            20.0
+          ],
+          "target": "~10",
+          "inside_window": false,
+          "derived": true,
+          "invalid_reason": "inconsistent Cu+ density definitions: cu_plus_density_m3=2.002000e+18 vs metal_ion_fraction*ne=1.001000e+19"
+        }
+      },
+      "required_observables": [
+        "electron_temperature_eV",
+        "electron_density_m3",
+        "metal_ion_fraction",
+        "argon_depletion_fraction",
+        "Cu_plus_over_Ar_plus_ratio"
+      ],
+      "failed_observables": [
+        "Cu_plus_over_Ar_plus_ratio"
+      ],
+      "failure_reasons": {
+        "Cu_plus_over_Ar_plus_ratio": "inconsistent Cu+ density definitions: cu_plus_density_m3=2.002000e+18 vs metal_ion_fraction*ne=1.001000e+19"
+      },
+      "matched_within_literature_range": false,
+      "literature_status": "NOT_MATCHED",
+      "completion_alone_pass": false
+    }
+  }
+}

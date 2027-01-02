@@ -15,7 +15,7 @@ Phase 1 (W1) scope
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import hashlib
 import importlib.resources
 import json
@@ -321,6 +321,7 @@ class RateDataset:
     files: tuple[Mapping[str, Any], ...] = ()
     manifest_version: str = RATE_MANIFEST_VERSION
     source_class: str = ""
+    metadata: Mapping[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         try:
@@ -620,6 +621,7 @@ def load_rate_dataset(
         files=tuple(verified_files),
         manifest_version=manifest_version,
         source_class=source_class,
+        metadata=dict(manifest.get("source_metadata", {})),
     )
 
 

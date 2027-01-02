@@ -541,10 +541,13 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
             "max_abs_current_A": None if float(max_i) == 0.0 else float(max_i),
         }
     p = st.columns(2)
+    closure_options = ["imposed", "bohm_limited"] + ["predicted"]
     current_closure = p[0].selectbox(
         "电流闭合模式",
-        ["imposed", "bohm_limited"],
-        format_func=lambda v: "给定电流 I(t)" if v == "imposed" else "Bohm 供给限制 I_eff=min(I_input, I_supply)",
+        closure_options,
+        format_func=lambda v: "给定电流 I(t)" if v == "imposed" else (
+            "Bohm 供给限制 I_eff=min(I_input, I_supply)" if v == "bohm_limited" else "预测电流 I_eff=I_Bohm_supply"
+        ),
         key="unified_hipims_current_closure",
     )
     power_deposition_model = p[1].selectbox(
@@ -552,6 +555,12 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
         ["simplified", "two_channel"],
         format_func=lambda v: "简化单通道" if v == "simplified" else "两通道（快二次电子/热电子）",
         key="unified_hipims_power_model",
+    )
+    metal_level_model = st.selectbox(
+        "金属能级模型",
+        ["lumped", "resolved_cu"],
+        format_func=lambda v: "集总激发" if v == "lumped" else "Cu 分辨能级(2S/2D/2P/Cu+)",
+        key="unified_hipims_metal_level_model",
     )
     if power_deposition_model == "two_channel":
         q = st.columns(2)
@@ -623,6 +632,7 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
                 fast_secondary_recapture_fraction=float(fast_recapture),
                 fast_secondary_bulk_fraction=float(fast_bulk),
                 current_closure=current_closure,
+                metal_level_model=metal_level_model,
                 self_sputter_yield_ratio=device.self_sputter_yield_ratio,
                 plasma_potential_V=device.plasma_potential_V,
                 edge_to_center_ratio=device.edge_to_center_ratio,

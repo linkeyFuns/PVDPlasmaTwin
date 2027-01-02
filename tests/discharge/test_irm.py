@@ -329,14 +329,18 @@ def test_core_rhs_fluxes_self_sputtering_and_exchange_conservation(ar_rates, met
     assert terms["te_ir"] == pytest.approx(2.0)
     assert terms["te_bulk"] == pytest.approx(2.5)
     assert terms["f_m_ir"] == pytest.approx(0.5)
+    # Phase 12: target species loss/sputter/SEE composition uses Bohm particle
+    # flux fractions n_i*u_b, not the simple 0.5/0.5 density fractions.
+    flux_m = terms["target_metal_ion_flux_fraction"]
+    assert flux_m != pytest.approx(0.5)
     y_ar = al_target.sputter_yield(600.0)
-    y_expected = 0.5 * y_ar + 0.5 * params.self_sputter_yield_ratio * y_ar
+    y_expected = (1.0 - flux_m) * y_ar + flux_m * params.self_sputter_yield_ratio * y_ar
     assert terms["sputter_yield_effective"] == pytest.approx(y_expected)
     assert terms["self_sputter_fraction"] == pytest.approx(
-        (0.5 * params.self_sputter_yield_ratio) / (0.5 + 0.5 * params.self_sputter_yield_ratio)
+        (flux_m * params.self_sputter_yield_ratio) / (1.0 - flux_m + flux_m * params.self_sputter_yield_ratio)
     )
     assert terms["self_sputter_source"] == pytest.approx(
-        terms["target_ion_loss_per_volume_ir"] * 0.5 * params.self_sputter_yield_ratio * y_ar
+        terms["target_ion_loss_per_volume_ir"] * flux_m * params.self_sputter_yield_ratio * y_ar
     )
     assert terms["s_m"] == pytest.approx(terms["target_ion_loss_per_volume_ir"] * y_expected)
     # Volume-weighted transport and rarefaction conservation.

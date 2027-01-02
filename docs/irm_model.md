@@ -167,3 +167,16 @@ CLI：`python -m pvdplasmatwin.cli hipims-periodic --target Al --state-out out/h
 - **余辉/重燃**：`summary["afterglow"]`/顶层字段给出 `afterglow_time_s/fraction`、脉冲末端/最低/残留 IR `Te/ne`、`afterglow_ne_retention_fraction`、`afterglow_electron_loss_fraction`、`reignition_time_to_Te_1eV_s`、`reignition_ne_recovery_factor`、积分电离源/电子损失、壁损失/靶损失占电子损失比例与净电子损失占脉冲末端总数比例。当前 0D 映射在关断期靶损失为 0，壁损失占比为 1；不修改密度/温度下限或加热系数制造收敛。
 - **Cu 有效域**：`ar_metal_cu_gudmundsson2022_reduced` applicability 为发表值 `[1.0,7.0]` eV（0.05–15 eV 仅数值网格/外推）；与 Ar 数据集交集 `[1.0,5.0]` eV 为组合 `rates_validity_electron_temperature_eV`。离线动态 Cu 亚稳态周期 ODE 与碰撞网络审计见 [phase11_hipims_maintenance_credibility_closure.md](phase11_hipims_maintenance_credibility_closure.md)。
 - **`states_at_times`**：周期解提供稠密轨迹按任意内部时刻重建状态并向 `solve_periodic_hipims` 摘要提供 `dense_solution`；越界时刻抛出 `ValueError`。
+
+## Phase 12 扩展：通量加权、预测电流、分辨 Cu 能级与理论弹性
+
+- **通量加权物种靶损失**：靶面 Ar+/M+ 损失、溅射产额有效组成、SEE 金属份额使用 `n_i * u_b`（`u_b=sqrt(e Te/m)`）Bohm 粒子通量份额；密度份额仅作为观测保留。
+- **current_closure="predicted"**：活性波形样本 `I_eff=I_Bohm_supply = e A_t (1+gamma) h_t (n_iA u_bA + n_iM u_bM)`，非活性为零；不裁剪输入。无外电路阻抗/限流时对 Cu Case I 理想自由运行不稳定（周期 1 发散），因此作为独立预测接口与单态恒等验证保留；稳定工程闭合仍为波形约束 `bohm_limited`。
+- **metal_level_model="lumped" | "resolved_cu"**：默认旧 10 态 lumped。`resolved_cu` 在每区附加 2D5/2、2D3/2 绝对密度，形成 14 态；2P 采用 QSS：
+  `n_2P = ne k03 n_S / [ne(k30 + k_iz,2P) + A_ground + A_2D5 + A_2D3]`（辐射寿命约 7 ns，避免余辉迹量刚性），并把 2P 生成/衰减/电离与辐射分支回写基态、2D5/2、2D3/2 与 Cu+。
+  电子能损 `P_Cu = e*ne*[k01 n_S*1.39 + k02 n_S*1.64 + k03 n_S*3.8033 - k10 n_2D5*1.39 - k20 n_2D3*1.64 - k30 n_2P*3.8033 + k12 n_2D5*0.25 - k21 n_2D3*0.25 + k_iz0 n_S*7.726 + k_iz1 n_2D5*6.34 + k_iz2 n_2D3*6.04 + k_iz3 n_2P*3.94]` 只计一次；`k10/k20/k30/k21` 由详细平衡（统计权重 2/6/4/6 及阈值）计算。Ar+ + Cu → Ar + Cu+ 电荷转移显式耦合 Ar+/Cu+/Ar；Ar* Penning 因 IRM 无 Ar* 状态未在线上启用（离线五态动力学给定 Ar* 密度可算）。
+  `global_totals` 金属库存包含分辨的 2D 态；周期求解器以模型状态维度泛化，痕量激发态在收敛 log 变化中使用相对本地金属库存 `1e-12` 下限，避免衰减到 1e-30 的迹量主导。
+- **理论金属弹性**：`include_theoretical_metal_elastic=True` 时加入公开 screened-Coulomb Born 模型 `P_el=(2me/M)k_el ne n_M (3/2 e Te)`，显式 `source_class=theoretical`，非 evaluated 数据。
+- **新增诊断**：`target_metal_ion_flux_fraction`、`cu_2d5/cu_2d3/cu_2p_density_*`、`metal_elastic_loss_*`、`metal_energy_loss_*`、`wall/inelastic/elastic_energy_loss_*`、`argon_refill_density_m3_s`、`argon_rarefaction_density_ir_m3_s`。
+- 未改变 density/Te floor、加热/SEE 效率或稀化系数；默认 `low_te_collision_model="published_only"` 严格有效域仍为 Cu 1–7 eV / Ar 0.03–5 eV（组合 1–5 eV），余辉 Te 低于此范围时 flag 保持 false。
+- 可选 `low_te_collision_model="cross_section_extension"`（仅 `resolved_cu`，需本地 ALADDIN 截面数据集）：floor 0.01 eV；Ar 低于 0.03 eV 用 IEEJ 截面积分，Cu 电离用 ALADDIN 截面积分，Cu* 电离用 Bogaerts Eq.(24) 阈值缩放截面，Cu 激发用 Eq.(3)/(4) 截面积分，退激发由截面积分速率详细平衡，2D5/2↔2D3/2 用锚定 Te=1 eV 的阶跃阈值截面近似。模型有效域变为 `[0.01,5]` eV 并打 `low_temperature_cross_section_extension_active` 标记，同时保留 `published_rates_validity_electron_temperature_eV=[1,5]`、`within_published_rates_validity_full_period` 与 `credible_for_full_period_published_fit_scope` 独立字段；不修改默认 published-only 门槛。

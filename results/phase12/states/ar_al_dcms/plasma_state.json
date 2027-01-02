@@ -1,0 +1,860 @@
+{
+  "kind": "PlasmaState",
+  "schema_version": "0.1.0",
+  "written_utc": "2027-01-01T21:30:03Z",
+  "state_id": "phase7-ar-al-dcms-real",
+  "mode": "B",
+  "arrays_file": "plasma_state.npz",
+  "zones": [
+    {
+      "id": "chamber",
+      "volume_m3": 0.01,
+      "target_area_m2": 0.005,
+      "wall_loss_area_m2": 0.05,
+      "description": "0D Ar-Al global-model zone; wall_loss_area_m2 is the effective loss area (edge_to_center_ratio=0.5); target_area_m2 is the sputtering/ion-loss target area"
+    }
+  ],
+  "fields": {
+    "time_s": {
+      "npz_key": "time_s",
+      "shape": [
+        1
+      ],
+      "unit": "s"
+    },
+    "electron_density_m3": {
+      "npz_key": "electron_density_m3",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    },
+    "electron_temperature_eV": {
+      "npz_key": "electron_temperature_eV",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "eV"
+    },
+    "gas_pressure_Pa": {
+      "npz_key": "gas_pressure_Pa",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "Pa"
+    },
+    "gas_temperature_K": {
+      "npz_key": "gas_temperature_K",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "K"
+    },
+    "mean_electron_energy_eV": {
+      "npz_key": "mean_electron_energy_eV",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "eV"
+    },
+    "voltage_V": {
+      "npz_key": "voltage_V",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "V"
+    },
+    "current_A": {
+      "npz_key": "current_A",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "A"
+    },
+    "absorbed_power_W": {
+      "npz_key": "absorbed_power_W",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "W"
+    }
+  },
+  "species": [
+    {
+      "id": "Ar",
+      "npz_key": "species/Ar",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Ar+",
+      "npz_key": "species/Ar+",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Al",
+      "npz_key": "species/Al",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    },
+    {
+      "id": "Al+",
+      "npz_key": "species/Al+",
+      "shape": [
+        1,
+        1
+      ],
+      "unit": "m^-3"
+    }
+  ],
+  "uncertainty": [],
+  "eedf": {
+    "npz_key_energy_eV": "eedf/energy_eV",
+    "npz_key_probability_per_eV": "eedf/probability_per_eV",
+    "n_points": 600,
+    "source": "maxwellian",
+    "description": "Maxwellian EEDF, Te=2.51451 eV, constructed by pvdplasmatwin",
+    "normalization": "integral probability_per_eV d(energy_eV) = 1"
+  },
+  "applicability": {
+    "status": "mixed_synthetic_external_sources",
+    "model": "ar_metal_0d_global_model",
+    "data_credibility": {
+      "schema_version": "0.1.0",
+      "components": [
+        {
+          "component": "rate_dataset",
+          "dataset_id": "ar_nifs_ieej_20261224",
+          "origin": "external",
+          "source_class": "evaluated",
+          "redistributable": false,
+          "license": {
+            "name": "NIFS/IEEJ public scientific dataset (local research use with citation; redistribution review required)",
+            "redistributable": false,
+            "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
+          },
+          "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
+          "manifest_sha256": "3ced8df22af64f2dd4efe6bb2b29486c9bac234a920e9c0b82360611d7dbfd79",
+          "files": [
+            {
+              "path": "ar_nifs_ieej_20261224.data.json",
+              "sha256": "e142a49e3326999c4dc8d137fc7972ff03a83c6ab4fe1f6e503b030e693a4f6c",
+              "redistributable": false
+            }
+          ],
+          "validity": {
+            "electron_temperature_eV": [
+              0.03,
+              5.0
+            ],
+            "notes": "Maxwellian rate integration over IEEJ cross sections tabulated on 0-120 eV (elastic to 100 eV); tail above table is negligible at Te<=5 eV (EEDF grid extends to 30 Te). Low-Te floor 0.03 eV is the solver table floor; Maxwell EEDF and lumped excitation effective loss are model assumptions."
+          },
+          "sources": [
+            {
+              "source_id": "nifs_ieej_ar_20261224",
+              "version": "2026-12-24",
+              "access_date": "2026-12-24",
+              "url": "http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.dat",
+              "reference": "The Institute of Electrical Engineers of Japan, Technical Report #853 (September 2001); NIFS recommended data set.",
+              "sha256": "286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934",
+              "notes": "NIFS/IEEJ recommended electron collision cross-section set for Ar (elastic momentum transfer, 6 excitation groups, ionization)."
+            }
+          ]
+        },
+        {
+          "component": "rate_dataset",
+          "dataset_id": "ar_metal_nifs_aladdin_20261230",
+          "origin": "external",
+          "source_class": "evaluated",
+          "redistributable": false,
+          "license": {
+            "name": "NIFS ALADDIN free public access with citation; redistribution review required",
+            "redistributable": false,
+            "notes": "Raw HTML remains local-only; no explicit redistribution license found on page."
+          },
+          "manifest_path": "local://ar_metal_nifs_aladdin_20261230.manifest.json",
+          "manifest_sha256": "6f57d487dd95b203095b6904ad48f3f18f9979eea3871e9715e196ae29fef229",
+          "files": [
+            {
+              "path": "ar_metal_nifs_aladdin_20261230.data.json",
+              "sha256": "577cd0e93ed2654db66da180e5dc2eb44a4299eb1abccc5fd351d294dc11e881",
+              "redistributable": false
+            }
+          ],
+          "validity": {
+            "electron_temperature_eV": [
+              0.03,
+              5.0
+            ],
+            "notes": "Maxwellian rate integration over ALADDIN Al/Cu ionization tables (6.0/7.73 eV to 1 MeV; duplicate threshold rows averaged on parse). Local-only; no redistribution."
+          },
+          "sources": [
+            {
+              "source_id": "nifs_aladdin_al1_ionization_20261230",
+              "version": "2026-12-30",
+              "access_date": "2026-12-30",
+              "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?10582+BELI",
+              "reference": "NIFS ALADDIN database (free access); evaluation BELFAST, JPCRD-17/88 (1988) per page metadata.",
+              "sha256": "1f54fa0d1dc4ff7c5f345ad96ed10fd1008904ce5e773ba68b63c974274a36d7",
+              "notes": "NIFS ALADDIN evaluated electron-impact ionization cross section for Al I ground state (BELFAST evaluation)."
+            },
+            {
+              "source_id": "nifs_aladdin_cu1_ionization_20261230",
+              "version": "2026-12-30",
+              "access_date": "2026-12-30",
+              "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?77189+LOTZ",
+              "reference": "NIFS ALADDIN database (free access); evaluation RIC-NAGOYA/LOTZ (A.P.J.SUPP-14/67, 1990 per page metadata).",
+              "sha256": "8215ebb863f584114ce47b05f9e57d1d17580fb2cac56c8628fc9fc18673be73",
+              "notes": "NIFS ALADDIN evaluated electron-impact ionization cross section for Cu I ground state (LOTZ evaluation)."
+            }
+          ]
+        },
+        {
+          "component": "metal_target",
+          "dataset_id": "ar_al_cu_literature_targets_v0.1",
+          "element": "Al",
+          "origin": "external",
+          "source_class": "literature",
+          "license": {
+            "name": "CC BY 4.0 (derived fit parameters/values with attribution)",
+            "redistributable": true,
+            "notes": "Source review: J. T. Gudmundsson, Plasma Sources Sci. Technol. 29 (2020) 113001, DOI 10.1088/1361-6595/abb7bd, CC BY 4.0; Table 1 attributes fit parameters to Anders (2010); SEE clean/contaminated values cite Phelps & Petrovic fits as reported in Section 7.5."
+          },
+          "sources": [
+            {
+              "source_id": "gudmundsson2020-psst",
+              "version": "29-113001",
+              "doi": "10.1088/1361-6595/abb7bd",
+              "url": "https://doi.org/10.1088/1361-6595/abb7bd",
+              "access_date": "2026-12-30",
+              "license": "CC BY 4.0",
+              "notes": "Open-access topical review; Table 1 sputter fit parameters and Section 7.5 SEE values."
+            }
+          ],
+          "notes": "Ar+->Al sputter yield fit Y=0.0296 E^0.512 (Anders 2010 via Gudmundsson 2020 Table 1); self-sputter Al+->Al fit Y=0.1042 E^0.370."
+        },
+        {
+          "component": "effective_closures",
+          "dataset_id": "ar_metal_0d_global_model_effective_closures",
+          "model_id": "ar_metal_0d_global_model",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "license": {
+            "name": "model_effective_closure_assumption"
+          },
+          "sources": [],
+          "parameters": {
+            "power_coupling_efficiency_or_assumed_eta": 0.7,
+            "gas_exchange_frequency_per_s": 50.0,
+            "metal_loss_frequency_per_s": 200.0,
+            "edge_to_center_ratio": 0.5,
+            "target_edge_to_center_ratio": 0.92,
+            "wall_kinetic_energy_factor": 2.0,
+            "wall_sheath_energy_eV": 0.0,
+            "target_ion_flux_m2_s": 2.3525122542137154e+21,
+            "ion_impact_energy_eV": 350.0
+          },
+          "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
+        }
+      ],
+      "source_classes": [
+        "evaluated",
+        "literature",
+        "synthetic"
+      ],
+      "contains_synthetic": true,
+      "contains_unclassified_external": false,
+      "mixed_sources": true,
+      "all_synthetic": false,
+      "status": "mixed_synthetic_external_sources",
+      "support_level": "not_real_physics_validated_mixed_sources",
+      "validated_domain": null,
+      "notes": [
+        "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation.",
+        "External-source components require local license/source traceability; no real-device validation is implied by their presence."
+      ]
+    },
+    "model_capability": {
+      "model_id": "ar_metal_0d_global_model",
+      "manifest_version": "0.1.0",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "mode_A",
+        "mode_B_dc",
+        "steady",
+        "transient",
+        "voltage_scan",
+        "plasma_state_export"
+      ],
+      "operating_envelope": {
+        "electron_temperature_eV_synthetic_rates": [
+          1,
+          5
+        ],
+        "geometry": "0D well-mixed",
+        "eedf": "Maxwellian",
+        "target_current": "ion-dominated DC closure"
+      },
+      "numerical_validation": "Phase 2 8/8 + Phase 6 Mode B consistency audit",
+      "physical_validation": "not_validated (synthetic metal rates/target closures; no real device)",
+      "known_limitations": [
+        "Bohm target current is diagnostic, not forced equal to imposed current",
+        "linear/power-law sputter yield and clipped linear SEE closure",
+        "metal elastic/excitation/charge exchange omitted",
+        "synthetic bundled target values",
+        "no metal CR/spectra"
+      ],
+      "excluded_features": [
+        "metal optical emission/CR",
+        "waveforms/PIC",
+        "gas heating",
+        "real target calibration"
+      ]
+    },
+    "physical_validation": {
+      "status": "not_validated",
+      "validated_domain": null,
+      "note": "not_validated (synthetic metal rates/target closures; no real device)"
+    },
+    "uncertainty_status": "not_calibrated_no_measurement_uncertainty",
+    "chemistry": "Ar/Ar+/Al/Al+/e",
+    "target_element": "Al",
+    "target_closure_origin": "external",
+    "target_source_class": "literature",
+    "eedf": "maxwellian",
+    "ar_rates_origin": "external",
+    "ar_rates_dataset_id": "ar_nifs_ieej_20261224",
+    "metal_rates_origin": "external",
+    "metal_rates_dataset_id": "ar_metal_nifs_aladdin_20261230",
+    "within_rates_validity": true,
+    "rates_validity_electron_temperature_eV": [
+      0.03,
+      5.0
+    ],
+    "electron_temperature_eV_range": [
+      2.514509632037916,
+      2.514509632037916
+    ],
+    "validated_domain": null,
+    "metal_spectra_or_cr_included": false,
+    "notes": "Phase 2 Ar-metal 0D DCMS global-model output (effective sputter/SEE closures). No real-device quantitative validation; bundled metal rates/targets are synthetic and are not evaluated material data. Metal CR/spectra are out of scope."
+  },
+  "provenance": {
+    "producer": "pvdplasmatwin",
+    "producer_version": "0.2.0",
+    "created_utc": "2027-01-01T21:30:03Z",
+    "model": "ar_metal_0d_global_model",
+    "model_kind": "steady",
+    "mode": "B",
+    "chemistry": "Ar/Ar+/Al/Al+/e",
+    "eedf": "maxwellian",
+    "wall_loss_closure": "bohm_flux_with_explicit_effective_area_and_edge_to_center_ratio",
+    "target_closure": "imposed_total_target_ion_flux_with_sputter_and_see_yields",
+    "target_current_closure": "I = e * A_t * (1 + gamma_see) * Gamma_t (ion-dominated DC)",
+    "neutral_gas_closure": "linear_reservoir_exchange",
+    "power_input": "mode_B_dc_eta_abs_V_I",
+    "power_coupling_efficiency": 0.7,
+    "parameters": {
+      "volume_m3": 0.01,
+      "effective_wall_loss_area_m2": 0.05,
+      "target_area_m2": 0.005,
+      "absorbed_power_W": 489.99999999999994,
+      "target_ion_flux_m2_s": 2.3525122542137154e+21,
+      "ion_impact_energy_eV": 350.0,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "gas_exchange_frequency_per_s": 50.0,
+      "metal_loss_frequency_per_s": 200.0,
+      "edge_to_center_ratio": 0.5,
+      "target_edge_to_center_ratio": 0.92,
+      "wall_kinetic_energy_factor": 2.0,
+      "wall_sheath_energy_eV": 0.0,
+      "elastic_process_id": "ar_elastic_momentum_transfer",
+      "ionization_process_id": "ar_ionization",
+      "excitation_process_id": "ar_excitation_lumped",
+      "neutral_molar_mass_kg_mol": 0.039948,
+      "eedf_n_points": 600,
+      "jacobian_rel_step": 1e-06
+    },
+    "target": {
+      "element": "Al",
+      "neutral_species_id": "Al",
+      "ion_species_id": "Al+",
+      "ionization_process_id": "al_ionization",
+      "molar_mass_kg_mol": 0.0269815,
+      "sputter_threshold_eV": 20.0,
+      "sputter_reference_energy_eV": 300.0,
+      "sputter_yield_ref": 0.5490068882608209,
+      "sputter_exponent": 0.512,
+      "gamma_see_threshold_eV": 0.0,
+      "gamma_see_reference_energy_eV": 400.0,
+      "gamma_see_ref": 0.07,
+      "gamma_see_max": 0.3,
+      "origin": "external",
+      "source_class": "literature",
+      "dataset_id": "ar_al_cu_literature_targets_v0.1",
+      "license": {
+        "name": "CC BY 4.0 (derived fit parameters/values with attribution)",
+        "redistributable": true,
+        "notes": "Source review: J. T. Gudmundsson, Plasma Sources Sci. Technol. 29 (2020) 113001, DOI 10.1088/1361-6595/abb7bd, CC BY 4.0; Table 1 attributes fit parameters to Anders (2010); SEE clean/contaminated values cite Phelps & Petrovic fits as reported in Section 7.5."
+      },
+      "sources": [
+        {
+          "source_id": "gudmundsson2020-psst",
+          "version": "29-113001",
+          "doi": "10.1088/1361-6595/abb7bd",
+          "url": "https://doi.org/10.1088/1361-6595/abb7bd",
+          "access_date": "2026-12-30",
+          "license": "CC BY 4.0",
+          "notes": "Open-access topical review; Table 1 sputter fit parameters and Section 7.5 SEE values."
+        }
+      ],
+      "sputter_model": "power_law_fit",
+      "sputter_fit_a": 0.0296,
+      "sputter_fit_b": 0.512,
+      "sputter_fit_min_energy_eV": 20.0,
+      "sputter_fit_max_energy_eV": 5000.0,
+      "self_sputter_fit_a": 0.1042,
+      "self_sputter_fit_b": 0.37,
+      "self_sputter_ion": "Al+",
+      "see_fit_note": "Generic clean metal Phelps/Petrovic fit at 400 eV as reported in Gudmundsson 2020 Section 7.5 (contaminated surface 0.16); not Al-specific; linear clipped model approximates near-400 eV behavior.",
+      "excitation_process_id": null,
+      "see_model": "linear",
+      "see_table_energy_eV": [],
+      "see_table_yield": [],
+      "see_projectile_species": "Ar+",
+      "self_see_yield_ratio": null,
+      "self_see_note": "",
+      "notes": "Ar+->Al sputter yield fit Y=0.0296 E^0.512 (Anders 2010 via Gudmundsson 2020 Table 1); self-sputter Al+->Al fit Y=0.1042 E^0.370."
+    },
+    "data_credibility": {
+      "schema_version": "0.1.0",
+      "components": [
+        {
+          "component": "rate_dataset",
+          "dataset_id": "ar_nifs_ieej_20261224",
+          "origin": "external",
+          "source_class": "evaluated",
+          "redistributable": false,
+          "license": {
+            "name": "NIFS/IEEJ public scientific dataset (local research use with citation; redistribution review required)",
+            "redistributable": false,
+            "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
+          },
+          "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
+          "manifest_sha256": "3ced8df22af64f2dd4efe6bb2b29486c9bac234a920e9c0b82360611d7dbfd79",
+          "files": [
+            {
+              "path": "ar_nifs_ieej_20261224.data.json",
+              "sha256": "e142a49e3326999c4dc8d137fc7972ff03a83c6ab4fe1f6e503b030e693a4f6c",
+              "redistributable": false
+            }
+          ],
+          "validity": {
+            "electron_temperature_eV": [
+              0.03,
+              5.0
+            ],
+            "notes": "Maxwellian rate integration over IEEJ cross sections tabulated on 0-120 eV (elastic to 100 eV); tail above table is negligible at Te<=5 eV (EEDF grid extends to 30 Te). Low-Te floor 0.03 eV is the solver table floor; Maxwell EEDF and lumped excitation effective loss are model assumptions."
+          },
+          "sources": [
+            {
+              "source_id": "nifs_ieej_ar_20261224",
+              "version": "2026-12-24",
+              "access_date": "2026-12-24",
+              "url": "http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.dat",
+              "reference": "The Institute of Electrical Engineers of Japan, Technical Report #853 (September 2001); NIFS recommended data set.",
+              "sha256": "286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934",
+              "notes": "NIFS/IEEJ recommended electron collision cross-section set for Ar (elastic momentum transfer, 6 excitation groups, ionization)."
+            }
+          ]
+        },
+        {
+          "component": "rate_dataset",
+          "dataset_id": "ar_metal_nifs_aladdin_20261230",
+          "origin": "external",
+          "source_class": "evaluated",
+          "redistributable": false,
+          "license": {
+            "name": "NIFS ALADDIN free public access with citation; redistribution review required",
+            "redistributable": false,
+            "notes": "Raw HTML remains local-only; no explicit redistribution license found on page."
+          },
+          "manifest_path": "local://ar_metal_nifs_aladdin_20261230.manifest.json",
+          "manifest_sha256": "6f57d487dd95b203095b6904ad48f3f18f9979eea3871e9715e196ae29fef229",
+          "files": [
+            {
+              "path": "ar_metal_nifs_aladdin_20261230.data.json",
+              "sha256": "577cd0e93ed2654db66da180e5dc2eb44a4299eb1abccc5fd351d294dc11e881",
+              "redistributable": false
+            }
+          ],
+          "validity": {
+            "electron_temperature_eV": [
+              0.03,
+              5.0
+            ],
+            "notes": "Maxwellian rate integration over ALADDIN Al/Cu ionization tables (6.0/7.73 eV to 1 MeV; duplicate threshold rows averaged on parse). Local-only; no redistribution."
+          },
+          "sources": [
+            {
+              "source_id": "nifs_aladdin_al1_ionization_20261230",
+              "version": "2026-12-30",
+              "access_date": "2026-12-30",
+              "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?10582+BELI",
+              "reference": "NIFS ALADDIN database (free access); evaluation BELFAST, JPCRD-17/88 (1988) per page metadata.",
+              "sha256": "1f54fa0d1dc4ff7c5f345ad96ed10fd1008904ce5e773ba68b63c974274a36d7",
+              "notes": "NIFS ALADDIN evaluated electron-impact ionization cross section for Al I ground state (BELFAST evaluation)."
+            },
+            {
+              "source_id": "nifs_aladdin_cu1_ionization_20261230",
+              "version": "2026-12-30",
+              "access_date": "2026-12-30",
+              "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?77189+LOTZ",
+              "reference": "NIFS ALADDIN database (free access); evaluation RIC-NAGOYA/LOTZ (A.P.J.SUPP-14/67, 1990 per page metadata).",
+              "sha256": "8215ebb863f584114ce47b05f9e57d1d17580fb2cac56c8628fc9fc18673be73",
+              "notes": "NIFS ALADDIN evaluated electron-impact ionization cross section for Cu I ground state (LOTZ evaluation)."
+            }
+          ]
+        },
+        {
+          "component": "metal_target",
+          "dataset_id": "ar_al_cu_literature_targets_v0.1",
+          "element": "Al",
+          "origin": "external",
+          "source_class": "literature",
+          "license": {
+            "name": "CC BY 4.0 (derived fit parameters/values with attribution)",
+            "redistributable": true,
+            "notes": "Source review: J. T. Gudmundsson, Plasma Sources Sci. Technol. 29 (2020) 113001, DOI 10.1088/1361-6595/abb7bd, CC BY 4.0; Table 1 attributes fit parameters to Anders (2010); SEE clean/contaminated values cite Phelps & Petrovic fits as reported in Section 7.5."
+          },
+          "sources": [
+            {
+              "source_id": "gudmundsson2020-psst",
+              "version": "29-113001",
+              "doi": "10.1088/1361-6595/abb7bd",
+              "url": "https://doi.org/10.1088/1361-6595/abb7bd",
+              "access_date": "2026-12-30",
+              "license": "CC BY 4.0",
+              "notes": "Open-access topical review; Table 1 sputter fit parameters and Section 7.5 SEE values."
+            }
+          ],
+          "notes": "Ar+->Al sputter yield fit Y=0.0296 E^0.512 (Anders 2010 via Gudmundsson 2020 Table 1); self-sputter Al+->Al fit Y=0.1042 E^0.370."
+        },
+        {
+          "component": "effective_closures",
+          "dataset_id": "ar_metal_0d_global_model_effective_closures",
+          "model_id": "ar_metal_0d_global_model",
+          "origin": "synthetic",
+          "source_class": "synthetic",
+          "license": {
+            "name": "model_effective_closure_assumption"
+          },
+          "sources": [],
+          "parameters": {
+            "power_coupling_efficiency_or_assumed_eta": 0.7,
+            "gas_exchange_frequency_per_s": 50.0,
+            "metal_loss_frequency_per_s": 200.0,
+            "edge_to_center_ratio": 0.5,
+            "target_edge_to_center_ratio": 0.92,
+            "wall_kinetic_energy_factor": 2.0,
+            "wall_sheath_energy_eV": 0.0,
+            "target_ion_flux_m2_s": 2.3525122542137154e+21,
+            "ion_impact_energy_eV": 350.0
+          },
+          "notes": "Effective closure parameters are assumed/model-effective values, not measured physical constants; they remain synthetic unless explicitly calibrated with experimental data."
+        }
+      ],
+      "source_classes": [
+        "evaluated",
+        "literature",
+        "synthetic"
+      ],
+      "contains_synthetic": true,
+      "contains_unclassified_external": false,
+      "mixed_sources": true,
+      "all_synthetic": false,
+      "status": "mixed_synthetic_external_sources",
+      "support_level": "not_real_physics_validated_mixed_sources",
+      "validated_domain": null,
+      "notes": [
+        "At least one key data/model component is synthetic or effective closure; outputs are not supported by evaluated physical data or experimental validation.",
+        "External-source components require local license/source traceability; no real-device validation is implied by their presence."
+      ]
+    },
+    "model_capability": {
+      "model_id": "ar_metal_0d_global_model",
+      "manifest_version": "0.1.0",
+      "status": "synthetic_benchmark_validated",
+      "capabilities": [
+        "mode_A",
+        "mode_B_dc",
+        "steady",
+        "transient",
+        "voltage_scan",
+        "plasma_state_export"
+      ],
+      "operating_envelope": {
+        "electron_temperature_eV_synthetic_rates": [
+          1,
+          5
+        ],
+        "geometry": "0D well-mixed",
+        "eedf": "Maxwellian",
+        "target_current": "ion-dominated DC closure"
+      },
+      "numerical_validation": "Phase 2 8/8 + Phase 6 Mode B consistency audit",
+      "physical_validation": "not_validated (synthetic metal rates/target closures; no real device)",
+      "known_limitations": [
+        "Bohm target current is diagnostic, not forced equal to imposed current",
+        "linear/power-law sputter yield and clipped linear SEE closure",
+        "metal elastic/excitation/charge exchange omitted",
+        "synthetic bundled target values",
+        "no metal CR/spectra"
+      ],
+      "excluded_features": [
+        "metal optical emission/CR",
+        "waveforms/PIC",
+        "gas heating",
+        "real target calibration"
+      ]
+    },
+    "electrical_operating_point": {
+      "voltage_V": -350.0,
+      "current_A": 2.0,
+      "target_area_m2": 0.005,
+      "power_coupling_efficiency": 0.7,
+      "plasma_potential_V": 0.0,
+      "ion_impact_energy_eV": 350.0,
+      "sputter_yield": 0.5940931566394476,
+      "secondary_electron_yield": 0.061250000000000006,
+      "see_metadata": {
+        "argon_ion_yield": 0.061250000000000006,
+        "self_ion_yield": 0.061250000000000006,
+        "metal_ion_fraction": 0.0,
+        "self_ion_see_assumption": "self_ion_see_assumed_equal_to_Ar_plus_unverified",
+        "see_projectile_species": "Ar+",
+        "self_see_note": ""
+      },
+      "metal_ion_fraction_for_see": 0.0,
+      "target_ion_flux_m2_s": 2.3525122542137154e+21,
+      "electrical_power_W": 700.0,
+      "absorbed_power_W": 489.99999999999994,
+      "target_ion_current_A": 1.8845700824499412
+    },
+    "rates": {
+      "ar": {
+        "dataset_id": "ar_nifs_ieej_20261224",
+        "origin": "external",
+        "source_class": "evaluated",
+        "redistributable": false,
+        "license": {
+          "name": "NIFS/IEEJ public scientific dataset (local research use with citation; redistribution review required)",
+          "redistributable": false,
+          "notes": "Raw file remains local-only; NIFS requests acknowledgement/citation. Acquired from user's ArSpecTwin local-only data directory."
+        },
+        "manifest_path": "local://ar_nifs_ieej_20261224.manifest.json",
+        "files": [
+          {
+            "path": "ar_nifs_ieej_20261224.data.json",
+            "sha256": "e142a49e3326999c4dc8d137fc7972ff03a83c6ab4fe1f6e503b030e693a4f6c",
+            "redistributable": false
+          }
+        ],
+        "validity": {
+          "electron_temperature_eV": [
+            0.03,
+            5.0
+          ],
+          "notes": "Maxwellian rate integration over IEEJ cross sections tabulated on 0-120 eV (elastic to 100 eV); tail above table is negligible at Te<=5 eV (EEDF grid extends to 30 Te). Low-Te floor 0.03 eV is the solver table floor; Maxwell EEDF and lumped excitation effective loss are model assumptions."
+        },
+        "sources": [
+          {
+            "source_id": "nifs_ieej_ar_20261224",
+            "version": "2026-12-24",
+            "access_date": "2026-12-24",
+            "url": "http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.dat",
+            "reference": "The Institute of Electrical Engineers of Japan, Technical Report #853 (September 2001); NIFS recommended data set.",
+            "sha256": "286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934",
+            "notes": "NIFS/IEEJ recommended electron collision cross-section set for Ar (elastic momentum transfer, 6 excitation groups, ionization)."
+          }
+        ]
+      },
+      "metal": {
+        "dataset_id": "ar_metal_nifs_aladdin_20261230",
+        "origin": "external",
+        "source_class": "evaluated",
+        "redistributable": false,
+        "license": {
+          "name": "NIFS ALADDIN free public access with citation; redistribution review required",
+          "redistributable": false,
+          "notes": "Raw HTML remains local-only; no explicit redistribution license found on page."
+        },
+        "manifest_path": "local://ar_metal_nifs_aladdin_20261230.manifest.json",
+        "files": [
+          {
+            "path": "ar_metal_nifs_aladdin_20261230.data.json",
+            "sha256": "577cd0e93ed2654db66da180e5dc2eb44a4299eb1abccc5fd351d294dc11e881",
+            "redistributable": false
+          }
+        ],
+        "validity": {
+          "electron_temperature_eV": [
+            0.03,
+            5.0
+          ],
+          "notes": "Maxwellian rate integration over ALADDIN Al/Cu ionization tables (6.0/7.73 eV to 1 MeV; duplicate threshold rows averaged on parse). Local-only; no redistribution."
+        },
+        "sources": [
+          {
+            "source_id": "nifs_aladdin_al1_ionization_20261230",
+            "version": "2026-12-30",
+            "access_date": "2026-12-30",
+            "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?10582+BELI",
+            "reference": "NIFS ALADDIN database (free access); evaluation BELFAST, JPCRD-17/88 (1988) per page metadata.",
+            "sha256": "1f54fa0d1dc4ff7c5f345ad96ed10fd1008904ce5e773ba68b63c974274a36d7",
+            "notes": "NIFS ALADDIN evaluated electron-impact ionization cross section for Al I ground state (BELFAST evaluation)."
+          },
+          {
+            "source_id": "nifs_aladdin_cu1_ionization_20261230",
+            "version": "2026-12-30",
+            "access_date": "2026-12-30",
+            "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?77189+LOTZ",
+            "reference": "NIFS ALADDIN database (free access); evaluation RIC-NAGOYA/LOTZ (A.P.J.SUPP-14/67, 1990 per page metadata).",
+            "sha256": "8215ebb863f584114ce47b05f9e57d1d17580fb2cac56c8628fc9fc18673be73",
+            "notes": "NIFS ALADDIN evaluated electron-impact ionization cross section for Cu I ground state (LOTZ evaluation)."
+          }
+        ]
+      }
+    },
+    "solution": {
+      "solver_kind": "steady",
+      "relative_residual": 1.3641447135880638e-14,
+      "residual_tolerance": 1e-08,
+      "nfev": 481,
+      "stable": true,
+      "max_real_eigenvalue_per_s": -50.02416959522395,
+      "message": "`xtol` termination condition is satisfied.; 5 candidate guess(es) queued"
+    },
+    "assumptions": [
+      "0D well-mixed plasma; quasineutrality n_e = n_Ar+ + n_M+ (two singly charged ion species)",
+      "Species-specific Bohm wall loss; target ion loss and sputtered metal source set by imposed target ion flux",
+      "DC target current is treated as ion-dominated with secondary-electron multiplication (1 + gamma_see); no waveform decomposition",
+      "Sputter yield and secondary-electron yield are effective energy-dependent closures; bundled values are synthetic",
+      "Metal ionization energy loss is included; metal elastic/excitation and charge-exchange processes are not included in Phase 2",
+      "Ar+ lost to walls/target returns to ground Ar; metal atoms/ions lost leave the plasma (deposited/removed)",
+      "Maxwellian EEDF; rate coefficients from the referenced Ar and metal W1 datasets",
+      "Absorbed power heats electrons; no separate secondary-electron sheath heating term is added",
+      "Metal CR and optical emission spectra are out of scope (separate task)"
+    ],
+    "data_sources": [
+      {
+        "source_id": "nifs_ieej_ar_20261224",
+        "version": "2026-12-24",
+        "access_date": "2026-12-24",
+        "url": "http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.dat",
+        "reference": "The Institute of Electrical Engineers of Japan, Technical Report #853 (September 2001); NIFS recommended data set.",
+        "sha256": "286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934",
+        "notes": "NIFS/IEEJ recommended electron collision cross-section set for Ar (elastic momentum transfer, 6 excitation groups, ionization)."
+      },
+      {
+        "source_id": "nifs_aladdin_al1_ionization_20261230",
+        "version": "2026-12-30",
+        "access_date": "2026-12-30",
+        "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?10582+BELI",
+        "reference": "NIFS ALADDIN database (free access); evaluation BELFAST, JPCRD-17/88 (1988) per page metadata.",
+        "sha256": "1f54fa0d1dc4ff7c5f345ad96ed10fd1008904ce5e773ba68b63c974274a36d7",
+        "notes": "NIFS ALADDIN evaluated electron-impact ionization cross section for Al I ground state (BELFAST evaluation)."
+      },
+      {
+        "source_id": "nifs_aladdin_cu1_ionization_20261230",
+        "version": "2026-12-30",
+        "access_date": "2026-12-30",
+        "url": "http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?77189+LOTZ",
+        "reference": "NIFS ALADDIN database (free access); evaluation RIC-NAGOYA/LOTZ (A.P.J.SUPP-14/67, 1990 per page metadata).",
+        "sha256": "8215ebb863f584114ce47b05f9e57d1d17580fb2cac56c8628fc9fc18673be73",
+        "notes": "NIFS ALADDIN evaluated electron-impact ionization cross section for Cu I ground state (LOTZ evaluation)."
+      }
+    ],
+    "condition_config": {
+      "condition_config_version": "0.1.0",
+      "condition_id": "ar_al_dcms_real_local",
+      "description": "Ar-Al DCMS case using local-only real Ar(IEEJ)/Al(ALADDIN) cross sections and CC-BY literature target fits; effective closures remain synthetic.",
+      "model": "ar_metal_dcms",
+      "task": "steady",
+      "device_config": "../device_standard_dcms_v0.1.json",
+      "surface_case": "al_n2_synthetic",
+      "data": {
+        "target_element": "Al",
+        "ar_rate_manifest": "../../../data_local/rates/ar_nifs_ieej_20261224.manifest.json",
+        "metal_rate_manifest": "../../../data_local/rates/ar_metal_nifs_aladdin_20261230.manifest.json",
+        "target_manifest": "../../../src/pvdplasmatwin/data/manifests/ar_al_cu_literature_targets_v0.1.json",
+        "allow_restricted_local": true
+      },
+      "parameters": {
+        "mode": "B",
+        "voltage_V": -350.0,
+        "current_A": 2.0,
+        "efficiency": 0.7,
+        "state_id": "phase7-ar-al-dcms-real"
+      },
+      "export": {},
+      "notes": "LOCAL-ONLY real-data case: requires prior run of scripts/ingest_local_physical_data.py with licensed raw files under data_local/sources/ (raw data are not committed). Do not redistribute raw data."
+    },
+    "device_config": {
+      "device_config_version": "0.1.0",
+      "config_id": "standard_dcms_synthetic_v0.1",
+      "description": "Standardized DCMS device/condition example (synthetic benchmark geometry; not a real device record)",
+      "volume_m3": 0.01,
+      "effective_wall_loss_area_m2": 0.05,
+      "target_area_m2": 0.005,
+      "gas_temperature_K": 300.0,
+      "pressure_Pa": 0.5,
+      "gas_exchange_frequency_per_s": 50.0,
+      "metal_loss_frequency_per_s": 200.0,
+      "edge_to_center_ratio": 0.5,
+      "target_edge_to_center_ratio": 0.92,
+      "wall_kinetic_energy_factor": 2.0,
+      "wall_sheath_energy_eV": 0.0,
+      "plasma_potential_V": 0.0,
+      "volume_ir_m3": 0.001,
+      "volume_bulk_m3": 0.009,
+      "effective_wall_loss_area_ir_m2": 0.0,
+      "effective_wall_loss_area_bulk_m2": 0.05,
+      "ir_bulk_exchange_frequency_per_s": 1000.0,
+      "electron_energy_exchange_frequency_per_s": 5000.0,
+      "rarefaction_coupling": 10.0,
+      "see_heating_efficiency": 0.7,
+      "other_heating_efficiency": 0.1,
+      "other_heating_ir_fraction": 0.5,
+      "power_deposition_model": "simplified",
+      "fast_secondary_recapture_fraction": 0.0,
+      "fast_secondary_bulk_fraction": 0.0,
+      "current_closure": "imposed",
+      "metal_level_model": "lumped",
+      "include_theoretical_metal_elastic": false,
+      "low_te_collision_model": "published_only",
+      "low_te_extension_floor_eV": 0.01,
+      "self_sputter_yield_ratio": 1.2,
+      "notes": "Values are synthetic example geometry/closure parameters for reproducible workflows, not measured device data."
+    }
+  }
+}

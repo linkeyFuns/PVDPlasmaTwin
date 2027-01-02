@@ -121,3 +121,5 @@ hashes and usage boundaries.  No raw restricted data are committed.
   (DOI 10.1002/qua.26460; publisher/preprint Cloudflare challenge).  Their
   access status is recorded in `local_physical_sources_v0.1.json` under
   `access_blocked_sources`; no values are fabricated.
+
+- **Phase 12 公开理论模型与 v0.5 协议**：`ar_al_cu_literature_hipims_benchmarks_v0.5.json` 仅整理公开来源的窗口/定义/协议（v0.4 保留）；`collision_models.py` 为公开的 screened-Coulomb Born 理论公式（source_class=theoretical，非 evaluated 数据），不含任何受限原始表；Cu 辐射常数仍只从本地 gitignored `data_local/` 的 Gudmundsson 2022 Table 1 派生，不随仓库分发；无新增受限原始数据入库。

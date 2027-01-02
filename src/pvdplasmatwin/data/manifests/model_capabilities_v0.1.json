@@ -120,21 +120,33 @@
         "current_closure_imposed_or_bohm_limited",
         "power_deposition_simplified_or_two_channel",
         "solver_event_detection_failure_snapshot_continuation",
-        "maintenance_credibility_and_afterglow_diagnostics"
+        "maintenance_credibility_and_afterglow_diagnostics",
+        "flux_weighted_species_target_losses",
+        "current_closure_predicted_bohm_mode",
+        "resolved_cu_level_model_dynamic_2d_qss_2p",
+        "theoretical_screened_coulomb_elastic_energy_loss",
+        "low_temperature_afterglow_rate_audit",
+        "phase12_three_case_state_to_oes_export",
+        "low_temperature_cross_section_extension_model_scope",
+        "published_vs_extended_validity_scope_separation"
       ],
       "species": [
         "Ar",
         "Ar+",
         "M",
         "M+",
-        "e in IR and bulk zones"
+        "e in IR and bulk zones",
+        "optional resolved Cu 2D5/2, 2D3/2 (dynamic) and 2P (QSS) in IR/bulk"
       ],
       "equations_summary": [
         "10-state two-zone balances with per-zone quasineutrality",
         "periodic V(t)/I(t) target closure per sample",
         "explicit SEE sheath heating partition P_elec -> ion/SEE/plasma potential",
         "effective gas rarefaction and self-sputter yield closures",
-        "IR-bulk particle and electron-energy exchange conserving totals"
+        "IR-bulk particle and electron-energy exchange conserving totals",
+        "flux-weighted species target loss split (n_i u_b) and composition-weighted sputter/SEE",
+        "optional conservative Cu(2S,2D5/2,2D3/2,2P-QSS,Cu+) level balance with radiative decay and Ar+ charge transfer",
+        "optional explicit theoretical screened-Coulomb Born Cu/Al elastic energy loss (source_class=theoretical)"
       ],
       "operating_envelope": {
         "electron_temperature_eV_rate_table": [
@@ -148,17 +160,20 @@
         "geometry": "reduced two-zone IR/bulk 0D",
         "eedf": "Maxwellian (not stored for multi-time/zone state; eedf=None)"
       },
-      "numerical_validation": "Phase 3 8/8 + Phase 6 closure audit + CSV waveform validation + Phase 10/11 current/power/solver/afterglow/credibility/literature-protocol validation",
-      "physical_validation": "not_validated (synthetic waveform/rates/target; no real device; strict Phase 11 same-time literature comparisons NOT_MATCHED)",
+      "numerical_validation": "Phase 3/6/10/11 regression + Phase 12 WP0 units/conservation/ratio + single-vs-two-zone + two-tolerance BDF numerical checks",
+      "physical_validation": "not_validated (module/numerical/model scope only; strict published-fit full-period credible cycle NOT_ESTABLISHED; explicit low-Te cross-section extension yields a model-scope 0.15x full-period credible case with published-fit scope false; strict v0.5 same-time literature Al/Cu NOT_MATCHED; ArSpecTwin consumer boundary blocked; device validation BLOCKED)",
       "known_limitations": [
         "reduced two-zone closure not spatial/PIC",
-        "afterglow Te below validity domain (Cu 1-7 eV, Ar 0.03-5 eV, combined 1-5 eV) is extrapolated and flagged",
-        "offline one-way reduced Cu(2D5,2D3,2P) metastable ODE is not back-coupled into the 10-state IRM; Cu elastic momentum transfer is missing",
-        "Al elastic/charge-exchange/metastable-resolved processes and Ar* quenching are missing; no rates fabricated",
-        "SEE/other heating efficiencies and rarefaction coupling are effective parameters",
-        "no per-time/per-zone EEDF in PlasmaState v0.1",
-        "no metal CR/spectra",
-        "current-limited / non-physical operating states are flagged rather than treated as maintained discharges"
+        "published Cu Table 1 cold-electron fits valid Te=1-7 eV and Ar 0.03-5 eV; afterglow Te min ~0.013-0.021 eV is outside strict range and flagged; low-Te ALADDIN cross-section integral audited instead of silent fit extrapolation",
+        "resolved Cu IRM couples 2S/2D5/2D3 dynamically and 2P algebraically QSS (7 ns radiative lifetime); Ar* Penning is available only in offline kinetics because IRM lacks Ar* population; Ar* quenching remains data-blocked",
+        "Cu higher excited levels (4P/4D/4F,5s,5p/4d) and Shorifuddoza evaluated elastic data are unavailable; Fig.1 epsilon_c audit shows explicit -12% to -33% residuals; no reference fitting",
+        "screened-Coulomb Born Cu/Al elastic model is theoretical (not evaluated data), omits low-energy polarization/exchange/resonances",
+        "predicted-current mode without external circuit impedance/current limit is numerically unstable for Case I; waveform-constrained bohm_limited remains the stable closure",
+        "Al elastic/charge-exchange/metastable-resolved processes and Ar* quenching missing; no rates fabricated",
+        "SEE/other heating efficiencies and rarefaction coupling are effective parameters; no parameter calibration to literature observables",
+        "no per-time/per-zone EEDF in PlasmaState v0.1; ArSpecTwin currently lacks arspec_cr_request reader and fixed charge-state constraint (consumer boundary BLOCKED)",
+        "no metal CR/spectra; device-level physical validation remains BLOCKED",
+        "explicit low-Temperature cross-section extension (floor 0.01 eV) uses Eq.3/Eq.4 excitation, ALADDIN scaled ionization, step-threshold fine-structure mixing anchored at 1 eV and theoretical elastic; it is a documented model-scope approximation, not evaluated low-energy data; published-fit validity [1,5] eV and published-fit full-period credibility remain separately false."
       ],
       "excluded_features": [
         "first-principles gas heating/expansion",
@@ -285,6 +300,6 @@
       "comparison of quantitative plasma/electrical observables",
       "calibration transfer and uncertainty validation"
     ],
-    "policy": "Numerical/synthetic benchmark passes never imply physical/experimental validation. Phase 6 physical validation is blocked until a licensed independent benchmark is supplied."
+    "policy": "Numerical/synthetic benchmark passes never imply physical/experimental validation. Phase 6 physical validation is blocked until a licensed independent benchmark is supplied. Phase 12 numerical/module successes and state export never imply device validation."
   }
 }

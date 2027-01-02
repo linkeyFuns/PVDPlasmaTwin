@@ -124,6 +124,21 @@ IRM_STATE_NAMES = (
     "bulk_metal_ion_density_m3",
     "bulk_electron_energy_density_J_m3",
 )
+RESOLVED_CU_STATE_NAMES = IRM_STATE_NAMES + (
+    "ir_cu_2d5_density_m3",
+    "ir_cu_2d3_density_m3",
+    "bulk_cu_2d5_density_m3",
+    "bulk_cu_2d3_density_m3",
+)
+RESOLVED_CU_PROCESS_IDS = {
+    "exc_2d5": "cu_excitation_2d5_2",
+    "exc_2d3": "cu_excitation_2d3_2",
+    "exc_2p": "cu_excitation_2p",
+    "mix_2d5_2d3": "cu_mixing_2d5_to_2d3",
+    "step_2d5": "cu_stepwise_ionization_2d5",
+    "step_2d3": "cu_stepwise_ionization_2d3",
+    "step_2p": "cu_stepwise_ionization_2p",
+}
 IRM_ZONE_IDS = ("IR", "bulk")
 IRM_CUMULATIVE_NAMES = (
     "cumulative_electron_source",
@@ -137,6 +152,22 @@ IRM_CUMULATIVE_NAMES = (
 
 # Module-level cache of rate tables keyed by dataset/process/parameters.
 _RATE_TABLE_CACHE: dict[tuple, tuple[np.ndarray, np.ndarray, PchipInterpolator]] = {}
+
+
+def warnings_ctx():
+    import warnings
+
+    class _Ctx:
+        def __enter__(self):
+            self._w = warnings.catch_warnings()
+            self._w.__enter__()
+            warnings.simplefilter("ignore", RateIntegrationWarning)
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return self._w.__exit__(exc_type, exc, tb)
+
+    return _Ctx()
 
 
 def _rate_table(
@@ -390,6 +421,10 @@ class IrmParameters:
     rate_table_points: int = 300
     rate_table_te_min_eV: float = 0.03
     rate_table_te_max_eV: float = 15.0
+    metal_level_model: str = "lumped"
+    include_theoretical_metal_elastic: bool = False
+    low_te_collision_model: str = "published_only"
+    low_te_extension_floor_eV: float = 0.01
 
     def __post_init__(self) -> None:
         positive = (
@@ -450,9 +485,24 @@ class IrmParameters:
             )
         object.__setattr__(self, "power_deposition_model", deposition_model)
         closure = str(self.current_closure).strip()
-        if closure not in ("imposed", "bohm_limited"):
-            raise ValueError("current_closure must be 'imposed' or 'bohm_limited'")
+        if closure not in ("imposed", "bohm_limited", "predicted"):
+            raise ValueError("current_closure must be 'imposed', 'bohm_limited' or 'predicted'")
         object.__setattr__(self, "current_closure", closure)
+        level_model = str(self.metal_level_model).strip()
+        if level_model not in ("lumped", "resolved_cu"):
+            raise ValueError("metal_level_model must be 'lumped' or 'resolved_cu'")
+        object.__setattr__(self, "metal_level_model", level_model)
+        object.__setattr__(self, "include_theoretical_metal_elastic", bool(self.include_theoretical_metal_elastic))
+        low_te_model = str(self.low_te_collision_model).strip()
+        if low_te_model not in ("published_only", "cross_section_extension"):
+            raise ValueError("low_te_collision_model must be 'published_only' or 'cross_section_extension'")
+        object.__setattr__(self, "low_te_collision_model", low_te_model)
+        floor = float(self.low_te_extension_floor_eV)
+        if not math.isfinite(floor) or floor <= 0.0 or floor >= 1.0:
+            raise ValueError("low_te_extension_floor_eV must lie in (0, 1)")
+        object.__setattr__(self, "low_te_extension_floor_eV", floor)
+        if low_te_model == "cross_section_extension" and level_model != "resolved_cu":
+            raise ValueError("low_te_collision_model='cross_section_extension' requires metal_level_model='resolved_cu'")
         h_l = float(self.edge_to_center_ratio)
         if not math.isfinite(h_l) or not 0.0 < h_l <= 1.0:
             raise ValueError("edge_to_center_ratio must lie in (0, 1]")
@@ -566,6 +616,25 @@ class IrmDiagnostics:
     within_rates_validity: bool
     rate_coefficients_ir_m3_s: dict[str, float]
     rate_coefficients_bulk_m3_s: dict[str, float]
+    cu_2d5_density_ir_m3: float = 0.0
+    cu_2d3_density_ir_m3: float = 0.0
+    cu_2p_density_ir_m3: float = 0.0
+    cu_2d5_density_bulk_m3: float = 0.0
+    cu_2d3_density_bulk_m3: float = 0.0
+    cu_2p_density_bulk_m3: float = 0.0
+    target_metal_ion_flux_fraction: float = 0.0
+    metal_elastic_loss_ir_W_m3: float = 0.0
+    metal_elastic_loss_bulk_W_m3: float = 0.0
+    metal_energy_loss_ir_W_m3: float = 0.0
+    metal_energy_loss_bulk_W_m3: float = 0.0
+    wall_energy_loss_ir_W_m3: float = 0.0
+    wall_energy_loss_bulk_W_m3: float = 0.0
+    inelastic_energy_loss_ir_W_m3: float = 0.0
+    inelastic_energy_loss_bulk_W_m3: float = 0.0
+    elastic_energy_loss_ir_W_m3: float = 0.0
+    elastic_energy_loss_bulk_W_m3: float = 0.0
+    argon_refill_density_m3_s: float = 0.0
+    argon_rarefaction_density_ir_m3_s: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return dict(self.__dict__)
@@ -581,6 +650,8 @@ class HipimsIrmModel:
         target: MetalTarget,
         params: IrmParameters,
         waveform: HipimsWaveform,
+        *,
+        low_te_metal_rates: RateDataset | None = None,
     ):
         if not isinstance(ar_rates, RateDataset):
             raise TypeError("ar_rates must be a RateDataset")
@@ -624,6 +695,83 @@ class HipimsIrmModel:
                 f"rate dataset {metal_rates.dataset_id!r} lacks explicitly requested metal excitation process "
                 f"{target.excitation_process_id!r}"
             )
+        self._metal_level_model = str(params.metal_level_model)
+        self._state_names = (
+            RESOLVED_CU_STATE_NAMES if self._metal_level_model == "resolved_cu" else IRM_STATE_NAMES
+        )
+        self._metal_level_processes: dict[str, RateProcess] = {}
+        self._cu_radiative_decays_per_s: dict[str, float] = {}
+        self._cu_deexcitation_fits: dict[str, Mapping[str, Any]] = {}
+        self._cu_heavy_rates: dict[str, float] = {}
+        self._cu_ar_star_penning_active = False
+        self._low_te_tables: dict[str, Any] = {}
+        self._low_te_extension_ready = False
+        self._low_te_ionization_process = None
+        self._cu_excitation_formulas: Mapping[str, Any] = {}
+        self._low_te_mixing_anchor_m3_s = 0.0
+        self._low_te_metal_rates = low_te_metal_rates
+        if self._metal_level_model == "resolved_cu":
+            if target.element != "Cu":
+                raise ValueError("metal_level_model='resolved_cu' requires a Cu target")
+            for key, pid in RESOLVED_CU_PROCESS_IDS.items():
+                expected_kind = "stepwise_ionization" if key.startswith("step_") else "excitation_lumped"
+                self._metal_level_processes[key] = self._require_process(metal_rates, pid, expected_kind)
+            metadata = getattr(metal_rates, "metadata", {}) or {}
+            radiative = metadata.get("radiative_decay_rates_per_s", {})
+            if not isinstance(radiative, Mapping):
+                raise ValueError("resolved Cu kinetics requires metal_rates.metadata['radiative_decay_rates_per_s']")
+            required_radiative = (
+                "cu_deexcitation_2p_to_ground_rad",
+                "cu_deexcitation_2p_to_2d5",
+                "cu_deexcitation_2p_to_2d3",
+            )
+            for key in required_radiative:
+                value = radiative.get(key)
+                if not isinstance(value, (int, float)) or not math.isfinite(float(value)) or float(value) <= 0.0:
+                    raise ValueError(
+                        f"resolved Cu kinetics requires positive radiative decay rate {key!r} in metal_rates.metadata"
+                    )
+                self._cu_radiative_decays_per_s[key] = float(value)
+            deexcitation = metadata.get("deexcitation_cold_fits", {})
+            if isinstance(deexcitation, Mapping):
+                for key in ("cu_deexcitation_2d5_ground", "cu_deexcitation_2d3_ground", "cu_deexcitation_2p_ground"):
+                    fit = deexcitation.get(key)
+                    if isinstance(fit, Mapping):
+                        self._cu_deexcitation_fits[key] = dict(fit)
+            heavy_entries = metadata.get("heavy_particle_processes", [])
+            if isinstance(heavy_entries, list):
+                for entry in heavy_entries:
+                    if isinstance(entry, Mapping) and "process_id" in entry and "rate_coefficient_m3_s" in entry:
+                        self._cu_heavy_rates[str(entry["process_id"])] = float(entry["rate_coefficient_m3_s"])
+            # The 10/16-state IRM has no Ar* population, so Ar* Penning cannot
+            # be applied in-model without fabricating an Ar* density; record it
+            # for audit while Ar+ charge transfer is applied explicitly.
+            self._cu_ar_star_penning_active = False
+
+        if params.low_te_collision_model == "cross_section_extension":
+            if target.element != "Cu":
+                raise ValueError("low_te_collision_model='cross_section_extension' currently supports Cu resolved kinetics only")
+            if low_te_metal_rates is None:
+                raise ValueError(
+                    "low_te_collision_model='cross_section_extension' requires low_te_metal_rates with an ALADDIN Cu I cross-section ionization table"
+                )
+            try:
+                ion_proc = low_te_metal_rates.process(target.ionization_process_id)
+            except KeyError as exc:
+                raise ValueError(
+                    f"low_te_metal_rates lacks ionization process {target.ionization_process_id!r}"
+                ) from exc
+            if ion_proc.kind != "ionization" or ion_proc.rate_model != "cross_section":
+                raise ValueError("low_te_metal_rates ionization process must be a cross-section ionization table")
+            self._low_te_ionization_process = ion_proc
+            formulas = (getattr(metal_rates, "metadata", {}) or {}).get("cross_section_formulas", {})
+            if not isinstance(formulas, Mapping) or "eq3_metastable" not in formulas or "eq4_2p" not in formulas:
+                raise ValueError("resolved Cu low-Te extension requires cross_section_formulas metadata (Eq.3/Eq.4)")
+            self._cu_excitation_formulas = formulas
+            self._low_te_mixing_anchor_m3_s = float(
+                self._metal_level_processes["mix_2d5_2d3"].rate_at_temperature_m3_s(1.0)
+            )
+
         self._energy_loss_eV = {
             "ar_ionization": self._ar_processes["ionization"].energy_loss_eV,
             "ar_excitation": self._ar_processes["excitation"].energy_loss_eV,
@@ -666,22 +814,155 @@ class HipimsIrmModel:
 
     @property
     def state_size(self) -> int:
-        return 10
+        return len(self._state_names)
 
     @property
     def state_names(self) -> tuple[str, ...]:
-        return IRM_STATE_NAMES
+        return self._state_names
+
+    def log_state_change(self, y_start, y_end) -> float:
+        """Max log-state change for periodic convergence checks.
+
+        For the resolved Cu extension, excited-state populations that fall many
+        orders below the local metal inventory are evaluated with a negligible
+        relative floor (1e-12 of local metal nuclei) so that log convergence is
+        not dominated by decaying trace densities (e.g. afterglow metastables
+        at 1e-14 of the ground density).  The legacy 10-state mode is unchanged.
+        """
+        a = np.asarray(y_start, dtype=float)
+        b = np.asarray(y_end, dtype=float)
+        if self._metal_level_model != "resolved_cu":
+            return float(np.max(np.abs(np.log(b / a))))
+        diff = np.abs(np.log(b / a))
+        floor_ir = 1.0e-12 * max(float(a[2] + a[3] + a[10] + a[11]), 1.0)
+        floor_b = 1.0e-12 * max(float(a[7] + a[8] + a[12] + a[13]), 1.0)
+        floors = np.array([floor_ir, floor_ir, floor_b, floor_b], dtype=float)
+        extra_start = np.maximum(a[10:14], 0.0) + floors
+        extra_end = np.maximum(b[10:14], 0.0) + floors
+        diff[10:14] = np.abs(np.log(extra_end / extra_start))
+        return float(np.max(diff))
+
+    def global_totals(self, y) -> np.ndarray:
+        """Volume-weighted global conserved inventories [electrons, Ar, metal, energy]."""
+        values = np.asarray(self._unpack(y), dtype=float)
+        p = self.params
+        v_ir, v_b = p.volume_ir_m3, p.volume_bulk_m3
+        if self._metal_level_model == "resolved_cu":
+            n1_ir, n2_ir, n1_b, n2_b = values[10:14]
+        else:
+            n1_ir = n2_ir = n1_b = n2_b = 0.0
+        return np.array(
+            [
+                v_ir * (values[1] + values[3]) + v_b * (values[6] + values[8]),
+                v_ir * (values[0] + values[1]) + v_b * (values[5] + values[6]),
+                v_ir * (values[2] + n1_ir + n2_ir + values[3])
+                + v_b * (values[7] + n1_b + n2_b + values[8]),
+                v_ir * values[4] + v_b * values[9],
+            ],
+            dtype=float,
+        )
 
     @property
     def zone_ids(self) -> tuple[str, str]:
         return IRM_ZONE_IDS
 
     @property
-    def rates_validity_electron_temperature_eV(self) -> tuple[float, float] | None:
+    def published_rates_validity_electron_temperature_eV(self) -> tuple[float, float] | None:
         bounds = [b for b in (self._ar_validity, self._metal_validity) if b is not None]
         if not bounds:
             return None
         return max(b[0] for b in bounds), min(b[1] for b in bounds)
+
+    @property
+    def rates_validity_electron_temperature_eV(self) -> tuple[float, float] | None:
+        bounds = [b for b in (self._ar_validity, self._metal_validity) if b is not None]
+        if not bounds:
+            return None
+        upper = min(b[1] for b in bounds)
+        if self.params.low_te_collision_model == "cross_section_extension":
+            return min(float(self.params.low_te_extension_floor_eV), upper), upper
+        return max(b[0] for b in bounds), upper
+
+    @staticmethod
+    def _safe_detailed_balance(k_up: float, factor: float, delta_eV: float, te: float) -> float:
+        if k_up <= 0.0:
+            return 0.0
+        try:
+            log_rate = math.log(k_up) + math.log(factor) + delta_eV / te
+        except ValueError:
+            return 0.0
+        if log_rate > 700.0:
+            return math.exp(700.0)
+        return float(math.exp(log_rate))
+
+    def _ensure_low_te_tables(self) -> None:
+        if self._low_te_extension_ready:
+            return
+        from scipy.interpolate import PchipInterpolator
+        from pvdplasmatwin.data.cu_kinetics import (
+            cu_excitation_formula_rates,
+            low_te_mixing_rate_from_step_model,
+            threshold_scaled_ionization_rate,
+        )
+        from pvdplasmatwin.data.rates import maxwellian_rate_coefficient
+
+        floor = float(self.params.low_te_extension_floor_eV)
+        tables: dict[str, Any] = {}
+        # Ar cross-section integration below the 0.03 eV tabulated floor
+        ar_lo = max(floor, 1.0e-4)
+        ar_hi = max(ar_lo * 1.0001, float(self._ar_validity[0]) if self._ar_validity else 0.03)
+        ar_grid = np.geomspace(ar_lo, ar_hi, 36)
+        if ar_hi > ar_lo:
+            for key, name in (("ar_elastic", "elastic"), ("ar_ionization", "ionization"), ("ar_excitation", "excitation")):
+                vals = []
+                with warnings_ctx():
+                    for te in ar_grid:
+                        vals.append(max(maxwellian_rate_coefficient(self._ar_processes[name], float(te), n_points=self.params.eedf_n_points), 0.0))
+                tables[f"{key}_low"] = PchipInterpolator(ar_grid, np.asarray(vals, dtype=float), extrapolate=False)
+            tables["ar_low_grid_bounds"] = (float(ar_grid[0]), float(ar_grid[-1]))
+        # Cu cross-section / formula integration below the Table 1 validity edge (1 eV)
+        cu_grid = np.geomspace(floor, 1.0, 60)
+        k01, k02, k03, k_lump = [], [], [], []
+        ion, step5, step3, step_p, mix12 = [], [], [], [], []
+        with warnings_ctx():
+            for te in cu_grid:
+                fr = cu_excitation_formula_rates(self._cu_excitation_formulas, float(te))
+                k01.append(fr["k01"])
+                k02.append(fr["k02"])
+                k03.append(fr["k03"])
+                k_lump.append(fr["k_excitation_lumped"])
+                ion.append(max(maxwellian_rate_coefficient(
+                    self._low_te_ionization_process, float(te), n_points=self.params.eedf_n_points,
+                    e_max_eV=max(60.0, 40.0 * float(te)),
+                ), 0.0))
+                step5.append(threshold_scaled_ionization_rate(self._low_te_ionization_process, float(te), 6.34))
+                step3.append(threshold_scaled_ionization_rate(self._low_te_ionization_process, float(te), 6.04))
+                step_p.append(threshold_scaled_ionization_rate(self._low_te_ionization_process, float(te), 3.94))
+                mix12.append(low_te_mixing_rate_from_step_model(self._low_te_mixing_anchor_m3_s, float(te)))
+        for key, vals in (
+            ("cu_k01", k01), ("cu_k02", k02), ("cu_k03", k03), ("cu_k_lumped", k_lump),
+            ("cu_ionization", ion), ("cu_step_2d5", step5), ("cu_step_2d3", step3),
+            ("cu_step_2p", step_p), ("cu_mix12", mix12),
+        ):
+            tables[f"{key}_low"] = PchipInterpolator(cu_grid, np.maximum(np.asarray(vals, dtype=float), 0.0), extrapolate=False)
+        tables["cu_low_grid_bounds"] = (float(cu_grid[0]), float(cu_grid[-1]))
+        self._low_te_tables = tables
+        self._low_te_extension_ready = True
+
+    def _low_te_value(self, key: str, te: float) -> float:
+        self._ensure_low_te_tables()
+        table = self._low_te_tables.get(f"{key}_low")
+        if table is None:
+            return 0.0
+        grid_bounds = self._low_te_tables.get("cu_low_grid_bounds" if key.startswith("cu_") else "ar_low_grid_bounds")
+        if grid_bounds is None:
+            return 0.0
+        lo, hi = grid_bounds
+        if te < lo:
+            return max(float(table(lo)), 0.0)
+        if te > hi:
+            return max(float(table(hi)), 0.0)
+        return max(float(table(te)), 0.0)
 
     def check_waveform(self, waveform: HipimsWaveform | None = None) -> None:
         wf = self.waveform if waveform is None else waveform
@@ -746,9 +1027,37 @@ class HipimsIrmModel:
                     te_min=p.rate_table_te_min_eV,
                     te_max=p.rate_table_te_max_eV,
                 )
+            if self._metal_level_model == "resolved_cu":
+                for key, process in self._metal_level_processes.items():
+                    self._rate_tables[f"metal_cu_{key}"] = _rate_table(
+                        self.metal_rates.dataset_id,
+                        process,
+                        n_points=p.rate_table_points,
+                        te_min=p.rate_table_te_min_eV,
+                        te_max=p.rate_table_te_max_eV,
+                    )
         return self._rate_tables
 
     def _rate_value(self, name: str, te: float) -> float:
+        if self.params.low_te_collision_model == "cross_section_extension":
+            if name in ("ar_elastic", "ar_ionization", "ar_excitation"):
+                ar_lo = float(self._ar_validity[0]) if self._ar_validity is not None else 0.03
+                if te < ar_lo:
+                    return self._low_te_value(name, te)
+            if self.target.element == "Cu" and te < 1.0:
+                mapping = {
+                    "metal_ionization": "cu_ionization",
+                    "metal_cu_exc_2d5": "cu_k01",
+                    "metal_cu_exc_2d3": "cu_k02",
+                    "metal_cu_exc_2p": "cu_k03",
+                    "metal_cu_step_2d5": "cu_step_2d5",
+                    "metal_cu_step_2d3": "cu_step_2d3",
+                    "metal_cu_step_2p": "cu_step_2p",
+                    "metal_cu_mix_2d5_2d3": "cu_mix12",
+                    "metal_excitation": "cu_k_lumped",
+                }
+                if name in mapping:
+                    return self._low_te_value(mapping[name], te)
         table = self._tables()[name]
         grid, _, interp = table
         if grid[0] <= te <= grid[-1]:
@@ -763,7 +1072,9 @@ class HipimsIrmModel:
             "ar_excitation": self._ar_processes["excitation"],
             "metal_ionization": self._metal_ionization,
             "metal_excitation": self._metal_excitation,
-        }[name]
+        }.get(name)
+        if process is None and name.startswith("metal_cu_"):
+            process = self._metal_level_processes.get(name[len("metal_cu_"):])
         if process is None:
             return 0.0
         import warnings
@@ -782,6 +1093,8 @@ class HipimsIrmModel:
         names = ["ar_elastic", "ar_ionization", "ar_excitation", "metal_ionization"]
         if self._metal_excitation is not None:
             names.append("metal_excitation")
+        if self._metal_level_model == "resolved_cu":
+            names.extend(f"metal_cu_{key}" for key in self._metal_level_processes)
         return {name: self._rate_value(name, te) for name in names}
 
     def _rates_direct(self, te: float) -> dict[str, float]:
@@ -913,15 +1226,15 @@ class HipimsIrmModel:
             "see_heating_fraction_of_absorbed": (p_see_e / p_abs) if p_abs > 0.0 else 0.0,
         }
 
-    def _unpack(self, y) -> tuple[float, float, float, float, float, float, float, float, float, float]:
+    def _unpack(self, y) -> tuple[float, ...]:
         arr = np.asarray(y, dtype=float)
-        if arr.ndim != 1 or arr.size != 10:
-            raise ValueError(f"state must be a 1-D vector of length 10; got shape {arr.shape}")
+        if arr.ndim != 1 or arr.size != self.state_size:
+            raise ValueError(f"state must be a 1-D vector of length {self.state_size}; got shape {arr.shape}")
         if not np.all(np.isfinite(arr)):
             raise ValueError("state must contain only finite values")
         values = tuple(float(v) for v in arr)
         n_g_ir, n_iA_ir, n_m_ir, n_iM_ir, w_ir = values[:5]
-        n_g_b, n_iA_b, n_m_b, n_iM_b, w_b = values[5:]
+        n_g_b, n_iA_b, n_m_b, n_iM_b, w_b = values[5:10]
         if n_g_ir <= 0.0 or w_ir <= 0.0 or n_g_b <= 0.0 or w_b <= 0.0:
             raise ValueError(
                 "state outside physical domain: ground Ar densities and electron energy "
@@ -933,15 +1246,25 @@ class HipimsIrmModel:
             raise ValueError("bulk ion and metal neutral densities must be non-negative")
         if n_iA_ir + n_iM_ir <= 0.0 or n_iA_b + n_iM_b <= 0.0:
             raise ValueError("electron density must be strictly positive in both zones")
+        if self._metal_level_model == "resolved_cu":
+            if any(v < 0.0 for v in values[10:14]):
+                raise ValueError("resolved Cu excited-state densities must be non-negative")
         return values
 
     def state_quantities(self, y) -> dict[str, Any]:
         values = self._unpack(y)
-        n_g_ir, n_iA_ir, n_m_ir, n_iM_ir, w_ir, n_g_b, n_iA_b, n_m_b, n_iM_b, w_b = values
+        n_g_ir, n_iA_ir, n_m_ir, n_iM_ir, w_ir, n_g_b, n_iA_b, n_m_b, n_iM_b, w_b = values[:10]
+        if self._metal_level_model == "resolved_cu":
+            n1_ir, n2_ir, n1_b, n2_b = values[10:14]
+        else:
+            n1_ir = n2_ir = n1_b = n2_b = 0.0
+        n3_ir = n3_b = 0.0
         n_e_ir = n_iA_ir + n_iM_ir
         n_e_b = n_iA_b + n_iM_b
         te_ir = _TE_FROM_W_FACTOR * w_ir / n_e_ir
         te_b = _TE_FROM_W_FACTOR * w_b / n_e_b
+        total_metal_ir = n_m_ir + n1_ir + n2_ir + n3_ir + n_iM_ir
+        total_metal_b = n_m_b + n1_b + n2_b + n3_b + n_iM_b
         return {
             "n_e_ir": n_e_ir,
             "n_e_bulk": n_e_b,
@@ -954,10 +1277,16 @@ class HipimsIrmModel:
             "ar_ion_density_m3": np.array([n_iA_ir, n_iA_b], dtype=float),
             "metal_neutral_density_m3": np.array([n_m_ir, n_m_b], dtype=float),
             "metal_ion_density_m3": np.array([n_iM_ir, n_iM_b], dtype=float),
+            "cu_2d5_density_m3": np.array([n1_ir, n1_b], dtype=float),
+            "cu_2d3_density_m3": np.array([n2_ir, n2_b], dtype=float),
+            "cu_2p_density_m3": np.array([n3_ir, n3_b], dtype=float),
             "electron_energy_density_J_m3": np.array([w_ir, w_b], dtype=float),
             "total_ar_density_m3": np.array([n_g_ir + n_iA_ir, n_g_b + n_iA_b], dtype=float),
-            "total_metal_density_m3": np.array([n_m_ir + n_iM_ir, n_m_b + n_iM_b], dtype=float),
+            "total_metal_density_m3": np.array([total_metal_ir, total_metal_b], dtype=float),
             "metal_ion_fraction": np.array([n_iM_ir / n_e_ir, n_iM_b / n_e_b], dtype=float),
+            "total_metal_neutral_density_m3": np.array(
+                [n_m_ir + n1_ir + n2_ir + n3_ir, n_m_b + n1_b + n2_b + n3_b], dtype=float
+            ),
         }
 
     def effective_target_current(
@@ -984,38 +1313,40 @@ class HipimsIrmModel:
             frac_m = float(n_iM_ir) / total if total > 0.0 else 0.0
         else:
             frac_m = float(metal_ion_fraction)
+        p = self.params
+        if current <= 0.0:
+            # No active waveform sample: no target current in any closure.
+            return 0.0, 0.0, 0.0
         probe = self.electrical_terms(float(voltage_V), current, metal_ion_fraction=frac_m)
         gamma = float(probe["secondary_electron_yield"])
-        if current <= 0.0:
-            return 0.0, 0.0, gamma
-        p = self.params
         u_b = math.sqrt(max(float(te_ir), 0.0))
         bohm_flux = p.target_edge_to_center_ratio * u_b * (
             float(n_iA_ir) * self._bohm_ar + float(n_iM_ir) * self._bohm_metal
         )
         supply = ELEMENTARY_CHARGE_C * p.target_area_m2 * (1.0 + gamma) * bohm_flux
-        if p.current_closure == "bohm_limited":
+        if p.current_closure == "predicted":
+            effective = max(supply, 0.0)
+        elif p.current_closure == "bohm_limited":
             effective = min(current, max(supply, 0.0))
         else:
             effective = current
         return float(effective), float(supply), gamma
 
-    def _evaluate(
-        self,
-        t: float,
-        n_g_ir: float,
-        n_iA_ir: float,
-        n_m_ir: float,
-        n_iM_ir: float,
-        w_ir: float,
-        n_g_b: float,
-        n_iA_b: float,
-        n_m_b: float,
-        n_iM_b: float,
-        w_b: float,
-    ) -> dict[str, Any]:
+    def _evaluate(self, t: float, *args) -> dict[str, Any]:
         p = self.params
         e = ELEMENTARY_CHARGE_C
+        values = tuple(float(v) for v in args)
+        if self._metal_level_model == "resolved_cu":
+            if len(values) != 14:
+                raise ValueError("resolved Cu IRM expects 14 state values (2P is algebraic QSS)")
+        elif len(values) != 10:
+            raise ValueError("lumped IRM expects 10 state values")
+        n_g_ir, n_iA_ir, n_m_ir, n_iM_ir, w_ir, n_g_b, n_iA_b, n_m_b, n_iM_b, w_b = values[:10]
+        if self._metal_level_model == "resolved_cu":
+            n1_ir, n2_ir, n1_b, n2_b = values[10:14]
+        else:
+            n1_ir = n2_ir = n1_b = n2_b = 0.0
+        n3_ir = n3_b = 0.0
         n_e_ir = n_iA_ir + n_iM_ir
         n_e_b = n_iA_b + n_iM_b
         te_ir = _TE_FROM_W_FACTOR * w_ir / n_e_ir
@@ -1025,35 +1356,52 @@ class HipimsIrmModel:
             names.append("metal_excitation")
         rates_ir = {name: self._rate_value(name, te_ir) for name in names}
         rates_b = {name: self._rate_value(name, te_b) for name in names}
+        if self._metal_level_model == "resolved_cu":
+            for name in (f"metal_cu_{key}" for key in self._metal_level_processes):
+                rates_ir[name] = self._rate_value(name, te_ir)
+                rates_b[name] = self._rate_value(name, te_b)
 
         frac_ar_ir = n_iA_ir / n_e_ir
         frac_m_ir = n_iM_ir / n_e_ir
-        voltage, current = self.waveform.sample(t)
-        effective_current, bohm_supply, _ = self.effective_target_current(
-            voltage, current, n_iA_ir=n_iA_ir, n_iM_ir=n_iM_ir, te_ir=te_ir, metal_ion_fraction=frac_m_ir
-        )
-        elec = self.electrical_terms(voltage, effective_current, metal_ion_fraction=frac_m_ir)
-        elec["input_current_A"] = float(current)
-        elec["effective_current_A"] = float(effective_current)
-        elec["bohm_supply_current_A"] = float(bohm_supply)
-        elec["current_limited"] = bool(current > 0.0 and effective_current < current - 1.0e-12 * max(current, 1.0))
-        elec["current_maintenance_ratio"] = float(bohm_supply / current) if current > 0.0 else float("nan")
-        r_t = elec["target_ion_loss_per_volume_ir_m3_s"]
-        y_ar = elec["sputter_yield_ar"]
-        self_ratio = p.self_sputter_yield_ratio
-        y_self = self_ratio * y_ar
-        y_eff = (1.0 - frac_m_ir) * y_ar + frac_m_ir * y_self
-        s_m = r_t * y_eff
-        self_sputter_source = r_t * frac_m_ir * y_self
-        self_sputter_fraction = (self_sputter_source / s_m) if s_m > 0.0 else 0.0
-
-        target_loss_ar = r_t * frac_ar_ir
-        target_loss_m = r_t * frac_m_ir
-
         u_b_ar_ir = self._bohm_ar * math.sqrt(te_ir)
         u_b_m_ir = self._bohm_metal * math.sqrt(te_ir)
         u_b_ar_b = self._bohm_ar * math.sqrt(te_b)
         u_b_m_b = self._bohm_metal * math.sqrt(te_b)
+        # Target loss and sputter/SEE composition use Bohm particle fluxes,
+        # not a simple density ratio.
+        flux_ar_ir = n_iA_ir * u_b_ar_ir
+        flux_m_ir = n_iM_ir * u_b_m_ir
+        total_target_flux_ir = flux_ar_ir + flux_m_ir
+        frac_m_flux = flux_m_ir / total_target_flux_ir if total_target_flux_ir > 0.0 else 0.0
+        frac_ar_flux = flux_ar_ir / total_target_flux_ir if total_target_flux_ir > 0.0 else 0.0
+
+        voltage, current = self.waveform.sample(t)
+        effective_current, bohm_supply, _ = self.effective_target_current(
+            voltage, current, n_iA_ir=n_iA_ir, n_iM_ir=n_iM_ir, te_ir=te_ir,
+            metal_ion_fraction=frac_m_flux,
+        )
+        elec = self.electrical_terms(voltage, effective_current, metal_ion_fraction=frac_m_flux)
+        elec["input_current_A"] = float(current)
+        elec["effective_current_A"] = float(effective_current)
+        elec["bohm_supply_current_A"] = float(bohm_supply)
+        predicted_mode = p.current_closure == "predicted"
+        elec["current_limited"] = bool(
+            (not predicted_mode) and current > 0.0
+            and effective_current < current - 1.0e-12 * max(current, 1.0)
+        )
+        elec["current_maintenance_ratio"] = float(bohm_supply / current) if current > 0.0 else float("nan")
+        elec["predicted_current_mode"] = predicted_mode
+        r_t = elec["target_ion_loss_per_volume_ir_m3_s"]
+        y_ar = elec["sputter_yield_ar"]
+        self_ratio = p.self_sputter_yield_ratio
+        y_self = self_ratio * y_ar
+        y_eff = (1.0 - frac_m_flux) * y_ar + frac_m_flux * y_self
+        s_m = r_t * y_eff
+        self_sputter_source = r_t * frac_m_flux * y_self
+        self_sputter_fraction = (self_sputter_source / s_m) if s_m > 0.0 else 0.0
+        target_loss_ar = r_t * frac_ar_flux
+        target_loss_m = r_t * frac_m_flux
+
         nu_wall_ir_ar = self._wall_prefactor_ir * u_b_ar_ir
         nu_wall_ir_m = self._wall_prefactor_ir * u_b_m_ir
         nu_wall_b_ar = self._wall_prefactor_bulk * u_b_ar_b
@@ -1064,15 +1412,39 @@ class HipimsIrmModel:
         wall_b_m = nu_wall_b_m * n_iM_b
 
         src_ar_ir = rates_ir["ar_ionization"] * n_e_ir * n_g_ir
-        src_m_ir = rates_ir["metal_ionization"] * n_e_ir * n_m_ir
         src_ar_b = rates_b["ar_ionization"] * n_e_b * n_g_b
-        src_m_b = rates_b["metal_ionization"] * n_e_b * n_m_b
+        if self._metal_level_model == "resolved_cu":
+            metal_ir = self._resolved_cu_zone(
+                te=te_ir, ne=n_e_ir, n_iA=n_iA_ir,
+                n0=n_m_ir, n1=n1_ir, n2=n2_ir, rates=rates_ir,
+            )
+            metal_b = self._resolved_cu_zone(
+                te=te_b, ne=n_e_b, n_iA=n_iA_b,
+                n0=n_m_b, n1=n1_b, n2=n2_b, rates=rates_b,
+            )
+            n3_ir = metal_ir["n_2p_m3"]
+            n3_b = metal_b["n_2p_m3"]
+            src_m_ir = metal_ir["electron_ionization_source_m3_s"]
+            src_m_b = metal_b["electron_ionization_source_m3_s"]
+            ct_ir = metal_ir["charge_transfer_source_m3_s"]
+            ct_b = metal_b["charge_transfer_source_m3_s"]
+            # Charge transfer Ar+ + Cu -> Ar + Cu+ conserves electrons.
+        else:
+            metal_ir = metal_b = None
+            src_m_ir = rates_ir["metal_ionization"] * n_e_ir * n_m_ir
+            src_m_b = rates_b["metal_ionization"] * n_e_b * n_m_b
+            ct_ir = ct_b = 0.0
 
         n_res = p.reservoir_density_m3
         nu_gas = p.gas_exchange_frequency_per_s
         refill = nu_gas * (n_res - n_g_b)
         nu_m_loss = p.metal_loss_frequency_per_s
-        metal_loss_neutral_b = nu_m_loss * n_m_b
+        if self._metal_level_model == "resolved_cu":
+            # 2P is a QSS intermediate (no stored state/inventory), so its
+            # neutral-loss diagnostic must not create an unbookkept sink.
+            metal_loss_neutral_b = nu_m_loss * (n_m_b + n1_b + n2_b)
+        else:
+            metal_loss_neutral_b = nu_m_loss * n_m_b
 
         nu_ex = p.ir_bulk_exchange_frequency_per_s
         r_v = self._volume_ratio_ir_to_bulk
@@ -1084,53 +1456,112 @@ class HipimsIrmModel:
         ex_iA_b = -r_v * ex_iA_ir
         ex_m_b = -r_v * ex_m_ir
         ex_iM_b = -r_v * ex_iM_ir
+        if self._metal_level_model == "resolved_cu":
+            ex_n1_ir = -nu_ex * (n1_ir - n1_b)
+            ex_n2_ir = -nu_ex * (n2_ir - n2_b)
+            ex_n1_b = -r_v * ex_n1_ir
+            ex_n2_b = -r_v * ex_n2_ir
+        else:
+            ex_n1_ir = ex_n2_ir = ex_n1_b = ex_n2_b = 0.0
 
         nu_rarefy = p.rarefaction_coupling * s_m / n_res
         rarefy_ar_ir = nu_rarefy * n_g_ir
         rarefy_ar_bulk_gain_density = r_v * rarefy_ar_ir
 
-        f_g_ir = -src_ar_ir + target_loss_ar + wall_ir_ar + ex_g_ir - rarefy_ar_ir
-        f_iA_ir = src_ar_ir - target_loss_ar - wall_ir_ar + ex_iA_ir
-        f_m_ir = s_m - src_m_ir + ex_m_ir
-        f_iM_ir = src_m_ir - target_loss_m - wall_ir_m + ex_iM_ir
-        f_g_b = refill - src_ar_b + wall_b_ar + ex_g_b + rarefy_ar_bulk_gain_density
-        f_iA_b = src_ar_b - wall_b_ar + ex_iA_b
-        f_m_b = -src_m_b - metal_loss_neutral_b + ex_m_b
-        f_iM_b = src_m_b - wall_b_m + ex_iM_b
+        if self._metal_level_model == "resolved_cu":
+            f0_m_ir, f1_m_ir, f2_m_ir = metal_ir["level_terms_m3_s"]
+            f0_m_b, f1_m_b, f2_m_b = metal_b["level_terms_m3_s"]
+            f_g_ir = -src_ar_ir + target_loss_ar + wall_ir_ar + ex_g_ir - rarefy_ar_ir + ct_ir
+            f_iA_ir = src_ar_ir - target_loss_ar - wall_ir_ar + ex_iA_ir - ct_ir
+            # ground Cu gets sputter source and loses charge-transfer/ionization/excitation
+            f_m_ir = s_m + f0_m_ir + ex_m_ir
+            f_iM_ir = (
+                src_m_ir + ct_ir
+                - target_loss_m - wall_ir_m + ex_iM_ir
+            )
+            f_g_b = refill - src_ar_b + wall_b_ar + ex_g_b + rarefy_ar_bulk_gain_density + ct_b
+            f_iA_b = src_ar_b - wall_b_ar + ex_iA_b - ct_b
+            f_m_b = f0_m_b + ex_m_b - nu_m_loss * n_m_b
+            f_iM_b = src_m_b + ct_b - wall_b_m + ex_iM_b
+            extra_ir = [f1_m_ir + ex_n1_ir, f2_m_ir + ex_n2_ir]
+            extra_b = [
+                f1_m_b + ex_n1_b - nu_m_loss * n1_b,
+                f2_m_b + ex_n2_b - nu_m_loss * n2_b,
+            ]
+        else:
+            f_g_ir = -src_ar_ir + target_loss_ar + wall_ir_ar + ex_g_ir - rarefy_ar_ir
+            f_iA_ir = src_ar_ir - target_loss_ar - wall_ir_ar + ex_iA_ir
+            f_m_ir = s_m - src_m_ir + ex_m_ir
+            f_iM_ir = src_m_ir - target_loss_m - wall_ir_m + ex_iM_ir
+            f_g_b = refill - src_ar_b + wall_b_ar + ex_g_b + rarefy_ar_bulk_gain_density
+            f_iA_b = src_ar_b - wall_b_ar + ex_iA_b
+            f_m_b = -src_m_b - metal_loss_neutral_b + ex_m_b
+            f_iM_b = src_m_b - wall_b_m + ex_iM_b
+            extra_ir = []
+            extra_b = []
 
         eps_wall_ir = p.wall_kinetic_energy_factor * te_ir + p.wall_sheath_energy_eV
         eps_wall_b = p.wall_kinetic_energy_factor * te_b + p.wall_sheath_energy_eV
-        metal_ion_loss_ir = self._metal_ionization.energy_loss_at_temperature_eV(te_ir)
-        metal_exc_loss_ir = (
-            self._metal_excitation.energy_loss_at_temperature_eV(te_ir)
-            if self._metal_excitation is not None
-            else 0.0
-        )
+        if self._metal_level_model == "resolved_cu":
+            metal_energy_loss_ir = metal_ir["electron_energy_loss_W_m3"]
+            metal_energy_loss_b = metal_b["electron_energy_loss_W_m3"]
+            metal_exc_loss_ir = 0.0
+            metal_exc_loss_b = 0.0
+        else:
+            metal_ion_loss_ir = self._metal_ionization.energy_loss_at_temperature_eV(te_ir)
+            metal_exc_loss_ir = (
+                self._metal_excitation.energy_loss_at_temperature_eV(te_ir)
+                if self._metal_excitation is not None else 0.0
+            )
+            metal_ion_loss_b = self._metal_ionization.energy_loss_at_temperature_eV(te_b)
+            metal_exc_loss_b = (
+                self._metal_excitation.energy_loss_at_temperature_eV(te_b)
+                if self._metal_excitation is not None else 0.0
+            )
+            metal_energy_loss_ir = e * n_e_ir * n_m_ir * (
+                rates_ir["metal_ionization"] * metal_ion_loss_ir
+                + rates_ir.get("metal_excitation", 0.0) * metal_exc_loss_ir
+            )
+            metal_energy_loss_b = e * n_e_b * n_m_b * (
+                rates_b["metal_ionization"] * metal_ion_loss_b
+                + rates_b.get("metal_excitation", 0.0) * metal_exc_loss_b
+            )
+
         p_inelastic_ir = e * n_e_ir * n_g_ir * (
             rates_ir["ar_ionization"] * self._energy_loss_eV["ar_ionization"]
             + rates_ir["ar_excitation"] * self._energy_loss_eV["ar_excitation"]
-        ) + e * n_e_ir * n_m_ir * (
-            rates_ir["metal_ionization"] * metal_ion_loss_ir
-            + rates_ir.get("metal_excitation", 0.0) * metal_exc_loss_ir
-        )
+        ) + metal_energy_loss_ir
         p_elastic_ir = self._alpha_elastic_ar * rates_ir["ar_elastic"] * n_g_ir * w_ir
+        metal_elastic_loss_ir = 0.0
+        if p.include_theoretical_metal_elastic:
+            from pvdplasmatwin.data.collision_models import theoretical_elastic_energy_loss_rate_W_m3
+            if self.target.element in ("Al", "Cu"):
+                metal_elastic_loss_ir = theoretical_elastic_energy_loss_rate_W_m3(
+                    self.target.element,
+                    electron_temperature_eV=te_ir,
+                    electron_density_m3=n_e_ir,
+                    neutral_density_m3=n_m_ir + n1_ir + n2_ir + n3_ir,
+                )
+                p_elastic_ir += metal_elastic_loss_ir
         p_wall_ir = e * eps_wall_ir * (r_t + wall_ir_ar + wall_ir_m)
         loss_ir = p_inelastic_ir + p_elastic_ir + p_wall_ir
 
-        metal_ion_loss_b = self._metal_ionization.energy_loss_at_temperature_eV(te_b)
-        metal_exc_loss_b = (
-            self._metal_excitation.energy_loss_at_temperature_eV(te_b)
-            if self._metal_excitation is not None
-            else 0.0
-        )
         p_inelastic_b = e * n_e_b * n_g_b * (
             rates_b["ar_ionization"] * self._energy_loss_eV["ar_ionization"]
             + rates_b["ar_excitation"] * self._energy_loss_eV["ar_excitation"]
-        ) + e * n_e_b * n_m_b * (
-            rates_b["metal_ionization"] * metal_ion_loss_b
-            + rates_b.get("metal_excitation", 0.0) * metal_exc_loss_b
-        )
+        ) + metal_energy_loss_b
         p_elastic_b = self._alpha_elastic_ar * rates_b["ar_elastic"] * n_g_b * w_b
+        metal_elastic_loss_b = 0.0
+        if p.include_theoretical_metal_elastic:
+            from pvdplasmatwin.data.collision_models import theoretical_elastic_energy_loss_rate_W_m3
+            if self.target.element in ("Al", "Cu"):
+                metal_elastic_loss_b = theoretical_elastic_energy_loss_rate_W_m3(
+                    self.target.element,
+                    electron_temperature_eV=te_b,
+                    electron_density_m3=n_e_b,
+                    neutral_density_m3=n_m_b + n1_b + n2_b + n3_b,
+                )
+                p_elastic_b += metal_elastic_loss_b
         p_wall_b = e * eps_wall_b * (wall_b_ar + wall_b_m)
         loss_b = p_inelastic_b + p_elastic_b + p_wall_b
 
@@ -1143,7 +1574,6 @@ class HipimsIrmModel:
         f_w_ir = p_in_ir_density - loss_ir - p_ex_ir
         f_w_b = p_in_b_density - loss_b + p_ex_b
 
-        # Volume-weighted global rates used by cumulative closure diagnostics.
         v_ir = p.volume_ir_m3
         v_b = p.volume_bulk_m3
         electron_source_global = v_ir * (src_ar_ir + src_m_ir) + v_b * (src_ar_b + src_m_b)
@@ -1160,9 +1590,7 @@ class HipimsIrmModel:
         energy_in_global = elec["heating_ir_power_W"] + elec["heating_bulk_power_W"]
         energy_loss_global = v_ir * loss_ir + v_b * loss_b
         i_bohm = (
-            e
-            * p.target_area_m2
-            * (1.0 + elec["secondary_electron_yield"])
+            e * p.target_area_m2 * (1.0 + elec["secondary_electron_yield"])
             * p.target_edge_to_center_ratio
             * (n_iA_ir * u_b_ar_ir + n_iM_ir * u_b_m_ir)
         )
@@ -1171,8 +1599,12 @@ class HipimsIrmModel:
         else:
             bohm_ratio = float("nan")
 
+        f = [f_g_ir, f_iA_ir, f_m_ir, f_iM_ir, f_w_ir, f_g_b, f_iA_b, f_m_b, f_iM_b, f_w_b]
+        if self._metal_level_model == "resolved_cu":
+            f.extend(extra_ir)
+            f.extend(extra_b)
         return {
-            "f": np.array([f_g_ir, f_iA_ir, f_m_ir, f_iM_ir, f_w_ir, f_g_b, f_iA_b, f_m_b, f_iM_b, f_w_b], dtype=float),
+            "f": np.array(f, dtype=float),
             "te_ir": te_ir,
             "te_bulk": te_b,
             "n_e_ir": n_e_ir,
@@ -1190,6 +1622,7 @@ class HipimsIrmModel:
             "target_loss_ar": target_loss_ar,
             "target_loss_m": target_loss_m,
             "target_flux": elec["target_ion_flux_m2_s"],
+            "target_metal_ion_flux_fraction": float(frac_m_flux),
             "target_bohm_current_A": float(i_bohm),
             "target_bohm_to_input_current_ratio": bohm_ratio,
             "s_m": s_m,
@@ -1245,6 +1678,14 @@ class HipimsIrmModel:
             "metal_loss_global": metal_loss_global,
             "energy_in_global": energy_in_global,
             "energy_loss_global": energy_loss_global,
+            "metal_energy_loss_ir_W_m3": metal_energy_loss_ir,
+            "metal_energy_loss_bulk_W_m3": metal_energy_loss_b,
+            "metal_elastic_loss_ir_W_m3": metal_elastic_loss_ir,
+            "metal_elastic_loss_bulk_W_m3": metal_elastic_loss_b,
+            "cu_excited_ir": (n1_ir, n2_ir, n3_ir),
+            "cu_excited_bulk": (n1_b, n2_b, n3_b),
+            "n_2p_ir_m3": float(n3_ir),
+            "n_2p_bulk_m3": float(n3_b),
             "global_source_vector": np.array(
                 [
                     electron_source_global,
@@ -1259,6 +1700,105 @@ class HipimsIrmModel:
             ),
         }
 
+    def _resolved_cu_zone(
+        self,
+        *,
+        te: float,
+        ne: float,
+        n_iA: float,
+        n0: float,
+        n1: float,
+        n2: float,
+        rates: Mapping[str, float],
+    ) -> dict[str, Any]:
+        """Resolved Cu level terms for one zone (ground dynamic, no double counting).
+
+        The 2P resonance state is evaluated in quasi-steady state because its
+        radiative lifetime (~7 ns) is many orders shorter than the IRM period;
+        its population and radiative/ionizing flows are still coupled into the
+        ground, metastable and Cu+ balances and into the electron energy loss.
+        """
+        k01 = rates["metal_cu_exc_2d5"]
+        k02 = rates["metal_cu_exc_2d3"]
+        k03 = rates["metal_cu_exc_2p"]
+        k12 = rates["metal_cu_mix_2d5_2d3"]
+        kiz0 = rates["metal_ionization"]
+        kiz1 = rates["metal_cu_step_2d5"]
+        kiz2 = rates["metal_cu_step_2d3"]
+        kiz3 = rates["metal_cu_step_2p"]
+        # Superelastic electron de-excitation: use the published Table 1
+        # R13/R17/R18 cold fits inside the published range; below 1 eV under
+        # the explicit low-Te cross-section extension use detailed balance of
+        # the cross-section-integrated excitation/mixing rates.
+        if self.params.low_te_collision_model == "cross_section_extension" and te < 1.0:
+            k10 = self._safe_detailed_balance(k01, 2.0 / 6.0, 1.39, te)
+            k20 = self._safe_detailed_balance(k02, 2.0 / 4.0, 1.64, te)
+            k30 = self._safe_detailed_balance(k03, 2.0 / 6.0, 3.8033, te)
+            k21 = self._safe_detailed_balance(k12, 6.0 / 4.0, 0.25, te)
+        elif self._cu_deexcitation_fits:
+            from pvdplasmatwin.data.cu_network import evaluate_rate_fit
+            k10 = max(float(evaluate_rate_fit(self._cu_deexcitation_fits["cu_deexcitation_2d5_ground"], te)), 0.0)
+            k20 = max(float(evaluate_rate_fit(self._cu_deexcitation_fits["cu_deexcitation_2d3_ground"], te)), 0.0)
+            k30 = max(float(evaluate_rate_fit(self._cu_deexcitation_fits["cu_deexcitation_2p_ground"], te)), 0.0)
+            k21 = (6.0 / 4.0) * math.exp(0.25 / te) * k12
+        else:
+            k10 = (2.0 / 6.0) * math.exp(1.39 / te) * k01
+            k20 = (2.0 / 4.0) * math.exp(1.64 / te) * k02
+            k30 = (2.0 / 6.0) * math.exp(3.8033 / te) * k03
+            k21 = (6.0 / 4.0) * math.exp(0.25 / te) * k12
+        a30 = self._cu_radiative_decays_per_s["cu_deexcitation_2p_to_ground_rad"]
+        a31 = self._cu_radiative_decays_per_s["cu_deexcitation_2p_to_2d5"]
+        a32 = self._cu_radiative_decays_per_s["cu_deexcitation_2p_to_2d3"]
+        k_ct = self._cu_heavy_rates.get("cu_charge_transfer_ar_plus", 0.0)
+        # Ar* Penning requires an explicit Ar* population; the 10-state IRM
+        # does not carry one, so it is not invented here (audited in Phase 11/12).
+        ct_rate = k_ct * n_iA * n0
+        r_ex01 = ne * k01 * n0
+        r_ex02 = ne * k02 * n0
+        r_ex03 = ne * k03 * n0
+        r_de10 = ne * k10 * n1
+        r_de20 = ne * k20 * n2
+        r_mix12 = ne * k12 * n1
+        r_mix21 = ne * k21 * n2
+        # 2P resonance QSS: production ne*k03*n0; losses radiative + electron
+        # de-excitation + stepwise ionization.  Its net flows are distributed
+        # back into ground/2D5/2D3/Cu+ so no 2P accumulation state is needed.
+        n3 = (ne * k03 * n0) / max(
+            ne * (k30 + kiz3) + a30 + a31 + a32, 1.0e-300
+        )
+        r_de30 = ne * k30 * n3
+        r_rad30 = a30 * n3
+        r_rad31 = a31 * n3
+        r_rad32 = a32 * n3
+        r_iz0 = ne * kiz0 * n0
+        r_iz1 = ne * kiz1 * n1
+        r_iz2 = ne * kiz2 * n2
+        r_iz3 = ne * kiz3 * n3
+        # r_ex03 is a QSS pass-through: excitation out of ground is balanced by
+        # 2P radiative/electron/ionization exits in the same algebraic step.
+        f0 = (
+            -r_ex01 - r_ex02 - r_ex03 + r_de10 + r_de20 + r_de30
+            + r_rad30 - r_iz0 - ct_rate
+        )
+        f1 = r_ex01 - r_de10 - r_mix12 + r_mix21 + r_rad31 - r_iz1
+        f2 = r_ex02 - r_de20 + r_mix12 - r_mix21 + r_rad32 - r_iz2
+        ionization_source = r_iz0 + r_iz1 + r_iz2 + r_iz3
+        loss_eV_rate = ne * (
+            k01 * n0 * 1.39 + k02 * n0 * 1.64 + k03 * n0 * 3.8033
+            - k10 * n1 * 1.39 - k20 * n2 * 1.64 - k30 * n3 * 3.8033
+            + k12 * n1 * 0.25 - k21 * n2 * 0.25
+            + kiz0 * n0 * 7.726 + kiz1 * n1 * 6.34
+            + kiz2 * n2 * 6.04 + kiz3 * n3 * 3.94
+        )
+        return {
+            "level_terms_m3_s": (f0, f1, f2),
+            "n_2p_m3": float(n3),
+            "electron_ionization_source_m3_s": ionization_source,
+            "charge_transfer_source_m3_s": ct_rate,
+            "electron_energy_loss_W_m3": ELEMENTARY_CHARGE_C * loss_eV_rate,
+            "k_deexcitation": {"k10": k10, "k20": k20, "k30": k30, "k21": k21},
+        }
+
     def rhs_and_balance(self, t: float, y) -> tuple[np.ndarray, dict[str, Any]]:
         values = self._unpack(y)
         terms = self._evaluate(t, *values)
@@ -1270,7 +1810,13 @@ class HipimsIrmModel:
     def diagnostics(self, t: float, y) -> IrmDiagnostics:
         values = self._unpack(y)
         terms = self._evaluate(t, *values)
-        n_g_ir, n_iA_ir, n_m_ir, n_iM_ir, w_ir, n_g_b, n_iA_b, n_m_b, n_iM_b, w_b = values
+        n_g_ir, n_iA_ir, n_m_ir, n_iM_ir, w_ir, n_g_b, n_iA_b, n_m_b, n_iM_b, w_b = values[:10]
+        if self._metal_level_model == "resolved_cu":
+            n1_ir, n2_ir, n1_b, n2_b = values[10:14]
+            n3_ir = float(terms.get("n_2p_ir_m3", 0.0))
+            n3_b = float(terms.get("n_2p_bulk_m3", 0.0))
+        else:
+            n1_ir = n2_ir = n3_ir = n1_b = n2_b = n3_b = 0.0
         p = self.params
         elec = terms["electrical"]
         v_ir = p.volume_ir_m3
@@ -1279,6 +1825,8 @@ class HipimsIrmModel:
         electron_particle_global = v_ir * (f[1] + f[3]) + v_b * (f[6] + f[8])
         argon_global = v_ir * (f[0] + f[1]) + v_b * (f[5] + f[6])
         metal_global = v_ir * (f[2] + f[3]) + v_b * (f[7] + f[8])
+        if self._metal_level_model == "resolved_cu" and f.size >= 14:
+            metal_global += v_ir * (f[10] + f[11]) + v_b * (f[12] + f[13])
         energy_global = v_ir * f[4] + v_b * f[9]
         e_res = electron_particle_global - (
             terms["electron_source_global"] - terms["electron_loss_global"]
@@ -1366,6 +1914,25 @@ class HipimsIrmModel:
             within_rates_validity=within,
             rate_coefficients_ir_m3_s=dict(terms["rates_ir"]),
             rate_coefficients_bulk_m3_s=dict(terms["rates_bulk"]),
+            cu_2d5_density_ir_m3=float(n1_ir),
+            cu_2d3_density_ir_m3=float(n2_ir),
+            cu_2p_density_ir_m3=float(n3_ir),
+            cu_2d5_density_bulk_m3=float(n1_b),
+            cu_2d3_density_bulk_m3=float(n2_b),
+            cu_2p_density_bulk_m3=float(n3_b),
+            target_metal_ion_flux_fraction=float(terms.get("target_metal_ion_flux_fraction", terms["f_m_ir"])),
+            metal_elastic_loss_ir_W_m3=float(terms.get("metal_elastic_loss_ir_W_m3", 0.0)),
+            metal_elastic_loss_bulk_W_m3=float(terms.get("metal_elastic_loss_bulk_W_m3", 0.0)),
+            metal_energy_loss_ir_W_m3=float(terms.get("metal_energy_loss_ir_W_m3", 0.0)),
+            metal_energy_loss_bulk_W_m3=float(terms.get("metal_energy_loss_bulk_W_m3", 0.0)),
+            wall_energy_loss_ir_W_m3=float(terms.get("p_wall_ir", 0.0)),
+            wall_energy_loss_bulk_W_m3=float(terms.get("p_wall_b", 0.0)),
+            inelastic_energy_loss_ir_W_m3=float(terms.get("p_inelastic_ir", 0.0)),
+            inelastic_energy_loss_bulk_W_m3=float(terms.get("p_inelastic_b", 0.0)),
+            elastic_energy_loss_ir_W_m3=float(terms.get("p_elastic_ir", 0.0)),
+            elastic_energy_loss_bulk_W_m3=float(terms.get("p_elastic_b", 0.0)),
+            argon_refill_density_m3_s=float(terms.get("refill", 0.0)),
+            argon_rarefaction_density_ir_m3_s=float(terms.get("rarefy_ar_ir", 0.0)),
         )
 
     def initial_state_guess(
@@ -1390,7 +1957,13 @@ class HipimsIrmModel:
         n_m = float(metal_neutral_density_m3)
         ir = [n_res, n_iA, n_m, n_iM, w]
         bulk = [n_res, n_iA * bulk_scale, n_m * bulk_scale, n_iM * bulk_scale, w * bulk_scale]
-        return np.array(ir + bulk, dtype=float)
+        state = np.array(ir + bulk, dtype=float)
+        if self._metal_level_model == "resolved_cu":
+            # Log-state periodic integration requires strictly positive
+            # components; seed excited Cu levels at a negligible positive floor.
+            seed = 1.0e-12 * n_e
+            state = np.concatenate([state, np.full(4, seed, dtype=float)])
+        return state
 
 
 def _validity_bounds(dataset: RateDataset) -> tuple[float, float] | None:

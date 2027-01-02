@@ -816,8 +816,8 @@ def hipims_periodic_to_plasma_state(
         raise ValueError("hipims_periodic_to_plasma_state supports mode 'B' (waveform-constrained)")
     times = np.asarray(solution.time_s, dtype=float).reshape(-1)
     states = np.asarray(solution.states, dtype=float)
-    if states.ndim != 2 or states.shape != (times.size, 10):
-        raise ValueError(f"solution.states shape {states.shape} is incompatible with time grid")
+    if states.ndim != 2 or states.shape != (times.size, model.state_size):
+        raise ValueError(f"solution.states shape {states.shape} is incompatible with time grid/model state size")
     if times.size < 2 or np.any(np.diff(times) <= 0.0):
         raise ValueError("solution.time_s must be a strictly increasing transient grid")
     params = model.params
@@ -829,12 +829,34 @@ def hipims_periodic_to_plasma_state(
     voltage_2d = np.column_stack([voltage, voltage])
     current_2d = np.column_stack([current, current])
 
+    resolved_time_series: dict[str, Any] | None = None
     species: dict[str, np.ndarray] = {
         "Ar": np.column_stack([states[:, 0], states[:, 5]]),
         "Ar+": np.column_stack([states[:, 1], states[:, 6]]),
         target.neutral_species_id: np.column_stack([states[:, 2], states[:, 7]]),
         target.ion_species_id: np.column_stack([states[:, 3], states[:, 8]]),
     }
+    if params.metal_level_model == "resolved_cu":
+        cu_2d5 = np.column_stack([states[:, 10], states[:, 12]])
+        cu_2d3 = np.column_stack([states[:, 11], states[:, 13]])
+        cu_2p = np.column_stack(
+            [
+                diag["cu_2p_density_ir_m3"].to_numpy(dtype=float),
+                diag["cu_2p_density_bulk_m3"].to_numpy(dtype=float),
+            ]
+        )
+        ground_cu = np.column_stack([states[:, 2], states[:, 7]])
+        # PlasmaState species registry has one neutral Cu key: report total
+        # neutral metal here and retain the level decomposition time series in
+        # provenance instead of silently dropping excited populations.
+        species[target.neutral_species_id] = ground_cu + cu_2d5 + cu_2d3 + cu_2p
+        resolved_time_series = {
+            "Cu_ground_2S_m3": ground_cu.tolist(),
+            "Cu_2D5_2_m3": cu_2d5.tolist(),
+            "Cu_2D3_2_m3": cu_2d3.tolist(),
+            "Cu_2P_m3": cu_2p.tolist(),
+            "neutral_total_check_definition": "Cu species density = ground + 2D5/2 + 2D3/2 + 2P",
+        }
     n_e = solution.electron_density_m3
     te = solution.electron_temperature_eV
     mean_e = solution.mean_electron_energy_eV
@@ -908,6 +930,8 @@ def hipims_periodic_to_plasma_state(
         "edge_to_center_ratio": float(params.edge_to_center_ratio),
         "wall_kinetic_energy_factor": float(params.wall_kinetic_energy_factor),
         "wall_sheath_energy_eV": float(params.wall_sheath_energy_eV),
+        "metal_level_model": str(params.metal_level_model),
+        "include_theoretical_metal_elastic": bool(params.include_theoretical_metal_elastic),
     }
     credibility = assemble_model_credibility(
         ar_rates=model.ar_rates,
@@ -951,6 +975,17 @@ def hipims_periodic_to_plasma_state(
             discharge_credibility.get("credible_for_full_period_analysis", False)
         ),
         "device_validation_eligible": False,
+        "low_temperature_rate_model": str(params.low_te_collision_model),
+        "low_temperature_extension_floor_eV": float(params.low_te_extension_floor_eV),
+        "published_rates_validity_electron_temperature_eV": discharge_credibility.get(
+            "published_rates_validity_electron_temperature_eV"
+        ),
+        "within_published_rates_validity_full_period": discharge_credibility.get(
+            "within_published_rates_validity_full_period"
+        ),
+        "credible_for_full_period_published_fit_scope": bool(
+            discharge_credibility.get("credible_for_full_period_published_fit_scope", False)
+        ),
         "current_closure": str(params.current_closure),
         "power_deposition_model": str(params.power_deposition_model),
         "current_maintained_full_waveform": bool(
@@ -1002,6 +1037,7 @@ def hipims_periodic_to_plasma_state(
         "electron_temperature_eV_range": [float(np.min(te)), float(np.max(te))],
         "validated_domain": None,
         "metal_spectra_or_cr_included": False,
+        "metal_level_model": str(params.metal_level_model),
         "time_resolved_periodic": True,
         "notes": (
             "Reduced two-zone HiPIMS IRM periodic steady-state output. Not device or experimental "
@@ -1029,12 +1065,20 @@ def hipims_periodic_to_plasma_state(
         "target_closure": (
             "bohm_limited_effective_target_ion_flux: I_eff=min(I_input, e A_t (1+gamma) h_t (n_iA u_bA + n_iM u_bM))"
             if params.current_closure == "bohm_limited"
-            else "imposed_periodic_target_ion_flux_from_I(t)/(e A_t (1+gamma_see(E_i(t))))"
+            else (
+                "predicted_current: I_eff=e A_t (1+gamma) h_t (n_iA u_bA + n_iM u_bM) on active waveform samples (I_input>0)"
+                if params.current_closure == "predicted"
+                else "imposed_periodic_target_ion_flux_from_I(t)/(e A_t (1+gamma_see(E_i(t))))"
+            )
         ),
         "target_current_closure": (
             "I_eff = min(I_input, I_Bohm_supply) with current-limited flag per sample (Phase 10)"
             if params.current_closure == "bohm_limited"
-            else "I = e * A_t * (1 + gamma_see) * Gamma_t per waveform sample (ion-dominated)"
+            else (
+                "I_eff = I_Bohm_supply predicted from plasma state on active voltage samples (Phase 12)"
+                if params.current_closure == "predicted"
+                else "I = e * A_t * (1 + gamma_see) * Gamma_t per waveform sample (ion-dominated)"
+            )
         ),
         "current_closure": {
             "mode": str(params.current_closure),
@@ -1095,6 +1139,31 @@ def hipims_periodic_to_plasma_state(
         "self_sputtering_closure": {
             "form": "Y_eff = (1-f_M) Y_M(E_i) + f_M * self_sputter_yield_ratio * Y_M(E_i)",
             "self_sputter_yield_ratio": float(params.self_sputter_yield_ratio),
+        },
+        "resolved_metal_levels": {
+            "enabled": bool(params.metal_level_model == "resolved_cu"),
+            "model": str(params.metal_level_model),
+            "levels": (
+                ["2S1/2", "2D5/2", "2D3/2", "2P", "Cu+"] if params.metal_level_model == "resolved_cu" else None
+            ),
+            "peak_2D5_ir_m3": (
+                float(np.max(states[:, 10])) if model.state_size >= 14 else None
+            ),
+            "peak_2D3_ir_m3": (
+                float(np.max(states[:, 11])) if model.state_size >= 14 else None
+            ),
+            "peak_2P_ir_m3": (
+                float(diag["cu_2p_density_ir_m3"].max())
+                if params.metal_level_model == "resolved_cu" and "cu_2p_density_ir_m3" in diag.columns
+                else None
+            ),
+            "zones": ["IR", "bulk"],
+            "time_s": times.tolist(),
+            "time_series": resolved_time_series,
+            "note": (
+                "PlasmaState v0.1 species registry keeps Cu as total neutral metal density (ground+2D5/2+2D3/2+2P) "
+                "and Cu+; full time/zone-resolved level populations are retained in this provenance time_series."
+            ),
         },
         "parameters": asdict(params),
         "target": target.to_dict(),

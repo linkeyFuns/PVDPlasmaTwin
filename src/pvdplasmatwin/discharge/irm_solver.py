@@ -16,6 +16,7 @@ from pvdplasmatwin.discharge.irm import (
     IRM_CUMULATIVE_NAMES,
     IRM_STATE_NAMES,
     IRM_ZONE_IDS,
+    RESOLVED_CU_STATE_NAMES,
     HipimsIrmModel,
 )
 
@@ -65,6 +66,12 @@ def failure_snapshot(error: BaseException) -> dict[str, Any]:
     if not isinstance(error, HipimsPeriodicSolveError):
         return {"error_type": type(error).__name__, "message": str(error)}
     state = None if error.last_state is None else [float(v) for v in error.last_state]
+    if state is None:
+        names = []
+    elif len(state) == len(RESOLVED_CU_STATE_NAMES):
+        names = list(RESOLVED_CU_STATE_NAMES)
+    else:
+        names = list(IRM_STATE_NAMES)
     return {
         "error_type": type(error).__name__,
         "message": str(error),
@@ -72,7 +79,7 @@ def failure_snapshot(error: BaseException) -> dict[str, Any]:
         "last_time_s": error.last_time_s,
         "event": error.event,
         "last_state": state,
-        "state_names": list(IRM_STATE_NAMES) if state is not None else [],
+        "state_names": names,
         "period_rows": error.period_rows,
         "last_period_closure": error.period_closure,
     }
@@ -127,9 +134,11 @@ class HipimsPeriodicSolution:
         if np.any(times < 0.0) or np.any(times > self.period_s):
             raise ValueError("times_s must lie within [0, period_s]")
         z = np.asarray(self.dense_solution(times), dtype=float)
+        n_state = len(self.state_names)
+        n_cumulative = len(self.cumulative_names)
         if z.ndim == 1:
-            z = z.reshape(17, 1)
-        return np.exp(z[:10, :].T)
+            z = z.reshape(n_state + n_cumulative, 1)
+        return np.exp(z[:n_state, :].T)
 
     @property
     def n_times(self) -> int:
@@ -163,13 +172,20 @@ class HipimsPeriodicSolution:
         return float(self.electron_temperature_eV[-1, 0])
 
     def zone_array(self, values: np.ndarray) -> np.ndarray:
-        """Reshape a (n_times, 10) state array into (n_times, 2) zones (5 each)."""
+        """Reshape a (n_times,>=10) state array into base (n_times, 2, 5) zones.
+
+        For the 14-state resolved Cu layout only the first 10 base states are
+        returned; resolved excited-state series are available in
+        ``states[:, 10:]`` and provenance.
+        """
         arr = np.asarray(values, dtype=float)
         if arr.ndim == 2 and arr.shape[1] == 10:
             return arr.reshape(arr.shape[0], 2, 5)
+        if arr.ndim == 2 and arr.shape[1] == 14:
+            return arr[:, :10].reshape(arr.shape[0], 2, 5)
         if arr.ndim == 3 and arr.shape[1:] == (2, 5):
             return arr
-        raise ValueError("values must have shape (n_times, 10) or (n_times, 2, 5)")
+        raise ValueError("values must have shape (n_times, 10), (n_times, 14) or (n_times, 2, 5)")
 
     def to_frame(self) -> pd.DataFrame:
         data: dict[str, Any] = {"time_s": self.time_s}
@@ -189,17 +205,7 @@ class HipimsPeriodicSolution:
 
 
 def _global_totals(model: HipimsIrmModel, y: np.ndarray) -> np.ndarray:
-    p = model.params
-    v_ir, v_b = p.volume_ir_m3, p.volume_bulk_m3
-    return np.array(
-        [
-            v_ir * (y[1] + y[3]) + v_b * (y[6] + y[8]),
-            v_ir * (y[0] + y[1]) + v_b * (y[5] + y[6]),
-            v_ir * (y[2] + y[3]) + v_b * (y[7] + y[8]),
-            v_ir * y[4] + v_b * y[9],
-        ],
-        dtype=float,
-    )
+    return np.asarray(model.global_totals(y), dtype=float)
 
 
 def _period_closure_metrics(
@@ -267,16 +273,19 @@ def _integrate_one_period(
     period = model.waveform.period_s
     y0 = np.asarray(y_start, dtype=float)
     model.rhs(0.0, y0)
+    n_state = int(model.state_size)
+    n_cumulative = len(IRM_CUMULATIVE_NAMES)
+    expected_rows = n_state + n_cumulative
 
     def augmented_rhs(t: float, z: np.ndarray) -> np.ndarray:
-        y = np.exp(z[:10])
+        y = np.exp(z[:n_state])
         rhs, terms = model.rhs_and_balance(t, y)
         return np.concatenate([rhs / y, terms["global_source_vector"]])
 
-    z0 = np.concatenate([np.log(y0), np.zeros(7)])
+    z0 = np.concatenate([np.log(y0), np.zeros(n_cumulative)])
     atol = np.concatenate(
         [
-            np.full(10, LOG_STATE_ATOL),
+            np.full(n_state, LOG_STATE_ATOL),
             np.full(5, CUMULATIVE_PARTICLE_ATOL),
             np.full(2, CUMULATIVE_ENERGY_ATOL),
         ]
@@ -284,7 +293,7 @@ def _integrate_one_period(
     te_floor = max(NONPHYSICAL_MIN_ELECTRON_TEMPERATURE_EV, 0.0)
 
     def _state_arrays(z: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        y = np.exp(np.clip(z[:10], -700.0, 700.0))
+        y = np.exp(np.clip(z[:n_state], -700.0, 700.0))
         ne_ir = y[1] + y[3]
         ne_b = y[6] + y[8]
         te_ir = (2.0 / (3.0 * 1.602176634e-19)) * y[4] / max(ne_ir, 1.0e-300)
@@ -340,8 +349,8 @@ def _integrate_one_period(
         ) from exc
     if not result.success:
         last_state = None
-        if getattr(result, "y", None) is not None and result.y.ndim == 2 and result.y.shape[0] >= 10 and result.y.shape[1] >= 1:
-            last_state = np.exp(result.y[:10, -1])
+        if getattr(result, "y", None) is not None and result.y.ndim == 2 and result.y.shape[0] >= n_state and result.y.shape[1] >= 1:
+            last_state = np.exp(result.y[:n_state, -1])
         raise HipimsPeriodicSolveError(
             f"periodic integration failed: {result.message}",
             last_state=last_state,
@@ -352,7 +361,7 @@ def _integrate_one_period(
     for event_index, event_times in enumerate(events):
         if event_times is not None and len(event_times) > 0:
             t_event = float(event_times[0])
-            last_state = np.exp(result.y[:10, -1])
+            last_state = np.exp(result.y[:n_state, -1])
             raise HipimsPeriodicSolveError(
                 f"non-physical operating condition detected: {event_names[event_index]} at t={t_event:.3e} s "
                 f"(density floor={NONPHYSICAL_MIN_ELECTRON_DENSITY_M3:.1e} m^-3, Te floor={te_floor:.3g} eV)",
@@ -360,10 +369,10 @@ def _integrate_one_period(
                 last_time_s=t_event,
                 event=event_names[event_index],
             )
-    if result.y.ndim != 2 or result.y.shape[0] != 17:
+    if result.y.ndim != 2 or result.y.shape[0] != expected_rows:
         raise HipimsPeriodicSolveError("unexpected augmented solution shape", last_state=y0)
-    states = np.exp(result.y[:10, :].T)
-    cumulative = result.y[10:, :].T
+    states = np.exp(result.y[:n_state, :].T)
+    cumulative = result.y[n_state:, :].T
     if not np.all(np.isfinite(states)) or not np.all(np.isfinite(cumulative)):
         raise HipimsPeriodicSolveError("periodic integration produced non-finite values")
     dense_solution = getattr(result, "sol", None) if dense_output else None
@@ -457,7 +466,7 @@ def solve_periodic_hipims(
         total_nfev += nfev
         y_end = states[-1]
         cum_end = cumulative[-1]
-        log_change = float(np.max(np.abs(np.log(y_end / y))))
+        log_change = float(model.log_state_change(y, y_end))
         closures = _period_closure_metrics(model, y, y_end, cum_end)
         last_metrics = closures
         row = {
@@ -519,7 +528,7 @@ def solve_periodic_hipims(
     total_nfev += final_nfev
     final_end = final_states[-1]
     final_closures = _period_closure_metrics(model, final_start, final_end, final_cumulative[-1])
-    final_log_change = float(np.max(np.abs(np.log(final_end / final_start))))
+    final_log_change = float(model.log_state_change(final_start, final_end))
     if final_closures["max_closure_relative"] > closure_tol:
         raise HipimsPeriodicSolveError(
             f"final resolved period closure {final_closures['max_closure_relative']:.3e} "
@@ -568,10 +577,12 @@ def solve_periodic_hipims(
     fine_times = np.linspace(0.0, period, fine_points + 1)
     if final_dense is None:
         raise HipimsPeriodicSolveError("final resolved period lacks dense output", last_state=final_end)
+    n_state = int(model.state_size)
+    n_cumulative = len(IRM_CUMULATIVE_NAMES)
     fine_z = np.asarray(final_dense(fine_times), dtype=float)
-    if fine_z.ndim != 2 or fine_z.shape[0] != 17 or fine_z.shape[1] != fine_times.size:
+    if fine_z.ndim != 2 or fine_z.shape[0] != n_state + n_cumulative or fine_z.shape[1] != fine_times.size:
         raise HipimsPeriodicSolveError("unexpected dense-output shape for final period", last_state=final_end)
-    fine_states = np.exp(fine_z[:10, :].T)
+    fine_states = np.exp(fine_z[:n_state, :].T)
     fine_diagnostics = _build_diagnostics_frame(model, fine_times, fine_states)
 
     def fine_array(column: str) -> np.ndarray:
@@ -606,15 +617,21 @@ def solve_periodic_hipims(
     off_current_mask = ~active_current_mask
     active_indices = np.flatnonzero(active_current_mask)
     peak_input_current = float(np.max(fine_input_current))
+    predicted_current_mode = str(model.params.current_closure) == "predicted"
     if active_indices.size:
         ratio_active = fine_bohm_supply[active_current_mask] / fine_input_current[active_current_mask]
         current_limited_fraction = float(np.mean(fine_current_limited[active_current_mask]))
         min_ratio_active = float(np.min(ratio_active))
         max_ratio_active = float(np.max(ratio_active))
         mean_ratio_active = float(np.mean(ratio_active))
-        supply_sufficient_fraction = float(np.mean(ratio_active >= 1.0 - 1.0e-6))
-        supply_deficit_fraction = float(np.mean(np.clip(1.0 - ratio_active, 0.0, 1.0)))
-        current_maintained = bool(min_ratio_active >= 1.0 - 1.0e-6)
+        if predicted_current_mode:
+            supply_sufficient_fraction = float(np.mean(fine_effective_current[active_current_mask] > 0.0))
+            supply_deficit_fraction = 0.0
+            current_maintained = bool(np.all(fine_effective_current[active_current_mask] > 0.0))
+        else:
+            supply_sufficient_fraction = float(np.mean(ratio_active >= 1.0 - 1.0e-6))
+            supply_deficit_fraction = float(np.mean(np.clip(1.0 - ratio_active, 0.0, 1.0)))
+            current_maintained = bool(min_ratio_active >= 1.0 - 1.0e-6)
     else:
         current_limited_fraction = 0.0
         min_ratio_active = float("nan")
@@ -667,9 +684,14 @@ def solve_periodic_hipims(
         min_ratio_main = float(np.min(ratio_main))
         mean_ratio_main = float(np.mean(ratio_main))
         max_ratio_main = float(np.max(ratio_main))
-        supply_sufficient_fraction_main = float(np.mean(ratio_main >= 1.0 - 1.0e-6))
-        supply_deficit_fraction_main = float(np.mean(np.clip(1.0 - ratio_main, 0.0, 1.0)))
-        current_maintained_main = bool(min_ratio_main >= 1.0 - 1.0e-6)
+        if predicted_current_mode:
+            supply_sufficient_fraction_main = float(np.mean(fine_effective_current[main_current_mask] > 0.0))
+            supply_deficit_fraction_main = 0.0
+            current_maintained_main = bool(np.all(fine_effective_current[main_current_mask] > 0.0))
+        else:
+            supply_sufficient_fraction_main = float(np.mean(ratio_main >= 1.0 - 1.0e-6))
+            supply_deficit_fraction_main = float(np.mean(np.clip(1.0 - ratio_main, 0.0, 1.0)))
+            current_maintained_main = bool(min_ratio_main >= 1.0 - 1.0e-6)
     else:
         min_ratio_main = float("nan")
         mean_ratio_main = float("nan")
@@ -684,9 +706,14 @@ def solve_periodic_hipims(
         min_ratio_high = float(np.min(ratio_high))
         mean_ratio_high = float(np.mean(ratio_high))
         max_ratio_high = float(np.max(ratio_high))
-        supply_sufficient_fraction_high = float(np.mean(ratio_high >= 1.0 - 1.0e-6))
-        supply_deficit_fraction_high = float(np.mean(np.clip(1.0 - ratio_high, 0.0, 1.0)))
-        current_maintained_high = bool(min_ratio_high >= 1.0 - 1.0e-6)
+        if predicted_current_mode:
+            supply_sufficient_fraction_high = float(np.mean(fine_effective_current[high_current_mask] > 0.0))
+            supply_deficit_fraction_high = 0.0
+            current_maintained_high = bool(np.all(fine_effective_current[high_current_mask] > 0.0))
+        else:
+            supply_sufficient_fraction_high = float(np.mean(ratio_high >= 1.0 - 1.0e-6))
+            supply_deficit_fraction_high = float(np.mean(np.clip(1.0 - ratio_high, 0.0, 1.0)))
+            current_maintained_high = bool(min_ratio_high >= 1.0 - 1.0e-6)
     else:
         min_ratio_high = float("nan")
         mean_ratio_high = float("nan")
@@ -694,6 +721,28 @@ def solve_periodic_hipims(
         supply_sufficient_fraction_high = 0.0
         supply_deficit_fraction_high = 0.0
         current_maintained_high = False
+
+    published_bounds = model.published_rates_validity_electron_temperature_eV
+    if published_bounds is not None:
+        p_lo, p_hi = float(published_bounds[0]), float(published_bounds[1])
+        fine_te_ir_for_pub = fine_array("Te_ir_eV")
+        fine_te_bulk_for_pub = fine_array("Te_bulk_eV")
+        fine_published_within = (
+            (fine_te_ir_for_pub >= p_lo) & (fine_te_ir_for_pub <= p_hi)
+            & (fine_te_bulk_for_pub >= p_lo) & (fine_te_bulk_for_pub <= p_hi)
+        )
+        within_published_full = bool(np.all(fine_published_within))
+        fraction_published_active = (
+            float(np.mean(fine_published_within[active_current_mask])) if active_indices.size else 1.0
+        )
+        fraction_published_afterglow = (
+            float(np.mean(fine_published_within[off_current_mask])) if np.any(off_current_mask) else 1.0
+        )
+    else:
+        fine_published_within = np.ones_like(fine_times, dtype=bool)
+        within_published_full = True
+        fraction_published_active = 1.0
+        fraction_published_afterglow = 1.0
 
     fine_ne_ir = fine_array("n_e_ir")
     fine_ne_bulk = fine_array("n_e_bulk")
@@ -816,6 +865,9 @@ def solve_periodic_hipims(
         status_flags.append("outside_rates_validity_main_current_phase")
     if not within_afterglow and np.any(off_current_mask):
         status_flags.append("outside_rates_validity_afterglow")
+    low_te_extension_active = str(model.params.low_te_collision_model) == "cross_section_extension"
+    if low_te_extension_active:
+        status_flags.append("low_temperature_cross_section_extension_active")
     if active_indices.size and not current_maintained:
         status_flags.append("current_supply_limited")
         if model.params.current_closure == "imposed":
@@ -830,6 +882,8 @@ def solve_periodic_hipims(
         physical_validity_status = "current_supply_limited"
     elif not within_active or not within_afterglow:
         physical_validity_status = "transition_or_afterglow_rate_extrapolation"
+    elif low_te_extension_active:
+        physical_validity_status = "valid_model_scope_with_low_te_cross_section_extension"
     else:
         physical_validity_status = "valid_model_scope"
     credible_main_phase = bool(
@@ -864,10 +918,12 @@ def solve_periodic_hipims(
         "current_maintained_during_high_current_phase": current_maintained_high,
         "current_maintained_during_main_current_phase": current_maintained_main,
         "current_maintenance_criterion": (
-            "min(I_Bohm_supply / I_input) >= 1 - 1e-6 over input-current-active samples; "
-            "independent of whether the closure clips the current. Phase-scoped variants "
-            "use high-current (>=10% peak) and main-current (>=25% peak) windows."
+            "predicted-current mode: nonzero self-consistent Bohm target current over active waveform samples; "
+            "imposed/bohm_limited modes: min(I_Bohm_supply / I_input) >= 1 - 1e-6 over input-current-active samples, "
+            "independent of whether the closure clips the current. Phase-scoped variants use high-current "
+            "(>=10% peak) and main-current (>=25% peak) windows."
         ),
+        "predicted_current_mode": predicted_current_mode,
         "current_supply_sufficient_fraction_active_phase": supply_sufficient_fraction,
         "current_supply_deficit_fraction_active_phase": supply_deficit_fraction,
         "current_limited_fraction_active_phase": current_limited_fraction,
@@ -882,12 +938,32 @@ def solve_periodic_hipims(
         "credible_for_main_current_phase_analysis": credible_main_phase,
         "credible_for_active_phase_analysis": credible_active_phase,
         "credible_for_full_period_analysis": credible_full_period,
+        "low_temperature_rate_model": str(model.params.low_te_collision_model),
+        "low_temperature_extension_floor_eV": float(model.params.low_te_extension_floor_eV),
+        "published_rates_validity_electron_temperature_eV": (
+            [float(published_bounds[0]), float(published_bounds[1])] if published_bounds is not None else None
+        ),
+        "within_published_rates_validity_full_period": within_published_full,
+        "within_published_rates_validity_fraction_active_phase": fraction_published_active,
+        "within_published_rates_validity_fraction_afterglow": fraction_published_afterglow,
+        "credible_for_full_period_published_fit_scope": bool(
+            current_maintained and within_published_full and not nonphysical_detected
+        ),
+        "low_te_extension_scope_note": (
+            "below the published Table 1/Ar validity edge rates use explicit cross-section integration "
+            "(Ar IEEJ, Cu ALADDIN ionization, Cu Eq.3/Eq.4 excitation, threshold-scaled Cu* ionization, "
+            "step-threshold fine-structure mixing anchored at Te=1 eV) and detailed-balance de-excitation; "
+            "not a direct extrapolation of published Maxwellian fits; model-scope only"
+            if low_te_extension_active
+            else None
+        ),
         "device_validation_eligible": False,
     }
 
     summary = {
         "period_s": float(period),
         "current_closure": str(model.params.current_closure),
+        "predicted_current_mode": predicted_current_mode,
         "current_limited_any": bool(np.any(fine_current_limited)),
         "current_limited_fraction_during_active_current": current_limited_fraction,
         "current_clipped_by_closure_fraction_active": current_limited_fraction,
@@ -987,6 +1063,15 @@ def solve_periodic_hipims(
         "credible_for_main_current_phase_analysis": credible_main_phase,
         "credible_for_active_phase_analysis": credible_active_phase,
         "credible_for_full_period_analysis": credible_full_period,
+        "low_temperature_rate_model": str(model.params.low_te_collision_model),
+        "low_temperature_extension_floor_eV": float(model.params.low_te_extension_floor_eV),
+        "published_rates_validity_electron_temperature_eV": (
+            [float(published_bounds[0]), float(published_bounds[1])] if published_bounds is not None else None
+        ),
+        "within_published_rates_validity_full_period": within_published_full,
+        "credible_for_full_period_published_fit_scope": bool(
+            current_maintained and within_published_full and not nonphysical_detected
+        ),
         "afterglow_extrapolation_flagged": bool(
             np.any(off_current_mask) and not within_afterglow
         ),
@@ -1006,7 +1091,7 @@ def solve_periodic_hipims(
         period_s=float(period),
         time_s=times,
         states=final_states,
-        state_names=IRM_STATE_NAMES,
+        state_names=model.state_names,
         zone_ids=IRM_ZONE_IDS,
         diagnostics=diagnostics,
         cumulative_time_series=cumulative_frame,
