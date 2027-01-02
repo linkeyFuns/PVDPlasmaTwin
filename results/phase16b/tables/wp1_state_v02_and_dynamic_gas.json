@@ -1,0 +1,30 @@
+{
+  "v02_save_load_ok": true,
+  "legacy_v01_additive_migration_ok": true,
+  "ar_star_effective_pool_rejected_as_spectroscopic_level": true,
+  "dynamic_gas_reference_export_ok": true,
+  "dynamic_gas": {
+    "converged": true,
+    "n_periods": 54,
+    "state_schema_version": "0.2.0",
+    "gas_temperature_min_K": 1085.5072574601584,
+    "gas_temperature_max_K": 1546.2348724729732,
+    "gas_temperature_variation_K": 460.7276150128148,
+    "gas_pressure_min_Pa": 1.170130056894072,
+    "gas_pressure_max_Pa": 2.0045268344686122,
+    "gas_pressure_variation_Pa": 0.8343967775745402,
+    "ideal_gas_max_relative_error": 2.031054077003564e-16,
+    "internal_energy_relation_max_relative_error": 2.1905119296136783e-16,
+    "species_totals_keys": [
+      "Al_total_ion",
+      "Al_total_neutral",
+      "Ar_total",
+      "Ar_total_ion",
+      "Ar_total_neutral",
+      "metal_total_ion",
+      "metal_total_neutral"
+    ],
+    "extension_fields_exported": true,
+    "elapsed_s": 8.610477000000174
+  }
+}

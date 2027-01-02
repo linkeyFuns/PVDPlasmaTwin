@@ -1,0 +1,46 @@
+{
+  "example_spec_validation_ok": true,
+  "example_task_order": [
+    "pure_ar_steady",
+    "spectra_from_pure_ar"
+  ],
+  "example_compatibility_ok": true,
+  "example_prerequisites_ok": true,
+  "example_first_run_counts": {
+    "pending": 0,
+    "running": 0,
+    "success": 2,
+    "cached": 0,
+    "failed": 0,
+    "skipped": 0
+  },
+  "example_cached_run_counts": {
+    "pending": 0,
+    "running": 0,
+    "success": 0,
+    "cached": 2,
+    "failed": 0,
+    "skipped": 0
+  },
+  "status_schema": "pvdplasmatwin_batch_status",
+  "status_counts": {
+    "pending": 0,
+    "running": 0,
+    "success": 0,
+    "cached": 2,
+    "failed": 0,
+    "skipped": 0
+  },
+  "status_file_exists": true,
+  "failure_recovery": {
+    "initial_failed_type": "PrerequisiteError",
+    "initial_dependent_skipped": true,
+    "initial_dependent_error_type": "DependencyFailed",
+    "initial_independent_success": true,
+    "repaired_failed_task_status": "success",
+    "repaired_dependent_status": "success",
+    "repaired_independent_cached": true,
+    "repaired_failed_count": 0,
+    "repaired_skipped_count": 0
+  }
+}

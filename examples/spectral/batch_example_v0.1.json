@@ -1,0 +1,34 @@
+{
+  "schema": "pvdplasmatwin_batch_spec",
+  "schema_version": "0.1.0",
+  "batch_id": "phase16b-spectral-example",
+  "description": "Reproducible Phase 16B example: run a real backend pure-Ar condition, then run the multi-timepoint dual-zone spectral pipeline from its exported state using the explicitly labelled synthetic contract_test backend.",
+  "notes": [
+    "contract_test spectra are synthetic protocol-test records, NOT physical spectra and NOT experimental validation.",
+    "All relative paths resolve from this spec directory."
+  ],
+  "defaults": {
+    "max_retries": 0
+  },
+  "tasks": [
+    {
+      "task_id": "pure_ar_steady",
+      "kind": "condition",
+      "description": "Pure-Ar 0D steady condition config (synthetic benchmark rates)",
+      "config_path": "../configs/condition_pure_ar_steady_v0.1.json",
+      "output_subdir": "pure_ar_steady"
+    },
+    {
+      "task_id": "spectra_from_pure_ar",
+      "kind": "spectral",
+      "description": "Contract-test spectral pipeline from the condition task's exported PlasmaState",
+      "depends_on": ["pure_ar_steady"],
+      "state_from_task": "pure_ar_steady",
+      "backend": "contract_test",
+      "request_id": "phase16b-example-pure-ar-spectra",
+      "created_utc": "2027-01-02T00:00:00Z",
+      "output_subdir": "spectra_from_pure_ar",
+      "include_transitions": false
+    }
+  ]
+}

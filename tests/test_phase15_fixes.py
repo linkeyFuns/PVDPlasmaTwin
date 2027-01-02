@@ -580,7 +580,7 @@ def test_cli_phase15_integrated_coupling_and_continuation_flags_propagate(tmp_pa
     assert not any("gas_internal_energy" in name or "hot_electron" in name for name in default_model.state_names)
 
 
-def test_hipims_export_records_phase15_coupling_metadata_without_changing_schema():
+def test_hipims_export_records_phase15_coupling_metadata_with_additive_v02_fields():
     from types import SimpleNamespace
 
     import pandas as pd
@@ -631,16 +631,20 @@ def test_hipims_export_records_phase15_coupling_metadata_without_changing_schema
         dense_solution=None,
     )
     state = hipims_periodic_to_plasma_state(model, solution, mode="B", state_id="phase15-export-metadata")
-    assert SCHEMA_VERSION == "0.1.0"
+    assert SCHEMA_VERSION == "0.2.0"
     coupling = state.applicability["phase15_integrated_coupling"]
     assert coupling["enabled"] is True
     assert coupling["neutral_gas_dynamic"] is True
     assert coupling["ar_star_penning"] is False
     assert coupling["two_group_electrons"] is False
     assert coupling["state_size"] == 12
-    assert coupling["extension_fields_exported_in_plasma_state"] is False
+    assert coupling["extension_fields_exported_in_plasma_state"] is True
     assert state.provenance["phase15_integrated_coupling"] == coupling
     assert set(state.species_ids) == {"Ar", "Ar+", "Al", "Al+"}
+    assert state.gas_density_m3 is not None
+    assert state.gas_internal_energy_density_J_m3 is not None
+    assert state.gas_temperature_K.shape == (3, 2)
+    assert state.gas_pressure_Pa.shape == (3, 2)
 
 
 def test_wp4_converged_checkpoint_reuse_returns_metrics_instead_of_failure(tmp_path):

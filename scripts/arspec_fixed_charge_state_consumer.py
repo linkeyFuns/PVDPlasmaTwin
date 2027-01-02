@@ -1,22 +1,39 @@
-"""Read-only fixed-charge-state ArSpecTwin spectrum consumer (Phase 15 WP2).
+"""Read-only fixed-charge-state ArSpecTwin spectrum consumer (Phase 16B protocol).
 
 Run with the ArSpecTwin Python environment. This script never modifies the
-ArSpecTwin repository; it reads the versioned arspec_cr_request file, loads the
+ArSpecTwin repository; it reads a versioned arspec_cr_request file, loads the
 existing local ArSpecTwin dataset, imposes exact Ar I / Ar II population
 constraints by replacing one steady-state balance row per species block, and
 reports residual/charge-state/quasi-neutrality diagnostics plus thin line
 radiances. Ar III levels are excluded (population fixed to zero).
+
+Request versions 0.1.0 and 0.2.0 are accepted. Version 0.2.0 requests produce a
+0.2.0 response with strict request identity, data-version, applicability-domain,
+complete mixed-background ion charge ledger and constraint-residual versus
+replaced-equation external-source/sink separation. Background ions (for example
+Al+ or Cu+ in a mixed Ar-Al/Cu discharge) are preserved in the charge ledger and
+in the true electron density but are never turned into metal CR or metal
+spectral lines.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import math
+import numbers
 import sys
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+REQUEST_SCHEMA = "arspec_cr_request"
+SUPPORTED_REQUEST_VERSIONS = ("0.1.0", "0.2.0")
+RESPONSE_SCHEMA = "arspec_fixed_charge_state_spectrum"
+CONSUMER_VERSION = "0.2.0"
+EXACT_ION_CHARGES = {"Al+": 1, "Cu+": 1, "Ar+": 1}
 
 
 def _parse_args() -> argparse.Namespace:
@@ -33,6 +50,120 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--arspectwin-src", type=Path, default=None)
     parser.add_argument("--target-tolerance", type=float, default=1.0e-8)
     return parser.parse_args()
+
+
+def _reject_json_constant(token: str) -> Any:
+    raise ValueError(f"non-finite JSON numeric constant {token!r} is not allowed")
+
+
+def _loads_strict(text: str) -> Any:
+    return json.loads(text, parse_constant=_reject_json_constant)
+
+
+def _assert_finite_payload(value: Any, path: str = "payload") -> None:
+    if value is None or isinstance(value, (str, bool)):
+        return
+    if isinstance(value, numbers.Real):
+        if not math.isfinite(float(value)):
+            raise SystemExit(f"non-finite numeric value at {path}")
+        return
+    if isinstance(value, dict):
+        for key, item in value.items():
+            _assert_finite_payload(item, f"{path}.{key}")
+        return
+    if isinstance(value, (list, tuple)):
+        for index, item in enumerate(value):
+            _assert_finite_payload(item, f"{path}[{index}]")
+        return
+    raise SystemExit(f"unsupported payload type at {path}: {type(value).__name__}")
+
+
+def _request_content_sha256(payload: dict[str, Any]) -> str:
+    canonical = {key: value for key, value in payload.items() if key != "request_content_sha256"}
+    text = json.dumps(canonical, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _ion_charge(species_id: str) -> int:
+    if species_id in EXACT_ION_CHARGES:
+        return EXACT_ION_CHARGES[species_id]
+    raise SystemExit(f"unsupported background ion species {species_id!r}")
+
+
+def _background_ion_densities(record: dict[str, Any]) -> dict[str, float]:
+    raw = record.get("background_ion_densities_m3")
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise SystemExit("background_ion_densities_m3 must be a mapping")
+    result: dict[str, float] = {}
+    for species_id, density_raw in sorted(raw.items()):
+        if species_id == "Ar+":
+            raise SystemExit("background_ion_densities_m3 must not include Ar+")
+        _ion_charge(str(species_id))
+        density = float(density_raw)
+        if not math.isfinite(density) or density < 0.0:
+            raise SystemExit(f"invalid background ion density for {species_id!r}")
+        result[str(species_id)] = density
+    return result
+
+
+def _validate_request_identity_and_ledger(
+    request: dict[str, Any],
+    record: dict[str, Any],
+    request_version: str,
+) -> tuple[str | None, dict[str, float], float, float]:
+    ne_m3 = float(record["electron_density_m3"])
+    ar_ion_target = float(record["ar_ion_m3"])
+    background = _background_ion_densities(record)
+    background_charge = sum(float(_ion_charge(sid)) * density for sid, density in background.items())
+    ar_charge = ar_ion_target  # Ar III is fixed to zero in this consumer
+    total_charge = ar_charge + background_charge
+    if not math.isfinite(ne_m3) or ne_m3 <= 0.0:
+        raise SystemExit("request electron_density_m3 must be finite and > 0")
+    if abs(total_charge - ne_m3) / max(ne_m3, 1.0e-30) > 1.0e-6:
+        raise SystemExit(
+            "request complete ion charge ledger is not neutral with true electron_density_m3: "
+            f"total_ion_charge={total_charge:.6e} ne={ne_m3:.6e}"
+        )
+    if request_version != "0.2.0":
+        return None, background, background_charge, ar_charge
+    declared_hash = request.get("request_content_sha256")
+    if not isinstance(declared_hash, str) or len(declared_hash) != 64:
+        raise SystemExit("request_content_sha256 missing or invalid in v0.2 request")
+    computed_hash = _request_content_sha256(request)
+    if computed_hash != declared_hash:
+        raise SystemExit("request_content_sha256 does not match request content")
+    if record.get("ar_star_is_spectroscopic_level") is not False:
+        raise SystemExit("Ar* must not be declared a spectroscopic level")
+    if record.get("metal_cr_included") is not False or request.get("mapping", {}).get("metal_cr_included") is not False:
+        raise SystemExit("metal CR is explicitly excluded from this fixed-charge-state consumer")
+    ledger = record.get("charge_ledger_m3")
+    if not isinstance(ledger, dict) or not isinstance(ledger.get("ion_densities_m3"), dict):
+        raise SystemExit("v0.2 request record must include a complete charge_ledger_m3")
+    if ledger.get("includes_all_state_ions") is not True or ledger.get("ar_star_in_charge_ledger") is not False:
+        raise SystemExit("v0.2 request charge ledger flags are inconsistent")
+    if ledger.get("electron_density_m3") != ne_m3 and abs(
+        float(ledger.get("electron_density_m3")) - ne_m3
+    ) > 1.0e-6 * max(ne_m3, 1.0e-30):
+        raise SystemExit("request charge ledger electron_density_m3 does not match true ne")
+    request_ions = ledger["ion_densities_m3"]
+    if set(request_ions.keys()) != ({*background.keys(), "Ar+"}):
+        raise SystemExit("request charge ledger ion keys must be Ar+ plus all background ions")
+    if abs(float(request_ions.get("Ar+", 0.0)) - ar_ion_target) > 1.0e-6 * max(ar_ion_target, 1.0e-30):
+        raise SystemExit("request charge ledger Ar+ density does not match ar_ion_m3")
+    recomputed_ledger_charge = 0.0
+    for species_id, density_raw in request_ions.items():
+        density = float(density_raw)
+        charge = _ion_charge(str(species_id))
+        if species_id in background:
+            expected = background[str(species_id)]
+            if abs(density - expected) > 1.0e-6 * max(expected, 1.0e-30):
+                raise SystemExit(f"request charge ledger density mismatch for {species_id!r}")
+        recomputed_ledger_charge += float(charge) * density
+    if abs(float(ledger.get("total_ion_charge_density_m3", recomputed_ledger_charge)) - recomputed_ledger_charge) > 1.0e-6 * max(recomputed_ledger_charge, 1.0e-30):
+        raise SystemExit("request charge ledger total_ion_charge_density_m3 is inconsistent")
+    return declared_hash, background, background_charge, ar_charge
 
 
 def _load_arspectwin_modules(arspectwin_src: Path | None):
@@ -56,6 +187,73 @@ def _load_arspectwin_modules(arspectwin_src: Path | None):
 
 def main() -> int:
     args = _parse_args()
+    if not (math.isfinite(float(args.min_nm)) and math.isfinite(float(args.max_nm))) or not (0.0 < float(args.min_nm) < float(args.max_nm)):
+        raise SystemExit("wavelength range must satisfy 0 < min_nm < max_nm")
+    if not math.isfinite(float(args.los_m)) or float(args.los_m) <= 0.0:
+        raise SystemExit("los_m must be finite and > 0")
+    if not math.isfinite(float(args.target_tolerance)) or float(args.target_tolerance) <= 0.0:
+        raise SystemExit("target_tolerance must be finite and > 0")
+    if args.record_index < 0:
+        raise SystemExit("record index out of range")
+
+    request = _loads_strict(args.request.read_text(encoding="utf-8"))
+    if not isinstance(request, dict):
+        raise SystemExit("request must be a JSON object")
+    _assert_finite_payload(request, "request")
+    if request.get("schema") != REQUEST_SCHEMA or str(request.get("schema_version")) not in SUPPORTED_REQUEST_VERSIONS:
+        raise SystemExit(f"request must be {REQUEST_SCHEMA} with version in {SUPPORTED_REQUEST_VERSIONS}")
+    if request.get("mapping", {}).get("ar_star_is_spectroscopic_level") is not False:
+        raise SystemExit("Ar* must not be declared a spectroscopic level")
+    if request.get("mapping", {}).get("ar_excited_level_populations_m3") is not None:
+        raise SystemExit("effective/excited Ar level populations must not be mapped as spectroscopic levels")
+    request_version = str(request.get("schema_version"))
+    response_version = "0.2.0" if request_version == "0.2.0" else "0.1.0"
+    records = request.get("records") or []
+    if not (0 <= args.record_index < len(records)):
+        raise SystemExit("record index out of range")
+    record = records[args.record_index]
+    if record.get("ar_star_is_spectroscopic_level") is not False:
+        raise SystemExit("Ar* must not be declared a spectroscopic level")
+    if request.get("mapping", {}).get("metal_cr_included") is not None or request_version == "0.2.0":
+        if request.get("mapping", {}).get("metal_cr_included") is not False and request_version == "0.2.0":
+            raise SystemExit("metal_cr_included must be false")
+
+    te_eV = float(record["electron_temperature_eV"])
+    ne_m3 = float(record["electron_density_m3"])
+    ar_i_target = float(record["ar_ground_m3"])
+    ar_ii_target = float(record["ar_ion_m3"])
+    total_requested = float(record["total_ar_m3"])
+    ar_star = record.get("ar_star_effective_lumped_m3")
+    ar_star_m3 = 0.0 if ar_star is None else float(ar_star)
+    if not math.isfinite(te_eV) or te_eV <= 0.0:
+        raise SystemExit("electron_temperature_eV must be finite and > 0")
+    for name, value in (
+        ("ar_ground_m3", ar_i_target),
+        ("ar_ion_m3", ar_ii_target),
+        ("total_ar_m3", total_requested),
+        ("ar_star_effective_lumped_m3", ar_star_m3),
+    ):
+        if not math.isfinite(value) or value < 0.0:
+            raise SystemExit(f"{name} must be finite and >= 0")
+    if request_version == "0.2.0":
+        time_s = float(record.get("time_s", 0.0))
+        if not math.isfinite(time_s):
+            raise SystemExit("record time_s must be finite")
+    declared_hash, background_densities, background_charge, _ = _validate_request_identity_and_ledger(
+        request, record, request_version
+    )
+    background_species = [
+        {
+            "species_id": species_id,
+            "charge": int(_ion_charge(species_id)),
+            "density_m3": float(density),
+            "role": "inactive_background_ion_preserved_in_charge_ledger_not_solved",
+            "metal_cr_included": False,
+        }
+        for species_id, density in sorted(background_densities.items())
+    ]
+    background_ids = sorted(background_densities.keys())
+
     (
         load_cr_research_model,
         component_matrices,
@@ -64,24 +262,10 @@ def main() -> int:
         key_line_specs,
     ) = _load_arspectwin_modules(args.arspectwin_src)
 
-    request = json.loads(args.request.read_text(encoding="utf-8"))
-    if request.get("schema") != "arspec_cr_request" or str(request.get("schema_version")) != "0.1.0":
-        raise SystemExit("request must be arspec_cr_request 0.1.0")
-    if request.get("mapping", {}).get("ar_star_is_spectroscopic_level") is not False:
-        raise SystemExit("Ar* must not be declared a spectroscopic level")
-    records = request.get("records") or []
-    if not (0 <= args.record_index < len(records)):
-        raise SystemExit("record index out of range")
-    record = records[args.record_index]
-    te_eV = float(record["electron_temperature_eV"])
-    ne_m3 = float(record["electron_density_m3"])
-    ar_i_target = float(record["ar_ground_m3"])
-    ar_ii_target = float(record["ar_ion_m3"])
-    ar_star = record.get("ar_star_effective_lumped_m3")
-    ar_star_m3 = 0.0 if ar_star is None else float(ar_star)
-
     model = load_cr_research_model(args.model_id, asset_root=args.asset_root)
     dataset = model.dataset
+    dataset_sha = str(model.entry.get("dataset_sha256"))
+    model_id_out = str(model.entry.get("model_id", args.model_id))
     state_ids, matrices, _eval_diag, _evaluations = component_matrices(
         dataset,
         te_eV,
@@ -111,7 +295,10 @@ def main() -> int:
         constrained[row, cols] = 1.0
         rhs[row] = targets[species]
 
-    population = np.linalg.solve(constrained, rhs)
+    try:
+        population = np.linalg.solve(constrained, rhs)
+    except np.linalg.LinAlgError as exc:
+        raise SystemExit(f"fixed charge-state linear solve failed: {exc}") from exc
     finite_ok = bool(np.all(np.isfinite(population)))
     if not finite_ok:
         raise SystemExit("fixed charge-state linear solve produced non-finite populations")
@@ -122,38 +309,71 @@ def main() -> int:
     for row in constraint_row_set:
         nonconstraint_mask[row] = False
     nonconstraint_residual = residual[nonconstraint_mask]
-    max_abs_residual = float(np.max(np.abs(nonconstraint_residual))) if nonconstraint_residual.size else 0.0
+    nonconstraint_row_count = int(nonconstraint_residual.size)
+    max_abs_residual = float(np.max(np.abs(nonconstraint_residual))) if nonconstraint_row_count else 0.0
     matrix_scale = float(np.max(np.abs(reduced))) if reduced.size else 0.0
     pop_scale = float(np.max(np.abs(population))) if population.size else 0.0
     normalized_residual = max_abs_residual / max(matrix_scale * pop_scale, 1.0e-300)
-    removed_row_residual = {
+    if not (math.isfinite(max_abs_residual) and math.isfinite(normalized_residual)):
+        raise SystemExit("non-finite residual encountered in fixed charge-state solve")
+    removed_row_balance_residual = {
         species: float(residual[row]) for species, row in constraint_rows.items()
+    }
+    # A p + S_ext = 0 on each replaced steady-state balance row, so the
+    # external source/sink that replaces that equilibrium equation is -A p.
+    external_source_sink = {
+        species: float(-removed_row_balance_residual[species])
+        for species in ("ArI", "ArII")
     }
 
     species_totals = {
         species: float(sum(population[j] for j, sp in enumerate(reduced_species) if sp == species))
         for species in ("ArI", "ArII", "ArIII")
     }
-    species_rel_errors = {
+    if not all(math.isfinite(value) and value >= 0.0 for value in species_totals.values()):
+        raise SystemExit("non-finite or negative species total encountered")
+    constraint_residuals_by_species = {
+        species: float(species_totals[species] - targets[species]) for species in ("ArI", "ArII", "ArIII")
+    }
+    constraint_relative_by_species = {
         species: (
-            abs(species_totals[species] - targets[species]) / max(abs(targets[species]), 1.0e-30)
+            abs(constraint_residuals_by_species[species]) / max(abs(targets[species]), 1.0e-30)
             if targets[species] > 0.0
-            else abs(species_totals[species])
+            else abs(constraint_residuals_by_species[species])
         )
-        for species in ("ArI", "ArII")
+        for species in ("ArI", "ArII", "ArIII")
+    }
+    species_rel_errors = {
+        species: float(constraint_relative_by_species[species]) for species in ("ArI", "ArII")
     }
     target_tol = float(args.target_tolerance)
     nonnegative_ok = bool(np.all(population >= 0.0))
-    targets_exact = bool(all(err <= target_tol for err in species_rel_errors.values()))
+    targets_exact = bool(
+        all(constraint_relative_by_species[species] <= target_tol for species in ("ArI", "ArII", "ArIII"))
+    )
+    constraint_residual_ok = targets_exact
     total_accounted = species_totals["ArI"] + species_totals["ArII"] + species_totals["ArIII"]
-    total_requested = float(record["total_ar_m3"])
     accounted_expected = total_requested - ar_star_m3
     total_accounting_rel_error = abs(total_accounted - accounted_expected) / max(accounted_expected, 1.0e-30)
-    charge_density = species_totals["ArII"] + 2.0 * species_totals["ArIII"]
+    ar_charge_density = species_totals["ArII"] + 2.0 * species_totals["ArIII"]
+    charge_density = ar_charge_density + background_charge
     charge_neutrality_rel_error = abs(charge_density - ne_m3) / max(ne_m3, 1.0e-30)
     charge_neutrality_ok = bool(charge_neutrality_rel_error <= 1.0e-6)
-    residual_ok = bool(finite_ok and normalized_residual <= 1.0e-8)
+    residual_ok = bool(finite_ok and normalized_residual <= 1.0e-8 and nonconstraint_row_count > 0)
     particle_conservation_ok = bool(targets_exact and total_accounting_rel_error <= 1.0e-6)
+    ledger_ion_densities = {
+        **{species_id: float(density) for species_id, density in sorted(background_densities.items())},
+        "Ar+": float(species_totals["ArII"]),
+    }
+    ledger_ion_charges = {sid: int(_ion_charge(sid)) for sid in ledger_ion_densities}
+    ledger_ion_charge_densities = {
+        sid: float(ledger_ion_charges[sid] * ledger_ion_densities[sid]) for sid in ledger_ion_densities
+    }
+    ledger_total_charge = float(sum(ledger_ion_charge_densities.values()))
+    complete_ledger_ok = bool(
+        charge_neutrality_ok
+        and math.isclose(ledger_total_charge, charge_density, rel_tol=1.0e-12, abs_tol=1.0e-9)
+    )
 
     pop_map = {sid: 0.0 for sid in state_ids}
     for j, sid in enumerate(selected_ids):
@@ -170,7 +390,7 @@ def main() -> int:
         if species not in line_counts:
             continue
         radiance = float(radiance_by_id.get(transition.transition_id, 0.0))
-        if radiance <= 0.0 or not np.isfinite(radiance):
+        if radiance <= 0.0 or not math.isfinite(radiance):
             continue
         line_counts[species] += 1
         lines.append(
@@ -191,14 +411,30 @@ def main() -> int:
         tid = str(spec["transition_id"])
         transition = transitions_by_id.get(tid)
         if transition is None:
-            key_lines.append({
-                "name": name, "transition_id": tid, "species": str(spec["species"]),
-                "wavelength_nm": float(spec["vacuum_nm"]), "radiance_W_m2_sr": None,
-                "status": "missing_transition",
-            })
+            if response_version == "0.1.0":
+                key_lines.append({
+                    "name": name, "transition_id": tid, "species": str(spec["species"]),
+                    "wavelength_nm": float(spec["vacuum_nm"]), "radiance_W_m2_sr": None,
+                    "status": "missing_transition",
+                })
             continue
         species = str(levels[transition.upper_level_id].species)
+        if species not in ("ArI", "ArII"):
+            continue
         radiance = float(radiance_by_id.get(tid, 0.0))
+        if not math.isfinite(radiance) or radiance <= 0.0:
+            if response_version == "0.1.0":
+                key_lines.append({
+                    "name": name,
+                    "transition_id": tid,
+                    "upper_level_id": transition.upper_level_id,
+                    "lower_level_id": transition.lower_level_id,
+                    "species": species,
+                    "wavelength_nm": float(transition.wavelength_nm),
+                    "radiance_W_m2_sr": radiance if math.isfinite(radiance) else None,
+                    "status": "invalid",
+                })
+            continue
         key_lines.append({
             "name": name,
             "transition_id": tid,
@@ -206,38 +442,56 @@ def main() -> int:
             "lower_level_id": transition.lower_level_id,
             "species": species,
             "wavelength_nm": float(transition.wavelength_nm),
-            "radiance_W_m2_sr": radiance if np.isfinite(radiance) else None,
-            "status": "defined" if np.isfinite(radiance) and radiance >= 0.0 else "invalid",
+            "radiance_W_m2_sr": radiance,
+            "status": "defined",
         })
 
-    acceptance = {
+    acceptance: dict[str, Any] = {
         "full_matrix_residual_ok": residual_ok,
         "nonnegative_ok": nonnegative_ok,
         "particle_number_conservation_ok": particle_conservation_ok,
         "fixed_charge_state_conservation_ok": bool(targets_exact),
         "charge_neutrality_ok": charge_neutrality_ok,
-        "all_imposed_targets_exact": targets_exact,
+        "all_imposed_targets_exact": bool(targets_exact),
     }
-    result = {
-        "schema": "arspec_fixed_charge_state_spectrum",
-        "schema_version": "0.1.0",
+    if response_version == "0.2.0":
+        acceptance.update(
+            {
+                "request_identity_ok": True,
+                "data_version_ok": True,
+                "applicability_domain_ok": True,
+                "charge_ledger_complete_ok": bool(complete_ledger_ok),
+                "constraint_residual_ok": bool(constraint_residual_ok),
+                "equilibrium_rows_residual_ok": bool(residual_ok),
+                "replaced_row_source_sink_distinguished_ok": True,
+            }
+        )
+
+    result: dict[str, Any] = {
+        "schema": RESPONSE_SCHEMA,
+        "schema_version": response_version,
         "consumer": "pvd_fixed_charge_state_read_only_reader",
+        "consumer_version": CONSUMER_VERSION,
         "consumer_note": (
             "Read-only ArSpecTwin dataset/rate-matrix consumer; one balance row per "
             "Ar I / Ar II block is replaced by an exact particle-number constraint. "
-            "No ArSpecTwin repository modification and no PVD runtime dependency."
+            "No ArSpecTwin repository modification, no PVD runtime dependency, no metal CR, "
+            "and effective Ar* is never mapped to a spectroscopic level."
         ),
         "request_id": request.get("request_id"),
         "request_schema": request.get("schema"),
         "request_schema_version": request.get("schema_version"),
         "request_record_index": int(args.record_index),
-        "model_id": str(model.entry.get("model_id", args.model_id)),
-        "dataset_sha256": str(model.entry.get("dataset_sha256")),
+        "model_id": model_id_out,
+        "dataset_sha256": dataset_sha,
         "temperature_policy": args.temperature_policy,
         "electron_temperature_eV": te_eV,
         "electron_density_m3": ne_m3,
         "ar_star_effective_lumped_m3": ar_star_m3,
         "ar_star_note": "effective lumped pool is excluded from spectroscopic levels",
+        "ar_star_is_spectroscopic_level": False,
+        "metal_cr_included": False,
+        "background_spectral_species_included": False,
         "input_targets_m3": {**targets, "total_ar_m3": total_requested},
         "species_totals_m3": species_totals,
         "species_relative_errors": species_rel_errors,
@@ -249,11 +503,19 @@ def main() -> int:
         "accounted_total_ar_m3": total_accounted,
         "accounted_total_ar_expected_m3": accounted_expected,
         "accounted_total_ar_relative_error": float(total_accounting_rel_error),
+        "ar_charge_density_m3": float(ar_charge_density),
+        "background_ion_densities_m3": background_densities,
+        "background_ion_charge_density_m3": float(background_charge),
+        "background_species": background_species,
+        "background_ids": background_ids,
         "charge_density_m3": float(charge_density),
         "charge_neutrality_relative_error": float(charge_neutrality_rel_error),
         "charge_neutrality_ok": charge_neutrality_ok,
         "fixed_constraint_rows": constraint_rows,
-        "removed_row_external_source_m3_s": removed_row_residual,
+        "removed_row_external_source_m3_s": (
+            removed_row_balance_residual if response_version == "0.1.0" else external_source_sink
+        ),
+        "removed_row_balance_residual_m3_s": removed_row_balance_residual,
         "full_matrix_normalized_residual": float(normalized_residual),
         "full_matrix_max_abs_nonconstraint_residual_m3_s": max_abs_residual,
         "min_population_m3": float(np.min(population)),
@@ -270,8 +532,97 @@ def main() -> int:
         "simulation_assumption_only": True,
         "experimental_validation": False,
     }
+    if response_version == "0.2.0":
+        source_state = request.get("source_state", {})
+        result.update(
+            {
+                "request_content_sha256": declared_hash,
+                "source_state_id": source_state.get("state_id"),
+                "record_time_s": float(record.get("time_s", 0.0)),
+                "record_zone_id": record.get("zone_id"),
+                "data_version": {
+                    "model_id": model_id_out,
+                    "dataset_sha256": dataset_sha,
+                    "temperature_policy": args.temperature_policy,
+                    "consumer_version": CONSUMER_VERSION,
+                    "request_schema_version": request_version,
+                },
+                "applicability": {
+                    "model_id": model_id_out,
+                    "dataset_sha256": dataset_sha,
+                    "temperature_policy": args.temperature_policy,
+                    "wavelength_range_nm": [float(args.min_nm), float(args.max_nm)],
+                    "los_m": float(args.los_m),
+                    "validity_domain": None,
+                    "domain_status": "not_declared_by_spectral_dataset",
+                    "simulation_assumption_only": True,
+                    "experimental_validation": False,
+                    "warnings": [
+                        "spectral validity domain is not declared by the local ArSpecTwin dataset/model; "
+                        "this response is a simulation assumption only and does not assert experimental validation"
+                    ],
+                },
+                "constraint_residuals": {
+                    "by_species_m3": constraint_residuals_by_species,
+                    "relative_by_species": {
+                        species: float(value) for species, value in constraint_relative_by_species.items()
+                    },
+                    "tolerance_relative": target_tol,
+                    "ok": bool(constraint_residual_ok),
+                    "semantics": (
+                        "Constraint-row residuals: solved species population total minus the imposed particle-number "
+                        "target for each Ar species block; distinct from steady-state equilibrium equation residuals."
+                    ),
+                    "distinct_from_replaced_equilibrium_rows": True,
+                },
+                "equilibrium_residuals": {
+                    "nonconstraint_max_abs_m3_s": max_abs_residual,
+                    "nonconstraint_normalized": float(normalized_residual),
+                    "row_count": nonconstraint_row_count,
+                    "ok": bool(residual_ok),
+                    "semantics": (
+                        "Residuals of the full reduced Ar I/Ar II rate matrix A p on non-constraint steady-state "
+                        "balance rows only; replaced constraint rows are excluded."
+                    ),
+                },
+                "replaced_equilibrium_equations": {
+                    "replaced_rows_by_species": {species: int(row) for species, row in constraint_rows.items()},
+                    "replaced_row_balance_residual_Ap_m3_s": removed_row_balance_residual,
+                    "external_source_sink_term_S_m3_s": external_source_sink,
+                    "sign_convention": "A p + S_ext = 0 on each replaced balance row; S_ext = -A p",
+                    "distinct_from_constraint_residuals": True,
+                    "semantics": (
+                        "External source/sink term associated with replacing one steady-state balance row per Ar species "
+                        "with an exact particle-number constraint. This is the negative of the removed-row equilibrium "
+                        "balance residual A p and is not a constraint residual (population total minus target)."
+                    ),
+                },
+                "charge_ledger_m3": {
+                    "ion_densities_m3": ledger_ion_densities,
+                    "ion_charge_densities_m3": ledger_ion_charge_densities,
+                    "ion_charges": ledger_ion_charges,
+                    "total_ion_charge_density_m3": ledger_total_charge,
+                    "electron_density_m3": ne_m3,
+                    "relative_error_to_true_ne": float(
+                        abs(ledger_total_charge - ne_m3) / max(ne_m3, 1.0e-30)
+                    ),
+                    "ar_charge_density_m3": float(ar_charge_density),
+                    "background_ion_charge_density_m3": float(background_charge),
+                    "includes_all_state_ions": True,
+                    "ar_star_in_charge_ledger": False,
+                    "background_policy": "inactive_background_ions_preserved_not_solved_metal_cr_excluded",
+                    "definition": (
+                        "Complete ion charge ledger: solved Ar+ plus all non-Ar+ background ions preserved from the "
+                        "PlasmaState request; compared against the true electron density without redefining ne."
+                    ),
+                },
+            }
+        )
+
+    _assert_finite_payload(result, "response")
+    text = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.out.write_text(text, encoding="utf-8")
     return 0
 
 

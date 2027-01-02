@@ -1,0 +1,91 @@
+{
+  "request_v02_checks_ok": true,
+  "mixed_background_true_ne_and_charge_ledger_ok": true,
+  "accepted_response_ok": true,
+  "accepted_charge_neutrality_relative_error": 0.0,
+  "accepted_ar_star_not_spectroscopic": true,
+  "mixed_background_ions": [
+    "Al+",
+    "Cu+"
+  ],
+  "truth_electron_density_m3": 1.3e+16,
+  "ledger_total_ion_charge_density_m3": 1.3e+16,
+  "mutations_total": 14,
+  "mutations_rejected": 14,
+  "all_mutations_rejected": true,
+  "mutations": {
+    "nonfinite_radiance": {
+      "rejected": true,
+      "n_failures": 3,
+      "first_failure": "non-finite or unsupported numeric value at result.lines[0].radiance_W_m2_sr"
+    },
+    "infinite_wavelength": {
+      "rejected": true,
+      "n_failures": 4,
+      "first_failure": "non-finite or unsupported numeric value at result.lines[0].wavelength_nm"
+    },
+    "request_id_mismatch": {
+      "rejected": true,
+      "n_failures": 3,
+      "first_failure": "request_id does not match request"
+    },
+    "request_hash_mismatch": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "request_content_sha256 does not match request identity"
+    },
+    "source_state_id_mismatch": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "source_state_id does not match request source_state.state_id"
+    },
+    "data_version_mismatch": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "data_version.dataset_sha256 must match top-level dataset_sha256"
+    },
+    "out_of_declared_temperature_domain": {
+      "rejected": true,
+      "n_failures": 3,
+      "first_failure": "input electron_temperature_eV=2.500000e+00 is outside declared spectral applicability domain [5.000000e+00, 1.000000e+01]"
+    },
+    "wavelength_range_mismatch": {
+      "rejected": true,
+      "n_failures": 6,
+      "first_failure": "wavelength_range_nm must match applicability"
+    },
+    "missing_applicability": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "applicability mapping is required for v0.2 spectrum response"
+    },
+    "constraint_residual_violation": {
+      "rejected": true,
+      "n_failures": 4,
+      "first_failure": "constraint_residuals.by_species_m3[ArI] inconsistent with species total minus target"
+    },
+    "external_source_sink_violation": {
+      "rejected": true,
+      "n_failures": 3,
+      "first_failure": "replaced_equilibrium_equations external source/sink for ArI must equal -A p"
+    },
+    "constraint_external_not_distinguished": {
+      "rejected": true,
+      "n_failures": 2,
+      "first_failure": "replaced_equilibrium_equations.distinct_from_constraint_residuals must be true"
+    },
+    "incomplete_charge_ledger": {
+      "rejected": true,
+      "n_failures": 3,
+      "first_failure": "charge_ledger_m3.ion_densities_m3 keys must preserve every ion in the request ledger"
+    },
+    "zero_background_ion_density": {
+      "rejected": true,
+      "n_failures": 4,
+      "first_failure": "background_ion_densities_m3['Cu+'] does not preserve request background"
+    }
+  },
+  "contract_test_physical_spectrum": false,
+  "arspec_repository_modified": false,
+  "state_modified": false
+}

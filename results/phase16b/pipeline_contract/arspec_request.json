@@ -1,0 +1,638 @@
+{
+  "schema": "arspec_cr_request",
+  "schema_version": "0.2.0",
+  "request_id": "phase16b-validation-periodic",
+  "created_utc": "2027-01-02T00:00:00Z",
+  "producer": "pvdplasmatwin",
+  "producer_version": "0.2.0",
+  "source_state": {
+    "state_id": "phase16b-validation-periodic-mixed",
+    "schema_version": "0.2.0",
+    "mode": "B",
+    "n_times": 3,
+    "n_zones": 2,
+    "zone_ids": [
+      "IR",
+      "bulk"
+    ],
+    "time_s_range": [
+      0.0,
+      0.0002
+    ],
+    "species_ids": [
+      "Ar",
+      "Ar+",
+      "Ar*",
+      "Al",
+      "Al+",
+      "Cu",
+      "Cu+"
+    ]
+  },
+  "units": {
+    "electron_temperature_eV": "eV",
+    "gas_temperature_K": "K",
+    "electron_density_m3": "m^-3",
+    "heavy_density_m3": "m^-3",
+    "gas_pressure_Pa": "Pa",
+    "voltage_V": "V",
+    "current_A": "A",
+    "absorbed_power_W": "W",
+    "time_s": "s",
+    "uncertainty": "same unit as corresponding quantity (1-sigma)",
+    "eedf_energy": "eV",
+    "eedf_probability": "eV^-1"
+  },
+  "mapping": {
+    "ar_ground_m3": "species_densities_m3['Ar']",
+    "ar_ion_m3": "species_densities_m3['Ar+']",
+    "total_ar_m3": "sum of all Ar-element species in PlasmaState (Ar + Ar+ + Ar* if present)",
+    "ar_star_effective_lumped_m3": "species_densities_m3['Ar*'] if present; effective lumped pool only",
+    "ar_star_is_spectroscopic_level": false,
+    "ar_excited_level_populations_m3": null,
+    "excluded_as_excited_levels": [
+      "Ar*"
+    ],
+    "charge_ledger_m3": "all ions in source PlasmaState with true electron_density_m3; no ion omitted",
+    "background_ions_policy": "preserved in charge ledger; inactive for Ar-only fixed-charge-state CR matrix",
+    "metal_cr_included": false
+  },
+  "handling": {
+    "time_zone_policy": "one_record_per_time_zone_no_silent_aggregation",
+    "n_records": 6,
+    "zone_ids": [
+      "IR",
+      "bulk"
+    ],
+    "time_resolved": true,
+    "multi_zone": true,
+    "eedf_policy": "not_available_choose_explicit_assumption",
+    "ar_star_policy": "excluded_from_excited_levels_carried_separately",
+    "charge_ledger_complete": true,
+    "background_ions": [
+      "Al+",
+      "Cu+"
+    ],
+    "metal_cr_included": false,
+    "fixed_state_active_spectral_species": [
+      "ArI",
+      "ArII"
+    ],
+    "inactive_spectral_species": [
+      "ArIII"
+    ]
+  },
+  "eedf": {
+    "available": false,
+    "source": null,
+    "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+  },
+  "records": [
+    {
+      "record_index": 0,
+      "time_s": 0.0,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 2.5,
+      "electron_density_m3": 1.3e+16,
+      "total_ar_m3": 1.000101e+20,
+      "ar_ground_m3": 1e+20,
+      "ar_ion_m3": 1e+16,
+      "ar_star_effective_lumped_m3": 100000000000000.0,
+      "ar_star_present": true,
+      "ar_star_effective_lumped": true,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.5,
+      "gas_temperature_K": 300.0,
+      "voltage_V": null,
+      "current_A": null,
+      "absorbed_power_W": null,
+      "charge_ledger_m3": {
+        "ion_densities_m3": {
+          "Al+": 2000000000000000.0,
+          "Ar+": 1e+16,
+          "Cu+": 1000000000000000.0
+        },
+        "ion_charge_densities_m3": {
+          "Al+": 2000000000000000.0,
+          "Ar+": 1e+16,
+          "Cu+": 1000000000000000.0
+        },
+        "ion_charges": {
+          "Al+": 1,
+          "Ar+": 1,
+          "Cu+": 1
+        },
+        "total_ion_charge_density_m3": 1.3e+16,
+        "electron_density_m3": 1.3e+16,
+        "charge_neutrality_relative_error": 0.0,
+        "includes_all_state_ions": true,
+        "ar_star_in_charge_ledger": false,
+        "definition": "total_ion_charge_density_m3 = sum_species(charge * density) over all ions in PlasmaState species_densities_m3; must match true electron_density_m3"
+      },
+      "background_ion_densities_m3": {
+        "Al+": 2000000000000000.0,
+        "Cu+": 1000000000000000.0
+      },
+      "background_ion_charge_density_m3": 3000000000000000.0,
+      "background_neutral_densities_m3": {
+        "Al": 1e+18,
+        "Cu": 500000000000000.0
+      },
+      "background_species": [
+        "Al",
+        "Al+",
+        "Cu",
+        "Cu+"
+      ],
+      "background_policy": "inactive_background_ions_preserved_not_solved_metal_cr_excluded",
+      "metal_cr_included": false,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "Ar* effective lumped pool excluded from excited-level populations; not a spectroscopic level.",
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 1,
+      "time_s": 0.0,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 2.0,
+      "electron_density_m3": 1700000000000000.0,
+      "total_ar_m3": 5.000105e+19,
+      "ar_ground_m3": 5e+19,
+      "ar_ion_m3": 1000000000000000.0,
+      "ar_star_effective_lumped_m3": 50000000000000.0,
+      "ar_star_present": true,
+      "ar_star_effective_lumped": true,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.6,
+      "gas_temperature_K": 320.0,
+      "voltage_V": null,
+      "current_A": null,
+      "absorbed_power_W": null,
+      "charge_ledger_m3": {
+        "ion_densities_m3": {
+          "Al+": 500000000000000.0,
+          "Ar+": 1000000000000000.0,
+          "Cu+": 200000000000000.0
+        },
+        "ion_charge_densities_m3": {
+          "Al+": 500000000000000.0,
+          "Ar+": 1000000000000000.0,
+          "Cu+": 200000000000000.0
+        },
+        "ion_charges": {
+          "Al+": 1,
+          "Ar+": 1,
+          "Cu+": 1
+        },
+        "total_ion_charge_density_m3": 1700000000000000.0,
+        "electron_density_m3": 1700000000000000.0,
+        "charge_neutrality_relative_error": 0.0,
+        "includes_all_state_ions": true,
+        "ar_star_in_charge_ledger": false,
+        "definition": "total_ion_charge_density_m3 = sum_species(charge * density) over all ions in PlasmaState species_densities_m3; must match true electron_density_m3"
+      },
+      "background_ion_densities_m3": {
+        "Al+": 500000000000000.0,
+        "Cu+": 200000000000000.0
+      },
+      "background_ion_charge_density_m3": 700000000000000.0,
+      "background_neutral_densities_m3": {
+        "Al": 1e+18,
+        "Cu": 200000000000000.0
+      },
+      "background_species": [
+        "Al",
+        "Al+",
+        "Cu",
+        "Cu+"
+      ],
+      "background_policy": "inactive_background_ions_preserved_not_solved_metal_cr_excluded",
+      "metal_cr_included": false,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "Ar* effective lumped pool excluded from excited-level populations; not a spectroscopic level.",
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 2,
+      "time_s": 0.0001,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 3.0,
+      "electron_density_m3": 2.42e+16,
+      "total_ar_m3": 1.200202e+20,
+      "ar_ground_m3": 1.2e+20,
+      "ar_ion_m3": 2e+16,
+      "ar_star_effective_lumped_m3": 200000000000000.0,
+      "ar_star_present": true,
+      "ar_star_effective_lumped": true,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.52,
+      "gas_temperature_K": 310.0,
+      "voltage_V": null,
+      "current_A": null,
+      "absorbed_power_W": null,
+      "charge_ledger_m3": {
+        "ion_densities_m3": {
+          "Al+": 3000000000000000.0,
+          "Ar+": 2e+16,
+          "Cu+": 1200000000000000.0
+        },
+        "ion_charge_densities_m3": {
+          "Al+": 3000000000000000.0,
+          "Ar+": 2e+16,
+          "Cu+": 1200000000000000.0
+        },
+        "ion_charges": {
+          "Al+": 1,
+          "Ar+": 1,
+          "Cu+": 1
+        },
+        "total_ion_charge_density_m3": 2.42e+16,
+        "electron_density_m3": 2.42e+16,
+        "charge_neutrality_relative_error": 0.0,
+        "includes_all_state_ions": true,
+        "ar_star_in_charge_ledger": false,
+        "definition": "total_ion_charge_density_m3 = sum_species(charge * density) over all ions in PlasmaState species_densities_m3; must match true electron_density_m3"
+      },
+      "background_ion_densities_m3": {
+        "Al+": 3000000000000000.0,
+        "Cu+": 1200000000000000.0
+      },
+      "background_ion_charge_density_m3": 4200000000000000.0,
+      "background_neutral_densities_m3": {
+        "Al": 1e+18,
+        "Cu": 500000000000000.0
+      },
+      "background_species": [
+        "Al",
+        "Al+",
+        "Cu",
+        "Cu+"
+      ],
+      "background_policy": "inactive_background_ions_preserved_not_solved_metal_cr_excluded",
+      "metal_cr_included": false,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "Ar* effective lumped pool excluded from excited-level populations; not a spectroscopic level.",
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 3,
+      "time_s": 0.0001,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 2.2,
+      "electron_density_m3": 2950000000000000.0,
+      "total_ar_m3": 6.00021e+19,
+      "ar_ground_m3": 6e+19,
+      "ar_ion_m3": 2000000000000000.0,
+      "ar_star_effective_lumped_m3": 100000000000000.0,
+      "ar_star_present": true,
+      "ar_star_effective_lumped": true,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.62,
+      "gas_temperature_K": 330.0,
+      "voltage_V": null,
+      "current_A": null,
+      "absorbed_power_W": null,
+      "charge_ledger_m3": {
+        "ion_densities_m3": {
+          "Al+": 700000000000000.0,
+          "Ar+": 2000000000000000.0,
+          "Cu+": 250000000000000.0
+        },
+        "ion_charge_densities_m3": {
+          "Al+": 700000000000000.0,
+          "Ar+": 2000000000000000.0,
+          "Cu+": 250000000000000.0
+        },
+        "ion_charges": {
+          "Al+": 1,
+          "Ar+": 1,
+          "Cu+": 1
+        },
+        "total_ion_charge_density_m3": 2950000000000000.0,
+        "electron_density_m3": 2950000000000000.0,
+        "charge_neutrality_relative_error": 0.0,
+        "includes_all_state_ions": true,
+        "ar_star_in_charge_ledger": false,
+        "definition": "total_ion_charge_density_m3 = sum_species(charge * density) over all ions in PlasmaState species_densities_m3; must match true electron_density_m3"
+      },
+      "background_ion_densities_m3": {
+        "Al+": 700000000000000.0,
+        "Cu+": 250000000000000.0
+      },
+      "background_ion_charge_density_m3": 950000000000000.0,
+      "background_neutral_densities_m3": {
+        "Al": 1e+18,
+        "Cu": 200000000000000.0
+      },
+      "background_species": [
+        "Al",
+        "Al+",
+        "Cu",
+        "Cu+"
+      ],
+      "background_policy": "inactive_background_ions_preserved_not_solved_metal_cr_excluded",
+      "metal_cr_included": false,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "Ar* effective lumped pool excluded from excited-level populations; not a spectroscopic level.",
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 4,
+      "time_s": 0.0002,
+      "zone_id": "IR",
+      "zone_volume_m3": 0.001,
+      "electron_temperature_eV": 2.7,
+      "electron_density_m3": 1.86e+16,
+      "total_ar_m3": 1.1001515e+20,
+      "ar_ground_m3": 1.1e+20,
+      "ar_ion_m3": 1.5e+16,
+      "ar_star_effective_lumped_m3": 150000000000000.0,
+      "ar_star_present": true,
+      "ar_star_effective_lumped": true,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.51,
+      "gas_temperature_K": 305.0,
+      "voltage_V": null,
+      "current_A": null,
+      "absorbed_power_W": null,
+      "charge_ledger_m3": {
+        "ion_densities_m3": {
+          "Al+": 2500000000000000.0,
+          "Ar+": 1.5e+16,
+          "Cu+": 1100000000000000.0
+        },
+        "ion_charge_densities_m3": {
+          "Al+": 2500000000000000.0,
+          "Ar+": 1.5e+16,
+          "Cu+": 1100000000000000.0
+        },
+        "ion_charges": {
+          "Al+": 1,
+          "Ar+": 1,
+          "Cu+": 1
+        },
+        "total_ion_charge_density_m3": 1.86e+16,
+        "electron_density_m3": 1.86e+16,
+        "charge_neutrality_relative_error": 0.0,
+        "includes_all_state_ions": true,
+        "ar_star_in_charge_ledger": false,
+        "definition": "total_ion_charge_density_m3 = sum_species(charge * density) over all ions in PlasmaState species_densities_m3; must match true electron_density_m3"
+      },
+      "background_ion_densities_m3": {
+        "Al+": 2500000000000000.0,
+        "Cu+": 1100000000000000.0
+      },
+      "background_ion_charge_density_m3": 3600000000000000.0,
+      "background_neutral_densities_m3": {
+        "Al": 1e+18,
+        "Cu": 500000000000000.0
+      },
+      "background_species": [
+        "Al",
+        "Al+",
+        "Cu",
+        "Cu+"
+      ],
+      "background_policy": "inactive_background_ions_preserved_not_solved_metal_cr_excluded",
+      "metal_cr_included": false,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "Ar* effective lumped pool excluded from excited-level populations; not a spectroscopic level.",
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    },
+    {
+      "record_index": 5,
+      "time_s": 0.0002,
+      "zone_id": "bulk",
+      "zone_volume_m3": 0.009,
+      "electron_temperature_eV": 2.1,
+      "electron_density_m3": 2320000000000000.0,
+      "total_ar_m3": 5.500157e+19,
+      "ar_ground_m3": 5.5e+19,
+      "ar_ion_m3": 1500000000000000.0,
+      "ar_star_effective_lumped_m3": 70000000000000.0,
+      "ar_star_present": true,
+      "ar_star_effective_lumped": true,
+      "ar_star_is_spectroscopic_level": false,
+      "ar_excited_level_populations_m3": null,
+      "gas_pressure_Pa": 0.61,
+      "gas_temperature_K": 325.0,
+      "voltage_V": null,
+      "current_A": null,
+      "absorbed_power_W": null,
+      "charge_ledger_m3": {
+        "ion_densities_m3": {
+          "Al+": 600000000000000.0,
+          "Ar+": 1500000000000000.0,
+          "Cu+": 220000000000000.0
+        },
+        "ion_charge_densities_m3": {
+          "Al+": 600000000000000.0,
+          "Ar+": 1500000000000000.0,
+          "Cu+": 220000000000000.0
+        },
+        "ion_charges": {
+          "Al+": 1,
+          "Ar+": 1,
+          "Cu+": 1
+        },
+        "total_ion_charge_density_m3": 2320000000000000.0,
+        "electron_density_m3": 2320000000000000.0,
+        "charge_neutrality_relative_error": 0.0,
+        "includes_all_state_ions": true,
+        "ar_star_in_charge_ledger": false,
+        "definition": "total_ion_charge_density_m3 = sum_species(charge * density) over all ions in PlasmaState species_densities_m3; must match true electron_density_m3"
+      },
+      "background_ion_densities_m3": {
+        "Al+": 600000000000000.0,
+        "Cu+": 220000000000000.0
+      },
+      "background_ion_charge_density_m3": 820000000000000.0,
+      "background_neutral_densities_m3": {
+        "Al": 1e+18,
+        "Cu": 200000000000000.0
+      },
+      "background_species": [
+        "Al",
+        "Al+",
+        "Cu",
+        "Cu+"
+      ],
+      "background_policy": "inactive_background_ions_preserved_not_solved_metal_cr_excluded",
+      "metal_cr_included": false,
+      "eedf": {
+        "available": false,
+        "source": null,
+        "note": "PlasmaState v0.1 stores at most one EEDF; time/zone-resolved or transient states have eedf=None. CR consumer must either assume Maxwellian at electron_temperature_eV with explicit justification or request a separately supplied EEDF."
+      },
+      "uncertainty_1sigma": {
+        "electron_temperature_eV": null,
+        "electron_density_m3": null,
+        "ar_ground_m3": null,
+        "ar_ion_m3": null,
+        "ar_star_effective_lumped_m3": null,
+        "total_ar_m3": null,
+        "semantics": "state-supplied direct 1-sigma values only; no spectral uncertainty propagation; missing entries are not fabricated"
+      },
+      "warnings": [
+        "Ar* effective lumped pool excluded from excited-level populations; not a spectroscopic level.",
+        "EEDF unavailable in source state; choose EEDF assumption explicitly."
+      ]
+    }
+  ],
+  "spectral_forward": {
+    "included": false,
+    "status": "unavailable_in_adapter",
+    "source": null,
+    "calibration": null,
+    "reason": "Spectral forward modelling (Ar/Al/Cu line emission, calibration, instrument response and uncertainty transfer) belongs to a separate ArSpecTwin/CR task and is not implemented here.",
+    "required_inputs_for_future_spectral_forward": [
+      "validated level-resolved CR model and atomic data with source/license",
+      "calibrated instrument response and measurement geometry",
+      "line excitation/transport model for time/zone-resolved states",
+      "uncertainty propagation model from Te/ne/densities to spectral radiance"
+    ],
+    "uncertainty_propagation": "not_performed_to_spectra"
+  },
+  "source_provenance": {
+    "model": null,
+    "model_capability": {
+      "device_validation_eligible": false
+    },
+    "data_credibility": null,
+    "discharge_credibility": null,
+    "physical_validity_status": null,
+    "status_flags": null,
+    "current_maintained_full_waveform": null,
+    "credible_for_main_current_phase_analysis": null,
+    "credible_for_active_phase_analysis": null,
+    "credible_for_full_period_analysis": null,
+    "device_validation_eligible": false,
+    "physical_validation": null,
+    "uncertainty_status": null,
+    "provenance_keys": [
+      "fixture",
+      "validation"
+    ]
+  },
+  "applicability": {
+    "status": "synthetic_protocol_contract_fixture",
+    "validated_domain": null,
+    "physical_validation": null,
+    "physical_validity_status": null,
+    "status_flags": null,
+    "afterglow_extrapolation_flagged": null,
+    "current_closure": null,
+    "power_deposition_model": null,
+    "current_maintained_full_waveform": null,
+    "current_maintained_during_main_current_phase": null,
+    "credible_for_main_current_phase_analysis": null,
+    "credible_for_active_phase_analysis": null,
+    "credible_for_full_period_analysis": null,
+    "device_validation_eligible": false,
+    "notes": null
+  },
+  "warnings": [
+    "Ar* is an effective lumped pool (not a spectroscopic level). It is included only in total_ar_m3 and ar_star_effective_lumped_m3; it must NOT be mapped to any Ar excited level or used as a spectral level population.",
+    "Mixed background ions present (Al+, Cu+): true electron density and complete ion charge ledger are preserved; only Ar I / Ar II are solved by the fixed-charge-state Ar CR matrix, while background ions are inactive ledger species. Metal CR and metal spectra are not built here.",
+    "No EEDF stored in source state; downstream CR must explicitly choose an EEDF assumption.",
+    "State is time/zone resolved: one CR input record is emitted per (time_s, zone_id) without silent averaging. Downstream must explicitly select or aggregate records."
+  ],
+  "assumptions": [
+    "Records map PlasmaState v0.2 fields directly without changing units or equilibrium assumptions.",
+    "Ar* is an effective lumped pool and is never mapped to a real excited level population.",
+    "Time/zone-resolved states are not averaged; downstream selects or aggregates explicitly.",
+    "EEDF is embedded only when PlasmaState stores one; otherwise downstream must choose an explicit EEDF assumption.",
+    "No ArSpecTwin runtime dependency or import is used by this adapter."
+  ],
+  "limitations": [
+    "No spectral forward model or calibration included.",
+    "No direct uncertainty propagation to line intensities or CR outputs.",
+    "One EEDF per state in PlasmaState v0.2; per-time/per-zone EEDF remains unavailable.",
+    "Physical validity of the source state follows the source state's own data credibility and model limits."
+  ],
+  "request_content_sha256": "39bdc43b8aa1cb1c67596f5ebf5a91e1ecd62c6a49e7dd799d0b34cfe80e8124"
+}

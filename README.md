@@ -2,7 +2,7 @@
 
 面向磁控溅射与 PVD 工艺的**物理约束等离子体状态建模引擎**：从设备/工艺条件（功率、气压、气体、靶材、电压电流波形等）求解等离子体状态，并为后续反应溅射表面模型、数据同化与工艺优化提供统一状态接口。
 
-> **当前状态：Phase 0–15 已交付（Phase 15 完成 Phase 14 审查缺陷关闭、真实 Cu Case I 0.15→1.0 连续延拓与严格目标周期全周期粒子/能量守恒（low-Te 截面扩展模型范围，published-fit 全周期可信仍未建立）、纯 Ar 固定电荷态 Ar I/Ar II 光谱闭环、主 IRM 可选中性气体/Ar*+Penning/双群电子、24 组自适应有效工况域（2 个物理有效可靠 Al 锚点、4 个数值可靠锚点、10 组数值失败显式保留）与 CLI/Workbench/能力清单同步；金属/Ar* 多物种固定态、evaluated Ar*/Cu 高激发态/Al 分辨数据与器件级验证仍 BLOCKED；Phase 14 完成电路有界残差/真实 Case 诊断与 0.75× 延拓、守恒中性气体候选闭合、Ar* 在线 Penning 与双群电子方程、PVD→ArSpecTwin 实际 Ar I/Ar II 理论光谱摘要；真实 1.0× 分辨 Cu 全周期、24 组全周期有效域图、WP3 evaluated 数据缺口与多物种消费端仍 BLOCKED；器件级 BLOCKED）（数值/软件、模块级真实物理数据/理论基准、文献条件对照与自洽闭合诊断；Phase 12 完成 WP0 单位/守恒/比值口径整改、保守 Cu 五态动力学、理论屏蔽库仑弹性、单区/两区/分辨能级对照、通量加权靶损失与 predicted 模式接口、低温余辉截面扩展、三案例 PlasmaState→OES 数据与 ArSpec 消费端阻塞探测；Phase 13 完成 WP0 六项审查整改、独立 5 态单区 IRM、电压控制串阻预测电流电路算例、Ar 稀化消融归因、162 组参数扫描与三案例 PlasmaState/ArSpec 请求；真实 Case I resolved 全周期未收敛、Ar* 在线动力学与 ArSpecTwin 消费端仍 BLOCKED，Al/Cu v0.5 文献同时间仍 NOT_MATCHED，器件级仍 BLOCKED；Phase 11 完成 Cu 速率有效域修正、供流维持判据与可信度标志、余辉/重燃诊断、离线动态 Cu 亚稳态耦合与碰撞网络审计、v0.4 严格同时间文献协议、CLI/Workbench/PlasmaState/ArSpec 接口闭合；Cu Case I 560 Hz 周期解供流不足且余辉 Te 低于 1 eV 有效域，0.15× 电流缩放模型范围主电流相位可信但全周期仍不可信，严格同时间文献 Al/Cu 均 NOT_MATCHED；器件级物理验证仍 BLOCKED）**：Phase 1 纯 Ar 0D 全局模型；Phase 2 Ar–Al/Cu DCMS + 模式 B + UQ/可辨识性反例；Phase 3 双区 HiPIMS IRM + 周期波形 + 时间分辨双区导出（`eedf=None`，schema v0.1）；Phase 4 Berg 反应溅射迁移至 `surface/` + PlasmaState↔Berg 稳态耦合 + N₂ 降阶化学边界；Phase 5 模式 C 合成多观测同化、受限域代理与物理精修、UQ/可辨识性、留出验证、Mode C 导出与仿真层工艺窗口优化；**Phase 6 数据需求/来源分类与混合可信度、物理闭合审查、标准化设备/工况配置、CSV 真实格式 HiPIMS 波形导入、显式外部数据/靶参数选择、统一 Streamlit 科研工作台、ArSpecTwin 文件适配规范与工程收口（软件版本 0.2.0；PlasmaState v0.1 schema 不变，ADR-0008）；Phase 7 接入 5 个本地受限真实物理数据集（NIFS/IEEJ Ar、LXCat Puech Ar、NIFS ALADDIN Ar I/II 与 Al/Cu 电离）、CC BY 4.0 文献靶溅射/自溅射/SEE 拟合、来源/许可/哈希元数据与摄取脚本、独立数据/模型/程序基准（速率积分、纯 Ar、Ar–Cu/Al DCMS、HiPIMS 真实数据与开放文献范围、独立 Berg 求解器）、HiPIMS 低 Te 有效域修复/多工况扫描/闭合敏感性/Bohm 诊断分布与 ArSpec 真实状态闭环（PlasmaState v0.1 schema 不变，ADR-0009）；**Phase 8 修正对地参考电势符号（靶 −350 V/+20 V 等离子体 → 370 eV）与 IRM 功率恒等式，接入 OPEN-ADAS ADF04 Al I/Cu I 激发直接 Maxwell 速率表（本地受限）进入能量方程，新增 CC BY 4.0 Cu 实验 Ar+ SEE 锚点与文献 HiPIMS 代理基准（Raadu 2011 / Gudmundsson 2022，非完整波形验证），修复电离数据集极值比/相对差语义（ADR-0010）**。
+> **当前状态：Phase 0–16B 已交付（Phase 0–15 见下方历史摘要；Phase 16B 完成 PlasmaState v0.2 加法契约与动态气体/双群/物种总量/能级子集导出、固定电荷态光谱 v0.2 严格协议与混合 Ar–Al/Cu 电荷账本、多时间点双区光谱流水线、批量编排/缓存/恢复、Workbench 六模块与 CLI/UI 一致性；`contract_test` 为显式非物理协议测试，外部 ArSpecTwin 仅只读子进程消费；无金属 CR、未修改 ArSpecTwin、器件级验证仍 BLOCKED），Phase 0–15 已交付（Phase 15 完成 Phase 14 审查缺陷关闭、真实 Cu Case I 0.15→1.0 连续延拓与严格目标周期全周期粒子/能量守恒（low-Te 截面扩展模型范围，published-fit 全周期可信仍未建立）、纯 Ar 固定电荷态 Ar I/Ar II 光谱闭环、主 IRM 可选中性气体/Ar*+Penning/双群电子、24 组自适应有效工况域（2 个物理有效可靠 Al 锚点、4 个数值可靠锚点、10 组数值失败显式保留）与 CLI/Workbench/能力清单同步；金属/Ar* 多物种固定态、evaluated Ar*/Cu 高激发态/Al 分辨数据与器件级验证仍 BLOCKED；Phase 14 完成电路有界残差/真实 Case 诊断与 0.75× 延拓、守恒中性气体候选闭合、Ar* 在线 Penning 与双群电子方程、PVD→ArSpecTwin 实际 Ar I/Ar II 理论光谱摘要；真实 1.0× 分辨 Cu 全周期、24 组全周期有效域图、WP3 evaluated 数据缺口与多物种消费端仍 BLOCKED；器件级 BLOCKED）（数值/软件、模块级真实物理数据/理论基准、文献条件对照与自洽闭合诊断；Phase 12 完成 WP0 单位/守恒/比值口径整改、保守 Cu 五态动力学、理论屏蔽库仑弹性、单区/两区/分辨能级对照、通量加权靶损失与 predicted 模式接口、低温余辉截面扩展、三案例 PlasmaState→OES 数据与 ArSpec 消费端阻塞探测；Phase 13 完成 WP0 六项审查整改、独立 5 态单区 IRM、电压控制串阻预测电流电路算例、Ar 稀化消融归因、162 组参数扫描与三案例 PlasmaState/ArSpec 请求；真实 Case I resolved 全周期未收敛、Ar* 在线动力学与 ArSpecTwin 消费端仍 BLOCKED，Al/Cu v0.5 文献同时间仍 NOT_MATCHED，器件级仍 BLOCKED；Phase 11 完成 Cu 速率有效域修正、供流维持判据与可信度标志、余辉/重燃诊断、离线动态 Cu 亚稳态耦合与碰撞网络审计、v0.4 严格同时间文献协议、CLI/Workbench/PlasmaState/ArSpec 接口闭合；Cu Case I 560 Hz 周期解供流不足且余辉 Te 低于 1 eV 有效域，0.15× 电流缩放模型范围主电流相位可信但全周期仍不可信，严格同时间文献 Al/Cu 均 NOT_MATCHED；器件级物理验证仍 BLOCKED）**：Phase 1 纯 Ar 0D 全局模型；Phase 2 Ar–Al/Cu DCMS + 模式 B + UQ/可辨识性反例；Phase 3 双区 HiPIMS IRM + 周期波形 + 时间分辨双区导出（`eedf=None`，schema v0.1）；Phase 4 Berg 反应溅射迁移至 `surface/` + PlasmaState↔Berg 稳态耦合 + N₂ 降阶化学边界；Phase 5 模式 C 合成多观测同化、受限域代理与物理精修、UQ/可辨识性、留出验证、Mode C 导出与仿真层工艺窗口优化；**Phase 6 数据需求/来源分类与混合可信度、物理闭合审查、标准化设备/工况配置、CSV 真实格式 HiPIMS 波形导入、显式外部数据/靶参数选择、统一 Streamlit 科研工作台、ArSpecTwin 文件适配规范与工程收口（软件版本 0.2.0；PlasmaState v0.1 schema 不变，ADR-0008）；Phase 7 接入 5 个本地受限真实物理数据集（NIFS/IEEJ Ar、LXCat Puech Ar、NIFS ALADDIN Ar I/II 与 Al/Cu 电离）、CC BY 4.0 文献靶溅射/自溅射/SEE 拟合、来源/许可/哈希元数据与摄取脚本、独立数据/模型/程序基准（速率积分、纯 Ar、Ar–Cu/Al DCMS、HiPIMS 真实数据与开放文献范围、独立 Berg 求解器）、HiPIMS 低 Te 有效域修复/多工况扫描/闭合敏感性/Bohm 诊断分布与 ArSpec 真实状态闭环（PlasmaState v0.1 schema 不变，ADR-0009）；**Phase 8 修正对地参考电势符号（靶 −350 V/+20 V 等离子体 → 370 eV）与 IRM 功率恒等式，接入 OPEN-ADAS ADF04 Al I/Cu I 激发直接 Maxwell 速率表（本地受限）进入能量方程，新增 CC BY 4.0 Cu 实验 Ar+ SEE 锚点与文献 HiPIMS 代理基准（Raadu 2011 / Gudmundsson 2022，非完整波形验证），修复电离数据集极值比/相对差语义（ADR-0010）；Phase 9–15 见 [docs/roadmap.md](docs/roadmap.md)；Phase 16B 见 [docs/phase16b_pvd_spectral_workbench.md](docs/phase16b_pvd_spectral_workbench.md) 与 [ADR-0018](docs/decisions/ADR-0018-phase16b-plasma-state-v0.2-and-spectral-protocol.md)。**
 > **边界**：仓库内置的合成 Ar/Al/Cu 速率、靶闭合、波形与观测仅用于数值/软件基准；Phase 7–11 的本地受限真实物理数据、OPEN-ADAS ADF04、数字化波形、Gudmundsson/Bogaerts/Raadu 本地提取表及 Marcak Al SEE 仅保存在 gitignored `data_local/`（公开仓库只保留来源/许可/哈希/解析代码与可再分发资产如 CC BY 4.0 Cu SEE、BEB 理论 Ar* 数据）；文献工况对照仍含显式未解析/模型映射假设，**未连接真实设备、未做闭环控制、未完成器件级/实验物理验证，器件级验证仍 BLOCKED**。
 
 [![ci](https://github.com/linkeyFuns/PVDPlasmaTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/linkeyFuns/PVDPlasmaTwin/actions/workflows/ci.yml)
@@ -14,6 +14,7 @@
 - **独立开发**：不依赖、不调用、不导入 ArSpecTwin；未来协作仅通过版本化 JSON/NPZ/CSV 文件与契约交换，不修改 ArSpecTwin 源码。
 - **Phase 1（纯 Ar）**：0D 全局模型，物种 `Ar / Ar+ / e + Maxwell EEDF`，可选显式标注的集总 `Ar*` 有效池（不是光谱能级）。
 - **Phase 2（Ar–Al/Cu DCMS，模式 B）**：物种 `Ar / Ar+ / M / M+ / e`（`M=Al, Cu`）；金属溅射/电离、二次电子产额有效闭合、金属电离能量损失、DC 平均 `V/I → P_abs=η_abs|V|I` 与 `I=e A_t(1+γ)Γ_t`。
+- **Phase 16B（PVD 光谱与工艺工作台）**：见 [docs/phase16b_pvd_spectral_workbench.md](docs/phase16b_pvd_spectral_workbench.md)、[docs/validation_phase16b.md](docs/validation_phase16b.md)、[ADR-0018](docs/decisions/ADR-0018-phase16b-plasma-state-v0.2-and-spectral-protocol.md)、[docs/workbench.md](docs/workbench.md)。PlasmaState v0.2 纯加法契约（动态气体密度/内能、双群电子、物种总量、已分辨能级子集；旧 v0.1 迁移）与 Phase 15 动态气体导出（温度/压力随周期变化，不再固定）；固定电荷态光谱 v0.2 严格非有限值/身份/数据版本/适用域/约束与外部源汇区分校验，混合 Ar–Al/Cu 背景保留真实 `ne` 与完整离子电荷账本；多时间点双区光谱流水线（`contract_test` 非物理协议测试、`precomputed` 精确身份匹配、`external_consumer` 只读子进程）输出时间分辨/空间加权/梯形脉冲积分谱；批量编排/缓存完整性校验/状态/故障恢复；Workbench 六模块 `设备与工况 / 物理求解 / 等离子体状态 / 工况空间 / 虚拟光谱 / 验证与数据` 与 CLI `spectral-run`/`batch-*` 请求身份一致；不构建金属 CR、不把有效 `Ar*` 映射真实能级、不修改 ArSpecTwin 仓库；外部谱仅本地模型假设，器件级验证仍 BLOCKED。
 - **Phase 15（综合放电物理、固定电荷态光谱闭环与自适应有效工况域）**：见 [docs/phase15_integrated_physics_and_fixed_state_spectrum.md](docs/phase15_integrated_physics_and_fixed_state_spectrum.md)、[docs/validation_phase15.md](docs/validation_phase15.md)、[ADR-0017](docs/decisions/ADR-0017-phase15-integrated-physics-fixed-charge-state-spectrum.md)。关闭 Phase 14 审查缺陷；真实 Cu Case I 0.15→1.0 连续延拓与严格目标周期守恒（最终状态变化 4.10e-5、闭合 6.82e-8、脉冲能量不平衡 2.88e-8）；纯 Ar 固定电荷态 Ar I/Ar II 光谱闭环（输入粒子数相对误差 <1e-15、电荷中性、精确物种线 7422/773）；主 IRM 可选中性气体（state_size 10→12）、动态 Ar*+在线 Penning/逐级电离、不重复计数双群电子（默认关闭，不写入 PlasmaState schema）；24 组自适应有效工况域（预算 15/30/60、热启动、checkpoint；14 完成/10 数值失败；2 个物理有效可靠 Al 锚点，Cu 锚点有效域外单独列数值可靠）；金属/Ar* 多物种固定态、evaluated Ar*/Cu 高激发态/Al 分辨数据与器件级验证保持 BLOCKED。
 - **Phase 14（放电物理闭合、有效工况域与跨仓库光谱联动）**：见 [docs/phase14_physics_closure_valid_domain_and_cross_repo_spectrum.md](docs/phase14_physics_closure_valid_domain_and_cross_repo_spectrum.md)、[docs/validation_phase14.md](docs/validation_phase14.md)、[ADR-0016](docs/decisions/ADR-0016-phase14-physics-closure-valid-domain-and-cross-repo-spectrum.md)。合并 PR #6→#7→#8；串联电阻有界 brentq 与残差/合规极限；真实 Case I BDF/Radau 失败分量（ir_cu_2d5_density_m3=inf）与 0.15→0.75× 延拓；新增守恒中性气体、Ar* 在线 Penning、冷热双群电子候选模型；只读 ArSpecTwin R4.11 得到 PVD 纯 Ar→Ar I/Ar II 理论谱（82655 线，节点投影 2.5 eV，本地全谱 data_local/phase14）；真实 1.0× 分辨 Cu、24 组全周期收敛图与多物种固定态消费端保持 BLOCKED。
 - **Phase 13（多物理放电闭合与光谱链路建设）**：见 [docs/phase13_multiphysics_closure_and_oes_chain.md](docs/phase13_multiphysics_closure_and_oes_chain.md)、[docs/validation_phase13.md](docs/validation_phase13.md)、[ADR-0015](docs/decisions/ADR-0015-phase13-multiphysics-closure-and-spectral-chain.md)。修复 Cu 基态契约/文献实际时间校验/证据相对路径/电流功率导出口径/三级碰撞审计/CI Phase11–13；新增真正单区 IRM、电压控制+串联电阻预测电流算例（23 周期、预测 9.29 A vs 参考 20.59 A、完整电路能量预算、模型范围内全周期可信）、Ar 稀化消融（rc=10→99.9%，rc=0→0.3%）、162 组参数扫描（120 完成均非维持、42 数值失败独立未知，点火段供给不足）；真实 Case I resolved 全周期第 3 周期失败留证；ArSpecTwin 消费端无 reader/固定价态约束保持 BLOCKED。
@@ -66,6 +67,7 @@ python scripts/run_phase12_validation.py --require-local-data  # Phase 12：resu
 python scripts/run_phase13_validation.py --require-local-data  # Phase 13：results/phase13_report.md、phase13/（审查整改/单区/电路预测/稀化消融/162 工况扫描/ArSpec 边界）；约 1.5–2 分钟
 python scripts/run_phase14_validation.py --require-local-data  # Phase 14：results/phase14_report.md、phase14/（审查整改/真实 Case 诊断/中性气体/Ar*+Penning/双群/扫描/跨仓库光谱）
 python scripts/run_phase15_validation.py --require-local-data  # Phase 15：results/phase15_report.md、phase15/（固定电荷态光谱/真实延拓守恒/集成耦合/自适应工况域/同步）；需本地 ArSpecTwin 只读资产与受限数据
+python scripts/run_phase16b_validation.py  # Phase 16B：results/phase16b/phase16b_report.md、phase16b_validation_summary.json、ui inspection、pipeline_contract、tables（本地域内真实证据可选）
 python -m ruff check src tests scripts       # 代码检查
 python -m pvdplasmatwin.cli info
 ```
@@ -127,6 +129,23 @@ python -m pvdplasmatwin.cli arspec-request --input out/dcms/plasma_state.json --
 python -m pvdplasmatwin.cli validate-arspec-request out/arspec_request.json
 ```
 
+Phase 16B 批量编排 / 多时间点双区虚拟光谱 CLI 示例：
+
+```bash
+python -m pvdplasmatwin.cli batch-validate --spec examples/spectral/batch_example_v0.1.json
+python -m pvdplasmatwin.cli batch-run --spec examples/spectral/batch_example_v0.1.json --output-dir out/phase16b_batch
+python -m pvdplasmatwin.cli batch-status --output-dir out/phase16b_batch
+python -m pvdplasmatwin.cli spectral-run --state out/phase16b_batch/tasks/pure_ar_steady/plasma_state.json \
+  --output-dir out/phase16b_spectrum --backend contract_test --request-id phase16b-example \
+  --created-utc 2027-01-02T00:00:00Z --no-transitions
+python -m pvdplasmatwin.cli spectral-run --state out/periodic_dual_zone/plasma_state.json \
+  --backend external_consumer --model-id <declared_model_id> --python-executable <arspectwin_python> \
+  --asset-root <arspectwin_asset_root> --time-indices 1 2 3 4 --zone-weights-json '{"IR":0.1,"bulk":0.9}' \
+  --request-id phase16b-local-in-domain
+```
+
+`contract_test` 仅生成显式标注的合成协议测试谱（`physical_spectrum=false`），用于无外部环境的环境验证；`external_consumer` 通过独立子进程只读调用外部 ArSpecTwin 环境，不导入也不修改 ArSpecTwin 仓库，结果仅模拟假设、非实验/器件验证，超出声明适用域会被拒绝。批量编排示例见 [examples/spectral/batch_example_v0.1.json](examples/spectral/batch_example_v0.1.json)。
+
 Phase 7 真实数据（本地受限）与文献靶闭合 CLI 示例：
 
 ```bash
@@ -146,25 +165,27 @@ CLI 默认使用内置**合成**速率/靶数据；真实/受限数据请按 [do
 PVDPlasmaTwin/
 ├── AGENTS.md                     # 多 Agent 协作与工程红线（先读）
 ├── CONTRIBUTING.md               # 分支、提交、PR、ADR、发布流程
-├── app.py                        # Streamlit 入口（纯 Ar 兼容页 + Phase 6 统一科研工作台）
-├── examples/                     # 标准化 device/condition 配置与合成 CSV 波形样例
+├── app.py                        # Streamlit 入口（纯 Ar 兼容页 + Phase 6/16B 六模块统一科研工作台）
+├── examples/                     # 标准化 device/condition 配置、合成 CSV 波形样例与 Phase 16B 批量/光谱示例
 ├── pyproject.toml / requirements.txt
 ├── src/pvdplasmatwin/
-│   ├── state/                    # PlasmaState v0.1：species、EEDF、校验、JSON+NPZ I/O
+│   ├── state/                    # PlasmaState v0.2 加法契约：species、EEDF、校验、JSON+NPZ I/O（兼容 v0.1 迁移）
 │   ├── discharge/                # global_ar.py / solver.py / power.py（Phase 1）；global_ar_metal.py / metal_solver.py（Phase 2）；irm.py / irm_solver.py（Phase 3）
 │   ├── surface/                  # Phase 4 Berg 反应溅射表面模型、稳态/动态/扫描、反演与 PlasmaState 双向耦合
 │   ├── inference/                # Phase 2：有界 NLS/可辨识性/轮廓似然/局部 UQ；Phase 5：模式 C 同化、Chebyshev 代理、工艺窗口优化
 │   ├── data/                     # 速率/靶 manifest/哈希/许可、本地摄取、external.py 真实格式解析、本地来源元数据与 CC BY 文献靶
-│   ├── export.py                 # 纯 Ar/Ar–金属/HiPIMS 结果 → PlasmaState v0.1（A/B/C + 数据可信度/能力元数据）
-│   ├── capabilities.py / workflows.py / interop.py / analysis.py  # Phase 6 模型能力声明、配置运行器、ArSpec 文件适配、状态演化分析
+│   ├── export.py                 # 纯 Ar/Ar–金属/HiPIMS/Phase 15 扩展结果 → PlasmaState v0.1/v0.2（A/B/C + 数据可信度/能力元数据）
+│   ├── capabilities.py / workflows.py / interop.py / spectral_consistency.py / spectral_pipeline.py / batch.py / analysis.py  # 模型能力声明、配置运行器、ArSpec 文件适配、光谱校验与流水线、批量编排、状态演化分析
 │   ├── visualization/            # Plotly 图（figures.py）+ Phase 1/2/3 matplotlib 报告图
-│   ├── app/                      # Phase 1 兼容页 + Phase 6 统一科研工作台（unified_workbench.py）
-│   └── cli.py                    # info/rates/ingest-rates/global-* / metal-* / hipims-periodic / berg-* / run-case / validate-config / data-requirements / model-capabilities / literature-benchmarks / arspec-request / app
+│   ├── app/                      # Phase 1 兼容页 + Phase 6/16B 六模块统一科研工作台（unified_workbench.py）
+│   └── cli.py                    # info/rates/ingest-rates/global-* / metal-* / hipims-periodic / berg-* / run-case / validate-config / data-requirements / model-capabilities / literature-benchmarks / arspec-request / spectral-run / batch-validate / batch-run / batch-status / app
 ├── tests/                        # 契约、数据、全局模型、求解器、导出、推理/UQ、CLI、界面、仓库治理
 ├── docs/
 │   ├── architecture.md           # 分层、依赖方向、接口边界
-│   ├── roadmap.md                # Phase 0–6、闸门与当前状态
-│   ├── plasma_state_contract.md  # PlasmaState v0.1 契约
+│   ├── roadmap.md                # Phase 0–16B、闸门与当前状态
+│   ├── plasma_state_contract.md  # PlasmaState v0.2 契约（含 v0.1 迁移）
+│   ├── phase16b_pvd_spectral_workbench.md # Phase 16B PlasmaState v0.2/光谱协议 v0.2/流水线/批量/Workbench
+│   ├── validation_phase16b.md    # Phase 16B 验证、UI 检查与证据
 │   ├── rate_data.md              # 速率 manifest、积分公式、本地摄取与合成基准警告
 │   ├── global_model.md / solver.md / export_and_ui.md   # Phase 1 模型/求解/导出
 │   ├── metal_model.md            # Phase 2 Ar–Al/Cu 模型、模式 B、靶闭合与 CLI/导出
@@ -178,7 +199,7 @@ PVDPlasmaTwin/
 │   ├── validation_phase4.md      # Phase 4 验证、有限域与 G4
 │   ├── data_assimilation.md      # Phase 5 模式 C 观测模型、融合、UQ、代理精修、Mode C 导出与工艺窗口
 │   ├── validation_phase5.md      # Phase 5 验证与有限域
-│   └── decisions/                # ADR-0001..0007
+│   └── decisions/                # ADR-0001..0018
 ├── scripts/run_validation.py     # Phase 1 一键复算
 ├── scripts/run_phase2_validation.py  # Phase 2 一键复算
 ├── scripts/run_phase3_validation.py  # Phase 3 一键复算
@@ -186,19 +207,21 @@ PVDPlasmaTwin/
 ├── scripts/run_phase5_validation.py  # Phase 5 一键复算
 ├── scripts/run_phase6_validation.py  # Phase 6 一键复算（数据/审查/波形/配置/文献门/互操作/UI/工程）
 ├── scripts/ingest_local_physical_data.py / run_phase7_validation.py  # Phase 7 本地真实数据摄取与独立基准复算
-├── results/                      # phase1–phase7 报告、摘要、图、表、状态与有限域登记
-├── .github/                      # CI（pytest + CLI smoke + Phase 1/2 validation）与 PR 模板
+├── scripts/arspec_fixed_charge_state_consumer.py / run_phase16b_validation.py  # Phase 15/16B 只读外部消费脚本与 Phase 16B 软件/协议/UI 验证复算
+├── results/                      # phase1–phase16b 报告、摘要、图、表、状态与有限域登记
+├── .github/                      # CI（pytest + CLI smoke + Phase 1/2/6/15/16B validation）与 PR 模板
 └── legacy/pvdstatelab/           # 原 PVDStateLab v0.1.0 归档（只读参考）
 ```
 
 ---
 
-## 4. PlasmaState v0.1（共享接口）
+## 4. PlasmaState v0.2（共享接口；兼容加载 v0.1）
 
 - **形态**：JSON manifest + NPZ 数组（`allow_pickle=False`）；数组形状 `(n_times, n_zones)`。
 - **单位口径**：SI 为主；电子温度/平均能量/EEDF 能量用 eV，气体温度用 K。
 - **规范物种**：`Ar, Ar+, Ar*, Al, Al+, Cu, Cu+`；Phase 1 启用 `Ar/Ar+/Ar*`；Phase 2 Ar–金属模型使用 `Ar, Ar+, M, M+, e`（`Al/Al+` 或 `Cu/Cu+`）。
 - **EEDF**：`energy_eV` 严格递增非负，`probability_per_eV` 满足 ∫f(E)dE=1（容差 `1e-6`）；稳态带 Maxwell EEDF，瞬态无 EEDF（v0.1 限制）。
+- **Phase 16B 映射**：`PlasmaState` schema `0.2.0`（纯加法）：新增可选 `gas_density_m3`、`gas_internal_energy_density_J_m3`（满足 $P=n_gk_BT$、$u=\frac32 n_gk_BT$）、`electron_groups`（冷/热/主群守恒闭合、不重复计数）、`species_totals_m3`（Ar/Al/Cu 核/总量）与 `level_populations_m3`（仅真实分辨能级，禁止有效集总 `Ar*`）；Phase 15 动态气体扩展态导出逐时间/逐区动态温度/压力而非固定参数；旧 `0.1.0` 状态可迁移加载并在 provenance 记录；固定电荷态光谱请求/响应升级为 `0.2.0`（兼容读取 `0.1.0`），详见 [docs/plasma_state_contract.md](docs/plasma_state_contract.md)、[ADR-0018](docs/decisions/ADR-0018-phase16b-plasma-state-v0.2-and-spectral-protocol.md) 与 [docs/interop/arspec_fixed_charge_state_spectrum_v0.2.md](docs/interop/arspec_fixed_charge_state_spectrum_v0.2.md)。
 - **Phase 2 映射**：`electron_density_m3 = n_Ar+ + n_M+`；`zones[0].target_area_m2` 记录靶面积；模式 B provenance 记录 `I = e A_t (1+γ)Γ_t` 靶电流闭合、双速率数据集、合成靶闭合、`metal_spectra_or_cr_included=false`；无需提升 schema 版本。
 - **Phase 3 映射**：时间分辨双区 `zones=[IR, bulk]`、`(n_times, n_zones)` 数组（如 201×2）、`Ar/Ar+/M/M+`、`electron_density=各离子之和`；`voltage_V/current_A` 两区广播；`absorbed_power_W` 为两区加热功率（和=`P_abs(t)`）；`eedf=None`（v0.1 每状态最多一个 EEDF，ADR-0005），schema 仍为 `0.1.0`。
 - **Phase 7 映射**：`PlasmaState v0.1` schema 不变；真实数据状态通过本地 manifest 选择，状态 `applicability.data_credibility` 明确包含真实 rate_dataset 组件（evaluated/literature）与仍为合成的 `effective_closures` 组件（以及 IRM `waveform` origin），因此为 `mixed_synthetic_external_sources` 而非已验证物理状态；target 增加 `target_source_class`。`arspec_cr_request v0.1` 文件适配样例新增真实纯 Ar/Ar–Al DCMS/Ar–Al HiPIMS 状态（不改变 schema）。
@@ -221,6 +244,7 @@ PVDPlasmaTwin/
 | Phase 4 | Ar–N₂–Al 反应溅射 Berg 迁移 + PlasmaState 双向耦合 + N₂ 降阶化学边界 | **完成（合成基准范围；G4 `PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）** |
 | Phase 5 | 模式 C 合成多观测同化、UQ/可辨识性、受限域代理 + 物理精修、Mode C 导出、仿真层工艺窗口优化 | **完成（合成基准范围；`PASS_FOR_SYNTHETIC_BENCHMARK_SCOPE`）** |
 | Phase 6 | 物理可信度与软件可用性收敛：数据资产/可信度、闭合审查、标准配置与 CSV 波形、统一工作台、ArSpec 文件适配、工程收口 | **完成（数值/软件范围；物理验证 BLOCKED；`PASS_FOR_NUMERICAL_AND_SOFTWARE_SCOPE_PHYSICAL_VALIDATION_BLOCKED`）** |
+| Phase 16B | PlasmaState v0.2 加法契约与动态气体导出、固定电荷态光谱 v0.2 严格协议与混合 Ar–Al/Cu 背景、多时间点双区光谱流水线、批量编排/缓存/恢复、Workbench 六模块与 CLI/UI 一致性 | **完成（软件/协议范围；`PASS_FOR_SOFTWARE_AND_PROTOCOL_SCOPE_DEVICE_VALIDATION_BLOCKED`；contract_test 非物理，外部谱仅本地模型假设，器件级验证 BLOCKED）** |
 
 详细任务与闸门见 [docs/roadmap.md](docs/roadmap.md)。
 

@@ -1,0 +1,61 @@
+{
+  "ui_exception_or_error": false,
+  "six_module_labels_ordered": true,
+  "module_labels": [
+    "设备与工况",
+    "物理求解",
+    "等离子体状态",
+    "工况空间",
+    "虚拟光谱",
+    "验证与数据"
+  ],
+  "flattened_tab_labels_observed": [
+    "设备与工况",
+    "物理求解",
+    "纯 Ar",
+    "DCMS",
+    "HiPIMS",
+    "Berg 反应溅射",
+    "等离子体状态",
+    "状态演化",
+    "导出与校验",
+    "工况空间",
+    "虚拟光谱",
+    "验证与数据"
+  ],
+  "spectral_state_source_default": "session",
+  "condition_run_model": "pure_ar_global",
+  "condition_state_schema_version": "0.2.0",
+  "batch_validation_ok": true,
+  "batch_run_counts": {
+    "pending": 0,
+    "running": 0,
+    "success": 2,
+    "cached": 0,
+    "failed": 0,
+    "skipped": 0
+  },
+  "batch_status_counts": {
+    "pending": 0,
+    "running": 0,
+    "success": 2,
+    "cached": 0,
+    "failed": 0,
+    "skipped": 0
+  },
+  "spectral_validation_all_records_ok": true,
+  "spectral_backend": "contract_test",
+  "spectral_backend_physical_spectrum": false,
+  "spectral_state_modified": false,
+  "spectral_arspec_repository_modified": false,
+  "spectral_request_content_sha256": "586ec796909e6785275f70b7b61c273885aa2dc4142ee434b3554f0f3f0a94ea",
+  "ui_cli_request_identity_match": true,
+  "ui_cli_validation_match": true,
+  "download_button_keys": [
+    "dl_unified_spectral_spatial_weighted_pulse_integrated_csv",
+    "dl_unified_spectral_time_resolved_spectra_csv",
+    "dl_unified_spectral_spatial_weighted_time_resolved_csv",
+    "dl_unified_spectral_pulse_integrated_spectra_csv"
+  ],
+  "elapsed_s": 1.6037102999998751
+}

@@ -13,6 +13,13 @@ import streamlit as st
 
 from pvdplasmatwin import __version__
 from pvdplasmatwin.analysis import analyze_state_species_evolution
+from pvdplasmatwin.batch import (
+    check_batch_compatibility,
+    load_batch_spec,
+    load_batch_status,
+    run_batch,
+    validate_batch_spec,
+)
 from pvdplasmatwin.capabilities import get_model_capability, load_model_capabilities
 from pvdplasmatwin.data import (
     assemble_model_credibility,
@@ -52,6 +59,7 @@ from pvdplasmatwin.export import (
     transient_to_plasma_state,
 )
 from pvdplasmatwin.interop import build_arspec_cr_request
+from pvdplasmatwin.spectral_pipeline import run_spectral_pipeline
 from pvdplasmatwin.state import load_plasma_state, save_plasma_state
 from pvdplasmatwin.surface import (
     CASE_INFO,
@@ -65,7 +73,7 @@ from pvdplasmatwin.surface import (
     legacy_synthetic_o2_case,
     solve_coupled_plasma_surface,
 )
-from pvdplasmatwin.workflows import DeviceConfig
+from pvdplasmatwin.workflows import DeviceConfig, run_condition_config
 
 
 def _artifact(state) -> dict[str, Any]:
@@ -908,6 +916,7 @@ def _render_evolution_tab() -> None:
         "DCMS": st.session_state.get("unified_dcms_state"),
         "HiPIMS": st.session_state.get("unified_hipims_state"),
         "Berg 耦合": st.session_state.get("unified_berg_state"),
+        "统一工况": st.session_state.get("unified_condition_state"),
     }
     available = {name: state for name, state in candidates.items() if state is not None}
     if not available:
@@ -1048,7 +1057,7 @@ def _render_export_tab(assets: dict[str, Any]) -> None:
         key="dl_unified_state_npz",
     )
     state_obj = None
-    for key in ("unified_ar_state", "unified_dcms_state", "unified_hipims_state", "unified_berg_state"):
+    for key in ("unified_ar_state", "unified_dcms_state", "unified_hipims_state", "unified_berg_state", "unified_condition_state"):
         if st.session_state.get(key) is not None:
             state_obj = st.session_state.get(key)
     if state_obj is not None:
@@ -1073,7 +1082,7 @@ def _render_export_tab(assets: dict[str, Any]) -> None:
         try:
             with tempfile.TemporaryDirectory() as directory:
                 sources = []
-                for key in ("unified_ar_state", "unified_dcms_state", "unified_hipims_state", "unified_berg_state"):
+                for key in ("unified_ar_state", "unified_dcms_state", "unified_hipims_state", "unified_berg_state", "unified_condition_state"):
                     if st.session_state.get(key) is not None:
                         sources.append(st.session_state.get(key))
                 if not sources:
@@ -1088,31 +1097,497 @@ def _render_export_tab(assets: dict[str, Any]) -> None:
         st.json(summary)
 
 
-def render_unified_workbench() -> None:
-    st.title("PVDPlasmaTwin — 统一科研工作台（Phase 6）")
+def _render_device_condition_module(assets: dict[str, Any]) -> None:
+    st.subheader("设备与工况")
     st.caption(
-        "设备/工况配置 → 纯 Ar / Ar–Al/Cu DCMS / 双区 HiPIMS / Berg → 状态演化 / 反演 UQ → 数据来源与适用域 → PlasmaState 与 ArSpec 请求导出。"
-        "所有计算调用后端接口；内置数据与示例为合成基准，非真实实验验证。"
+        "设备配置来自侧栏（SI 单位显式输入）并写入当前会话；下方可显示设备摘要，或直接运行已登记的标准化工况配置。"
+        "数据资产与综合可信度只读展示；不连接真实设备。"
+    )
+    device: DeviceConfig = assets["device"]
+    device_dict = device.to_dict()
+    st.json(device_dict)
+    st.caption(
+        f"数据资产来源={assets['source']} · 综合可信度=`{assets['credibility']['status']}` · "
+        f"source_classes={assets['credibility']['source_classes']}"
+    )
+    repo_root = Path(__file__).resolve().parents[3]
+    default_config = repo_root / "examples" / "configs" / "condition_pure_ar_steady_v0.1.json"
+    c = st.columns(2)
+    config_path_text = c[0].text_input(
+        "标准化工况配置 JSON 路径",
+        value=str(default_config),
+        key="unified_condition_config_path",
+    )
+    output_dir_text = c[1].text_input(
+        "输出目录（留空=临时目录，仅会话内保留状态）",
+        value="",
+        key="unified_condition_output_dir",
+    )
+    if st.button("运行标准化工况配置（真实后端 run_condition_config）", key="btn_unified_condition_run", type="primary"):
+        try:
+            config_path = Path(config_path_text.strip())
+            if not config_path.is_absolute():
+                config_path = (repo_root / config_path).resolve()
+            if not config_path.is_file():
+                raise FileNotFoundError(f"条件配置不存在：{config_path}")
+            output_root = Path(output_dir_text.strip()) if output_dir_text.strip() else None
+            if output_root is not None:
+                output_root.mkdir(parents=True, exist_ok=True)
+                result = run_condition_config(config_path, output_dir=output_root)
+                manifest_path = output_root / str((result.get("outputs") or {}).get("state_manifest", "plasma_state.json"))
+                state = load_plasma_state(manifest_path)
+            else:
+                with tempfile.TemporaryDirectory() as directory:
+                    result = run_condition_config(config_path, output_dir=Path(directory))
+                    manifest_path = Path(directory) / str((result.get("outputs") or {}).get("state_manifest", "plasma_state.json"))
+                    state = load_plasma_state(manifest_path)
+            summary = {
+                "model": result.get("model"),
+                "task": result.get("task"),
+                "condition_id": result.get("condition_id"),
+                "outputs": result.get("outputs"),
+                "solver_summary": result.get("solver_summary"),
+            }
+            _set_result(
+                "unified_condition_state",
+                "unified_export_artifact",
+                state,
+                {"unified_condition_result": summary},
+            )
+        except Exception as exc:  # noqa: BLE001
+            st.error(f"标准化工况配置运行失败：{exc}")
+    result = st.session_state.get("unified_condition_result")
+    if result:
+        m = st.columns(4)
+        m[0].metric("模型", str(result.get("model", "unknown")))
+        m[1].metric("任务", str(result.get("task", "unknown")))
+        m[2].metric("condition_id", str(result.get("condition_id", "unknown")))
+        outputs = result.get("outputs") or {}
+        m[3].metric("PlasmaState schema", str((outputs.get("state_summary") or {}).get("schema_version", "unknown")))
+        st.caption(
+            "该模块保存的状态可在“等离子体状态”模块查看，或在“虚拟光谱”模块中作为光谱流水线输入。"
+        )
+
+
+def _render_solver_module(assets: dict[str, Any]) -> None:
+    st.subheader("物理求解")
+    st.caption("所有求解调用真实后端模型（合成基准数据）；不修改模型方程，不把合成结果当作器件级验证。")
+    sub_tabs = st.tabs(["纯 Ar", "DCMS", "HiPIMS", "Berg 反应溅射"])
+    with sub_tabs[0]:
+        _render_pure_ar_tab(assets)
+    with sub_tabs[1]:
+        _render_dcms_tab(assets)
+    with sub_tabs[2]:
+        _render_hipims_tab(assets)
+    with sub_tabs[3]:
+        _render_berg_tab(assets)
+
+
+def _render_plasma_state_module(assets: dict[str, Any]) -> None:
+    st.subheader("等离子体状态")
+    st.caption("查看已导出 PlasmaState 的时间/空间演化、执行回读校验，并导出 JSON/NPZ 与 ArSpec CR 请求文件。")
+    sub_tabs = st.tabs(["状态演化", "导出与校验"])
+    with sub_tabs[0]:
+        _render_evolution_tab()
+    with sub_tabs[1]:
+        _render_export_tab(assets)
+
+
+def _render_condition_space_module(assets: dict[str, Any]) -> None:
+    st.subheader("工况空间")
+    st.caption(
+        "批量工况任务编排连接真实后端：先校验规范与模型/状态/后端兼容性，再按依赖顺序执行；"
+        "支持确定性缓存、状态跟踪、失败恢复与重试。合成 contract_test 光谱与非物理验证结果均显式标记。"
+    )
+    repo_root = Path(__file__).resolve().parents[3]
+    default_spec = repo_root / "examples" / "spectral" / "batch_example_v0.1.json"
+    c = st.columns(2)
+    spec_path_text = c[0].text_input(
+        "批量任务规范 JSON（batch spec）路径",
+        value=str(default_spec),
+        key="unified_batch_spec_path",
+    )
+    default_output = str(Path(tempfile.gettempdir()) / "pvdplasmatwin_workbench_batch")
+    output_dir_text = c[1].text_input(
+        "批处理输出目录",
+        value=default_output,
+        key="unified_batch_output_dir",
+    )
+    o = st.columns(3)
+    resume = o[0].checkbox("启用缓存/断点续跑（resume）", value=True, key="unified_batch_resume")
+    only_tasks_text = o[1].text_input("仅运行任务（逗号分隔，留空=全部）", value="", key="unified_batch_only_tasks")
+    max_retries_override = o[2].checkbox("覆盖最大重试次数", value=False, key="unified_batch_override_retries")
+    max_retries_value = int(
+        st.number_input(
+            "最大重试次数",
+            min_value=0,
+            value=0,
+            step=1,
+            disabled=not max_retries_override,
+            key="unified_batch_max_retries",
+        )
+    )
+    b = st.columns(3)
+    if b[0].button("校验规范与兼容性", key="btn_unified_batch_validate"):
+        try:
+            spec_path = Path(spec_path_text.strip())
+            if not spec_path.is_absolute():
+                spec_path = (repo_root / spec_path).resolve()
+            spec = load_batch_spec(spec_path)
+            validation = validate_batch_spec(spec, spec_path=spec_path)
+            compatibility = check_batch_compatibility(spec, spec_path=spec_path)
+            st.session_state["unified_batch_validation"] = {
+                "validation": validation,
+                "compatibility": compatibility,
+            }
+        except Exception as exc:  # noqa: BLE001
+            st.error(f"批量任务校验失败：{exc}")
+    if b[1].button("运行批量任务", key="btn_unified_batch_run", type="primary"):
+        try:
+            spec_path = Path(spec_path_text.strip())
+            if not spec_path.is_absolute():
+                spec_path = (repo_root / spec_path).resolve()
+            output_root = Path(output_dir_text.strip()).resolve() if output_dir_text.strip() else None
+            only_tasks = [item.strip() for item in only_tasks_text.split(",") if item.strip()] or None
+            result = run_batch(
+                spec_path,
+                output_dir=output_root,
+                resume=bool(resume),
+                only_tasks=only_tasks,
+                max_retries_override=max_retries_value if max_retries_override else None,
+            )
+            st.session_state["unified_batch_result"] = {
+                "batch_id": result.get("batch_id"),
+                "output_root": result.get("output_root"),
+                "status_path": result.get("status_path"),
+                "counts": result.get("counts"),
+                "tasks": {
+                    task_id: {
+                        "task_id": entry.get("task_id"),
+                        "kind": entry.get("kind"),
+                        "status": entry.get("status"),
+                        "cache_hit": entry.get("cache_hit"),
+                        "attempts_total": entry.get("attempts_total"),
+                        "error": entry.get("error"),
+                    }
+                    for task_id, entry in (result.get("tasks") or {}).items()
+                },
+            }
+        except Exception as exc:  # noqa: BLE001
+            st.error(f"批量任务运行失败：{exc}")
+    if b[2].button("刷新持久化状态", key="btn_unified_batch_status"):
+        try:
+            output_root = Path(output_dir_text.strip()).resolve()
+            st.session_state["unified_batch_status"] = load_batch_status(output_root)
+        except Exception as exc:  # noqa: BLE001
+            st.error(f"读取批次状态失败：{exc}")
+    validation = st.session_state.get("unified_batch_validation")
+    if validation:
+        compat = validation["compatibility"]
+        st.caption(
+            f"规范有效 · 硬兼容性={'通过' if compat['ok'] else '失败'} · "
+            f"运行前置条件={'就绪' if compat['prerequisites_ok'] else '缺失'} · "
+            f"任务顺序={validation['validation'].get('task_order')}"
+        )
+        rows = []
+        for task_id, report in (compat.get("tasks") or {}).items():
+            rows.append(
+                {
+                    "task_id": task_id,
+                    "kind": report.get("kind"),
+                    "ok": report.get("ok"),
+                    "prerequisites_ok": report.get("prerequisites_ok"),
+                    "failures": "; ".join(report.get("failures") or []),
+                    "missing_prerequisites": "; ".join(report.get("missing_prerequisites") or []),
+                    "warnings": "; ".join(report.get("warnings") or []),
+                }
+            )
+        if rows:
+            st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+    batch_result = st.session_state.get("unified_batch_result")
+    if batch_result:
+        counts = batch_result.get("counts") or {}
+        m = st.columns(5)
+        for idx, key in enumerate(("success", "cached", "failed", "skipped", "pending")):
+            m[idx].metric(key, str(counts.get(key, 0)))
+        st.caption(
+            f"batch_id={batch_result.get('batch_id')} · status=`{batch_result.get('status_path')}` · "
+            f"output_root=`{batch_result.get('output_root')}`"
+        )
+        task_rows = list((batch_result.get("tasks") or {}).values())
+        if task_rows:
+            st.dataframe(pd.DataFrame(task_rows), width="stretch", hide_index=True)
+    persisted = st.session_state.get("unified_batch_status")
+    if persisted:
+        st.caption(f"持久化批次 {persisted.get('batch_id')} · counts={persisted.get('counts')}")
+        rows = [
+            {
+                "task_id": entry.get("task_id"),
+                "kind": entry.get("kind"),
+                "status": entry.get("status"),
+                "cache_hit": entry.get("cache_hit"),
+                "attempts_total": entry.get("attempts_total"),
+                "error": None if not entry.get("error") else entry["error"].get("message"),
+            }
+            for entry in (persisted.get("tasks") or {}).values()
+        ]
+        if rows:
+            st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+    st.divider()
+    _render_inversion_tab()
+
+
+def _render_virtual_spectrum_module(assets: dict[str, Any]) -> None:
+    st.subheader("虚拟光谱")
+    st.caption(
+        "固定电荷态光谱流水线：将 PlasmaState 转为版本化 ArSpec CR 请求，逐 (时间, 区域) 校验并聚合为"
+        "时间分辨、空间加权与脉冲积分光谱。contract_test 后端仅生成显式标注的合成协议测试谱（非物理谱）；"
+        "external_consumer 通过独立子进程调用外部 ArSpecTwin 环境，不导入也不修改 ArSpecTwin 仓库；"
+        "不构建金属 CR，不把有效 Ar* 映射为真实光谱能级。"
+    )
+    candidates = {
+        "纯 Ar": st.session_state.get("unified_ar_state"),
+        "DCMS": st.session_state.get("unified_dcms_state"),
+        "HiPIMS": st.session_state.get("unified_hipims_state"),
+        "Berg 耦合": st.session_state.get("unified_berg_state"),
+        "统一工况": st.session_state.get("unified_condition_state"),
+    }
+    available = {name: state for name, state in candidates.items() if state is not None}
+    source = st.radio(
+        "状态来源",
+        ["session", "file"],
+        format_func=lambda v: "当前会话已导出 PlasmaState" if v == "session" else "PlasmaState JSON 文件路径",
+        key="unified_spectral_state_source",
+    )
+    state_obj = None
+    state_path_text = ""
+    if source == "session":
+        if available:
+            selected_name = st.selectbox("选择会话状态", sorted(available), key="unified_spectral_session_state")
+            state_obj = available[selected_name]
+        else:
+            st.info("当前会话尚无导出的 PlasmaState；请先在“物理求解”或“设备与工况”运行任务，或改用文件路径。")
+    else:
+        state_path_text = st.text_input(
+            "PlasmaState manifest JSON 路径",
+            value="",
+            key="unified_spectral_state_path",
+        )
+    backend = st.selectbox(
+        "光谱后端",
+        ["contract_test", "precomputed", "external_consumer"],
+        format_func=lambda v: {
+            "contract_test": "contract_test（合成协议测试谱，非物理）",
+            "precomputed": "precomputed（按请求身份精确匹配预计算响应）",
+            "external_consumer": "external_consumer（独立子进程外部环境）",
+        }[v],
+        key="unified_spectral_backend",
+    )
+    request_id = st.text_input("request_id（留空自动生成）", value="", key="unified_spectral_request_id")
+    created_utc = st.text_input(
+        "created_utc（固定 UTC 时间戳，用于可复现请求身份）",
+        value="2027-01-02T00:00:00Z",
+        key="unified_spectral_created_utc",
+    )
+    sel = st.columns(3)
+    time_indices_text = sel[0].text_input("时间索引（逗号分隔，留空=全部）", value="", key="unified_spectral_time_indices")
+    zone_ids_text = sel[1].text_input("区域 ID（逗号分隔，留空=全部）", value="", key="unified_spectral_zone_ids")
+    zone_weights_text = sel[2].text_input(
+        '区域权重 JSON（如 {"IR":0.1,"bulk":0.9}，留空=等权）',
+        value="",
+        key="unified_spectral_zone_weights",
+    )
+    include_transitions = st.checkbox("在结果 JSON 中包含逐跃迁聚合", value=False, key="unified_spectral_include_transitions")
+    output_dir_text = st.text_input("输出目录（留空=会话临时目录）", value="", key="unified_spectral_output_dir")
+    backend_config: dict[str, Any] = {}
+    if backend == "precomputed":
+        p = st.columns(2)
+        response_dir = p[0].text_input("预计算响应目录", value="", key="unified_spectral_response_dir")
+        response_paths = p[1].text_input("或响应 JSON 路径（逗号分隔）", value="", key="unified_spectral_response_paths")
+        if response_dir.strip():
+            backend_config["response_dir"] = response_dir.strip()
+        if response_paths.strip():
+            backend_config["response_paths"] = [item.strip() for item in response_paths.split(",") if item.strip()]
+    elif backend == "external_consumer":
+        e1 = st.columns(3)
+        model_id = e1[0].text_input("外部模型 model_id", value="", key="unified_spectral_model_id")
+        python_exec = e1[1].text_input("外部 Python 可执行文件", value="", key="unified_spectral_python_executable")
+        asset_root = e1[2].text_input("外部 asset_root", value="", key="unified_spectral_asset_root")
+        e2 = st.columns(3)
+        arspec_src = e2[0].text_input("ArSpecTwin src 路径（可选，PYTHONPATH）", value="", key="unified_spectral_arspectwin_src")
+        consumer_script = e2[1].text_input("独立消费脚本路径（可选）", value="", key="unified_spectral_consumer_script")
+        cache_dir = e2[2].text_input("响应缓存目录（可选）", value="", key="unified_spectral_cache_dir")
+        for key, value in (
+            ("model_id", model_id),
+            ("python_executable", python_exec),
+            ("asset_root", asset_root),
+            ("arspectwin_src", arspec_src),
+            ("consumer_script", consumer_script),
+            ("cache_dir", cache_dir),
+        ):
+            if value.strip():
+                backend_config[key] = value.strip()
+    if st.button("运行虚拟光谱流水线", key="btn_unified_spectral_run", type="primary"):
+        try:
+            if source == "file":
+                if not state_path_text.strip():
+                    raise ValueError("请填写 PlasmaState JSON 路径或改选会话状态")
+                state_input: Any = Path(state_path_text.strip())
+            else:
+                if state_obj is None:
+                    raise ValueError("当前会话尚无导出的 PlasmaState；请先运行模型任务或改用文件路径")
+                state_input = state_obj
+            time_indices = None
+            if time_indices_text.strip():
+                time_indices = [int(item.strip()) for item in time_indices_text.split(",") if item.strip()]
+            zone_ids = [item.strip() for item in zone_ids_text.split(",") if item.strip()] or None
+            zone_weights = None
+            if zone_weights_text.strip():
+                parsed = json.loads(zone_weights_text)
+                if not isinstance(parsed, dict):
+                    raise ValueError("区域权重必须是 JSON 对象")
+                zone_weights = {str(k): float(v) for k, v in parsed.items()}
+            if output_dir_text.strip():
+                output_root = Path(output_dir_text.strip()).resolve()
+                output_root.mkdir(parents=True, exist_ok=True)
+                scratch_context = None
+            else:
+                scratch_context = tempfile.TemporaryDirectory(prefix="pvd_workbench_spectra_")
+                output_root = Path(scratch_context.name)
+            try:
+                result = run_spectral_pipeline(
+                    state_input,
+                    backend=backend,
+                    backend_config=backend_config,
+                    request_id=request_id.strip() or None,
+                    created_utc=created_utc.strip() or None,
+                    time_indices=time_indices,
+                    zone_ids=zone_ids,
+                    zone_weights=zone_weights,
+                    output_dir=output_root,
+                    include_transitions=bool(include_transitions),
+                    write_csv=True,
+                )
+                localStorage = {}
+                for artifact_name, rel_path in (result.get("artifact_paths") or {}).items():
+                    artifact_path = output_root / str(rel_path)
+                    if artifact_path.is_file() and artifact_path.suffix.lower() in {".csv", ".json"}:
+                        localStorage[artifact_name] = (artifact_path.name, artifact_path.read_bytes())
+            finally:
+                if scratch_context is not None:
+                    # Bytes are retained in session state for download; remove the temporary directory.
+                    scratch_context.cleanup()
+            st.session_state["unified_spectral_result"] = {
+                "result": {key: value for key, value in result.items() if key != "records"},
+                "artifacts": localStorage,
+                "output_dir": str(output_root),
+            }
+        except Exception as exc:  # noqa: BLE001
+            st.error(f"虚拟光谱流水线运行失败：{exc}")
+    stored = st.session_state.get("unified_spectral_result")
+    if stored:
+        result = stored["result"]
+        validation = result.get("validation") or {}
+        backend_info = result.get("backend") or {}
+        m = st.columns(4)
+        m[0].metric("校验通过", "是" if validation.get("all_records_ok") else "否")
+        m[1].metric("记录数", str(validation.get("n_records", 0)))
+        m[2].metric("最大准中性相对误差", f"{validation.get('max_charge_neutrality_relative_error', float('nan')):.2e}")
+        m[3].metric("物理光谱", "是" if backend_info.get("physical_spectrum") else "否（非物理）")
+        if not backend_info.get("physical_spectrum"):
+            st.warning(
+                "当前结果不是物理光谱：contract_test 仅用于协议与流水线测试；"
+                "外部物理光谱需配置 external_consumer 独立环境并在适用域内运行。"
+            )
+        st.caption(
+            f"request_id=`{result.get('request_id')}` · request_content_sha256=`{str(result.get('request_content_sha256'))[:16]}…` · "
+            f"backend={backend_info.get('name')} · 物理光谱标记={backend_info.get('physical_spectrum')} · "
+            "ArSpecTwin 仓库修改=False"
+        )
+        agg = result.get("aggregation") or {}
+        st.caption(
+            f"时间索引={agg.get('selected_time_indices')} · 区域={agg.get('selected_zone_ids')} · "
+            f"区域权重={agg.get('zone_weights_normalized')} · 积分方法={agg.get('integration_method')} · "
+            f"完整周期={agg.get('complete_period')} · 积分跨度={agg.get('integration_span_s')}"
+        )
+        top = agg.get("top_integrated_lines") or {}
+        zones = top.get("zones")
+        if isinstance(zones, dict):
+            for zone_id, rows in zones.items():
+                if rows:
+                    st.write(f"**{zone_id} 积分光谱（前 {len(rows)} 条）**")
+                    st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+        spatial_rows = top.get("spatial_weighted")
+        if spatial_rows:
+            st.write("**空间加权积分光谱**")
+            st.dataframe(pd.DataFrame(spatial_rows), width="stretch", hide_index=True)
+        artifacts = stored.get("artifacts") or {}
+        if artifacts:
+            cols = st.columns(min(4, len(artifacts)))
+            for idx, (artifact_name, (file_name, file_bytes)) in enumerate(artifacts.items()):
+                if file_name.endswith(".csv"):
+                    cols[idx % len(cols)].download_button(
+                        f"下载 {file_name}",
+                        data=file_bytes,
+                        file_name=file_name,
+                        mime="text/csv",
+                        key=f"dl_unified_spectral_{artifact_name}",
+                    )
+        with st.expander("最近一次虚拟光谱结果摘要", expanded=False):
+            st.json(
+                {
+                    "request_id": result.get("request_id"),
+                    "source_state": result.get("source_state"),
+                    "backend": backend_info,
+                    "selection": result.get("selection"),
+                    "validation": validation,
+                    "limitations": result.get("limitations"),
+                }
+            )
+
+
+def _render_validation_data_module(assets: dict[str, Any]) -> None:
+    st.subheader("验证与数据")
+    _render_data_tab(assets)
+    phase16b_summary_path = Path(__file__).resolve().parents[3] / "results" / "phase16b" / "phase16b_validation_summary.json"
+    with st.expander("Phase 16B 验证摘要", expanded=False):
+        if phase16b_summary_path.is_file():
+            try:
+                phase16b_summary = json.loads(phase16b_summary_path.read_text(encoding="utf-8"))
+                st.caption(
+                    f"gate=`{phase16b_summary.get('gate_status')}` · "
+                    f"checks={phase16b_summary.get('n_checks', len(phase16b_summary.get('checks') or []))} · "
+                    f"failed={phase16b_summary.get('failed_check_ids', [])} · "
+                    f"blocked={phase16b_summary.get('blocked_check_ids', [])}"
+                )
+                st.json(phase16b_summary.get("headline", {}))
+            except Exception as exc:  # noqa: BLE001
+                st.warning(f"无法读取 Phase 16B 验证摘要：{exc}")
+        else:
+            st.info("尚无 Phase 16B 公共验证摘要；运行 scripts/run_phase16b_validation.py 后显示。")
+
+
+def render_unified_workbench() -> None:
+    st.title("PVDPlasmaTwin — 统一科研工作台（Phase 6 界面 / Phase 16B 六模块）")
+    st.caption(
+        "六大模块：设备与工况 → 物理求解 → 等离子体状态 → 工况空间 → 虚拟光谱 → 验证与数据。"
+        "所有计算调用真实后端接口；内置数据、contract_test 光谱与示例为合成/协议测试基准，非真实实验验证。"
     )
     assets = _load_sidebar_assets()
     if assets is None:
         return
     tabs = st.tabs(
-        ["纯 Ar", "DCMS", "HiPIMS", "Berg", "时间/物种演化", "反演/UQ", "数据来源与适用域", "导出与验证"]
+        ["设备与工况", "物理求解", "等离子体状态", "工况空间", "虚拟光谱", "验证与数据"]
     )
     with tabs[0]:
-        _render_pure_ar_tab(assets)
+        _render_device_condition_module(assets)
     with tabs[1]:
-        _render_dcms_tab(assets)
+        _render_solver_module(assets)
     with tabs[2]:
-        _render_hipims_tab(assets)
+        _render_plasma_state_module(assets)
     with tabs[3]:
-        _render_berg_tab(assets)
+        _render_condition_space_module(assets)
     with tabs[4]:
-        _render_evolution_tab()
+        _render_virtual_spectrum_module(assets)
     with tabs[5]:
-        _render_inversion_tab()
-    with tabs[6]:
-        _render_data_tab(assets)
-    with tabs[7]:
-        _render_export_tab(assets)
+        _render_validation_data_module(assets)

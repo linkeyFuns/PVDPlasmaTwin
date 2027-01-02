@@ -1,0 +1,418 @@
+{
+  "phase": "16B",
+  "date": "2027-01-02",
+  "gate_status": "PASS_FOR_SOFTWARE_AND_PROTOCOL_SCOPE_DEVICE_VALIDATION_BLOCKED",
+  "core_checks_passed": true,
+  "failed_check_ids": [],
+  "blocked_check_ids": [],
+  "n_checks": 7,
+  "checks": [
+    {
+      "id": "P16B-WP1-STATE-V02-DYNAMIC-GAS-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "state_contract_and_dynamic_gas_export",
+      "name": "WP1: PlasmaState v0.2 additive contract, legacy v0.1 migration, Ar* effective-pool guard, and time-varying dynamic gas T/P export",
+      "value": {
+        "v02_save_load_ok": true,
+        "legacy_v01_additive_migration_ok": true,
+        "ar_star_effective_pool_rejected_as_spectroscopic_level": true,
+        "dynamic_gas_reference_export_ok": true,
+        "dynamic_gas": {
+          "converged": true,
+          "n_periods": 54,
+          "state_schema_version": "0.2.0",
+          "gas_temperature_min_K": 1085.5072574601584,
+          "gas_temperature_max_K": 1546.2348724729732,
+          "gas_temperature_variation_K": 460.7276150128148,
+          "gas_pressure_min_Pa": 1.170130056894072,
+          "gas_pressure_max_Pa": 2.0045268344686122,
+          "gas_pressure_variation_Pa": 0.8343967775745402,
+          "ideal_gas_max_relative_error": 2.031054077003564e-16,
+          "internal_energy_relation_max_relative_error": 2.1905119296136783e-16,
+          "species_totals_keys": [
+            "Al_total_ion",
+            "Al_total_neutral",
+            "Ar_total",
+            "Ar_total_ion",
+            "Ar_total_neutral",
+            "metal_total_ion",
+            "metal_total_neutral"
+          ],
+          "extension_fields_exported": true,
+          "elapsed_s": 8.610477000000174
+        }
+      },
+      "threshold": "v0.2 save/load + legacy migration + Ar* not spectroscopic + dynamic gas periodic export varies in time and satisfies ideal-gas/internal-energy relations",
+      "evidence": "results/phase16b/tables/wp1_state_v02_and_dynamic_gas.json"
+    },
+    {
+      "id": "P16B-WP2-STRICT-PROTOCOL-MIXED-BACKGROUND-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "fixed_charge_state_protocol_and_mixed_background",
+      "name": "WP2/WP3: fixed-charge-state v0.2 strict protocol validation (non-finite/identity/version/domain/constraint-vs-source-sink) and mixed Ar-Al-Cu background with true ne ledger",
+      "value": {
+        "request_v02_checks_ok": true,
+        "mixed_background_true_ne_and_charge_ledger_ok": true,
+        "accepted_response_ok": true,
+        "accepted_charge_neutrality_relative_error": 0.0,
+        "accepted_ar_star_not_spectroscopic": true,
+        "mixed_background_ions": [
+          "Al+",
+          "Cu+"
+        ],
+        "truth_electron_density_m3": 1.3e+16,
+        "ledger_total_ion_charge_density_m3": 1.3e+16,
+        "mutations_total": 14,
+        "mutations_rejected": 14,
+        "all_mutations_rejected": true,
+        "mutations": {
+          "nonfinite_radiance": {
+            "rejected": true,
+            "n_failures": 3,
+            "first_failure": "non-finite or unsupported numeric value at result.lines[0].radiance_W_m2_sr"
+          },
+          "infinite_wavelength": {
+            "rejected": true,
+            "n_failures": 4,
+            "first_failure": "non-finite or unsupported numeric value at result.lines[0].wavelength_nm"
+          },
+          "request_id_mismatch": {
+            "rejected": true,
+            "n_failures": 3,
+            "first_failure": "request_id does not match request"
+          },
+          "request_hash_mismatch": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "request_content_sha256 does not match request identity"
+          },
+          "source_state_id_mismatch": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "source_state_id does not match request source_state.state_id"
+          },
+          "data_version_mismatch": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "data_version.dataset_sha256 must match top-level dataset_sha256"
+          },
+          "out_of_declared_temperature_domain": {
+            "rejected": true,
+            "n_failures": 3,
+            "first_failure": "input electron_temperature_eV=2.500000e+00 is outside declared spectral applicability domain [5.000000e+00, 1.000000e+01]"
+          },
+          "wavelength_range_mismatch": {
+            "rejected": true,
+            "n_failures": 6,
+            "first_failure": "wavelength_range_nm must match applicability"
+          },
+          "missing_applicability": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "applicability mapping is required for v0.2 spectrum response"
+          },
+          "constraint_residual_violation": {
+            "rejected": true,
+            "n_failures": 4,
+            "first_failure": "constraint_residuals.by_species_m3[ArI] inconsistent with species total minus target"
+          },
+          "external_source_sink_violation": {
+            "rejected": true,
+            "n_failures": 3,
+            "first_failure": "replaced_equilibrium_equations external source/sink for ArI must equal -A p"
+          },
+          "constraint_external_not_distinguished": {
+            "rejected": true,
+            "n_failures": 2,
+            "first_failure": "replaced_equilibrium_equations.distinct_from_constraint_residuals must be true"
+          },
+          "incomplete_charge_ledger": {
+            "rejected": true,
+            "n_failures": 3,
+            "first_failure": "charge_ledger_m3.ion_densities_m3 keys must preserve every ion in the request ledger"
+          },
+          "zero_background_ion_density": {
+            "rejected": true,
+            "n_failures": 4,
+            "first_failure": "background_ion_densities_m3['Cu+'] does not preserve request background"
+          }
+        },
+        "contract_test_physical_spectrum": false,
+        "arspec_repository_modified": false,
+        "state_modified": false
+      },
+      "threshold": "v0.2 request accepted; all strict mutation cases rejected; Ar*/metal/background rules preserved; Ar* never mapped to spectroscopic level",
+      "evidence": "results/phase16b/tables/wp2_strict_spectral_protocol_and_mixed_background.json"
+    },
+    {
+      "id": "P16B-WP4-MULTI-TIME-DUAL-ZONE-PIPELINE-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "multi_time_dual_zone_pipeline",
+      "name": "WP4: multi-timepoint dual-zone spectral pipeline with time-resolved, spatial-weighted and pulse-integrated outputs",
+      "value": {
+        "n_records": 6,
+        "n_failed": 0,
+        "selected_time_indices": [
+          0,
+          1,
+          2
+        ],
+        "selected_zone_ids": [
+          "IR",
+          "bulk"
+        ],
+        "zone_weights_normalized": {
+          "IR": 0.25,
+          "bulk": 0.75
+        },
+        "complete_period": true,
+        "period_s": 0.0002,
+        "integration_method": "trapezoidal",
+        "max_charge_neutrality_relative_error": 0.0,
+        "max_constraint_relative_error": 0.0,
+        "constraint_vs_external_source_sink_distinguished": true,
+        "effective_ar_star_not_mapped_to_spectroscopic_level": true,
+        "metal_cr_included": false,
+        "background_ions_ledger_preserved": true,
+        "contract_test_physical_spectrum": false,
+        "top_spatial_integrated_line": {
+          "transition_id": "rad:contract:ArI:811p75",
+          "species": "ArI",
+          "wavelength_nm": 811.7542274493547,
+          "integrated_radiance_J_m2_sr": 1.3754014922410534e-07,
+          "time_averaged_radiance_W_m2_sr": 0.0006877007461205267
+        },
+        "artifact_count": 12,
+        "artifacts_ok": true
+      },
+      "threshold": "6 records all validated, normalized spatial weights, complete-period trapezoidal aggregation, explicit contract_test non-physical backend, all protocol artifacts present",
+      "evidence": "results/phase16b/tables/wp4_spectral_pipeline.json"
+    },
+    {
+      "id": "P16B-WP5-BATCH-ORCHESTRATION-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "batch_orchestration_cache_resume",
+      "name": "WP5: configurable batch orchestration with compatibility/prerequisite checks, deterministic cache, status tracking and failure/dependency recovery",
+      "value": {
+        "example_spec_validation_ok": true,
+        "example_task_order": [
+          "pure_ar_steady",
+          "spectra_from_pure_ar"
+        ],
+        "example_compatibility_ok": true,
+        "example_prerequisites_ok": true,
+        "example_first_run_counts": {
+          "pending": 0,
+          "running": 0,
+          "success": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "example_cached_run_counts": {
+          "pending": 0,
+          "running": 0,
+          "success": 0,
+          "cached": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "status_schema": "pvdplasmatwin_batch_status",
+        "status_counts": {
+          "pending": 0,
+          "running": 0,
+          "success": 0,
+          "cached": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "status_file_exists": true,
+        "failure_recovery": {
+          "initial_failed_type": "PrerequisiteError",
+          "initial_dependent_skipped": true,
+          "initial_dependent_error_type": "DependencyFailed",
+          "initial_independent_success": true,
+          "repaired_failed_task_status": "success",
+          "repaired_dependent_status": "success",
+          "repaired_independent_cached": true,
+          "repaired_failed_count": 0,
+          "repaired_skipped_count": 0
+        }
+      },
+      "threshold": "example batch validates and runs 2/2 then cache-hits 2/2; failed task and dependent skip recover on repaired spec while independent task stays cached",
+      "evidence": "results/phase16b/tables/wp5_batch_orchestration.json"
+    },
+    {
+      "id": "P16B-WP6-CLI-WORKBENCH-CONSISTENCY-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "cli_ui_consistency_and_ui_inspection",
+      "name": "WP6/WP7: six-module Workbench connected to real backends and CLI/UI request identity + validation consistency",
+      "value": {
+        "cli_ok": true,
+        "cli_request_content_sha256": "bb769dcd31323307ea223404b749d722937ccbc5536fd182118e7781f7b5f038",
+        "direct_request_content_sha256": "bb769dcd31323307ea223404b749d722937ccbc5536fd182118e7781f7b5f038",
+        "cli_validation_all_records_ok": true,
+        "cli_backend_physical_spectrum": false,
+        "ui_ok": true,
+        "ui": {
+          "ui_exception_or_error": false,
+          "six_module_labels_ordered": true,
+          "module_labels": [
+            "设备与工况",
+            "物理求解",
+            "等离子体状态",
+            "工况空间",
+            "虚拟光谱",
+            "验证与数据"
+          ],
+          "flattened_tab_labels_observed": [
+            "设备与工况",
+            "物理求解",
+            "纯 Ar",
+            "DCMS",
+            "HiPIMS",
+            "Berg 反应溅射",
+            "等离子体状态",
+            "状态演化",
+            "导出与校验",
+            "工况空间",
+            "虚拟光谱",
+            "验证与数据"
+          ],
+          "spectral_state_source_default": "session",
+          "condition_run_model": "pure_ar_global",
+          "condition_state_schema_version": "0.2.0",
+          "batch_validation_ok": true,
+          "batch_run_counts": {
+            "pending": 0,
+            "running": 0,
+            "success": 2,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "batch_status_counts": {
+            "pending": 0,
+            "running": 0,
+            "success": 2,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "spectral_validation_all_records_ok": true,
+          "spectral_backend": "contract_test",
+          "spectral_backend_physical_spectrum": false,
+          "spectral_state_modified": false,
+          "spectral_arspec_repository_modified": false,
+          "spectral_request_content_sha256": "586ec796909e6785275f70b7b61c273885aa2dc4142ee434b3554f0f3f0a94ea",
+          "ui_cli_request_identity_match": true,
+          "ui_cli_validation_match": true,
+          "download_button_keys": [
+            "dl_unified_spectral_spatial_weighted_pulse_integrated_csv",
+            "dl_unified_spectral_time_resolved_spectra_csv",
+            "dl_unified_spectral_spatial_weighted_time_resolved_csv",
+            "dl_unified_spectral_pulse_integrated_spectra_csv"
+          ],
+          "elapsed_s": 1.6037102999998751
+        }
+      },
+      "threshold": "six ordered top-level modules; UI condition/batch/spectral actions execute real backends; UI and CLI produce identical request_content_sha256 and validation",
+      "evidence": "results/phase16b/tables/wp6_cli_workbench_consistency.json"
+    },
+    {
+      "id": "P16B-WP4-LOCAL-REAL-PERIODIC-PIPELINE-01",
+      "status": "PASS_LOCAL_ONLY",
+      "passed": true,
+      "validation_type": "local_real_periodic_pipeline_evidence",
+      "name": "WP4: local-only real-data periodic state -> external ArSpecTwin in-domain pipeline evidence",
+      "value": {
+        "present": true,
+        "ok": true,
+        "scope": "local-only real-data periodic periodic-state -> external ArSpecTwin consumer spectrum",
+        "n_records": 8,
+        "selected_time_indices": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "complete_period": false,
+        "integration_span_s": 0.00015000000000000001,
+        "period_s": null,
+        "physical_spectrum": true,
+        "max_charge_neutrality_relative_error": 2.0454130709769787e-15,
+        "top_spatial_lines": [
+          [
+            "ArI",
+            811.7542274493547,
+            1.0279451569498201
+          ],
+          [
+            "ArI",
+            763.7207124441388,
+            0.37108107126288076
+          ],
+          [
+            "ArI",
+            842.6962364957022,
+            0.308835076043464
+          ],
+          [
+            "ArI",
+            810.5920380629312,
+            0.25676602613957067
+          ],
+          [
+            "ArI",
+            841.0519126021312,
+            0.19931253839145244
+          ]
+        ],
+        "elapsed_s": 90.03,
+        "bounded_note": "in-domain subset only (time_indices [1,2,3,4]); full periodic period contains afterglow electron temperatures below the declared external model domain; state/spectrum artifacts stay local-only",
+        "full_period_blocked": true,
+        "local_artifact_dir": "data_local/phase16b/pipeline_real_periodic_in_domain",
+        "state_modified": false,
+        "arspec_repository_modified": false
+      },
+      "threshold": "8 in-domain records validated with true ne, physical spectrum backend, local-only derived metrics",
+      "evidence": "results/phase16b/tables/local_real_periodic_pipeline_evidence.json"
+    },
+    {
+      "id": "P16B-WP7-EVIDENCE-HYGIENE-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "evidence_hygiene",
+      "name": "WP7: generated Phase 16B public evidence contains no local absolute paths",
+      "value": {
+        "absolute_path_hits": []
+      },
+      "threshold": "no local absolute-path prefixes under results/phase16b",
+      "evidence": "results/phase16b/tables/evidence_hashes.csv"
+    }
+  ],
+  "headline": {
+    "plasma_state_schema_version": "0.2.0",
+    "dynamic_gas_export_time_varying": true,
+    "strict_protocol_mutations_rejected": "14/14",
+    "mixed_background_true_ne_ledger_ok": true,
+    "pipeline_contract_records": 6,
+    "pipeline_aggregation": "trapezoidal",
+    "batch_example_success": 2,
+    "batch_example_cached": 2,
+    "workbench_six_modules": true,
+    "cli_ui_request_identity_match": true,
+    "local_real_periodic_evidence": true,
+    "physical_validation_status": "BLOCKED_DEVICE_LEVEL_VALIDATION",
+    "arspec_repository_modified": false
+  },
+  "bounded_claim": "Phase 16B delivers the PlasmaState v0.2 additive contract with dynamic gas/species-total/level-subset extensions, strict fixed-charge-state v0.2 protocol validation for mixed Ar-Al/Cu backgrounds, multi-time dual-zone spectral pipeline, cached batch orchestration, and a six-module Workbench/CLI sharing one request identity. contract_test spectral outputs are non-physical protocol tests; physical spectra require the local external ArSpecTwin consumer and remain simulation assumptions only. Device-level validation remains BLOCKED; no metal CR, no ArSpecTwin repository modification and no Ar* mapping to real spectroscopic levels were introduced.",
+  "local_only_artifacts": [
+    "data_local/phase16b/ (real restricted raw-derived canned states, full pipeline outputs and run logs)"
+  ]
+}
