@@ -1,0 +1,13 @@
+{
+  "same_time_ok": "PASS",
+  "wrong_time_status": "NOT_MATCHED",
+  "wrong_time_match": false,
+  "legacy_stepwise_equ_status": "available_not_used_in_legacy_10_state_irm",
+  "legacy_stepwise_equation_used": false,
+  "resolved_cu_audit_statuses": [
+    "included_in_optional_resolved_cu_irm",
+    "included_in_optional_resolved_cu_irm"
+  ],
+  "resolved_cu_audit_equation_used": true,
+  "audit_matrix_rows": 10
+}

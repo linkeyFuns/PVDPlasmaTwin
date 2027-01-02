@@ -23,7 +23,7 @@
     "has_fixed_charge_state_population_option": false
   },
   "boundary_cli_command": [
-    "D:\\Dev\\Projects\\ArSpecTwin\\.venv\\Scripts\\python.exe",
+    "<ARSPECTWIN_ROOT>/.venv/Scripts/python.exe",
     "-m",
     "arspectwin.cli",
     "cr-research",

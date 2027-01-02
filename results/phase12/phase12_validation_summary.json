@@ -120,8 +120,8 @@
         "dynamic_peak_2D5": 3.781294103244864e-14,
         "dynamic_peak_Cu_plus": 0.9999999999999969,
         "collision_audit_counts_cu": {
-          "included": 6,
-          "offline_diagnostic": 4,
+          "included": 7,
+          "offline_diagnostic": 1,
           "missing_or_blocked": 2
         },
         "collision_audit_counts_al": {
@@ -326,7 +326,10 @@
       "value": {
         "case_id": "al_raadu2011_reference_discharge",
         "comparison_time_us": 50.0,
+        "target_time_s": 4.9999999999999996e-05,
         "actual_time_s": 5e-05,
+        "time_match": true,
+        "time_failure_reason": null,
         "observables": {
           "electron_temperature_eV": {
             "model_value": 5.2418515765650575,
@@ -397,7 +400,10 @@
       "value": {
         "case_id": "cu_gudmundsson2022_case1",
         "comparison_time_us": 40.0,
+        "target_time_s": 3.9999999999999996e-05,
         "actual_time_s": 4e-05,
+        "time_match": true,
+        "time_failure_reason": null,
         "observables": {
           "electron_temperature_eV": {
             "model_value": 2.0325290855936937,
@@ -486,7 +492,7 @@
           "label": "case1_real_bohm_lumped",
           "converged": true,
           "n_periods": 23,
-          "elapsed_s": 20.332906299998285,
+          "elapsed_s": 19.63581919999706,
           "current_closure": "bohm_limited",
           "metal_level_model": "lumped",
           "peak_input_current_A": 20.58616090407281,
@@ -537,7 +543,7 @@
           "label": "case1_scaled_0p15_bohm_resolved_cu",
           "converged": true,
           "n_periods": 27,
-          "elapsed_s": 36.83622530000139,
+          "elapsed_s": 40.2086782999977,
           "current_closure": "bohm_limited",
           "metal_level_model": "resolved_cu",
           "peak_input_current_A": 3.0879241356109213,
@@ -586,7 +592,7 @@
           "label": "case1_scaled_0p15_resolved_low_te_xs",
           "converged": true,
           "n_periods": 29,
-          "elapsed_s": 52.62068790000194,
+          "elapsed_s": 52.28547830000025,
           "current_closure": "bohm_limited",
           "metal_level_model": "resolved_cu",
           "peak_input_current_A": 3.0879241356109213,
@@ -760,7 +766,7 @@
           "label": "case1_scaled_0p15_resolved_low_te_xs",
           "converged": true,
           "n_periods": 29,
-          "elapsed_s": 52.62068790000194,
+          "elapsed_s": 52.28547830000025,
           "current_closure": "bohm_limited",
           "metal_level_model": "resolved_cu",
           "peak_input_current_A": 3.0879241356109213,
@@ -934,10 +940,10 @@
             "device_validation_eligible": false
           }
         ],
-        "public_state_dir": "D:\\Dev\\Projects\\PVDPlasmaTwin\\results\\phase12\\states",
-        "public_interop_dir": "D:\\Dev\\Projects\\PVDPlasmaTwin\\results\\phase12\\interop",
-        "restricted_local_state_file": "D:\\Dev\\Projects\\PVDPlasmaTwin\\data_local\\phase12\\states\\ar_cu_hipims_case1_plasma_state.json",
-        "restricted_local_interop_dir": "D:\\Dev\\Projects\\PVDPlasmaTwin\\data_local\\phase12\\interop"
+        "public_state_dir": "results/phase12/states",
+        "public_interop_dir": "results/phase12/interop",
+        "restricted_local_state_file": "data_local/phase12/states/ar_cu_hipims_case1_plasma_state.json",
+        "restricted_local_interop_dir": "data_local/phase12/interop"
       },
       "threshold": "3 valid states; quasineutrality residual <1e-6; ArSpec files validate; no spectral forward fabricated",
       "evidence": "results/phase12/tables/three_case_plasma_states.csv; results/phase12/states/; results/phase12/interop/"
@@ -949,7 +955,7 @@
       "status": "PASS",
       "passed": true,
       "value": {
-        "figure_path": "D:\\Dev\\Projects\\PVDPlasmaTwin\\results\\phase12\\figures\\state_to_oes_overview.png",
+        "figure_path": "results/phase12/figures/state_to_oes_overview.png",
         "figure_bytes": 125316,
         "arspec_probe": {
           "arspec_root_exists": true,
@@ -976,7 +982,7 @@
             "has_fixed_charge_state_population_option": false
           },
           "boundary_cli_command": [
-            "D:\\Dev\\Projects\\ArSpecTwin\\.venv\\Scripts\\python.exe",
+            "<ARSPECTWIN_ROOT>/.venv/Scripts/python.exe",
             "-m",
             "arspectwin.cli",
             "cr-research",
@@ -1033,6 +1039,9 @@
           "include_theoretical_metal_elastic": true,
           "low_te_collision_model": "published_only",
           "low_te_extension_floor_eV": 0.01,
+          "control_mode": "auto",
+          "circuit_model": "ideal_waveform",
+          "series_resistance_ohm": 0.0,
           "self_sputter_yield_ratio": 1.2,
           "notes": ""
         },

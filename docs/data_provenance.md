@@ -125,3 +125,9 @@ Phase 3 未新增任何真实 HiPIMS 波形/材料数据：周期梯形脉冲由
 - 新增公开理论模型 `collision_models.py`（screened-Coulomb Born Cu/Al 弹性）：`source_class=theoretical`、公式与参数来自基本物理常数（CODATA Bohr radius/Rydberg/电子质量）和 Thomas-Fermi 屏蔽因子 0.8853；不是 evaluated 文献表，不能用于文献 PASS 或器件验证；低能限制显式说明。
 - `cu_kinetics.py` 的速率拟合仍只从本地 `data_local/` 的 Gudmundsson 2022 Table 1 读取并在运行时传入；公开仓库不包含原始 PDF/表格数据；本地 manifest 的 `source_metadata` 增加辐射衰变常数（来自同一本地 Table 1），仍 gitignored。
 - 未新增/提交任何受限原始数据；未修改 ArSpecTwin；三案例 PlasmaState 与 ArSpec 请求仅使用本地数据生成，请求文件保留 `spectral_forward.included=false` 与 `ar_excited_level_populations_m3=null`。Ar–Cu HiPIMS 状态（含数字化受限波形电压/电流采样）及其 ArSpec 请求仅写 gitignored `data_local/phase12/`，不入公开提交；公开结果只保留摘要表/报告/示例图（不含原始波形采样序列）。
+
+## 12. Phase 13 边界与受限输出
+
+- Phase 13 未新增受限原始数据入库；新增 5 态单区 IRM、串联电阻电路耦合、Ar 稀化消融与 162 组参数扫描仅使用已有本地速率/波形数据与公开文献协议元数据。
+- Ar–Cu HiPIMS 电路预测状态（含受限数字化波形电压/电流）与对应 ArSpec 请求只写 gitignored `data_local/phase13/`；`results/phase13/` 仅保留相对路径的摘要表/JSON/报告与纯 Ar/Ar–Al DCMS 公共状态请求。
+- ArSpecTwin 仓库未修改；端到端光谱输出消费端阻塞（无 arspec_cr_request reader、无固定各价态布居约束）。

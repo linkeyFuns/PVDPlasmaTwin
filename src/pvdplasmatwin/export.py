@@ -825,9 +825,17 @@ def hipims_periodic_to_plasma_state(
     diag = solution.diagnostics
     n_times = times.size
 
-    voltage, current = model.waveform.sampled(times)
-    voltage_2d = np.column_stack([voltage, voltage])
-    current_2d = np.column_stack([current, current])
+    voltage_wave, input_current_wave = model.waveform.sampled(times)
+    if "voltage_V" in diag.columns:
+        voltage_out = diag["voltage_V"].to_numpy(dtype=float)
+    else:
+        voltage_out = voltage_wave
+    if "effective_current_A" in diag.columns:
+        current_out = diag["effective_current_A"].to_numpy(dtype=float)
+    else:
+        current_out = input_current_wave
+    voltage_2d = np.column_stack([voltage_out, voltage_out])
+    current_2d = np.column_stack([current_out, current_out])
 
     resolved_time_series: dict[str, Any] | None = None
     species: dict[str, np.ndarray] = {
@@ -846,16 +854,18 @@ def hipims_periodic_to_plasma_state(
             ]
         )
         ground_cu = np.column_stack([states[:, 2], states[:, 7]])
-        # PlasmaState species registry has one neutral Cu key: report total
-        # neutral metal here and retain the level decomposition time series in
-        # provenance instead of silently dropping excited populations.
-        species[target.neutral_species_id] = ground_cu + cu_2d5 + cu_2d3 + cu_2p
+        total_neutral_cu = ground_cu + cu_2d5 + cu_2d3 + cu_2p
+        # PlasmaState v0.1 species registry defines Cu as ground-state Cu.
+        # Keep the ground-state density in the canonical species field and
+        # retain total neutral + level decomposition time series in provenance.
+        species[target.neutral_species_id] = ground_cu
         resolved_time_series = {
             "Cu_ground_2S_m3": ground_cu.tolist(),
             "Cu_2D5_2_m3": cu_2d5.tolist(),
             "Cu_2D3_2_m3": cu_2d3.tolist(),
             "Cu_2P_m3": cu_2p.tolist(),
-            "neutral_total_check_definition": "Cu species density = ground + 2D5/2 + 2D3/2 + 2P",
+            "Cu_total_neutral_m3": total_neutral_cu.tolist(),
+            "neutral_total_check_definition": "Cu_total_neutral_m3 = ground + 2D5/2 + 2D3/2 + 2P; canonical Cu species = ground 2S1/2",
         }
     n_e = solution.electron_density_m3
     te = solution.electron_temperature_eV
@@ -1066,11 +1076,42 @@ def hipims_periodic_to_plasma_state(
             "bohm_limited_effective_target_ion_flux: I_eff=min(I_input, e A_t (1+gamma) h_t (n_iA u_bA + n_iM u_bM))"
             if params.current_closure == "bohm_limited"
             else (
-                "predicted_current: I_eff=e A_t (1+gamma) h_t (n_iA u_bA + n_iM u_bM) on active waveform samples (I_input>0)"
+                "predicted_current: I_eff=e A_t (1+gamma) h_t (n_iA u_bA + n_iM u_bM) on negative-voltage waveform samples (V_target<0; series resistance included when configured)"
                 if params.current_closure == "predicted"
                 else "imposed_periodic_target_ion_flux_from_I(t)/(e A_t (1+gamma_see(E_i(t))))"
             )
         ),
+        "electrical_export_semantics": {
+            "current_A_field": "actual effective target current from diagnostics.effective_current_A",
+            "voltage_V_field": "applied target voltage from diagnostics.voltage_V",
+            "input_waveform_current_A_time_series": input_current_wave.tolist(),
+            "effective_current_A_time_series": current_out.tolist(),
+            "bohm_supply_current_A_time_series": (
+                diag["bohm_supply_current_A"].to_numpy(dtype=float).tolist()
+                if "bohm_supply_current_A" in diag.columns else None
+            ),
+            "electrical_power_W_time_series": (
+                diag["electrical_power_W"].to_numpy(dtype=float).tolist()
+                if "electrical_power_W" in diag.columns else None
+            ),
+            "absorbed_power_W_time_series": (
+                diag["absorbed_heating_power_W"].to_numpy(dtype=float).tolist()
+                if "absorbed_heating_power_W" in diag.columns else None
+            ),
+            "supply_voltage_V_time_series": (
+                diag["supply_voltage_V"].to_numpy(dtype=float).tolist()
+                if "supply_voltage_V" in diag.columns else None
+            ),
+            "electrical_power_from_supply_W_time_series": (
+                diag["electrical_power_from_supply_W"].to_numpy(dtype=float).tolist()
+                if "electrical_power_from_supply_W" in diag.columns else None
+            ),
+            "series_resistor_loss_W_time_series": (
+                diag["series_resistor_loss_W"].to_numpy(dtype=float).tolist()
+                if "series_resistor_loss_W" in diag.columns else None
+            ),
+            "note": "current_A is effective target current; input waveform current, supply voltage and circuit losses are retained separately for imposed/bohm_limited/predicted distinction.",
+        },
         "target_current_closure": (
             "I_eff = min(I_input, I_Bohm_supply) with current-limited flag per sample (Phase 10)"
             if params.current_closure == "bohm_limited"
@@ -1161,8 +1202,8 @@ def hipims_periodic_to_plasma_state(
             "time_s": times.tolist(),
             "time_series": resolved_time_series,
             "note": (
-                "PlasmaState v0.1 species registry keeps Cu as total neutral metal density (ground+2D5/2+2D3/2+2P) "
-                "and Cu+; full time/zone-resolved level populations are retained in this provenance time_series."
+                "PlasmaState v0.1 species registry keeps canonical Cu = ground-state 2S1/2 and Cu+; "
+                "total neutral Cu and full time/zone-resolved level populations are retained in this provenance time_series."
             ),
         },
         "parameters": asdict(params),

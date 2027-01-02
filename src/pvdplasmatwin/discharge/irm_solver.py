@@ -603,6 +603,14 @@ def solve_periodic_hipims(
 
     elec_energy = fine_integral("electrical_power_W")
     absorbed_energy = fine_integral("absorbed_heating_power_W")
+    supply_elec_energy = (
+        fine_integral("electrical_power_from_supply_W")
+        if "electrical_power_from_supply_W" in fine_diagnostics.columns else elec_energy
+    )
+    resistor_energy = (
+        fine_integral("series_resistor_loss_W")
+        if "series_resistor_loss_W" in fine_diagnostics.columns else 0.0
+    )
     see_heating_energy = fine_integral("see_heating_power_W")
     see_sheath_energy = fine_integral("see_sheath_power_W")
     ion_target_energy = fine_integral("ion_target_power_W")
@@ -613,17 +621,34 @@ def solve_periodic_hipims(
     fine_effective_current = fine_array("effective_current_A")
     fine_bohm_supply = fine_array("bohm_supply_current_A")
     fine_current_limited = fine_diagnostics["current_limited"].to_numpy(dtype=bool)
-    active_current_mask = fine_input_current > 0.0
+    fine_voltage = (
+        fine_diagnostics["voltage_V"].to_numpy(dtype=float)
+        if "voltage_V" in fine_diagnostics.columns else None
+    )
+    predicted_current_mode = str(model.params.current_closure) == "predicted"
+    if predicted_current_mode and fine_voltage is not None:
+        # Voltage-controlled predicted current is generated whenever V_target < 0,
+        # independent of the reference input-current waveform.
+        active_current_mask = fine_voltage < 0.0
+    else:
+        active_current_mask = fine_input_current > 0.0
     off_current_mask = ~active_current_mask
     active_indices = np.flatnonzero(active_current_mask)
     peak_input_current = float(np.max(fine_input_current))
-    predicted_current_mode = str(model.params.current_closure) == "predicted"
+    peak_effective_current = float(np.max(fine_effective_current)) if fine_effective_current.size else 0.0
+    ratio_all = np.divide(
+        fine_bohm_supply,
+        fine_input_current,
+        out=np.full_like(fine_bohm_supply, np.nan, dtype=float),
+        where=fine_input_current > 0.0,
+    )
     if active_indices.size:
-        ratio_active = fine_bohm_supply[active_current_mask] / fine_input_current[active_current_mask]
+        ratio_active = ratio_all[active_current_mask]
         current_limited_fraction = float(np.mean(fine_current_limited[active_current_mask]))
-        min_ratio_active = float(np.min(ratio_active))
-        max_ratio_active = float(np.max(ratio_active))
-        mean_ratio_active = float(np.mean(ratio_active))
+        finite_ratio_active = ratio_active[np.isfinite(ratio_active)]
+        min_ratio_active = float(np.min(finite_ratio_active)) if finite_ratio_active.size else float("nan")
+        max_ratio_active = float(np.max(finite_ratio_active)) if finite_ratio_active.size else float("nan")
+        mean_ratio_active = float(np.mean(finite_ratio_active)) if finite_ratio_active.size else float("nan")
         if predicted_current_mode:
             supply_sufficient_fraction = float(np.mean(fine_effective_current[active_current_mask] > 0.0))
             supply_deficit_fraction = 0.0
@@ -631,7 +656,9 @@ def solve_periodic_hipims(
         else:
             supply_sufficient_fraction = float(np.mean(ratio_active >= 1.0 - 1.0e-6))
             supply_deficit_fraction = float(np.mean(np.clip(1.0 - ratio_active, 0.0, 1.0)))
-            current_maintained = bool(min_ratio_active >= 1.0 - 1.0e-6)
+            current_maintained = bool(
+                np.isfinite(min_ratio_active) and min_ratio_active >= 1.0 - 1.0e-6
+            )
     else:
         current_limited_fraction = 0.0
         min_ratio_active = float("nan")
@@ -649,14 +676,20 @@ def solve_periodic_hipims(
     within_afterglow = (
         bool(np.all(fine_within[off_current_mask])) if np.any(off_current_mask) else True
     )
+    if predicted_current_mode:
+        scaled_magnitude = fine_effective_current
+        peak_scaled_magnitude = peak_effective_current
+    else:
+        scaled_magnitude = fine_input_current
+        peak_scaled_magnitude = peak_input_current
     high_current_mask = (
-        active_current_mask & (fine_input_current >= 0.1 * peak_input_current)
-        if active_indices.size and peak_input_current > 0.0
+        active_current_mask & (scaled_magnitude >= 0.1 * peak_scaled_magnitude)
+        if active_indices.size and peak_scaled_magnitude > 0.0
         else np.zeros_like(active_current_mask)
     )
     main_current_mask = (
-        active_current_mask & (fine_input_current >= 0.25 * peak_input_current)
-        if active_indices.size and peak_input_current > 0.0
+        active_current_mask & (scaled_magnitude >= 0.25 * peak_scaled_magnitude)
+        if active_indices.size and peak_scaled_magnitude > 0.0
         else np.zeros_like(active_current_mask)
     )
     within_high_current = (
@@ -678,12 +711,11 @@ def solve_periodic_hipims(
         float(np.mean(fine_within[main_current_mask])) if np.any(main_current_mask) else 1.0
     )
     if np.any(main_current_mask):
-        ratio_main = (
-            fine_bohm_supply[main_current_mask] / fine_input_current[main_current_mask]
-        )
-        min_ratio_main = float(np.min(ratio_main))
-        mean_ratio_main = float(np.mean(ratio_main))
-        max_ratio_main = float(np.max(ratio_main))
+        ratio_main = ratio_all[main_current_mask]
+        finite_ratio_main = ratio_main[np.isfinite(ratio_main)]
+        min_ratio_main = float(np.min(finite_ratio_main)) if finite_ratio_main.size else float("nan")
+        mean_ratio_main = float(np.mean(finite_ratio_main)) if finite_ratio_main.size else float("nan")
+        max_ratio_main = float(np.max(finite_ratio_main)) if finite_ratio_main.size else float("nan")
         if predicted_current_mode:
             supply_sufficient_fraction_main = float(np.mean(fine_effective_current[main_current_mask] > 0.0))
             supply_deficit_fraction_main = 0.0
@@ -691,7 +723,9 @@ def solve_periodic_hipims(
         else:
             supply_sufficient_fraction_main = float(np.mean(ratio_main >= 1.0 - 1.0e-6))
             supply_deficit_fraction_main = float(np.mean(np.clip(1.0 - ratio_main, 0.0, 1.0)))
-            current_maintained_main = bool(min_ratio_main >= 1.0 - 1.0e-6)
+            current_maintained_main = bool(
+                np.isfinite(min_ratio_main) and min_ratio_main >= 1.0 - 1.0e-6
+            )
     else:
         min_ratio_main = float("nan")
         mean_ratio_main = float("nan")
@@ -700,12 +734,11 @@ def solve_periodic_hipims(
         supply_deficit_fraction_main = 0.0
         current_maintained_main = False
     if np.any(high_current_mask):
-        ratio_high = (
-            fine_bohm_supply[high_current_mask] / fine_input_current[high_current_mask]
-        )
-        min_ratio_high = float(np.min(ratio_high))
-        mean_ratio_high = float(np.mean(ratio_high))
-        max_ratio_high = float(np.max(ratio_high))
+        ratio_high = ratio_all[high_current_mask]
+        finite_ratio_high = ratio_high[np.isfinite(ratio_high)]
+        min_ratio_high = float(np.min(finite_ratio_high)) if finite_ratio_high.size else float("nan")
+        mean_ratio_high = float(np.mean(finite_ratio_high)) if finite_ratio_high.size else float("nan")
+        max_ratio_high = float(np.max(finite_ratio_high)) if finite_ratio_high.size else float("nan")
         if predicted_current_mode:
             supply_sufficient_fraction_high = float(np.mean(fine_effective_current[high_current_mask] > 0.0))
             supply_deficit_fraction_high = 0.0
@@ -713,7 +746,9 @@ def solve_periodic_hipims(
         else:
             supply_sufficient_fraction_high = float(np.mean(ratio_high >= 1.0 - 1.0e-6))
             supply_deficit_fraction_high = float(np.mean(np.clip(1.0 - ratio_high, 0.0, 1.0)))
-            current_maintained_high = bool(min_ratio_high >= 1.0 - 1.0e-6)
+            current_maintained_high = bool(
+                np.isfinite(min_ratio_high) and min_ratio_high >= 1.0 - 1e-6
+            )
     else:
         min_ratio_high = float("nan")
         mean_ratio_high = float("nan")
@@ -869,17 +904,25 @@ def solve_periodic_hipims(
     if low_te_extension_active:
         status_flags.append("low_temperature_cross_section_extension_active")
     if active_indices.size and not current_maintained:
-        status_flags.append("current_supply_limited")
-        if model.params.current_closure == "imposed":
-            status_flags.append("imposed_current_exceeds_bohm_supply_not_clipped")
+        if predicted_current_mode:
+            status_flags.append("predicted_current_zero_at_some_active_sample")
+        else:
+            status_flags.append("current_supply_limited")
+            if model.params.current_closure == "imposed":
+                status_flags.append("imposed_current_exceeds_bohm_supply_not_clipped")
     if np.any(main_current_mask) and not current_maintained_main:
-        status_flags.append("current_supply_limited_main_current_phase")
+        if predicted_current_mode:
+            status_flags.append("predicted_current_zero_main_current_phase")
+        else:
+            status_flags.append("current_supply_limited_main_current_phase")
     if nonphysical_detected:
         physical_validity_status = "nonphysical_condition_detected"
     elif not within_main_current and np.any(main_current_mask):
         physical_validity_status = "rate_extrapolation_main_current_phase"
     elif np.any(main_current_mask) and not current_maintained_main:
-        physical_validity_status = "current_supply_limited"
+        physical_validity_status = (
+            "predicted_current_zero_main_phase" if predicted_current_mode else "current_supply_limited"
+        )
     elif not within_active or not within_afterglow:
         physical_validity_status = "transition_or_afterglow_rate_extrapolation"
     elif low_te_extension_active:
@@ -1007,6 +1050,19 @@ def solve_periodic_hipims(
         "peak_target_ion_flux_m2_s": float(fine_array("target_ion_flux_m2_s").max()),
         "peak_rarefaction_frequency_per_s": float(fine_array("rarefaction_frequency_per_s").max()),
         "electrical_energy_per_pulse_J": elec_energy,
+        "electrical_energy_from_supply_per_pulse_J": supply_elec_energy,
+        "series_resistor_energy_per_pulse_J": resistor_energy,
+        "peak_series_resistor_loss_W": (
+            float(fine_array("series_resistor_loss_W").max())
+            if "series_resistor_loss_W" in fine_diagnostics.columns else 0.0
+        ),
+        "peak_electrical_power_from_supply_W": (
+            float(fine_array("electrical_power_from_supply_W").max())
+            if "electrical_power_from_supply_W" in fine_diagnostics.columns else float(fine_array("electrical_power_W").max())
+        ),
+        "circuit_model": str(model.params.circuit_model),
+        "series_resistance_ohm": float(model.params.series_resistance_ohm),
+        "control_mode": str(model.params.control_mode),
         "absorbed_heating_energy_per_pulse_J": absorbed_energy,
         "other_heating_energy_per_pulse_J": other_heating_energy,
         "see_heating_energy_per_pulse_J": see_heating_energy,

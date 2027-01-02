@@ -188,6 +188,7 @@ def test_ratio_protocol_consistency_and_invalid_input_rejection():
     result = score_same_time(cu_case, good, manifest["comparison_protocol"])
     assert result["literature_status"] == "PASS"
     assert result["completion_alone_pass"] is False
+    assert result["time_match"] is True
     assert result["observables"]["Cu_plus_over_Ar_plus_ratio"]["derived"] is True
     assert result["observables"]["Cu_plus_over_Ar_plus_ratio"]["inside_window"] is True
 
@@ -196,6 +197,13 @@ def test_ratio_protocol_consistency_and_invalid_input_rejection():
     r2 = score_same_time(cu_case, bad_ratio, manifest["comparison_protocol"])
     assert r2["literature_status"] == "NOT_MATCHED"
     assert "Cu_plus_over_Ar_plus_ratio" in r2["failed_observables"]
+
+    # Wrong comparison time must fail even with good observable values.
+    wrong_time = dict(good, time_s=39.0e-6)
+    r_time = score_same_time(cu_case, wrong_time, manifest["comparison_protocol"])
+    assert r_time["literature_status"] == "NOT_MATCHED"
+    assert r_time["time_match"] is False
+    assert "comparison_time" in r_time["failure_reasons"]
 
     # Non-physical / conflicting inputs must not silently pass.
     invalid_zero = dict(good, ar_plus_density_m3=0.0)
@@ -470,14 +478,22 @@ def test_resolved_irm_metal_balance_and_export_preserve_levels():
     sol = HipimsPeriodicSolution(**kwargs)
     state = hipims_periodic_to_plasma_state(model, sol, mode="B", state_id="resolved-export-test")
     state.validate()
-    cu_neutral = state.species_densities_m3["Cu"]
+    cu_ground = state.species_densities_m3["Cu"]
     ground = np.column_stack([states[:, 2], states[:, 7]])
-    excited = np.column_stack([states[:, 10], states[:, 12]]) + np.column_stack([states[:, 11], states[:, 13]])
-    assert np.all(cu_neutral >= ground + excited)
+    # PlasmaState v0.1 canonical Cu means ground-state Cu; total neutral and
+    # resolved levels are retained in provenance time series.
+    np.testing.assert_allclose(cu_ground, ground, rtol=1e-12, atol=1e-6)
     series = state.provenance["resolved_metal_levels"]["time_series"]
     assert np.asarray(series["Cu_2D5_2_m3"]).shape == (2, 2)
     assert np.asarray(series["Cu_2P_m3"]).shape == (2, 2)
+    total_neutral = np.asarray(series["Cu_total_neutral_m3"])
+    assert total_neutral.shape == (2, 2)
+    assert np.all(total_neutral >= ground)
     assert state.provenance["resolved_metal_levels"]["enabled"] is True
+    elec = state.provenance["electrical_export_semantics"]
+    assert len(elec["input_waveform_current_A_time_series"]) == 2
+    assert len(elec["effective_current_A_time_series"]) == 2
+    assert np.allclose(state.current_A[:, 0], elec["effective_current_A_time_series"])
 
 
 @pytest.mark.skipif(
@@ -580,3 +596,115 @@ def test_low_te_extended_irm_allows_low_te_validity_with_published_scope_retaine
     assert rates["metal_ionization"] > 0.0
     assert rates["metal_cu_exc_2d5"] > 0.0
     assert rates["ar_ionization"] >= 0.0
+
+
+def test_collision_audit_tri_level_status_and_legacy_stepwise_not_used():
+    from types import SimpleNamespace
+    from pvdplasmatwin.data.collision_network_audit import build_collision_network_audit
+
+    ar = SimpleNamespace(dataset_id="ar", processes={"ar_el": SimpleNamespace(kind="elastic_momentum_transfer"), "ar_iz": SimpleNamespace(kind="ionization"), "ar_ex": SimpleNamespace(kind="excitation_lumped")})
+    cu = SimpleNamespace(dataset_id="cu", processes={"cu_iz": SimpleNamespace(kind="ionization"), "cu_ex": SimpleNamespace(kind="excitation_lumped"), "cu_step": SimpleNamespace(kind="stepwise_ionization")})
+    legacy = build_collision_network_audit(ar_dataset=ar, metal_dataset=cu, target_element="Cu", cu_network_table=None)
+    step = next(e for e in legacy["included_channels"] if "stepwise" in e["process"])
+    assert step["status"] == "available_not_used_in_legacy_10_state_irm"
+    assert step["data_acquired"] is True and step["code_wired"] is True and step["equation_used"] is False
+    resolved = build_collision_network_audit(
+        ar_dataset=ar, metal_dataset=cu, target_element="Cu",
+        cu_network_table={"heavy_particle_processes": [{"process_id": "cu_charge_transfer_ar_plus"}, {"process_id": "cu_penning_ar_metastable"}]},
+        resolved_cu_back_coupled=True,
+    )
+    step_r = next(e for e in resolved["included_channels"] if "stepwise" in e["process"])
+    assert step_r["equation_used"] is True
+    resolved_entry = next(e for e in resolved["included_channels"] if "resolved-level IRM" in e["process"])
+    assert resolved_entry["equation_used"] is True
+    assert all("not back-coupled" not in str(e.get("note", "")) for e in resolved["offline_diagnostic_channels"])
+    assert all({"data_acquired", "code_wired", "equation_used", "usage_level"} <= set(row) for row in resolved["channel_usage_matrix"])
+
+
+def test_series_resistance_voltage_control_circuit_identity():
+    from pvdplasmatwin.data import get_bundled_synthetic_target, load_bundled_synthetic_dataset, load_bundled_synthetic_metal_dataset
+    from pvdplasmatwin.discharge import HipimsIrmModel, IrmParameters, build_trapezoidal_pulse_waveform
+
+    ar = load_bundled_synthetic_dataset()
+    metal = load_bundled_synthetic_metal_dataset()
+    target = get_bundled_synthetic_target("Al")
+    wf = build_trapezoidal_pulse_waveform(
+        period_s=1.0e-3, on_voltage_V=-600.0, on_current_A=10.0,
+        pulse_duration_s=1.0e-4, rise_s=1.0e-5, fall_s=1.0e-5, current_delay_s=1.0e-5, n_uniform=31,
+    )
+    params = IrmParameters(
+        volume_ir_m3=0.001, volume_bulk_m3=0.009, target_area_m2=0.005,
+        effective_wall_loss_area_bulk_m2=0.05, current_closure="predicted",
+        control_mode="voltage", circuit_model="series_resistance", series_resistance_ohm=20.0,
+    )
+    model = HipimsIrmModel(ar, metal, target, params, wf)
+    y = model.initial_state_guess(electron_density_m3=1.0e18, electron_temperature_eV=3.0)
+    vals = model._unpack(y)
+    terms = model._evaluate(2.5e-5, *vals)
+    elec = terms["electrical"]
+    assert elec["supply_voltage_V"] < 0.0
+    assert elec["effective_current_A"] > 0.0
+    assert elec["series_resistor_loss_W"] == pytest.approx(elec["effective_current_A"] ** 2 * 20.0, rel=1e-9)
+    assert elec["electrical_power_from_supply_W"] == pytest.approx(
+        elec["electrical_power_W"] + elec["series_resistor_loss_W"], rel=1e-6
+    )
+    assert terms["effective_current_A"] == pytest.approx(elec["effective_current_A"])
+    # Legacy ideal waveform path keeps series resistor loss at zero.
+    ideal = IrmParameters(
+        volume_ir_m3=0.001, volume_bulk_m3=0.009, target_area_m2=0.005,
+        effective_wall_loss_area_bulk_m2=0.05, current_closure="imposed",
+    )
+    ideal_model = HipimsIrmModel(ar, metal, target, ideal, wf)
+    ideal_terms = ideal_model._evaluate(2.5e-5, *ideal_model._unpack(y))
+    assert ideal_terms["electrical"]["series_resistor_loss_W"] == 0.0
+    assert ideal_terms["electrical"]["electrical_power_from_supply_W"] == pytest.approx(
+        ideal_terms["electrical"]["electrical_power_W"]
+    )
+
+
+def test_independent_single_zone_irm_smoke():
+    from pvdplasmatwin.data import get_bundled_synthetic_target, load_bundled_synthetic_dataset, load_bundled_synthetic_metal_dataset
+    from pvdplasmatwin.discharge import (
+        SingleZoneIrmModel, IrmParameters, build_trapezoidal_pulse_waveform, simulate_single_zone_pulse,
+    )
+
+    ar = load_bundled_synthetic_dataset()
+    metal = load_bundled_synthetic_metal_dataset()
+    target = get_bundled_synthetic_target("Al")
+    wf = build_trapezoidal_pulse_waveform(
+        period_s=1.0e-3, on_voltage_V=-600.0, on_current_A=10.0,
+        pulse_duration_s=1.0e-4, rise_s=1.0e-5, fall_s=1.0e-5, current_delay_s=1.0e-5, n_uniform=31,
+    )
+    params = IrmParameters(
+        volume_ir_m3=0.001, volume_bulk_m3=0.009, target_area_m2=0.005,
+        effective_wall_loss_area_bulk_m2=0.05, effective_wall_loss_area_ir_m2=0.05,
+        current_closure="bohm_limited",
+    )
+    model = SingleZoneIrmModel(ar, metal, target, params, wf)
+    assert model.state_size == 5
+    y0 = model.initial_state_guess(electron_density_m3=1.0e17, electron_temperature_eV=2.0)
+    with pytest.raises(ValueError, match="ideal_waveform"):
+        SingleZoneIrmModel(
+            ar, metal, target,
+            IrmParameters(
+                volume_ir_m3=0.001, volume_bulk_m3=0.009, target_area_m2=0.005,
+                effective_wall_loss_area_bulk_m2=0.05, current_closure="predicted",
+                control_mode="voltage", circuit_model="series_resistance", series_resistance_ohm=20.0,
+            ),
+            wf,
+        )
+    with pytest.raises(NotImplementedError):
+        model.global_totals(y0)
+    with pytest.raises(NotImplementedError):
+        model.state_quantities(y0)
+    with pytest.raises(NotImplementedError):
+        model.diagnostics(5.0e-5, y0)
+    result = simulate_single_zone_pulse(model, y0, window_s=1.0e-3, target_time_s=5.0e-5, n_output=41, rtol=1.0e-5)
+    assert result.states.shape[1] == 5
+    assert result.sample["electron_temperature_eV"] > 0.0
+    assert result.sample["electron_density_m3"] > 0.0
+    ev = model.evaluate(5.0e-5, result.states[int(np.argmin(np.abs(result.times_s - 5.0e-5)))])
+    terms = ev["terms"]
+    assert abs(ev["electron_particle_balance_residual"]) < 1e-9 * max(abs(terms["electron_source_global"]), 1.0)
+    assert abs(ev["metal_nuclei_balance_residual"]) < 1e-9 * max(abs(terms["metal_source_global"]), 1.0)
+    assert abs(ev["electron_energy_balance_residual"]) < 1e-9 * max(abs(terms["energy_in_global"]), 1.0)

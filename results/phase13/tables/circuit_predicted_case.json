@@ -1,0 +1,24 @@
+{
+  "converged": true,
+  "elapsed_s": 47.30255559999932,
+  "n_periods": 23,
+  "peak_input_current_A": 20.58616090407281,
+  "peak_predicted_effective_current_A": 9.29736072839012,
+  "peak_bohm_supply_A": 9.297360944826817,
+  "peak_series_resistor_loss_W": 1728.818330276217,
+  "electrical_energy_from_supply_J": 0.14424594891313844,
+  "electrical_energy_delivered_J": 0.10722497314096238,
+  "series_resistor_energy_J": 0.03702097667527859,
+  "budget_relative_error": 6.26085199620632e-09,
+  "peak_Te_ir_eV": 3.440379620636048,
+  "min_Te_ir_eV": 0.029536794528096703,
+  "peak_ne_ir_m3": 1.7531294505744566e+19,
+  "closure_relative": 4.701096014839998e-06,
+  "energy_imbalance_relative": 7.759946078479664e-07,
+  "credible_main": true,
+  "credible_full": true,
+  "physical_validity_status": "valid_model_scope_with_low_te_cross_section_extension",
+  "status_flags": [
+    "low_temperature_cross_section_extension_active"
+  ]
+}

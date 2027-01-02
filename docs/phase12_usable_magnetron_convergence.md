@@ -135,7 +135,7 @@ Phase 11 真实 Case I 余辉最低 Te≈0.013 eV、0.15× resolved 约 0.021 eV
   - `results/phase12/states/pure_ar/plasma_state.json`：纯 Ar 基准（本地 NIFS/IEEJ 速率，稳态）；
   - `results/phase12/states/ar_al_dcms/plasma_state.json`：Ar–Al DCMS（本地 IEEJ+ALADDIN+文献靶，Mode B）；
   - `data_local/phase12/states/ar_cu_hipims_case1_plasma_state.{json,npz}`：Ar–Cu HiPIMS Case I 560 Hz 周期态（两区、401 时间点、Te/ne/Ar/Ar+/Cu/Cu+/功率预算与应用域/不确定度）。该状态嵌入本地数字化受限波形电压/电流，故只保存在 gitignored `data_local/`，不进入公开仓库。
-- 对 14 态 resolved 导出：PlasmaState 的 Cu 物种密度为总中性 Cu（ground+2D5/2+2D3/2+2P），完整时间/分区分辨能级布居保留在 `provenance["resolved_metal_levels"]["time_series"]`，不再静默丢弃激发态。
+- 对 14 态 resolved 导出：Phase 12 曾将 `Cu` 物种密度写成总中性 Cu；Phase 13 WP0 按 PlasmaState v0.1 规范修正为**基态 Cu(2S1/2)**，总中性 Cu 与 2D5/2、2D3/2、2P 时间/分区分辨布居保留在 `provenance["resolved_metal_levels"]["time_series"]`（含 `Cu_total_neutral_m3`）。
 - 统一 CSV 摘要 `results/phase12/tables/three_case_plasma_states.csv`；ArSpec CR 请求文件：`results/phase12/interop/arspec_request_{pure_ar_baseline,ar_al_dcms}.json` 与本地受限 `data_local/phase12/interop/arspec_request_ar_cu_hipims_case1.json` 全部通过 `validate_arspec_cr_request`（无光谱正演伪造、`spectral_forward.included=false`、EEDF 对时间/分区态为不可用并保留）。
 - 示例图 `results/phase12/figures/state_to_oes_overview.png`：Ar–Cu HiPIMS 周期 Te、ne、Ar 耗尽、金属离子份额时间轨迹，可直接为 OES/CR 诊断研究提供输入状态与时序。
 - **ArSpecTwin 消费端边界探测**：`results/phase12/tables/arspec_boundary_probe.json`：
@@ -147,7 +147,7 @@ Phase 11 真实 Case I 余辉最低 Te≈0.013 eV、0.15× resolved 约 0.021 eV
 ### 5.1 独立复审整改
 
 - resolved 金属记账一致化：2P QSS 中间态不进入 bulk 中性损失汇项/追踪库存；`diagnostics` 金属全局残差计入 14 态 f[10:14]；新增 resolved 单周期/诊断闭合回归。
-- 14 态导出保留时间分辨激发态布居于 provenance，并将 `Cu` 物种密度定义为总中性金属；新增导出回归测试。
+- 14 态导出保留时间分辨激发态布居于 provenance；Phase 13 WP0 进一步将 `Cu` 物种密度修正为基态 2S1/2（总中性/各能级在 provenance），并新增导出回归测试。
 - 派生比值输入对非数值显式密度字段不再抛异常而返回 `NOT_MATCHED`；新增回归。
 - IRM 与离线 `cu_kinetics` 退激发统一使用本地 Table 1 R13/R17/R18 cold fits（不再 2P k30 约 2 倍差异）；QSS 电荷转移仅作用基态、Penning 仅作用基态+2D（不含 2P）。
 - 求解器失败快照/`zone_array` 支持 14 态；ArSpecTwin 探测路径改为可移植的 sibling/env 路径；受限 Cu 波形派生态与 ArSpec 请求只写 `data_local/phase12/`，不进入公开提交。

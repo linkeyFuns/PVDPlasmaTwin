@@ -69,13 +69,13 @@ python -m pytest -q
 
 ## 4.1 独立复审整改
 
-复审发现的阻断项已修复并加入回归测试：resolved 2P QSS 记账/金属全局残差包含 f[10:14]；14 态导出保留时间分辨 2D/2P 布居并报告总中性 Cu；畸形显式 Cu+ 密度字段返回 invalid 而非异常；IRM/cu_kinetics 退激发统一使用 Table 1 cold fits；QSS 重粒子通道范围与 metadata 一致；求解器失败快照/zone_array 支持 14 态；ArSpecTwin 探测路径去掉机器绝对路径；受限 Cu 波形派生态/请求移动到 gitignored `data_local/phase12/`。复审确认无 ArSpecTwin/legacy 导入、`git ls-files data_local` 为空、ArSpecTwin 工作树干净。
+复审发现的阻断项已修复并加入回归测试：resolved 2P QSS 记账/金属全局残差包含 f[10:14]；14 态导出保留时间分辨 2D/2P 布居；Phase 13 WP0 将 PlasmaState 的 Cu 字段修正为基态 Cu(2S1/2)（总中性/能级在 provenance）；畸形显式 Cu+ 密度字段返回 invalid 而非异常；IRM/cu_kinetics 退激发统一使用 Table 1 cold fits；QSS 重粒子通道范围与 metadata 一致；求解器失败快照/zone_array 支持 14 态；ArSpecTwin 探测路径去掉机器绝对路径；受限 Cu 波形派生态/请求移动到 gitignored `data_local/phase12/`。复审确认无 ArSpecTwin/legacy 导入、`git ls-files data_local` 为空、ArSpecTwin 工作树干净。
 
 ## 5. 工程质量记录
 
 ```text
 .venv/Scripts/python.exe -m pytest
--> 280 passed, 8 warnings
+-> 283 passed, 8 warnings
 
 .venv/Scripts/python.exe -m ruff check src tests scripts
 -> All checks passed!

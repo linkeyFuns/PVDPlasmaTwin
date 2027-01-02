@@ -697,6 +697,9 @@ def _hipims_model_from_args(args: argparse.Namespace):
         include_theoretical_metal_elastic=args.include_theoretical_metal_elastic,
         low_te_collision_model=args.low_te_collision_model,
         low_te_extension_floor_eV=args.low_te_extension_floor_eV,
+        control_mode=args.control_mode,
+        circuit_model=args.circuit_model,
+        series_resistance_ohm=args.series_resistance_ohm,
     )
     low_te_rates = None
     if args.low_te_collision_model == "cross_section_extension":
@@ -1116,6 +1119,19 @@ def _add_hipims_model_args(parser: argparse.ArgumentParser) -> None:
         default=None,
         help="Local ALADDIN Cu I cross-section manifest used for low-Te ionization extension",
     )
+    parser.add_argument(
+        "--control-mode",
+        choices=["auto", "current", "voltage"],
+        default="auto",
+        help="Electrical control interpretation: waveform current, voltage-controlled predicted current, or auto",
+    )
+    parser.add_argument(
+        "--circuit-model",
+        choices=["ideal_waveform", "series_resistance"],
+        default="ideal_waveform",
+        help="External circuit model: ideal waveform or series resistance with predicted current",
+    )
+    parser.add_argument("--series-resistance-ohm", type=float, default=0.0, help="External series resistance [ohm]")
     parser.add_argument("--self-sputter-ratio", type=float, default=1.2)
     parser.add_argument("--plasma-potential-V", type=float, default=0.0)
     parser.add_argument("--edge-to-center", type=float, default=0.5)

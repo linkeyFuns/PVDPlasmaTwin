@@ -359,6 +359,13 @@ def integrate_vol(ir_values: np.ndarray, b_values: np.ndarray) -> float:
     return float(np.trapezoid(ir_values, np.arange(ir_values.size)) + np.trapezoid(b_values, np.arange(b_values.size)))
 
 
+def _rel(path: Path) -> str:
+    try:
+        return str(Path(path).resolve().relative_to(ROOT.resolve())).replace("\\", "/")
+    except ValueError:
+        return str(path).replace("\\", "/")
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -370,7 +377,39 @@ def _sha256(path: Path) -> str:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-local-data", action="store_true")
+    parser.add_argument("--interface-only", action="store_true")
     args = parser.parse_args(argv)
+    if args.interface_only:
+        manifest_v5 = json.loads(BENCH_V05.read_text(encoding="utf-8"))
+        validate_protocol_consistency(manifest_v5["comparison_protocol"], manifest_v5["cases"])
+        cu_case_i = next(c for c in manifest_v5["cases"] if c["case_id"] == "cu_gudmundsson2022_case1")
+        sample_ok = {
+            "time_s": 40.0e-6, "electron_temperature_eV": 4.3, "electron_density_m3": 1.1e19,
+            "metal_ion_fraction": 0.91, "ar_plus_density_m3": 1.1e18, "argon_depletion_fraction": 0.25,
+        }
+        score_ok = score_same_time(cu_case_i, sample_ok, manifest_v5["comparison_protocol"])
+        score_bad_time = score_same_time(cu_case_i, dict(sample_ok, time_s=39.0e-6), manifest_v5["comparison_protocol"])
+        cfg = DeviceConfig(
+            current_closure="predicted", metal_level_model="resolved_cu",
+            include_theoretical_metal_elastic=True,
+            low_te_collision_model="cross_section_extension", low_te_extension_floor_eV=0.01,
+        )
+        cfg_rt = DeviceConfig.from_dict(cfg.to_dict())
+        passed = bool(
+            score_ok["literature_status"] == "PASS"
+            and score_bad_time["literature_status"] == "NOT_MATCHED"
+            and cfg_rt.low_te_collision_model == "cross_section_extension"
+        )
+        payload = {
+            "gate_status": "INTERFACE_ONLY_PASS" if passed else "FAIL",
+            "protocol_ok": True,
+            "same_time_sample_status": score_ok["literature_status"],
+            "wrong_time_sample_status": score_bad_time["literature_status"],
+            "config_roundtrip_ok": cfg_rt.low_te_collision_model == "cross_section_extension",
+        }
+        _write_json(OUT / "phase12_interface_only_summary.json", payload)
+        print(f"gate={payload['gate_status']}")
+        return 0 if passed else 1
     for directory in (OUT, TABLES, STATES, INTEROP, FIGURES, LOCAL_STATES, LOCAL_INTEROP):
         directory.mkdir(parents=True, exist_ok=True)
 
@@ -568,7 +607,7 @@ def main(argv=None) -> int:
         audit_cu["all_missing_explicit"]
         and audit_cu["no_fabricated_rates"]
         and audit_cu["theoretical_models"]
-        and any("resolved_cu" in e["status"] for e in audit_cu["offline_diagnostic_channels"])
+        and any("resolved_cu" in e["status"] for e in audit_cu["included_channels"])
         and any("Ar* quenching" in e["process"] for e in audit_cu["missing_or_blocked_channels"])
     )
     low_te_formulas = table_payload.get("cross_section_formulas", {})
@@ -1225,10 +1264,10 @@ def main(argv=None) -> int:
         state_export_ok,
         {
             "cases": state_rows,
-            "public_state_dir": str(STATES),
-            "public_interop_dir": str(INTEROP),
-            "restricted_local_state_file": str(cu_state_path),
-            "restricted_local_interop_dir": str(LOCAL_INTEROP),
+            "public_state_dir": _rel(STATES),
+            "public_interop_dir": _rel(INTEROP),
+            "restricted_local_state_file": _rel(cu_state_path),
+            "restricted_local_interop_dir": _rel(LOCAL_INTEROP),
         },
         "3 valid states; quasineutrality residual <1e-6; ArSpec files validate; no spectral forward fabricated",
         "results/phase12/tables/three_case_plasma_states.csv; results/phase12/states/; results/phase12/interop/",
@@ -1307,7 +1346,7 @@ def main(argv=None) -> int:
         arspec_python = ARSPECTWIN_ROOT / ".venv" / "Scripts" / "python.exe"
         if arspec_python.is_file():
             probe["boundary_cli_command"] = [
-                str(arspec_python), "-m", "arspectwin.cli", "cr-research", "--help",
+                "<ARSPECTWIN_ROOT>/.venv/Scripts/python.exe", "-m", "arspectwin.cli", "cr-research", "--help",
             ]
             try:
                 completed = subprocess.run(
@@ -1349,7 +1388,7 @@ def main(argv=None) -> int:
         "P12-WP4-STATE-OES-DATA-02",
         "WP4: example OES input figure and ArSpecTwin consumer boundary probe (explicit blocker, no repo modification)",
         bool(figure_ok and probe.get("consumer_status", "").startswith("BLOCKED")),
-        {"figure_path": str(fig_path), "figure_bytes": fig_path.stat().st_size if fig_path.exists() else 0, "arspec_probe": probe},
+        {"figure_path": _rel(fig_path), "figure_bytes": fig_path.stat().st_size if fig_path.exists() else 0, "arspec_probe": probe},
         "figure exists; boundary probe documents whether ArSpecTwin can consume arspec_cr_request and fixed charge-state populations; no forced closed-CR recomputation",
         "results/phase12/figures/state_to_oes_overview.png; results/phase12/tables/arspec_boundary_probe.json",
         validation_type="wp4_oes_boundary",

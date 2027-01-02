@@ -425,6 +425,9 @@ class IrmParameters:
     include_theoretical_metal_elastic: bool = False
     low_te_collision_model: str = "published_only"
     low_te_extension_floor_eV: float = 0.01
+    control_mode: str = "auto"
+    circuit_model: str = "ideal_waveform"
+    series_resistance_ohm: float = 0.0
 
     def __post_init__(self) -> None:
         positive = (
@@ -503,6 +506,29 @@ class IrmParameters:
         object.__setattr__(self, "low_te_extension_floor_eV", floor)
         if low_te_model == "cross_section_extension" and level_model != "resolved_cu":
             raise ValueError("low_te_collision_model='cross_section_extension' requires metal_level_model='resolved_cu'")
+        control = str(self.control_mode).strip()
+        if control not in ("auto", "current", "voltage"):
+            raise ValueError("control_mode must be 'auto', 'current' or 'voltage'")
+        if control == "voltage" and closure != "predicted":
+            raise ValueError("control_mode='voltage' requires current_closure='predicted'")
+        if control == "current" and closure == "predicted":
+            raise ValueError("control_mode='current' cannot be combined with current_closure='predicted'")
+        object.__setattr__(self, "control_mode", control)
+        circuit = str(self.circuit_model).strip()
+        if circuit not in ("ideal_waveform", "series_resistance"):
+            raise ValueError("circuit_model must be 'ideal_waveform' or 'series_resistance'")
+        if circuit == "series_resistance":
+            if closure != "predicted":
+                raise ValueError("circuit_model='series_resistance' requires current_closure='predicted'")
+            if control == "current":
+                raise ValueError("circuit_model='series_resistance' cannot use control_mode='current'")
+        object.__setattr__(self, "circuit_model", circuit)
+        resistance = float(self.series_resistance_ohm)
+        if not math.isfinite(resistance) or resistance < 0.0:
+            raise ValueError("series_resistance_ohm must be finite and >= 0")
+        if circuit == "series_resistance" and resistance <= 0.0:
+            raise ValueError("series_resistance_ohm must be > 0 for circuit_model='series_resistance'")
+        object.__setattr__(self, "series_resistance_ohm", resistance)
         h_l = float(self.edge_to_center_ratio)
         if not math.isfinite(h_l) or not 0.0 < h_l <= 1.0:
             raise ValueError("edge_to_center_ratio must lie in (0, 1]")
@@ -635,6 +661,9 @@ class IrmDiagnostics:
     elastic_energy_loss_bulk_W_m3: float = 0.0
     argon_refill_density_m3_s: float = 0.0
     argon_rarefaction_density_ir_m3_s: float = 0.0
+    supply_voltage_V: float = 0.0
+    series_resistor_loss_W: float = 0.0
+    electrical_power_from_supply_W: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return dict(self.__dict__)
@@ -1314,19 +1343,32 @@ class HipimsIrmModel:
         else:
             frac_m = float(metal_ion_fraction)
         p = self.params
+        v = float(voltage_V)
+        if p.current_closure == "predicted":
+            # Voltage-controlled prediction is active whenever the applied
+            # voltage is negative (not gated on the reference current waveform).
+            if v >= 0.0:
+                return 0.0, 0.0, 0.0
+            probe_current = current if current > 0.0 else 1.0e-9
+            probe = self.electrical_terms(v, probe_current, metal_ion_fraction=frac_m)
+            gamma = float(probe["secondary_electron_yield"])
+            u_b = math.sqrt(max(float(te_ir), 0.0))
+            bohm_flux = p.target_edge_to_center_ratio * u_b * (
+                float(n_iA_ir) * self._bohm_ar + float(n_iM_ir) * self._bohm_metal
+            )
+            supply = ELEMENTARY_CHARGE_C * p.target_area_m2 * (1.0 + gamma) * bohm_flux
+            return float(max(supply, 0.0)), float(supply), gamma
         if current <= 0.0:
             # No active waveform sample: no target current in any closure.
             return 0.0, 0.0, 0.0
-        probe = self.electrical_terms(float(voltage_V), current, metal_ion_fraction=frac_m)
+        probe = self.electrical_terms(v, current, metal_ion_fraction=frac_m)
         gamma = float(probe["secondary_electron_yield"])
         u_b = math.sqrt(max(float(te_ir), 0.0))
         bohm_flux = p.target_edge_to_center_ratio * u_b * (
             float(n_iA_ir) * self._bohm_ar + float(n_iM_ir) * self._bohm_metal
         )
         supply = ELEMENTARY_CHARGE_C * p.target_area_m2 * (1.0 + gamma) * bohm_flux
-        if p.current_closure == "predicted":
-            effective = max(supply, 0.0)
-        elif p.current_closure == "bohm_limited":
+        if p.current_closure == "bohm_limited":
             effective = min(current, max(supply, 0.0))
         else:
             effective = current
@@ -1375,13 +1417,61 @@ class HipimsIrmModel:
         frac_m_flux = flux_m_ir / total_target_flux_ir if total_target_flux_ir > 0.0 else 0.0
         frac_ar_flux = flux_ar_ir / total_target_flux_ir if total_target_flux_ir > 0.0 else 0.0
 
-        voltage, current = self.waveform.sample(t)
-        effective_current, bohm_supply, _ = self.effective_target_current(
-            voltage, current, n_iA_ir=n_iA_ir, n_iM_ir=n_iM_ir, te_ir=te_ir,
-            metal_ion_fraction=frac_m_flux,
-        )
-        elec = self.electrical_terms(voltage, effective_current, metal_ion_fraction=frac_m_flux)
-        elec["input_current_A"] = float(current)
+        voltage_wave, current_wave = self.waveform.sample(t)
+        voltage = voltage_wave
+        current = current_wave
+        series_resistance_loss_W = 0.0
+        electrical_power_from_supply_W = 0.0
+        if p.circuit_model == "series_resistance" and p.current_closure == "predicted":
+            if voltage_wave < 0.0:
+                current_guess = 0.0
+                voltage_target = voltage_wave
+                bohm_supply = 0.0
+                gamma_latest = 0.0
+                for _ in range(25):
+                    voltage_target = voltage_wave + current_guess * p.series_resistance_ohm
+                    if voltage_target >= 0.0:
+                        current_new = 0.0
+                        voltage_target = 0.0
+                        gamma_latest = 0.0
+                        bohm_supply = 0.0
+                        break
+                    probe_current = current_guess if current_guess > 0.0 else 1.0e-9
+                    probe = self.electrical_terms(voltage_target, probe_current, metal_ion_fraction=frac_m_flux)
+                    gamma_latest = float(probe["secondary_electron_yield"])
+                    u_b = math.sqrt(max(te_ir, 0.0))
+                    bohm_flux = p.target_edge_to_center_ratio * u_b * (
+                        n_iA_ir * self._bohm_ar + n_iM_ir * self._bohm_metal
+                    )
+                    bohm_supply = float(
+                        ELEMENTARY_CHARGE_C * p.target_area_m2 * (1.0 + gamma_latest) * bohm_flux
+                    )
+                    current_new = max(bohm_supply, 0.0)
+                    if abs(current_new - current_guess) <= 1.0e-10 * max(current_new, 1.0):
+                        current_guess = current_new
+                        break
+                    current_guess = 0.5 * current_guess + 0.5 * current_new
+                effective_current = current_guess if voltage_target < 0.0 else 0.0
+                voltage = voltage_target
+                elec = self.electrical_terms(voltage, effective_current, metal_ion_fraction=frac_m_flux)
+                series_resistance_loss_W = effective_current * effective_current * p.series_resistance_ohm
+                electrical_power_from_supply_W = abs(voltage_wave) * effective_current
+            else:
+                effective_current = 0.0
+                bohm_supply = 0.0
+                voltage = 0.0
+                elec = self.electrical_terms(0.0, 0.0, metal_ion_fraction=frac_m_flux)
+        else:
+            effective_current, bohm_supply, _ = self.effective_target_current(
+                voltage_wave, current_wave, n_iA_ir=n_iA_ir, n_iM_ir=n_iM_ir, te_ir=te_ir,
+                metal_ion_fraction=frac_m_flux,
+            )
+            elec = self.electrical_terms(voltage_wave, effective_current, metal_ion_fraction=frac_m_flux)
+            electrical_power_from_supply_W = elec["electrical_power_W"]
+        elec["supply_voltage_V"] = float(voltage_wave)
+        elec["series_resistor_loss_W"] = float(series_resistance_loss_W)
+        elec["electrical_power_from_supply_W"] = float(electrical_power_from_supply_W)
+        elec["input_current_A"] = float(current_wave)
         elec["effective_current_A"] = float(effective_current)
         elec["bohm_supply_current_A"] = float(bohm_supply)
         predicted_mode = p.current_closure == "predicted"
@@ -1933,6 +2023,9 @@ class HipimsIrmModel:
             elastic_energy_loss_bulk_W_m3=float(terms.get("p_elastic_b", 0.0)),
             argon_refill_density_m3_s=float(terms.get("refill", 0.0)),
             argon_rarefaction_density_ir_m3_s=float(terms.get("rarefy_ar_ir", 0.0)),
+            supply_voltage_V=float(elec.get("supply_voltage_V", elec.get("voltage_V", 0.0))),
+            series_resistor_loss_W=float(elec.get("series_resistor_loss_W", 0.0)),
+            electrical_power_from_supply_W=float(elec.get("electrical_power_from_supply_W", elec.get("electrical_power_W", 0.0))),
         )
 
     def initial_state_guess(

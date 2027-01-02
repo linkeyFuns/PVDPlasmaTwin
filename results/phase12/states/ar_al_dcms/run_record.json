@@ -1,6 +1,6 @@
 {
   "run_record_version": "0.1.0",
-  "created_utc": "2027-01-01T21:30:03Z",
+  "created_utc": "2027-01-02T01:36:24Z",
   "producer": "pvdplasmatwin",
   "producer_version": "0.2.0",
   "condition_id": "ar_al_dcms_real_local",
@@ -65,6 +65,9 @@
     "include_theoretical_metal_elastic": false,
     "low_te_collision_model": "published_only",
     "low_te_extension_floor_eV": 0.01,
+    "control_mode": "auto",
+    "circuit_model": "ideal_waveform",
+    "series_resistance_ohm": 0.0,
     "self_sputter_yield_ratio": 1.2,
     "notes": "Values are synthetic example geometry/closure parameters for reproducible workflows, not measured device data."
   },
@@ -110,9 +113,9 @@
     ]
   },
   "data_selection": {
-    "ar_rate_manifest": "D:\\Dev\\Projects\\PVDPlasmaTwin\\data_local\\rates\\ar_nifs_ieej_20261224.manifest.json",
-    "metal_rate_manifest": "D:\\Dev\\Projects\\PVDPlasmaTwin\\data_local\\rates\\ar_metal_nifs_aladdin_20261230.manifest.json",
-    "target_manifest": "D:\\Dev\\Projects\\PVDPlasmaTwin\\src\\pvdplasmatwin\\data\\manifests\\ar_al_cu_literature_targets_v0.1.json",
+    "ar_rate_manifest": "../../../data_local/rates/ar_nifs_ieej_20261224.manifest.json",
+    "metal_rate_manifest": "../../../data_local/rates/ar_metal_nifs_aladdin_20261230.manifest.json",
+    "target_manifest": "../../../src/pvdplasmatwin/data/manifests/ar_al_cu_literature_targets_v0.1.json",
     "target_element": "Al",
     "allow_restricted_local": true,
     "ar_dataset_id": "ar_nifs_ieej_20261224",
@@ -418,7 +421,7 @@
   "outputs": {
     "state_manifest": "plasma_state.json",
     "state_arrays": "plasma_state.npz",
-    "state_manifest_sha256": "d957976fd8ddc3a20e6b769bf7e576f1303dd7d02d923406ddda88d71257cd65",
+    "state_manifest_sha256": "4914aadb1338038eeb9108283b44f0db31bf819d44b47d3507785adb511d1290",
     "state_arrays_sha256": "968b7e896a45df768be7fe7480068e6efc7d55c9751dd154ab955b4d6f2698ca",
     "state_id": "phase7-ar-al-dcms-real",
     "state_summary": {

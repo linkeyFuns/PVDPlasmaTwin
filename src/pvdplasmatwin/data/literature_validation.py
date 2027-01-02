@@ -123,6 +123,29 @@ def score_same_time(
     observations: dict[str, Any] = {}
     failed: list[str] = []
     failure_reasons: dict[str, str] = {}
+    comparison_time_us = targets.get("comparison_time_us")
+    target_time_s = None if comparison_time_us is None else float(comparison_time_us) * 1.0e-6
+    time_match = True
+    time_failure_reason = None
+    if target_time_s is not None:
+        time_tol = float(protocol.get("same_time_tolerance_s", max(1.0e-12, 1.0e-6 * abs(target_time_s))))
+        if "time_s" not in sample:
+            time_match = False
+            time_failure_reason = "sample time_s is missing for same-time comparison"
+        else:
+            try:
+                sample_time = float(sample["time_s"])
+            except (TypeError, ValueError):
+                sample_time = float("nan")
+            if not math.isfinite(sample_time):
+                time_match = False
+                time_failure_reason = "sample time_s is non-finite"
+            elif abs(sample_time - target_time_s) > time_tol:
+                time_match = False
+                time_failure_reason = (
+                    f"sample time {sample_time:.6e} s differs from required comparison time "
+                    f"{target_time_s:.6e} s by more than tolerance {time_tol:.3e} s"
+                )
     for observable in required:
         spec = targets.get(observable)
         if not isinstance(spec, Mapping):
@@ -187,11 +210,16 @@ def score_same_time(
             failure_reasons[observable] = "outside acceptance window"
         if not inside:
             failed.append(observable)
-    matched = len(failed) == 0 and len(observations) == len(required)
+    if not time_match:
+        failure_reasons["comparison_time"] = str(time_failure_reason)
+    matched = len(failed) == 0 and len(observations) == len(required) and time_match
     return {
         "case_id": case_id,
         "comparison_time_us": targets.get("comparison_time_us"),
+        "target_time_s": target_time_s,
         "actual_time_s": sample.get("time_s"),
+        "time_match": bool(time_match),
+        "time_failure_reason": time_failure_reason,
         "observables": observations,
         "required_observables": required,
         "failed_observables": failed,

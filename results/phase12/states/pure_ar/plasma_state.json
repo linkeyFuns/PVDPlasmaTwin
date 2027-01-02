@@ -1,7 +1,7 @@
 {
   "kind": "PlasmaState",
   "schema_version": "0.1.0",
-  "written_utc": "2027-01-01T21:30:02Z",
+  "written_utc": "2027-01-02T01:36:23Z",
   "state_id": "phase7-pure-ar-real-ieeej",
   "mode": "A",
   "arrays_file": "plasma_state.npz",
@@ -253,7 +253,7 @@
   "provenance": {
     "producer": "pvdplasmatwin",
     "producer_version": "0.2.0",
-    "created_utc": "2027-01-01T21:30:02Z",
+    "created_utc": "2027-01-02T01:36:23Z",
     "model": "pure_ar_0d_global_model",
     "model_kind": "steady",
     "mode": "A",
@@ -530,6 +530,9 @@
       "include_theoretical_metal_elastic": false,
       "low_te_collision_model": "published_only",
       "low_te_extension_floor_eV": 0.01,
+      "control_mode": "auto",
+      "circuit_model": "ideal_waveform",
+      "series_resistance_ohm": 0.0,
       "self_sputter_yield_ratio": 1.2,
       "notes": "Values are synthetic example geometry/closure parameters for reproducible workflows, not measured device data."
     }
