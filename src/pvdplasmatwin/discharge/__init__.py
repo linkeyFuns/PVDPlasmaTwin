@@ -86,6 +86,25 @@ from pvdplasmatwin.discharge.irm_solver import (
     solve_periodic_hipims_continuation,
 )
 
+from pvdplasmatwin.discharge.neutral_gas import (  # noqa: E402
+    NEUTRAL_GAS_STATE_NAMES,
+    NeutralGasParameters,
+    neutral_gas_rhs,
+    simulate_neutral_gas_pulse,
+)
+from pvdplasmatwin.discharge.two_group import (  # noqa: E402
+    TWO_GROUP_STATE_NAMES,
+    TwoGroupParameters,
+    simulate_two_group_electrons,
+    two_group_rhs,
+)
+from pvdplasmatwin.discharge.ar_star_pool import (  # noqa: E402
+    ArStarPoolParameters,
+    ar_star_pool_rhs,
+    ar_star_qss,
+    simulate_ar_star_pool,
+)
+
 from pvdplasmatwin.discharge.single_zone_irm import (  # noqa: E402
     SINGLE_ZONE_STATE_NAMES,
     SinglePulseResult,
@@ -166,4 +185,16 @@ __all__ = [
     "WaveformImportSpec",
     "WaveformImportResult",
     "import_waveform_csv",
+    "NEUTRAL_GAS_STATE_NAMES",
+    "NeutralGasParameters",
+    "neutral_gas_rhs",
+    "simulate_neutral_gas_pulse",
+    "TWO_GROUP_STATE_NAMES",
+    "TwoGroupParameters",
+    "two_group_rhs",
+    "simulate_two_group_electrons",
+    "ArStarPoolParameters",
+    "ar_star_pool_rhs",
+    "ar_star_qss",
+    "simulate_ar_star_pool",
 ]

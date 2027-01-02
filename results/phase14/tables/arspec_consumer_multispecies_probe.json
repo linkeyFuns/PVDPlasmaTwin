@@ -1,0 +1,6 @@
+{
+  "consumer_status": "BLOCKED_CONSUMER_NO_VERSIONED_REQUEST_READER_OR_FIXED_MULTI_CHARGE_STATE_CONSTRAINT",
+  "detail": "ArSpecTwin R4.11 CLI supports fixed-ne pure-Ar source spectrum (used above), but has no versioned arspec_cr_request reader or fixed per-charge-state population constraint for Ar/Al/Cu multi-species states; ArSpecTwin repo was not modified.",
+  "pvd_request_validated": true,
+  "request_file": "results/phase14/interop/arspec_request_phase14_pure_ar.json"
+}

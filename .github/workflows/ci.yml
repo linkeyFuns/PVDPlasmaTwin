@@ -99,3 +99,6 @@ jobs:
       - name: Run Phase 13 validation script (interface mode on CI without local-only raw data)
         if: matrix.python-version == '3.13'
         run: python scripts/run_phase13_validation.py --interface-only
+      - name: Run Phase 14 validation script (interface mode on CI without local-only raw data)
+        if: matrix.python-version == '3.13'
+        run: python scripts/run_phase14_validation.py --interface-only

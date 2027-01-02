@@ -306,3 +306,12 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 - **WP5**：三案例 PlasmaState + ArSpec 请求；Ar–Cu 受限波形派生态仅本地 `data_local/phase13/`；ArSpecTwin 消费端无 reader/固定各价态布居约束，BLOCKED（未修改对方仓库）。
 
 **Phase 13 状态**：Gate `PARTIAL_PASS_ARSPEC_CONSUMER_AND_RESOLVED_CASE1_BLOCKED_WP3_GAPS`；WP0/单区/电路/稀化消融/扫描/状态请求/路径检查通过；真实 Case I resolved 全周期与 ArSpecTwin 消费端及 WP3 在线通道阻塞；器件级验证 BLOCKED。
+
+## Phase 14：放电物理闭合、有效工况域与跨仓库光谱联动（部分完成；真实全周期/有效域/消费端阻塞）
+
+- **WP0**：合并 PR #6→#7→#8；电路 brentq/残差/合规极限；Penning 审计分离；数值失败独立未知；Workbench 外电路同步。
+- **WP1**：真实 Case I resolved-Cu BDF/Radau 分量级失败证据（`ir_cu_2d5_density_m3=inf` 等）；有界延拓 0.15→0.75× 收敛，1.0× 仍 BLOCKED。
+- **WP2**：两区中性气体粒子/热能守恒候选闭合（显式未标定参数）。
+- **WP3**：动态 Ar* 池 + 在线 Penning、冷热双群电子方程；Cu 高激发态/Al 分辨/evaluated Ar* 数据缺口 BLOCKED。
+- **WP4**：24 组全周期尝试均在 15 周期预算内未收敛（all numerical_failure），可信工况图未建立（BLOCKED，未降低门禁）。
+- **WP5**：只读 ArSpecTwin R4.11 得到 PVD 纯 Ar→Ar I/Ar II 理论谱（82655 线，节点 2.5 eV，本地全谱 data_local/phase14）；多物种固定电荷态消费端 BLOCKED；器件级 BLOCKED。

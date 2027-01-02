@@ -1,0 +1,143 @@
+{
+  "source_state": "results/phase14/states/pure_ar/plasma_state.json",
+  "pvd_te_eV": 2.4733411546912936,
+  "pvd_ne_m3": 3.8484475796017754e+17,
+  "pvd_total_ar_m3": 1.2110102002529267e+20,
+  "arspec_te_node_eV": 2.5,
+  "te_node_snap_delta_eV": -0.026658845308706436,
+  "arspec_te_node_relative_delta": -0.010663538123482575,
+  "arspec_model_id": "crv13_mcelroy45_r494_integrated_research_candidate",
+  "dataset_sha256": "eb1943c1e99e89e3f7a9c807347347ea2f3a4f3453e690d6c70be93673deaff5",
+  "condition_identity": "fd379f4f6ae4d6f7a07cdd7340aecfa4ed960f922ca77b9f3341a6838dffcc03",
+  "applicability_status": "VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE",
+  "solver_acceptance": {
+    "full_matrix_residual_ok": true,
+    "nonnegative_ok": true,
+    "particle_number_conservation_ok": true,
+    "charge_neutrality_ok": null
+  },
+  "fractions": {
+    "ArI": 0.002851882656145512,
+    "ArII": 0.5692829938764964,
+    "ArIII": 0.4278651234673573
+  },
+  "line_count": 82655,
+  "key_lines": [
+    {
+      "name": "ArI_811p75",
+      "transition_id": "rad:ArI:T07->ArI:T02",
+      "wavelength_nm": 811.7542,
+      "radiance_W_m2_sr": 0.007169771406410246,
+      "status": "defined"
+    },
+    {
+      "name": "ArI_750p59",
+      "transition_id": "rad:ArI:T15->ArI:T05",
+      "wavelength_nm": 750.5934,
+      "radiance_W_m2_sr": 0.0007869495063886128,
+      "status": "defined"
+    },
+    {
+      "name": "ArII_480p74",
+      "transition_id": "rad:ArII:T24->ArII:T08",
+      "wavelength_nm": 480.7363,
+      "radiance_W_m2_sr": 0.25475799692165313,
+      "status": "defined"
+    },
+    {
+      "name": "ArII_434p93",
+      "transition_id": "rad:ArII:T27->ArII:T08",
+      "wavelength_nm": 434.9286,
+      "radiance_W_m2_sr": 0.4796864833517072,
+      "status": "defined"
+    }
+  ],
+  "main_lines_top": [
+    {
+      "transition_id": "rad:ArII:T27->ArII:T08",
+      "upper_level_id": "ArII:T27",
+      "lower_level_id": "ArII:T08",
+      "wavelength_nm": 434.92857895810477,
+      "wavelength_medium": "vacuum",
+      "radiance_W_m2_sr": 0.4796864833517072
+    },
+    {
+      "transition_id": "rad:ArII:T24->ArII:T08",
+      "upper_level_id": "ArII:T24",
+      "lower_level_id": "ArII:T08",
+      "wavelength_nm": 480.7363410436666,
+      "wavelength_medium": "vacuum",
+      "radiance_W_m2_sr": 0.25475799692165313
+    },
+    {
+      "transition_id": "rad:ArII:T28->ArII:T09",
+      "upper_level_id": "ArII:T28",
+      "lower_level_id": "ArII:T09",
+      "wavelength_nm": 442.7243599649735,
+      "wavelength_medium": "vacuum",
+      "radiance_W_m2_sr": 0.19878031780224886
+    },
+    {
+      "transition_id": "akd87_rad:ArII:T34->ArII:T11",
+      "upper_level_id": "ArII:T34",
+      "lower_level_id": "ArII:T11",
+      "wavelength_nm": 488.12263130155736,
+      "wavelength_medium": "vacuum",
+      "radiance_W_m2_sr": 0.1445660793951739
+    },
+    {
+      "transition_id": "rad:ArII:T24->ArII:T04",
+      "upper_level_id": "ArII:T24",
+      "lower_level_id": "ArII:T04",
+      "wavelength_nm": 440.2222183977184,
+      "wavelength_medium": "vacuum",
+      "radiance_W_m2_sr": 0.10842808863085537
+    },
+    {
+      "transition_id": "rad:MC250NIST:047->023",
+      "upper_level_id": "ArII:MC2024:L047",
+      "lower_level_id": "ArII:T21",
+      "wavelength_nm": 461.085819,
+      "wavelength_medium": "vacuum",
+      "radiance_W_m2_sr": 0.10351601136320102
+    },
+    {
+      "transition_id": "rad:ArII:T25->ArII:T08",
+      "upper_level_id": "ArII:T25",
+      "lower_level_id": "ArII:T08",
+      "wavelength_nm": 473.7230169053257,
+      "wavelength_medium": "vacuum",
+      "radiance_W_m2_sr": 0.1033095678260087
+    },
+    {
+      "transition_id": "rad:ArII:T26->ArII:T09",
+      "upper_level_id": "ArII:T26",
+      "lower_level_id": "ArII:T09",
+      "wavelength_nm": 484.9163916563271,
+      "wavelength_medium": "vacuum",
+      "radiance_W_m2_sr": 0.06606701777652689
+    },
+    {
+      "transition_id": "akd87_rad:ArII:AKD87_4P2P32->ArII:T12",
+      "upper_level_id": "ArII:AKD87_4P2P32",
+      "lower_level_id": "ArII:T12",
+      "wavelength_nm": 476.6196812227798,
+      "wavelength_medium": "vacuum",
+      "radiance_W_m2_sr": 0.05376808162854965
+    },
+    {
+      "transition_id": "rad:MC250NIST:046->022",
+      "upper_level_id": "ArII:MC2024:L046",
+      "lower_level_id": "ArII:T20",
+      "wavelength_nm": 459.118365,
+      "wavelength_medium": "vacuum",
+      "radiance_W_m2_sr": 0.05292005652731412
+    }
+  ],
+  "full_spectrum_local_file": "data_local/phase14/arspec/pvd_pure_ar_te2p5_source_spectrum.json",
+  "full_spectrum_license_access": "Derived research data using author-authorized McElroy 2024 Ar II data (DOI 10.1016/j.jqsrt.2024.109080; citation required) and existing M10 local-only material; local-only in this repository; restore by explicit local copy only. Includes FAC-derived rates qualified for research use.",
+  "consumer_scope": "ArSpecTwin R4.11 cr-research CLI read-only; nearest verified McElroy node; no ArSpecTwin repo modification",
+  "arspec_cli_exit_code": 0,
+  "full_spectrum_bytes": 35567064,
+  "full_spectrum_sha256": "6e5f936b674e753528d690eba2b2810683cf0a409bd559ca9e663cf3bcc3b647"
+}
