@@ -424,28 +424,49 @@ def test_integrated_two_group_electrons_preserve_total_electron_energy_rhs_witho
     y = model.initial_state_guess(electron_density_m3=1.0e17, electron_temperature_eV=2.5)
     assert model.state_size == 12
     t = 4.0e-5
-    # Split total electron energy explicitly: half hot, half cold.
-    y[10] = 0.5 * y[4]
-    y[11] = 0.5 * y[9]
-    y_base = y[:10]
-    f_coupled, terms = model.rhs_and_balance(t, y)
+    f_hot = model.params.two_group_hot_fraction
+    # Degenerate split (te_hot == te_cold == total Te): group-resolved collision
+    # rates and losses must reproduce the single-group model exactly, proving
+    # the added hot-electron equation does not double-count any loss channel.
+    y_equal = y.copy()
+    y_equal[10] = f_hot * y[4]
+    y_equal[11] = f_hot * y[9]
+    y_base = y_equal[:10]
+    f_coupled, terms = model.rhs_and_balance(t, y_equal)
     f_base, terms_base = base_model.rhs_and_balance(t, y_base)
-    # Total electron thermal-energy RHS (base w) must equal the uncoupled model:
-    # hot/cold partition must not add a second loss channel.
-    np.testing.assert_allclose(f_coupled[:10], f_base, rtol=1.0e-12, atol=1.0e-12)
-    assert 0.0 <= terms["hot_electron_loss_fraction_ir"] <= 1.0
-    assert 0.0 <= terms["hot_electron_loss_fraction_bulk"] <= 1.0
-    assert terms["hot_electron_temperature_ir_eV"] > terms["cold_electron_temperature_ir_eV"]
-    assert terms["p_inelastic_ir"] == pytest.approx(terms_base["p_inelastic_ir"], rel=1.0e-12)
-    assert terms["loss_ir"] == pytest.approx(terms_base["loss_ir"], rel=1.0e-12)
-    assert np.all(np.isfinite(f_coupled))
-    diag = model.diagnostics(t, y)
-    assert abs(diag.electron_energy_balance_residual_global_W) <= 1.0e-9 * max(
-        abs(terms["energy_in_global"]), abs(terms["energy_loss_global"]), 1.0
+    np.testing.assert_allclose(f_coupled[:10], f_base, rtol=1.0e-10, atol=1.0e-10)
+    assert terms["hot_electron_loss_fraction_ir"] == pytest.approx(f_hot, rel=1.0e-6)
+    assert terms["p_inelastic_ir"] == pytest.approx(terms_base["p_inelastic_ir"], rel=1.0e-8)
+    assert terms["loss_ir"] == pytest.approx(terms_base["loss_ir"], rel=1.0e-8)
+    assert abs(f_coupled[4] - (terms["p_in_ir_density"] - terms["loss_ir"] - terms["p_ex_ir"])) <= 1.0e-10 * max(
+        abs(terms["p_in_ir_density"]), abs(terms["loss_ir"]), 1.0
     )
-    quantities = model.state_quantities(y)
+    assert abs(f_coupled[10] - (terms["two_group_input_hot_fraction_used"] * terms["p_in_ir_density"] - terms["hot_electron_loss_ir_W_m3"] - terms["hot_cold_exchange_ir_W_m3"] - terms["hot_cold_interzone_exchange_ir_W_m3"])) <= 1.0e-10 * max(
+        abs(terms["p_in_ir_density"]), abs(terms["loss_ir"]), 1.0
+    )
+    # Asymmetric hot group: hot/cold temperatures diverge and group-resolved
+    # rates/losses feed the main electron energy equation with exact closure.
+    y_asym = y.copy()
+    y_asym[10] = 0.5 * y[4]
+    y_asym[11] = 0.5 * y[9]
+    f_asym, terms_asym = model.rhs_and_balance(t, y_asym)
+    assert terms_asym["hot_electron_temperature_ir_eV"] > terms_asym["cold_electron_temperature_ir_eV"]
+    assert 0.0 < terms_asym["hot_electron_loss_fraction_ir"] < 1.0
+    assert 0.0 < terms_asym["hot_electron_loss_fraction_bulk"] < 1.0
+    assert terms_asym["hot_electron_loss_ir_W_m3"] > 0.0
+    assert terms_asym["hot_electron_loss_bulk_W_m3"] > 0.0
+    assert terms_asym["group_averaged_rate_ratio_ir"] > 1.0
+    assert np.all(np.isfinite(f_asym))
+    assert abs(f_asym[4] - (terms_asym["p_in_ir_density"] - terms_asym["loss_ir"] - terms_asym["p_ex_ir"])) <= 1.0e-10 * max(
+        abs(terms_asym["p_in_ir_density"]), abs(terms_asym["loss_ir"]), 1.0
+    )
+    diag = model.diagnostics(t, y_asym)
+    assert abs(diag.electron_energy_balance_residual_global_W) <= 1.0e-9 * max(
+        abs(terms_asym["energy_in_global"]), abs(terms_asym["energy_loss_global"]), 1.0
+    )
+    quantities = model.state_quantities(y_asym)
     assert quantities["hot_electron_temperature_eV"][0] == pytest.approx(
-        terms["hot_electron_temperature_ir_eV"]
+        terms_asym["hot_electron_temperature_ir_eV"]
     )
     assert quantities["hot_electron_temperature_eV"][0] == pytest.approx(
         quantities["hot_electron_temperature_eV"][1], rel=1.0e-12
@@ -453,8 +474,21 @@ def test_integrated_two_group_electrons_preserve_total_electron_energy_rhs_witho
     assert quantities["hot_electron_temperature_eV"][0] > quantities["cold_electron_temperature_eV"][0]
 
 
-def _write_checkpoint(path, model, *, start=0.15, target=1.0, parameter=1.0, state=None, names=None):
+def _write_checkpoint(
+    path,
+    model,
+    *,
+    start=0.15,
+    target=1.0,
+    parameter=1.0,
+    state=None,
+    names=None,
+    extra=None,
+    fingerprint=True,
+):
+    from pvdplasmatwin.discharge.checkpoint import checkpoint_fingerprint_payload
     from pvdplasmatwin.discharge.irm_solver import (
+        CONTINUATION_CHECKPOINT_EXTRA,
         CONTINUATION_CHECKPOINT_SCHEMA,
         CONTINUATION_CHECKPOINT_VERSION,
     )
@@ -471,6 +505,12 @@ def _write_checkpoint(path, model, *, start=0.15, target=1.0, parameter=1.0, sta
         "state_names": list(model.state_names) if names is None else names,
         "state": [float(v) for v in np.asarray(state, dtype=float)],
     }
+    if fingerprint:
+        payload.update(
+            checkpoint_fingerprint_payload(
+                model, extra=dict(CONTINUATION_CHECKPOINT_EXTRA, **(extra or {}))
+            )
+        )
     path.write_text(json.dumps(payload), encoding="utf-8")
 
 
@@ -524,11 +564,75 @@ def test_continuation_checkpoint_validation_rejects_mismatch_and_corruption(tmp_
     payload = json.loads(checkpoint.read_text(encoding="utf-8"))
     payload["state"][0] = -1.0
     checkpoint.write_text(json.dumps(payload), encoding="utf-8")
-    with pytest.raises(ValueError, match="positive finite"):
+    with pytest.raises(ValueError, match="must be > 0"):
         solve_periodic_hipims_continuation(
             lambda _scale: model, start=0.15, target=1.0,
             checkpoint_path=checkpoint, resume_from_checkpoint=True,
         )
+    # Missing full model/config/data/version fingerprint is refused as stale.
+    _write_checkpoint(checkpoint, model, fingerprint=False)
+    with pytest.raises(ValueError, match="fingerprint"):
+        solve_periodic_hipims_continuation(
+            lambda _scale: model, start=0.15, target=1.0,
+            checkpoint_path=checkpoint, resume_from_checkpoint=True,
+        )
+    # A modified state without updating the payload digest is corruption.
+    _write_checkpoint(checkpoint, model)
+    payload = json.loads(checkpoint.read_text(encoding="utf-8"))
+    payload["fingerprint"]["package_version"] = "0.0.0-forged"
+    checkpoint.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="fingerprint digest mismatch"):
+        solve_periodic_hipims_continuation(
+            lambda _scale: model, start=0.15, target=1.0,
+            checkpoint_path=checkpoint, resume_from_checkpoint=True,
+        )
+    # A valid digest over a stale model/config fingerprint is refused.
+    from pvdplasmatwin.discharge.checkpoint import fingerprint_digest
+
+    _write_checkpoint(checkpoint, model, extra={"run_context": "changed"})
+    payload = json.loads(checkpoint.read_text(encoding="utf-8"))
+    payload["fingerprint_sha256"] = fingerprint_digest(payload["fingerprint"])
+    checkpoint.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="fingerprint"):
+        solve_periodic_hipims_continuation(
+            lambda _scale: model, start=0.15, target=1.0,
+            checkpoint_path=checkpoint, resume_from_checkpoint=True,
+        )
+
+
+def test_continuation_checkpoint_fingerprint_changes_with_model_config_and_version():
+    from pvdplasmatwin.discharge.checkpoint import checkpoint_fingerprint_payload
+    from pvdplasmatwin.discharge.irm_solver import CONTINUATION_CHECKPOINT_EXTRA
+
+    base = _coupled_model()
+    payload = checkpoint_fingerprint_payload(base, extra=CONTINUATION_CHECKPOINT_EXTRA)
+    same = checkpoint_fingerprint_payload(_coupled_model(), extra=CONTINUATION_CHECKPOINT_EXTRA)
+    assert payload["fingerprint"] == same["fingerprint"]
+    assert payload["fingerprint_sha256"] == same["fingerprint_sha256"]
+    changed_config = checkpoint_fingerprint_payload(
+        _coupled_model(effective_wall_loss_area_bulk_m2=0.06),
+        extra=CONTINUATION_CHECKPOINT_EXTRA,
+    )
+    assert changed_config["fingerprint_sha256"] != payload["fingerprint_sha256"]
+    changed_model = checkpoint_fingerprint_payload(
+        _coupled_model(couple_neutral_gas_dynamic=True), extra=CONTINUATION_CHECKPOINT_EXTRA
+    )
+    assert changed_model["fingerprint"]["state_size"] == 12
+    assert changed_model["fingerprint_sha256"] != payload["fingerprint_sha256"]
+    changed_extra = checkpoint_fingerprint_payload(
+        base, extra=dict(CONTINUATION_CHECKPOINT_EXTRA, run_context="other")
+    )
+    assert changed_extra["fingerprint_sha256"] != payload["fingerprint_sha256"]
+    fp = payload["fingerprint"]
+    assert fp["package_version"]
+    assert fp["plasma_state_schema_version"]
+    assert fp["model_class"] == "HipimsIrmModel"
+    assert fp["state_size"] == base.state_size
+    assert fp["rate_datasets"]
+    assert fp["waveform"]["period_s"] == pytest.approx(base.waveform.period_s)
+    assert fp["waveform"]["current_sha256"]
+    assert fp["waveform"]["time_sha256"]
+    assert fp["solver_state_transform"]["version"] == "1.0.0"
 
 
 def test_cli_phase15_integrated_coupling_and_continuation_flags_propagate(tmp_path):

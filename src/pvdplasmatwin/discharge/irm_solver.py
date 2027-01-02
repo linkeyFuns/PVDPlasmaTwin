@@ -13,6 +13,11 @@ import numpy as np
 import pandas as pd
 from scipy.integrate import solve_ivp
 
+from pvdplasmatwin.discharge.checkpoint import (
+    checkpoint_fingerprint_payload,
+    fingerprint_digest,
+    verify_checkpoint_fingerprint,
+)
 from pvdplasmatwin.discharge.irm import (
     IRM_CUMULATIVE_NAMES,
     IRM_STATE_NAMES,
@@ -52,6 +57,7 @@ class HipimsPeriodicSolveError(RuntimeError):
         event: str | None = None,
         period_rows: Sequence[Mapping[str, Any]] | None = None,
         period_closure: Mapping[str, Any] | None = None,
+        state_names: Sequence[str] | None = None,
     ) -> None:
         super().__init__(str(message))
         self.last_state = None if last_state is None else np.asarray(last_state, dtype=float).copy()
@@ -60,6 +66,7 @@ class HipimsPeriodicSolveError(RuntimeError):
         self.event = None if event is None else str(event)
         self.period_rows = [dict(row) for row in (period_rows or [])]
         self.period_closure = None if period_closure is None else dict(period_closure)
+        self.state_names = None if state_names is None else tuple(str(name) for name in state_names)
 
 
 def failure_snapshot(error: BaseException) -> dict[str, Any]:
@@ -69,6 +76,8 @@ def failure_snapshot(error: BaseException) -> dict[str, Any]:
     state = None if error.last_state is None else [float(v) for v in error.last_state]
     if state is None:
         names = []
+    elif error.state_names is not None and len(error.state_names) == len(state):
+        names = list(error.state_names)
     elif len(state) == len(RESOLVED_CU_STATE_NAMES):
         names = list(RESOLVED_CU_STATE_NAMES)
     else:
@@ -124,6 +133,7 @@ class HipimsPeriodicSolution:
     message: str
     wall_time_s: float
     dense_solution: Any | None = None
+    state_decoder: Any | None = None
 
     def states_at_times(self, times_s: Sequence[float]) -> np.ndarray:
         """Evaluate final-period states at arbitrary times using stored dense output."""
@@ -139,6 +149,8 @@ class HipimsPeriodicSolution:
         n_cumulative = len(self.cumulative_names)
         if z.ndim == 1:
             z = z.reshape(n_state + n_cumulative, 1)
+        if self.state_decoder is not None:
+            return np.asarray(self.state_decoder(z[:n_state, :]), dtype=float)
         return np.exp(z[:n_state, :].T)
 
     @property
@@ -277,11 +289,12 @@ def _integrate_one_period(
     expected_rows = n_state + n_cumulative
 
     def augmented_rhs(t: float, z: np.ndarray) -> np.ndarray:
-        y = np.exp(z[:n_state])
+        y = model.decode_solver_state(z[:n_state])
         rhs, terms = model.rhs_and_balance(t, y)
-        return np.concatenate([rhs / y, terms["global_source_vector"]])
+        dz = model.solver_state_derivative(z[:n_state], y, rhs)
+        return np.concatenate([dz, terms["global_source_vector"]])
 
-    z0 = np.concatenate([np.log(y0), np.zeros(n_cumulative)])
+    z0 = np.concatenate([model.encode_solver_state(y0), np.zeros(n_cumulative)])
     atol = np.concatenate(
         [
             np.full(n_state, LOG_STATE_ATOL),
@@ -292,7 +305,7 @@ def _integrate_one_period(
     te_floor = max(NONPHYSICAL_MIN_ELECTRON_TEMPERATURE_EV, 0.0)
 
     def _state_arrays(z: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        y = np.exp(np.clip(z[:n_state], -700.0, 700.0))
+        y = model.decode_solver_state(z[:n_state])
         ne_ir = y[1] + y[3]
         ne_b = y[6] + y[8]
         te_ir = (2.0 / (3.0 * 1.602176634e-19)) * y[4] / max(ne_ir, 1.0e-300)
@@ -321,6 +334,7 @@ def _integrate_one_period(
             last_state=y_init,
             last_time_s=0.0,
             event="electron_density_floor",
+            state_names=model.state_names,
         )
     if np.min(te_init) <= te_floor:
         raise HipimsPeriodicSolveError(
@@ -329,6 +343,7 @@ def _integrate_one_period(
             last_state=y_init,
             last_time_s=0.0,
             event="electron_temperature_floor",
+            state_names=model.state_names,
         )
     try:
         result = solve_ivp(
@@ -344,39 +359,52 @@ def _integrate_one_period(
         )
     except Exception as exc:  # solve_ivp can raise several integration errors
         raise HipimsPeriodicSolveError(
-            f"periodic integration failed: {exc}", last_state=y0, last_time_s=0.0
+            f"periodic integration failed: {exc}",
+            last_state=y0,
+            last_time_s=0.0,
+            state_names=model.state_names,
         ) from exc
     if not result.success:
         last_state = None
         if getattr(result, "y", None) is not None and result.y.ndim == 2 and result.y.shape[0] >= n_state and result.y.shape[1] >= 1:
-            last_state = np.exp(result.y[:n_state, -1])
+            last_state = model.decode_solver_state(result.y[:n_state, -1])
         raise HipimsPeriodicSolveError(
             f"periodic integration failed: {result.message}",
             last_state=last_state,
             last_time_s=float(result.t[-1]) if result.t.size else None,
+            state_names=model.state_names,
         )
     events = getattr(result, "t_events", None) or []
     event_names = ("electron_density_floor", "electron_temperature_floor")
     for event_index, event_times in enumerate(events):
         if event_times is not None and len(event_times) > 0:
             t_event = float(event_times[0])
-            last_state = np.exp(result.y[:n_state, -1])
+            last_state = model.decode_solver_state(result.y[:n_state, -1])
             raise HipimsPeriodicSolveError(
                 f"non-physical operating condition detected: {event_names[event_index]} at t={t_event:.3e} s "
                 f"(density floor={NONPHYSICAL_MIN_ELECTRON_DENSITY_M3:.1e} m^-3, Te floor={te_floor:.3g} eV)",
                 last_state=last_state,
                 last_time_s=t_event,
                 event=event_names[event_index],
+                state_names=model.state_names,
             )
     if result.y.ndim != 2 or result.y.shape[0] != expected_rows:
-        raise HipimsPeriodicSolveError("unexpected augmented solution shape", last_state=y0)
-    states = np.exp(result.y[:n_state, :].T)
+        raise HipimsPeriodicSolveError(
+            "unexpected augmented solution shape", last_state=y0, state_names=model.state_names
+        )
+    states = model.decode_solver_state_matrix(result.y[:n_state, :])
     cumulative = result.y[n_state:, :].T
     if not np.all(np.isfinite(states)) or not np.all(np.isfinite(cumulative)):
-        raise HipimsPeriodicSolveError("periodic integration produced non-finite values")
+        raise HipimsPeriodicSolveError(
+            "periodic integration produced non-finite values", state_names=model.state_names
+        )
     dense_solution = getattr(result, "sol", None) if dense_output else None
     if dense_output and dense_solution is None:
-        raise HipimsPeriodicSolveError("dense output was requested but not produced by solve_ivp", last_state=y0)
+        raise HipimsPeriodicSolveError(
+            "dense output was requested but not produced by solve_ivp",
+            last_state=y0,
+            state_names=model.state_names,
+        )
     return states, cumulative, int(result.nfev), str(result.message), dense_solution
 
 
@@ -461,6 +489,7 @@ def solve_periodic_hipims(
                 event=exc.event,
                 period_rows=period_rows,
                 period_closure=last_metrics,
+                state_names=model.state_names,
             ) from exc
         total_nfev += nfev
         y_end = states[-1]
@@ -499,6 +528,7 @@ def solve_periodic_hipims(
             period_index=int(len(period_rows)),
             period_rows=period_rows,
             period_closure=last_metrics,
+            state_names=model.state_names,
         )
 
     # Final resolved period with tighter tolerance, starting from the converged end state.
@@ -523,6 +553,7 @@ def solve_periodic_hipims(
             event=exc.event,
             period_rows=period_rows,
             period_closure=last_metrics,
+            state_names=model.state_names,
         ) from exc
     total_nfev += final_nfev
     final_end = final_states[-1]
@@ -537,6 +568,7 @@ def solve_periodic_hipims(
             period_index=int(len(period_rows)),
             period_rows=period_rows,
             period_closure=final_closures,
+            state_names=model.state_names,
         )
     if final_closures["pulse_energy_imbalance_relative"] > max(10.0 * closure_tol, 1.0e-5):
         raise HipimsPeriodicSolveError(
@@ -547,6 +579,7 @@ def solve_periodic_hipims(
             period_index=int(len(period_rows)),
             period_rows=period_rows,
             period_closure=final_closures,
+            state_names=model.state_names,
         )
 
     diagnostics = _build_diagnostics_frame(model, times, final_states)
@@ -581,7 +614,7 @@ def solve_periodic_hipims(
     fine_z = np.asarray(final_dense(fine_times), dtype=float)
     if fine_z.ndim != 2 or fine_z.shape[0] != n_state + n_cumulative or fine_z.shape[1] != fine_times.size:
         raise HipimsPeriodicSolveError("unexpected dense-output shape for final period", last_state=final_end)
-    fine_states = np.exp(fine_z[:n_state, :].T)
+    fine_states = model.decode_solver_state_matrix(fine_z[:n_state, :])
     fine_diagnostics = _build_diagnostics_frame(model, fine_times, fine_states)
 
     def fine_array(column: str) -> np.ndarray:
@@ -1180,6 +1213,7 @@ def solve_periodic_hipims(
         message=str(message),
         wall_time_s=float(wall_time),
         dense_solution=final_dense,
+        state_decoder=model.decode_solver_state_matrix,
     )
 
 
@@ -1214,7 +1248,8 @@ class ContinuationResult:
 
 
 CONTINUATION_CHECKPOINT_SCHEMA = "pvdplasmatwin_continuation_checkpoint"
-CONTINUATION_CHECKPOINT_VERSION = "0.1.0"
+CONTINUATION_CHECKPOINT_VERSION = "0.2.0"
+CONTINUATION_CHECKPOINT_EXTRA = {"role": "periodic_parameter_continuation"}
 
 
 def _write_continuation_checkpoint(
@@ -1226,6 +1261,7 @@ def _write_continuation_checkpoint(
     state: np.ndarray,
     n_periods: int | None,
     state_names: Sequence[str],
+    model: HipimsIrmModel,
 ) -> None:
     payload = {
         "schema": CONTINUATION_CHECKPOINT_SCHEMA,
@@ -1236,6 +1272,7 @@ def _write_continuation_checkpoint(
         "n_periods": None if n_periods is None else int(n_periods),
         "state_names": [str(name) for name in state_names],
         "state": [float(v) for v in np.asarray(state, dtype=float).reshape(-1)],
+        **checkpoint_fingerprint_payload(model, extra=CONTINUATION_CHECKPOINT_EXTRA),
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
@@ -1248,10 +1285,26 @@ def _read_continuation_checkpoint(path: Path) -> dict[str, Any]:
     if payload.get("schema") != CONTINUATION_CHECKPOINT_SCHEMA:
         raise ValueError(f"unexpected continuation checkpoint schema {payload.get('schema')!r}")
     if str(payload.get("schema_version")) != CONTINUATION_CHECKPOINT_VERSION:
-        raise ValueError(f"unsupported continuation checkpoint version {payload.get('schema_version')!r}")
+        raise ValueError(
+            f"unsupported continuation checkpoint version {payload.get('schema_version')!r}; "
+            "legacy checkpoints without full model/config/data/version fingerprint are refused as stale"
+        )
+    stored_fp = payload.get("fingerprint")
+    if not isinstance(stored_fp, dict) or not isinstance(payload.get("fingerprint_sha256"), str):
+        raise ValueError("continuation checkpoint lacks a model/config/data/version fingerprint")
+    if fingerprint_digest(stored_fp) != payload["fingerprint_sha256"]:
+        raise ValueError("continuation checkpoint fingerprint digest mismatch (corrupted or edited)")
     state = np.asarray(payload.get("state"), dtype=float)
-    if state.ndim != 1 or state.size == 0 or not np.all(np.isfinite(state)) or np.any(state <= 0.0):
-        raise ValueError("continuation checkpoint state must be a positive finite 1-D vector")
+    if state.ndim != 1 or state.size == 0 or not np.all(np.isfinite(state)):
+        raise ValueError("continuation checkpoint state must be a finite 1-D vector")
+    names = list(payload.get("state_names", []) or [])
+    for index, value in enumerate(state):
+        name = names[index] if index < len(names) else ""
+        if "ar_star_density" in name:
+            if value < 0.0:
+                raise ValueError("continuation checkpoint Ar* density must be >= 0")
+        elif value <= 0.0:
+            raise ValueError("continuation checkpoint state entries other than Ar* must be > 0")
     for key in ("start_parameter", "target_parameter", "parameter"):
         value = float(payload[key])
         if not math.isfinite(value):
@@ -1337,6 +1390,14 @@ def solve_periodic_hipims_continuation(
             raise ValueError(
                 f"continuation checkpoint parameter {saved_parameter:g} lies outside [{start_value:g}, {target_value:g}]"
             )
+        resumed_model = model_factory(float(saved_parameter))
+        if not isinstance(resumed_model, HipimsIrmModel):
+            raise TypeError("model_factory must return a HipimsIrmModel")
+        fp_ok, fp_message = verify_checkpoint_fingerprint(
+            payload, resumed_model, extra=CONTINUATION_CHECKPOINT_EXTRA
+        )
+        if not fp_ok:
+            raise ValueError(f"continuation checkpoint rejected: {fp_message}")
         current_state = np.asarray(payload["state"], dtype=float).copy()
         if payload.get("state_names") is not None:
             resumed_state_names = [str(name) for name in payload["state_names"]]
@@ -1485,6 +1546,7 @@ def solve_periodic_hipims_continuation(
                 state=current_state,
                 n_periods=int(solution.n_periods),
                 state_names=model.state_names,
+                model=model,
             )
             checkpoint_saves += 1
         step = min(step * 1.5, max_step_value)

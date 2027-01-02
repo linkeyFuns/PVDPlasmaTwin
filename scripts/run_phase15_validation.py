@@ -37,6 +37,10 @@ from pvdplasmatwin.data import (  # noqa: E402
     load_rate_dataset,
 )
 from pvdplasmatwin.data.metal_targets import load_target_manifest  # noqa: E402
+from pvdplasmatwin.discharge.checkpoint import (  # noqa: E402
+    checkpoint_fingerprint_payload,
+    verify_checkpoint_fingerprint,
+)
 from pvdplasmatwin.discharge import (  # noqa: E402
     HipimsIrmModel,
     HipimsPeriodicSolveError,
@@ -88,7 +92,7 @@ WP4_CHECKPOINTS = LOCAL_PHASE15 / "wp4_checkpoints"
 ARSPECTWIN_ROOT = Path(os.environ.get("ARSPECTWIN_ROOT", str(ROOT.parent / "ArSpecTwin")))
 CONSUMER_SCRIPT = ROOT / "scripts" / "arspec_fixed_charge_state_consumer.py"
 WP4_CHECKPOINT_SCHEMA = "pvdplasmatwin_operating_domain_checkpoint"
-WP4_CHECKPOINT_VERSION = "0.1.0"
+WP4_CHECKPOINT_VERSION = "0.2.0"
 WP4_BUDGETS = (15, 30, 60)
 WP4_CLOSURE_RTOL = 1.0e-5
 WP4_ANCHOR_IDS = (
@@ -254,9 +258,9 @@ def _interface_main() -> int:
     )
     checkpoint_contract = (
         CONTINUATION_CHECKPOINT_SCHEMA == "pvdplasmatwin_continuation_checkpoint"
-        and CONTINUATION_CHECKPOINT_VERSION == "0.1.0"
+        and CONTINUATION_CHECKPOINT_VERSION == "0.2.0"
         and WP4_CHECKPOINT_SCHEMA == "pvdplasmatwin_operating_domain_checkpoint"
-        and WP4_CHECKPOINT_VERSION == "0.1.0"
+        and WP4_CHECKPOINT_VERSION == "0.2.0"
     )
     passed = bool(
         accepted["ok"]
@@ -645,6 +649,10 @@ def _write_wp4_checkpoint(
         "last_change": last_change,
         "last_closure": last_closure,
         "attempts": attempts,
+        **checkpoint_fingerprint_payload(
+            model,
+            extra={"role": "phase15_wp4_operating_domain_case", "case": _jsonable(dict(case))},
+        ),
     }
     if summary is not None:
         payload["summary"] = _jsonable(summary)
@@ -671,9 +679,23 @@ def _load_wp4_checkpoint(path: Path, *, case: Mapping[str, Any], model: HipimsIr
         return None
     if list(payload.get("state_names", [])) != list(model.state_names):
         return None
-    state = np.asarray(payload.get("state", []), dtype=float)
-    if state.shape != (model.state_size,) or not np.all(np.isfinite(state)) or np.any(state <= 0.0):
+    fp_ok, _ = verify_checkpoint_fingerprint(
+        payload,
+        model,
+        extra={"role": "phase15_wp4_operating_domain_case", "case": _jsonable(dict(case))},
+    )
+    if not fp_ok:
         return None
+    state = np.asarray(payload.get("state", []), dtype=float)
+    if state.shape != (model.state_size,) or not np.all(np.isfinite(state)):
+        return None
+    names = list(model.state_names)
+    for index, value in enumerate(state):
+        if "ar_star_density" in names[index]:
+            if value < 0.0:
+                return None
+        elif value <= 0.0:
+            return None
     out = dict(payload)
     out["state_array"] = state
     return out
@@ -691,12 +713,24 @@ def _last_failure_diagnostics(exc: HipimsPeriodicSolveError) -> dict[str, Any]:
     if isinstance(closure, Mapping):
         last_closure = closure.get("max_closure_relative")
     last_state = getattr(exc, "last_state", None)
-    state_ok = bool(
-        last_state is not None
-        and np.asarray(last_state).shape[0] > 0
-        and np.all(np.isfinite(last_state))
-        and np.all(np.asarray(last_state) > 0.0)
-    )
+    error_names = list(getattr(exc, "state_names", None) or [])
+    if last_state is not None and error_names:
+        ls = np.asarray(last_state, dtype=float)
+        state_ok = bool(
+            ls.shape[0] > 0
+            and np.all(np.isfinite(ls))
+            and all(
+                (value >= 0.0 if "ar_star_density" in error_names[i] else value > 0.0)
+                for i, value in enumerate(ls)
+            )
+        )
+    else:
+        state_ok = bool(
+            last_state is not None
+            and np.asarray(last_state).shape[0] > 0
+            and np.all(np.isfinite(last_state))
+            and np.all(np.asarray(last_state) > 0.0)
+        )
     return {
         "period_index": getattr(exc, "period_index", None),
         "event": getattr(exc, "event", None),
@@ -1010,6 +1044,16 @@ def main_full(*, skip_scan: bool = False, reuse_scan: bool = False) -> int:
     prior_summary_path = LOCAL_PHASE15 / "case1_cont_summary.json"
     reuse_cont = checkpoint_path.is_file()
     cont_exc: str | None = None
+    stale_checkpoint_rejected = False
+    stale_checkpoint_error: str | None = None
+    cont_kwargs = {
+        "outputs_per_period": 31,
+        "max_periods": 35,
+        "method": "BDF",
+        "rtol": 1.0e-6,
+        "final_rtol": 1.0e-6,
+    }
+    cont = None
     try:
         cont = solve_periodic_hipims_continuation(
             real_factory,
@@ -1018,19 +1062,35 @@ def main_full(*, skip_scan: bool = False, reuse_scan: bool = False) -> int:
             initial_step=0.2,
             max_step=0.2,
             max_total_attempts=12,
-            solve_kwargs={
-                "outputs_per_period": 31,
-                "max_periods": 35,
-                "method": "BDF",
-                "rtol": 1.0e-6,
-                "final_rtol": 1.0e-6,
-            },
+            solve_kwargs=cont_kwargs,
             checkpoint_path=checkpoint_path,
             resume_from_checkpoint=reuse_cont,
         )
     except Exception as exc:  # noqa: BLE001
-        cont = None
-        cont_exc = _sanitize_text(str(exc))[:600]
+        if reuse_cont and "checkpoint" in str(exc).lower():
+            # Legacy/stale/fingerprint-mismatched checkpoints must never be
+            # reported as converged; record the rejection and rerun fresh.
+            stale_checkpoint_rejected = True
+            stale_checkpoint_error = _sanitize_text(str(exc))[:400]
+            try:
+                cont = solve_periodic_hipims_continuation(
+                    real_factory,
+                    start=0.15,
+                    target=1.0,
+                    initial_step=0.2,
+                    max_step=0.2,
+                    max_total_attempts=12,
+                    solve_kwargs=cont_kwargs,
+                    checkpoint_path=checkpoint_path,
+                    resume_from_checkpoint=False,
+                )
+                cont_exc = None
+            except Exception as exc2:  # noqa: BLE001
+                cont = None
+                cont_exc = _sanitize_text(str(exc2))[:600]
+        else:
+            cont = None
+            cont_exc = _sanitize_text(str(exc))[:600]
 
     prior_summary: dict[str, Any] = {}
     if prior_summary_path.is_file():
@@ -1072,6 +1132,8 @@ def main_full(*, skip_scan: bool = False, reuse_scan: bool = False) -> int:
             "attempts_source": attempts_source,
             "n_attempts_live": n_attempts_live,
             "checkpoint_path": _rel(checkpoint_path),
+            "stale_checkpoint_rejected": stale_checkpoint_rejected,
+            "stale_checkpoint_error": stale_checkpoint_error,
         }
     else:
         cont_public = {
@@ -1080,6 +1142,8 @@ def main_full(*, skip_scan: bool = False, reuse_scan: bool = False) -> int:
             "attempts": prior_summary.get("attempts", []),
             "attempts_source": "local_prior_summary" if prior_summary else "none",
             "checkpoint_path": _rel(checkpoint_path),
+            "stale_checkpoint_rejected": stale_checkpoint_rejected,
+            "stale_checkpoint_error": stale_checkpoint_error,
         }
 
     ckpt_ok = False
@@ -1101,7 +1165,16 @@ def main_full(*, skip_scan: bool = False, reuse_scan: bool = False) -> int:
                 and bool(np.all(np.isfinite(ckpt_state)))
                 and bool(np.all(ckpt_state > 0.0))
             )
-            if not ckpt_ok:
+            if ckpt_ok:
+                from pvdplasmatwin.discharge.irm_solver import CONTINUATION_CHECKPOINT_EXTRA
+
+                fp_ok, fp_message = verify_checkpoint_fingerprint(
+                    ckpt_payload, expected_model, extra=CONTINUATION_CHECKPOINT_EXTRA
+                )
+                if not fp_ok:
+                    ckpt_ok = False
+                    ckpt_error = _sanitize_text(str(fp_message))[:300]
+            if not ckpt_ok and ckpt_error is None:
                 ckpt_error = "checkpoint payload failed schema/version/parameter/state_names/state validation"
         except Exception as exc:  # noqa: BLE001
             ckpt_error = _sanitize_text(str(exc))[:300]

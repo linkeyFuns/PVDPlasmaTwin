@@ -1,0 +1,264 @@
+{
+  "n_cases": 36,
+  "target_case_counts": {
+    "Al": 18,
+    "Cu": 18
+  },
+  "status_counts": {
+    "completed": 33,
+    "numerical_failure": 3
+  },
+  "completed_count": 33,
+  "numerical_failure_count": 3,
+  "classification_counts_all": {
+    "out_of_validity_domain": 17,
+    "stable_maintained": 16
+  },
+  "cu_total": 18,
+  "cu_converged": 17,
+  "cu_classification_counts": {
+    "out_of_validity_domain": 17
+  },
+  "cu_valid_stable_maintained_anchor_ids": [],
+  "cu_all_out_of_validity_or_numerical_failure": true,
+  "warm_start_used_count": 34,
+  "warm_start_applied_in_this_run_count": 3,
+  "warm_start_cross_target_count": 0,
+  "checkpoint_schema": "pvdplasmatwin_phase16a_operating_checkpoint",
+  "checkpoint_version": "0.2.0",
+  "checkpoint_reused_verified_count": 33,
+  "checkpoint_rejected_count": 0,
+  "checkpoint_written_verified_count": 0,
+  "checkpoint_files_verified_count": 33,
+  "checkpoint_audit": [
+    {
+      "case_id": "Al_p1_V600_I2",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "0b2369db53bc2d7db7764292fa7bb1175e67348c0f8a0bf87b7e57fa6a97773d"
+    },
+    {
+      "case_id": "Al_p0.5_V600_I2",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "437779585031d97d31fd0ca7eafda2fff77a2ad36e4d45652a699cc6726edaa1"
+    },
+    {
+      "case_id": "Al_p1_V600_I1",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "fd4bcb47c34c4debf8465c1177cd431f84e065643ab7b9f0d6673cc1b1685f9f"
+    },
+    {
+      "case_id": "Al_p2_V600_I2",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "d1d325f4cde8887d95d03a4c866702f4c869998751cd6c6e9d4596e9b3529e6f"
+    },
+    {
+      "case_id": "Al_p1_V600_I5",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "07fa36a7bed41877f3d877111d1e14708dbbd3742ccb9963bd2a5b145fd43a53"
+    },
+    {
+      "case_id": "Al_p1_V700_I2",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "516a27976994f6b8b880f44e4210d6a306e2c5eb49bdaf449df5d0786171b52c"
+    },
+    {
+      "case_id": "Al_p0.5_V600_I1",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "6272da54afa6c51ad37cb4067dcc32afb26d776184855eaaae10f762e6969c19"
+    },
+    {
+      "case_id": "Al_p2_V600_I1",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "4e3fe69cab1702cdec9c189aeee090923f719e45461045d1b4b21faee45b1479"
+    },
+    {
+      "case_id": "Al_p0.5_V600_I5",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "c5b2600a8008ca775202e4171d9f6ab4346098da6d2179adea7ded7504db5f63"
+    },
+    {
+      "case_id": "Al_p2_V600_I5",
+      "checkpoint_status": "not_written_failed",
+      "rejected_reason": null,
+      "fingerprint_sha256": "9bab8cb830867373d012443463f70da90f5d52627421e88a824f3da1d505f02e"
+    },
+    {
+      "case_id": "Al_p0.5_V700_I2",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "d2f41d13a3b725dc75c74012df55367684409aad51adc8aa1a1e873101fa8537"
+    },
+    {
+      "case_id": "Al_p1_V700_I1",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "768bf974c1903c373fcd85a8a85a250b9c10d2da81edac7e611da365b29327c5"
+    },
+    {
+      "case_id": "Al_p2_V700_I2",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "ac398ae7bdbdebb0f9292aa38dd2efc7e4ed3dbee8c10b5e25ee56dd514f63f0"
+    },
+    {
+      "case_id": "Al_p1_V700_I5",
+      "checkpoint_status": "not_written_failed",
+      "rejected_reason": null,
+      "fingerprint_sha256": "e184f63af10e6c563861133d3b37e20f3a7758c35e75249466e642cc044a86de"
+    },
+    {
+      "case_id": "Al_p0.5_V700_I1",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "8e87203de12be8e48fd5e82d01a77b4f943900d356f7192aeb870ea433a3bce5"
+    },
+    {
+      "case_id": "Al_p2_V700_I1",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "5939a53382cfc5c7462e5a6725daa08d09f7caf0501713818f7595a96ca597ab"
+    },
+    {
+      "case_id": "Al_p0.5_V700_I5",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "60e481204138c1ba58daeee77c80f55ca44c4d1da1435583b2a521cd05ce6a76"
+    },
+    {
+      "case_id": "Al_p2_V700_I5",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "27202900dc0516336d474fb91e7f6c16c17c32ed201e51310d6df97e91f0124b"
+    },
+    {
+      "case_id": "Cu_p1_V600_I2",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "7a88c0f005773f2ae2b37b5c683e69fbe2167bd00ea1c6d8f78452ef2f9f9bcc"
+    },
+    {
+      "case_id": "Cu_p0.5_V600_I2",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "500f59222ff2dd50696683bc2114ef7e40e27057b2648fbd2653bd1c72ad57e8"
+    },
+    {
+      "case_id": "Cu_p1_V600_I1",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "b1555af6ed5346b95337da1dc26576480bd31d927665aa6732e151db1673a904"
+    },
+    {
+      "case_id": "Cu_p2_V600_I2",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "d16e1b2cc7464a78c08d352b91209148dddbbaa125b4b371790b37985f723aff"
+    },
+    {
+      "case_id": "Cu_p1_V600_I5",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "ced404961c3e537a1bc3fab82d13d2ddcb9f71e733e9b8569447a9318837795b"
+    },
+    {
+      "case_id": "Cu_p1_V700_I2",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "4908aeb93febee76dca159af02b99927815b2cc5c311493e5200caf3845d98c4"
+    },
+    {
+      "case_id": "Cu_p0.5_V600_I1",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "530d2882c075d5030caa30c4f86182ed062169bd2a57f5244aa17ea1fcd4075f"
+    },
+    {
+      "case_id": "Cu_p2_V600_I1",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "24610f4fac9fd3b9129d61b97bca4b07640110dd39e0790e586a3378e23ffe66"
+    },
+    {
+      "case_id": "Cu_p0.5_V600_I5",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "b9c3f785cb8b952df2f2f2eacdefdc55b35f57455701bffe7a870c3e229b5dc3"
+    },
+    {
+      "case_id": "Cu_p2_V600_I5",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "5b24a25f17c96a16d4676e10d5cad18449e1f00bf4c710176fe5ebbee5a0b52b"
+    },
+    {
+      "case_id": "Cu_p0.5_V700_I2",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "2746700eba8562b3f6d6b659c9e741019bec4ff82b4c9d06428db88572930415"
+    },
+    {
+      "case_id": "Cu_p1_V700_I1",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "f0bd2269a904e49d37168ff594e1e501d4d284af2588e683843a24f118d3423d"
+    },
+    {
+      "case_id": "Cu_p2_V700_I2",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "619d36ae910f8d57c9cf742a6e5ff8fed2bf670299f975f034f91490cfd813e7"
+    },
+    {
+      "case_id": "Cu_p1_V700_I5",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "395d78427cf5426afca4486f5cec2e74744493880578f3dbcbbd0fb70d4a6eeb"
+    },
+    {
+      "case_id": "Cu_p0.5_V700_I1",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "81d0a105152dc72044ba7ed78246c7af6d108c6c6ff185927e0e27e7736a1a91"
+    },
+    {
+      "case_id": "Cu_p2_V700_I1",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "3975118b485bd274c9b1109f4991e067a56d5ee795534d09d954b4450884e214"
+    },
+    {
+      "case_id": "Cu_p0.5_V700_I5",
+      "checkpoint_status": "not_written_failed",
+      "rejected_reason": null,
+      "fingerprint_sha256": "6fbbcf1918896b7a9bdfa0690ccfc499618432d9e01f696849e2b0e9774429ca"
+    },
+    {
+      "case_id": "Cu_p2_V700_I5",
+      "checkpoint_status": "reused_verified",
+      "rejected_reason": null,
+      "fingerprint_sha256": "e9aa51cf0e2fc2874b6bc164effc00d0b4b6a27eed882b382cc5efa8d783bd44"
+    }
+  ],
+  "thresholds": {
+    "depletion_limit": 0.98,
+    "peak_ne_threshold_m3": 1e+16,
+    "periodic_tolerance": 0.0001,
+    "closure_tolerance": 1e-05,
+    "cu_validity_bounds_eV": [
+      1.0,
+      5.0
+    ],
+    "unchanged_from_phase15": true
+  },
+  "scan_waveform_note": "Extended scan uses the same trapezoidal pulse family as the Phase 15 WP4 scan; WP2 separately analyzes the digitized Gudmundsson 2022 Case I waveform at full target current.",
+  "device_validation_eligible": false
+}

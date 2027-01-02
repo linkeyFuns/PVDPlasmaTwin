@@ -1,0 +1,202 @@
+{
+  "phase": "16A",
+  "mode": "interface_only",
+  "date": "2027-01-02",
+  "gate_status": "PARTIAL_PASS_WITH_EXPLICIT_BLOCKED_DATA_GAPS",
+  "core_checks_passed": true,
+  "failed_check_ids": [],
+  "blocked_check_ids": [
+    "P16A-WP6-EVALUATED-DATA-GAPS-01"
+  ],
+  "checks": [
+    {
+      "id": "P16A-WP3-TWO-GROUP-BOUNDARY-NETWORK-FEEDBACK-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16a_two_group_boundary_feedback",
+      "name": "WP3: strict hot/cold boundary transform and density-weighted group-resolved rates feed main network without double counting",
+      "value": {
+        "ok": true,
+        "roundtrip_boundary_ok": true,
+        "analytic_derivative_ok": true,
+        "invalid_domain_rejections": {
+          "hot_zero": true,
+          "hot_equal_total_ir": true,
+          "hot_equal_total_bulk": true,
+          "negative_ar_star": true
+        },
+        "group_rate_identity_ok": true,
+        "energy_rhs_identity_ok": true,
+        "solver_transform_signature": {
+          "name": "phase16a_hybrid_solver_state_transform",
+          "version": "1.0.0",
+          "ar_star_shifted_log": true,
+          "ar_star_offset_m3": 1e-06,
+          "two_group_logistic_fraction": true,
+          "two_group_fraction_eps": 1e-12,
+          "two_group_group_resolved_collision_rates": true
+        },
+        "state_size": 16,
+        "extension_slices": {
+          "neutral_gas_energy": [
+            10,
+            12
+          ],
+          "ar_star": [
+            12,
+            14
+          ],
+          "two_group_hot": [
+            14,
+            16
+          ]
+        },
+        "expected_rate_m3_s": 2.6575998155217377e-15,
+        "rates_cold_m3_s": 1.4170914830806132e-19,
+        "rates_hot_m3_s": 5.3149303836616896e-14,
+        "group_averaged_rate_ratio_ir": 18753.904368576015,
+        "hot_temperature_ir_eV": 25.0,
+        "cold_temperature_ir_eV": 1.3157894736842106
+      },
+      "threshold": "strict hot boundary, analytic transform derivative, density-weighted rate identity, total/hot energy RHS identities",
+      "evidence": "results/phase16a/tables/wp3_two_group_boundary_and_feedback.json"
+    },
+    {
+      "id": "P16A-WP5-CHECKPOINT-FINGERPRINT-AUDIT-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16a_checkpoint_fingerprint",
+      "name": "WP5: deterministic full model/waveform/config/data/version fingerprint rejects legacy, tampered and stale checkpoints",
+      "value": {
+        "ok": true,
+        "fingerprint_schema": "pvdplasmatwin_checkpoint_fingerprint",
+        "fingerprint_version": "1.0.0",
+        "deterministic_digest_ok": true,
+        "sensitivity_changes_digest": {
+          "params": true,
+          "extension_flags": true,
+          "waveform": true,
+          "extra_metadata": true
+        },
+        "dataset_file_bytes_hash_ok": true,
+        "legacy_without_fingerprint_rejected": true,
+        "tampered_fingerprint_rejected": true,
+        "stale_fingerprint_mismatch_rejected": true,
+        "stale_error": "checkpoint fingerprint does not match current model/waveform/config/data/version; stale checkpoint refused (mismatch in: params)",
+        "model_fingerprint_sha256": "8240bb0114103e881b9c1b94b04475cf6bbef66a282165b1480fc8867527c2f3"
+      },
+      "threshold": "same model deterministic digest; params/flags/waveform/extra/data bytes change digest; legacy/tampered/stale rejected",
+      "evidence": "results/phase16a/tables/wp5_checkpoint_fingerprint_audit.json"
+    },
+    {
+      "id": "P16A-WP6-DATA-SUPPLEMENT-LAYERS-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16a_data_layers",
+      "name": "WP6: public theoretical Ar* BEB stepwise layer computed and kept separate from evaluated/blocked layers",
+      "value": {
+        "status": "AVAILABLE_THEORETICAL_LAYER",
+        "dataset_id": "ar_star_stepwise_beb_v0.1",
+        "manifest_path": "src/pvdplasmatwin/data/manifests/ar_star_stepwise_beb_v0.1.manifest.json",
+        "source_class": "theoretical",
+        "redistributable": true,
+        "validity_electron_temperature_eV": [
+          0.05,
+          5.0
+        ],
+        "process_id": "ar_star_stepwise_ionization",
+        "threshold_eV": 4.2113,
+        "rate_at_1eV_m3_s": 1.364420323292406e-15,
+        "rate_at_2eV_m3_s": 1.605377691942267e-14,
+        "note": "Ali & Stone (2008) BEB theoretical Ar(3P2) stepwise ionization cross section; not evaluated/experimental; no Ar* quenching.",
+        "rows": [
+          {
+            "electron_temperature_eV": 0.1,
+            "rate_m3_s": 0.0,
+            "source_class": "theoretical",
+            "origin": "external",
+            "redistributable": true,
+            "within_dataset_validity": true
+          },
+          {
+            "electron_temperature_eV": 0.2,
+            "rate_m3_s": 2.5648945723229658e-23,
+            "source_class": "theoretical",
+            "origin": "external",
+            "redistributable": true,
+            "within_dataset_validity": true
+          },
+          {
+            "electron_temperature_eV": 0.5,
+            "rate_m3_s": 1.3553553256205873e-17,
+            "source_class": "theoretical",
+            "origin": "external",
+            "redistributable": true,
+            "within_dataset_validity": true
+          },
+          {
+            "electron_temperature_eV": 1.0,
+            "rate_m3_s": 1.364420323292406e-15,
+            "source_class": "theoretical",
+            "origin": "external",
+            "redistributable": true,
+            "within_dataset_validity": true
+          },
+          {
+            "electron_temperature_eV": 1.5,
+            "rate_m3_s": 6.904226418892119e-15,
+            "source_class": "theoretical",
+            "origin": "external",
+            "redistributable": true,
+            "within_dataset_validity": true
+          },
+          {
+            "electron_temperature_eV": 2.0,
+            "rate_m3_s": 1.605377691942267e-14,
+            "source_class": "theoretical",
+            "origin": "external",
+            "redistributable": true,
+            "within_dataset_validity": true
+          },
+          {
+            "electron_temperature_eV": 3.0,
+            "rate_m3_s": 3.8708225688714796e-14,
+            "source_class": "theoretical",
+            "origin": "external",
+            "redistributable": true,
+            "within_dataset_validity": true
+          },
+          {
+            "electron_temperature_eV": 5.0,
+            "rate_m3_s": 8.158906710944847e-14,
+            "source_class": "theoretical",
+            "origin": "external",
+            "redistributable": true,
+            "within_dataset_validity": true
+          }
+        ]
+      },
+      "threshold": "theoretical source_class, redistributable true, positive Maxwellian rate table at 1/2 eV; evaluated gap explicit",
+      "evidence": "results/phase16a/tables/wp6_data_layers_and_supplement.json"
+    },
+    {
+      "id": "P16A-WP6-EVALUATED-DATA-GAPS-01",
+      "status": "BLOCKED",
+      "passed": false,
+      "validation_type": "phase16a_evaluated_data_gaps",
+      "name": "WP6: evaluated Ar* quenching/Penning, Cu high-lying transition rates and full resolved Al network gaps remain explicit",
+      "value": {
+        "status": "BLOCKED_EVALUATED_DATA_UNAVAILABLE",
+        "ar_star_quenching": "No evaluated Ar* quenching/Penning dataset available locally; model uses explicit effective parameters.",
+        "ar_star_penning": "No evaluated Ar* + Cu/Al Penning cross-section dataset available locally; effective rate parameter.",
+        "cu_high_lying_transitions": "Local Bogaerts 1998 Table 1 supplies effective levels 6-8 (energies/weights) only; no cross sections or transition rates for those levels were found locally.",
+        "al_resolved_full_network": "Local OPEN-ADAS Al I ADF04 supplies 14 bound levels and 24 ground-term excitation transitions; production IRM uses lumped ground-term excitation; full resolved Al network not integrated."
+      },
+      "threshold": "must remain BLOCKED until traceable evaluated transition/rate data are ingested; theoretical layer is separate",
+      "evidence": "results/phase16a/tables/wp6_data_layers_and_supplement.json"
+    }
+  ],
+  "handoff_schema": "pvdplasmatwin_phase16a_periodic_state_handoff",
+  "handoff_version": "0.1.0",
+  "package_version": "0.2.0"
+}

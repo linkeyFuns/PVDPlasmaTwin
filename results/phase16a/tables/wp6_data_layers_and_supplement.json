@@ -1,0 +1,213 @@
+{
+  "ok": true,
+  "layers": {
+    "theoretical_layer": {
+      "status": "AVAILABLE_THEORETICAL_LAYER",
+      "dataset_id": "ar_star_stepwise_beb_v0.1",
+      "manifest_path": "src/pvdplasmatwin/data/manifests/ar_star_stepwise_beb_v0.1.manifest.json",
+      "source_class": "theoretical",
+      "redistributable": true,
+      "validity_electron_temperature_eV": [
+        0.05,
+        5.0
+      ],
+      "process_id": "ar_star_stepwise_ionization",
+      "threshold_eV": 4.2113,
+      "rate_at_1eV_m3_s": 1.364420323292406e-15,
+      "rate_at_2eV_m3_s": 1.605377691942267e-14,
+      "note": "Ali & Stone (2008) BEB theoretical Ar(3P2) stepwise ionization cross section; not evaluated/experimental; no Ar* quenching.",
+      "rows": [
+        {
+          "electron_temperature_eV": 0.1,
+          "rate_m3_s": 0.0,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        },
+        {
+          "electron_temperature_eV": 0.2,
+          "rate_m3_s": 2.5648945723229658e-23,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        },
+        {
+          "electron_temperature_eV": 0.5,
+          "rate_m3_s": 1.3553553256205873e-17,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        },
+        {
+          "electron_temperature_eV": 1.0,
+          "rate_m3_s": 1.364420323292406e-15,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        },
+        {
+          "electron_temperature_eV": 1.5,
+          "rate_m3_s": 6.904226418892119e-15,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        },
+        {
+          "electron_temperature_eV": 2.0,
+          "rate_m3_s": 1.605377691942267e-14,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        },
+        {
+          "electron_temperature_eV": 3.0,
+          "rate_m3_s": 3.8708225688714796e-14,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        },
+        {
+          "electron_temperature_eV": 5.0,
+          "rate_m3_s": 8.158906710944847e-14,
+          "source_class": "theoretical",
+          "origin": "external",
+          "redistributable": true,
+          "within_dataset_validity": true
+        }
+      ]
+    },
+    "evaluated_available_layer": {
+      "ar_star_stepwise_theoretical": "available via public BEB dataset",
+      "cu_low_levels_evaluated": "OPEN-ADAS Cu I ADF04 7 low levels ingested locally as lumped Maxwellian excitation",
+      "al_ground_term_evaluated": "OPEN-ADAS Al I ADF04 14 bound/24 ground-term transitions ingested locally as lumped Maxwellian excitation",
+      "cu_high_lying_level_scheme": "Bogaerts 1998 levels 6-8 local scheme only"
+    },
+    "blocked_or_model_gap_layer": {
+      "status": "BLOCKED_EVALUATED_DATA_UNAVAILABLE",
+      "ar_star_quenching": "No evaluated Ar* quenching/Penning dataset available locally; model uses explicit effective parameters.",
+      "ar_star_penning": "No evaluated Ar* + Cu/Al Penning cross-section dataset available locally; effective rate parameter.",
+      "cu_high_lying_transitions": "Local Bogaerts 1998 Table 1 supplies effective levels 6-8 (energies/weights) only; no cross sections or transition rates for those levels were found locally.",
+      "al_resolved_full_network": "Local OPEN-ADAS Al I ADF04 supplies 14 bound levels and 24 ground-term excitation transitions; production IRM uses lumped ground-term excitation; full resolved Al network not integrated."
+    },
+    "local_source_availability": {
+      "checked": true,
+      "cu_high_levels_source_present": true,
+      "cu_high_levels_6_8_count": 3,
+      "cu_high_level_energies_eV": [
+        5.2,
+        5.35,
+        6.17
+      ],
+      "al_resolved_adf04_hash_ok": true,
+      "al_resolved_inventory": {
+        "hash_ok": true,
+        "n_levels_total": 294,
+        "n_bound_levels": 14,
+        "n_ground_term_transitions_used": 24,
+        "n_transition_rows_in_file": 40418,
+        "threshold_eV": 3.4308971078510653,
+        "reference_energy_loss_eV": 4.095090415058056,
+        "status": "EVALUATED_RESOLVED_SOURCE_AVAILABLE_LOCALLY_LUMPED_IN_PRODUCTION",
+        "note": "Ground-term ADF04 excitation is ingested as a Maxwellian lumped table; full level-resolved Al network integration remains a model gap."
+      },
+      "local_inventory_file": "data_local/phase16a/data_supplement/cu_high_levels_and_al_resolved_inventory.json"
+    },
+    "all_layers_separated": true
+  },
+  "theoretical": {
+    "status": "AVAILABLE_THEORETICAL_LAYER",
+    "dataset_id": "ar_star_stepwise_beb_v0.1",
+    "manifest_path": "src/pvdplasmatwin/data/manifests/ar_star_stepwise_beb_v0.1.manifest.json",
+    "source_class": "theoretical",
+    "redistributable": true,
+    "validity_electron_temperature_eV": [
+      0.05,
+      5.0
+    ],
+    "process_id": "ar_star_stepwise_ionization",
+    "threshold_eV": 4.2113,
+    "rate_at_1eV_m3_s": 1.364420323292406e-15,
+    "rate_at_2eV_m3_s": 1.605377691942267e-14,
+    "note": "Ali & Stone (2008) BEB theoretical Ar(3P2) stepwise ionization cross section; not evaluated/experimental; no Ar* quenching.",
+    "rows": [
+      {
+        "electron_temperature_eV": 0.1,
+        "rate_m3_s": 0.0,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      },
+      {
+        "electron_temperature_eV": 0.2,
+        "rate_m3_s": 2.5648945723229658e-23,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      },
+      {
+        "electron_temperature_eV": 0.5,
+        "rate_m3_s": 1.3553553256205873e-17,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      },
+      {
+        "electron_temperature_eV": 1.0,
+        "rate_m3_s": 1.364420323292406e-15,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      },
+      {
+        "electron_temperature_eV": 1.5,
+        "rate_m3_s": 6.904226418892119e-15,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      },
+      {
+        "electron_temperature_eV": 2.0,
+        "rate_m3_s": 1.605377691942267e-14,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      },
+      {
+        "electron_temperature_eV": 3.0,
+        "rate_m3_s": 3.8708225688714796e-14,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      },
+      {
+        "electron_temperature_eV": 5.0,
+        "rate_m3_s": 8.158906710944847e-14,
+        "source_class": "theoretical",
+        "origin": "external",
+        "redistributable": true,
+        "within_dataset_validity": true
+      }
+    ]
+  },
+  "gap": {
+    "status": "BLOCKED_EVALUATED_DATA_UNAVAILABLE",
+    "ar_star_quenching": "No evaluated Ar* quenching/Penning dataset available locally; model uses explicit effective parameters.",
+    "ar_star_penning": "No evaluated Ar* + Cu/Al Penning cross-section dataset available locally; effective rate parameter.",
+    "cu_high_lying_transitions": "Local Bogaerts 1998 Table 1 supplies effective levels 6-8 (energies/weights) only; no cross sections or transition rates for those levels were found locally.",
+    "al_resolved_full_network": "Local OPEN-ADAS Al I ADF04 supplies 14 bound levels and 24 ground-term excitation transitions; production IRM uses lumped ground-term excitation; full resolved Al network not integrated."
+  }
+}

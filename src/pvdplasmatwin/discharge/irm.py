@@ -88,7 +88,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import math
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 from scipy.optimize import brentq
@@ -980,6 +980,115 @@ class HipimsIrmModel:
     def state_names(self) -> tuple[str, ...]:
         return self._state_names
 
+    # Solver coordinate transform: strictly positive base/phase-energy states
+    # are log-transformed; the non-negative Ar* pool uses a shifted log with a
+    # tiny floor; the hot-electron energy is integrated as a logistic energy
+    # fraction of the total electron energy so 0 < w_hot < w is preserved by
+    # construction instead of being clipped after the fact.
+    AR_STAR_SOLVER_OFFSET_M3 = 1.0e-6
+    TWO_GROUP_FRACTION_EPS = 1.0e-12
+
+    @staticmethod
+    def _sigmoid_clamped(value: float) -> float:
+        x = float(value)
+        if x >= 0.0:
+            ratio = math.exp(-x) if x < 700.0 else 0.0
+            return min(1.0 / (1.0 + ratio), 1.0 - HipimsIrmModel.TWO_GROUP_FRACTION_EPS)
+        ratio = math.exp(x) if x > -700.0 else 0.0
+        return max(ratio / (1.0 + ratio), HipimsIrmModel.TWO_GROUP_FRACTION_EPS)
+
+    def encode_solver_state(self, y) -> np.ndarray:
+        arr = np.asarray(y, dtype=float).reshape(-1)
+        if arr.size != self.state_size:
+            raise ValueError(f"state must have length {self.state_size}; got {arr.size}")
+        z = np.log(np.maximum(arr, 1.0e-300))
+        star_slice = self._extension_slices.get("ar_star")
+        if star_slice is not None:
+            z[star_slice] = np.log(
+                np.maximum(arr[star_slice], 0.0) + self.AR_STAR_SOLVER_OFFSET_M3
+            )
+        hot_slice = self._extension_slices.get("two_group_hot")
+        if hot_slice is not None:
+            for offset, parent in zip(range(hot_slice.start, hot_slice.stop), (4, 9)):
+                w = max(float(arr[parent]), 1.0e-300)
+                frac = min(
+                    max(float(arr[offset]) / w, self.TWO_GROUP_FRACTION_EPS),
+                    1.0 - self.TWO_GROUP_FRACTION_EPS,
+                )
+                z[offset] = math.log(frac / (1.0 - frac))
+        return z
+
+    def decode_solver_state(self, z) -> np.ndarray:
+        zarr = np.asarray(z, dtype=float).reshape(-1)
+        if zarr.size != self.state_size:
+            raise ValueError(f"solver state must have length {self.state_size}; got {zarr.size}")
+        zc = np.clip(zarr, -700.0, 700.0)
+        y = np.exp(zc)
+        star_slice = self._extension_slices.get("ar_star")
+        if star_slice is not None:
+            y[star_slice] = np.maximum(
+                np.exp(zc[star_slice]) - self.AR_STAR_SOLVER_OFFSET_M3, 0.0
+            )
+        hot_slice = self._extension_slices.get("two_group_hot")
+        if hot_slice is not None:
+            for offset, parent in zip(range(hot_slice.start, hot_slice.stop), (4, 9)):
+                frac = self._sigmoid_clamped(float(zc[offset]))
+                y[offset] = frac * max(float(y[parent]), 1.0e-300)
+        return y
+
+    def decode_solver_state_matrix(self, z_states) -> np.ndarray:
+        arr = np.asarray(z_states, dtype=float)
+        if arr.ndim == 1:
+            return self.decode_solver_state(arr).reshape(-1, 1)
+        if arr.ndim != 2 or arr.shape[0] != self.state_size:
+            raise ValueError("z_states must have shape (state_size, n_points)")
+        return np.vstack([self.decode_solver_state(arr[:, i]) for i in range(arr.shape[1])])
+
+    def solver_state_derivative(self, z_state, y, f) -> np.ndarray:
+        y_arr = np.asarray(y, dtype=float).reshape(-1)
+        f_arr = np.asarray(f, dtype=float).reshape(-1)
+        safe_y = np.maximum(y_arr, 1.0e-300)
+        star_slice = self._extension_slices.get("ar_star")
+        if star_slice is not None:
+            # Ar* may be exactly zero in the physical state; avoid evaluating
+            # the unused logarithmic derivative before overriding the slice.
+            safe_y[star_slice] = 1.0
+        hot_slice = self._extension_slices.get("two_group_hot")
+        if hot_slice is not None:
+            safe_y[hot_slice] = 1.0
+        dz = f_arr / safe_y
+        if star_slice is not None:
+            dz[star_slice] = f_arr[star_slice] / (
+                y_arr[star_slice] + self.AR_STAR_SOLVER_OFFSET_M3
+            )
+        if hot_slice is not None:
+            for offset, parent in zip(range(hot_slice.start, hot_slice.stop), (4, 9)):
+                w = max(float(y_arr[parent]), 1.0e-300)
+                frac = min(
+                    max(float(y_arr[offset]) / w, self.TWO_GROUP_FRACTION_EPS),
+                    1.0 - self.TWO_GROUP_FRACTION_EPS,
+                )
+                dz[offset] = (f_arr[offset] - frac * f_arr[parent]) / (
+                    w * frac * (1.0 - frac)
+                )
+        return dz
+
+    def solver_transform_signature(self) -> dict[str, object]:
+        """Versioned description of the solver-state transform used by the period solver."""
+        star_slice = self._extension_slices.get("ar_star")
+        hot_slice = self._extension_slices.get("two_group_hot")
+        return {
+            "name": "phase16a_hybrid_solver_state_transform",
+            "version": "1.0.0",
+            "ar_star_shifted_log": star_slice is not None,
+            "ar_star_offset_m3": float(self.AR_STAR_SOLVER_OFFSET_M3) if star_slice is not None else None,
+            "two_group_logistic_fraction": hot_slice is not None,
+            "two_group_fraction_eps": (
+                float(self.TWO_GROUP_FRACTION_EPS) if hot_slice is not None else None
+            ),
+            "two_group_group_resolved_collision_rates": hot_slice is not None,
+        }
+
     def log_state_change(self, y_start, y_end) -> float:
         """Max log-state change for periodic convergence checks.
 
@@ -991,7 +1100,9 @@ class HipimsIrmModel:
         """
         a = np.asarray(y_start, dtype=float)
         b = np.asarray(y_end, dtype=float)
-        diff = np.abs(np.log(b / a))
+        diff = np.zeros_like(a)
+        positive = (a > 0.0) & (b > 0.0)
+        diff[positive] = np.abs(np.log(b[positive] / a[positive]))
         if self._metal_level_model == "resolved_cu":
             floor_ir = 1.0e-12 * max(float(a[2] + a[3] + a[10] + a[11]), 1.0)
             floor_b = 1.0e-12 * max(float(a[7] + a[8] + a[12] + a[13]), 1.0)
@@ -1446,9 +1557,12 @@ class HipimsIrmModel:
         if hot_slice is not None:
             hot_ir, hot_b = values[hot_slice]
             if hot_ir <= 0.0 or hot_b <= 0.0:
-                raise ValueError("two-group hot electron energy densities must be positive")
-            if hot_ir > w_ir * (1.0 + 1.0e-9) or hot_b > w_b * (1.0 + 1.0e-9):
-                raise ValueError("two-group hot electron energy density cannot exceed total electron energy density")
+                raise ValueError("two-group hot electron energy densities must be strictly positive")
+            if hot_ir >= w_ir or hot_b >= w_b:
+                raise ValueError(
+                    "two-group hot electron energy density must lie strictly between 0 and "
+                    "the total electron energy density (cold group energy must stay positive)"
+                )
         return values
 
     def state_quantities(self, y) -> dict[str, Any]:
@@ -1615,12 +1729,54 @@ class HipimsIrmModel:
         names = ["ar_elastic", "ar_ionization", "ar_excitation", "metal_ionization"]
         if self._metal_excitation is not None:
             names.append("metal_excitation")
-        rates_ir = {name: self._rate_value(name, te_ir) for name in names}
-        rates_b = {name: self._rate_value(name, te_b) for name in names}
         if self._metal_level_model == "resolved_cu":
-            for name in (f"metal_cu_{key}" for key in self._metal_level_processes):
-                rates_ir[name] = self._rate_value(name, te_ir)
-                rates_b[name] = self._rate_value(name, te_b)
+            names.extend(f"metal_cu_{key}" for key in self._metal_level_processes)
+        two_group_active = hot_slice is not None
+        group_ir = None
+        group_b = None
+        rates_ir = None
+        rates_b = None
+        if two_group_active:
+            f_hot_density = p.two_group_hot_fraction
+            n_hot_ir = f_hot_density * n_e_ir
+            n_hot_b = f_hot_density * n_e_b
+            n_cold_ir = n_e_ir - n_hot_ir
+            n_cold_b = n_e_b - n_hot_b
+            hot_ir_local = min(max(hot_ir, 0.0), w_ir)
+            hot_b_local = min(max(hot_b, 0.0), w_b)
+            w_cold_ir = w_ir - hot_ir_local
+            w_cold_b = w_b - hot_b_local
+            te_hot_ir = _TE_FROM_W_FACTOR * hot_ir_local / max(n_hot_ir, 1.0e-300)
+            te_hot_b = _TE_FROM_W_FACTOR * hot_b_local / max(n_hot_b, 1.0e-300)
+            te_cold_ir = _TE_FROM_W_FACTOR * w_cold_ir / max(n_cold_ir, 1.0e-300)
+            te_cold_b = _TE_FROM_W_FACTOR * w_cold_b / max(n_cold_b, 1.0e-300)
+            rates_cold_ir = {name: self._rate_value(name, te_cold_ir) for name in names}
+            rates_hot_ir = {name: self._rate_value(name, te_hot_ir) for name in names}
+            rates_cold_b = {name: self._rate_value(name, te_cold_b) for name in names}
+            rates_hot_b = {name: self._rate_value(name, te_hot_b) for name in names}
+            rates_ir = {
+                name: (n_cold_ir * rates_cold_ir[name] + n_hot_ir * rates_hot_ir[name]) / n_e_ir
+                for name in names
+            }
+            rates_b = {
+                name: (n_cold_b * rates_cold_b[name] + n_hot_b * rates_hot_b[name]) / n_e_b
+                for name in names
+            }
+            group_ir = {
+                "n_cold": n_cold_ir, "n_hot": n_hot_ir,
+                "w_cold": w_cold_ir, "w_hot": hot_ir_local,
+                "te_cold": te_cold_ir, "te_hot": te_hot_ir,
+                "rates_cold": rates_cold_ir, "rates_hot": rates_hot_ir,
+            }
+            group_b = {
+                "n_cold": n_cold_b, "n_hot": n_hot_b,
+                "w_cold": w_cold_b, "w_hot": hot_b_local,
+                "te_cold": te_cold_b, "te_hot": te_hot_b,
+                "rates_cold": rates_cold_b, "rates_hot": rates_hot_b,
+            }
+        else:
+            rates_ir = {name: self._rate_value(name, te_ir) for name in names}
+            rates_b = {name: self._rate_value(name, te_b) for name in names}
 
         frac_ar_ir = n_iA_ir / n_e_ir
         frac_m_ir = n_iM_ir / n_e_ir
@@ -1773,10 +1929,22 @@ class HipimsIrmModel:
             metal_ir = self._resolved_cu_zone(
                 te=te_ir, ne=n_e_ir, n_iA=n_iA_ir,
                 n0=n_m_ir, n1=n1_ir, n2=n2_ir, rates=rates_ir,
+                electron_groups=(
+                    None if group_ir is None else [
+                        (group_ir["n_cold"], group_ir["te_cold"], group_ir["rates_cold"]),
+                        (group_ir["n_hot"], group_ir["te_hot"], group_ir["rates_hot"]),
+                    ]
+                ),
             )
             metal_b = self._resolved_cu_zone(
                 te=te_b, ne=n_e_b, n_iA=n_iA_b,
                 n0=n_m_b, n1=n1_b, n2=n2_b, rates=rates_b,
+                electron_groups=(
+                    None if group_b is None else [
+                        (group_b["n_cold"], group_b["te_cold"], group_b["rates_cold"]),
+                        (group_b["n_hot"], group_b["te_hot"], group_b["rates_hot"]),
+                    ]
+                ),
             )
             n3_ir = metal_ir["n_2p_m3"]
             n3_b = metal_b["n_2p_m3"]
@@ -1858,9 +2026,46 @@ class HipimsIrmModel:
 
         eps_wall_ir = p.wall_kinetic_energy_factor * te_ir + p.wall_sheath_energy_eV
         eps_wall_b = p.wall_kinetic_energy_factor * te_b + p.wall_sheath_energy_eV
+        from pvdplasmatwin.data.collision_models import theoretical_elastic_energy_loss_rate_W_m3
+
+        def _ar_inelastic(e_g: Mapping[str, Any], n_g: float) -> float:
+            return e * n_g * (
+                e_g["n_cold"] * (
+                    e_g["rates_cold"]["ar_ionization"] * self._energy_loss_eV["ar_ionization"]
+                    + e_g["rates_cold"]["ar_excitation"] * self._energy_loss_eV["ar_excitation"]
+                )
+                + e_g["n_hot"] * (
+                    e_g["rates_hot"]["ar_ionization"] * self._energy_loss_eV["ar_ionization"]
+                    + e_g["rates_hot"]["ar_excitation"] * self._energy_loss_eV["ar_excitation"]
+                )
+            )
+
+        def _lumped_metal_energy(e_g: Mapping[str, Any], n_m: float) -> tuple[float, float]:
+            ion_loss_c = self._metal_ionization.energy_loss_at_temperature_eV(e_g["te_cold"])
+            ion_loss_h = self._metal_ionization.energy_loss_at_temperature_eV(e_g["te_hot"])
+            exc_loss_c = (
+                self._metal_excitation.energy_loss_at_temperature_eV(e_g["te_cold"])
+                if self._metal_excitation is not None else 0.0
+            )
+            exc_loss_h = (
+                self._metal_excitation.energy_loss_at_temperature_eV(e_g["te_hot"])
+                if self._metal_excitation is not None else 0.0
+            )
+            cold = e * n_m * e_g["n_cold"] * (
+                e_g["rates_cold"]["metal_ionization"] * ion_loss_c
+                + e_g["rates_cold"].get("metal_excitation", 0.0) * exc_loss_c
+            )
+            hot = e * n_m * e_g["n_hot"] * (
+                e_g["rates_hot"]["metal_ionization"] * ion_loss_h
+                + e_g["rates_hot"].get("metal_excitation", 0.0) * exc_loss_h
+            )
+            return cold, hot
+
         if self._metal_level_model == "resolved_cu":
             metal_energy_loss_ir = metal_ir["electron_energy_loss_W_m3"]
             metal_energy_loss_b = metal_b["electron_energy_loss_W_m3"]
+            metal_hot_ir = float(metal_ir.get("electron_energy_loss_hot_W_m3", metal_energy_loss_ir))
+            metal_hot_b = float(metal_b.get("electron_energy_loss_hot_W_m3", metal_energy_loss_b))
             metal_exc_loss_ir = 0.0
             metal_exc_loss_b = 0.0
         else:
@@ -1882,43 +2087,155 @@ class HipimsIrmModel:
                 rates_b["metal_ionization"] * metal_ion_loss_b
                 + rates_b.get("metal_excitation", 0.0) * metal_exc_loss_b
             )
+            if group_ir is not None:
+                _, metal_hot_ir = _lumped_metal_energy(group_ir, n_m_ir)
+            else:
+                metal_hot_ir = metal_energy_loss_ir
+            if group_b is not None:
+                _, metal_hot_b = _lumped_metal_energy(group_b, n_m_b)
+            else:
+                metal_hot_b = metal_energy_loss_b
 
-        p_inelastic_ir = e * n_e_ir * n_g_ir * (
-            rates_ir["ar_ionization"] * self._energy_loss_eV["ar_ionization"]
-            + rates_ir["ar_excitation"] * self._energy_loss_eV["ar_excitation"]
-        ) + metal_energy_loss_ir
-        p_elastic_ir = self._alpha_elastic_ar * rates_ir["ar_elastic"] * n_g_ir * w_ir
+        if group_ir is not None:
+            ar_inelastic_ir = _ar_inelastic(group_ir, n_g_ir)
+            ar_inelastic_hot_ir = e * group_ir["n_hot"] * n_g_ir * (
+                group_ir["rates_hot"]["ar_ionization"] * self._energy_loss_eV["ar_ionization"]
+                + group_ir["rates_hot"]["ar_excitation"] * self._energy_loss_eV["ar_excitation"]
+            )
+            p_elastic_ir = self._alpha_elastic_ar * n_g_ir * (
+                group_ir["rates_cold"]["ar_elastic"] * group_ir["w_cold"]
+                + group_ir["rates_hot"]["ar_elastic"] * group_ir["w_hot"]
+            )
+            elastic_hot_ir = self._alpha_elastic_ar * group_ir["rates_hot"]["ar_elastic"] * n_g_ir * group_ir["w_hot"]
+        else:
+            ar_inelastic_ir = e * n_e_ir * n_g_ir * (
+                rates_ir["ar_ionization"] * self._energy_loss_eV["ar_ionization"]
+                + rates_ir["ar_excitation"] * self._energy_loss_eV["ar_excitation"]
+            )
+            ar_inelastic_hot_ir = ar_inelastic_ir
+            p_elastic_ir = self._alpha_elastic_ar * rates_ir["ar_elastic"] * n_g_ir * w_ir
+            elastic_hot_ir = p_elastic_ir
+        p_inelastic_ir = ar_inelastic_ir + metal_energy_loss_ir
         metal_elastic_loss_ir = 0.0
+        metal_elastic_hot_ir = 0.0
         if p.include_theoretical_metal_elastic:
-            from pvdplasmatwin.data.collision_models import theoretical_elastic_energy_loss_rate_W_m3
             if self.target.element in ("Al", "Cu"):
-                metal_elastic_loss_ir = theoretical_elastic_energy_loss_rate_W_m3(
-                    self.target.element,
-                    electron_temperature_eV=te_ir,
-                    electron_density_m3=n_e_ir,
-                    neutral_density_m3=n_m_ir + n1_ir + n2_ir + n3_ir,
-                )
+                if group_ir is not None:
+                    metal_elastic_loss_ir = (
+                        theoretical_elastic_energy_loss_rate_W_m3(
+                            self.target.element,
+                            electron_temperature_eV=group_ir["te_cold"],
+                            electron_density_m3=group_ir["n_cold"],
+                            neutral_density_m3=n_m_ir + n1_ir + n2_ir + n3_ir,
+                        )
+                        + theoretical_elastic_energy_loss_rate_W_m3(
+                            self.target.element,
+                            electron_temperature_eV=group_ir["te_hot"],
+                            electron_density_m3=group_ir["n_hot"],
+                            neutral_density_m3=n_m_ir + n1_ir + n2_ir + n3_ir,
+                        )
+                    )
+                    metal_elastic_hot_ir = theoretical_elastic_energy_loss_rate_W_m3(
+                        self.target.element,
+                        electron_temperature_eV=group_ir["te_hot"],
+                        electron_density_m3=group_ir["n_hot"],
+                        neutral_density_m3=n_m_ir + n1_ir + n2_ir + n3_ir,
+                    )
+                else:
+                    metal_elastic_loss_ir = theoretical_elastic_energy_loss_rate_W_m3(
+                        self.target.element,
+                        electron_temperature_eV=te_ir,
+                        electron_density_m3=n_e_ir,
+                        neutral_density_m3=n_m_ir + n1_ir + n2_ir + n3_ir,
+                    )
+                    metal_elastic_hot_ir = metal_elastic_loss_ir
                 p_elastic_ir += metal_elastic_loss_ir
-        p_wall_ir = e * eps_wall_ir * (r_t + wall_ir_ar + wall_ir_m)
+        if group_ir is not None:
+            particle_loss_ir = r_t + wall_ir_ar + wall_ir_m
+            eps_cold = p.wall_kinetic_energy_factor * group_ir["te_cold"] + p.wall_sheath_energy_eV
+            eps_hot = p.wall_kinetic_energy_factor * group_ir["te_hot"] + p.wall_sheath_energy_eV
+            f_hot_loss = group_ir["n_hot"] / n_e_ir
+            wall_loss_hot_ir = e * eps_hot * f_hot_loss * particle_loss_ir
+            wall_loss_cold_ir = e * eps_cold * (1.0 - f_hot_loss) * particle_loss_ir
+            p_wall_ir = wall_loss_hot_ir + wall_loss_cold_ir
+            loss_hot_ir = (
+                ar_inelastic_hot_ir + metal_hot_ir + elastic_hot_ir
+                + metal_elastic_hot_ir + wall_loss_hot_ir
+            )
+        else:
+            p_wall_ir = e * eps_wall_ir * (r_t + wall_ir_ar + wall_ir_m)
+            loss_hot_ir = 0.0
         loss_ir = p_inelastic_ir + p_elastic_ir + p_wall_ir
 
-        p_inelastic_b = e * n_e_b * n_g_b * (
-            rates_b["ar_ionization"] * self._energy_loss_eV["ar_ionization"]
-            + rates_b["ar_excitation"] * self._energy_loss_eV["ar_excitation"]
-        ) + metal_energy_loss_b
-        p_elastic_b = self._alpha_elastic_ar * rates_b["ar_elastic"] * n_g_b * w_b
+        if group_b is not None:
+            ar_inelastic_b = _ar_inelastic(group_b, n_g_b)
+            ar_inelastic_hot_b = e * group_b["n_hot"] * n_g_b * (
+                group_b["rates_hot"]["ar_ionization"] * self._energy_loss_eV["ar_ionization"]
+                + group_b["rates_hot"]["ar_excitation"] * self._energy_loss_eV["ar_excitation"]
+            )
+            p_elastic_b = self._alpha_elastic_ar * n_g_b * (
+                group_b["rates_cold"]["ar_elastic"] * group_b["w_cold"]
+                + group_b["rates_hot"]["ar_elastic"] * group_b["w_hot"]
+            )
+            elastic_hot_b = self._alpha_elastic_ar * group_b["rates_hot"]["ar_elastic"] * n_g_b * group_b["w_hot"]
+        else:
+            ar_inelastic_b = e * n_e_b * n_g_b * (
+                rates_b["ar_ionization"] * self._energy_loss_eV["ar_ionization"]
+                + rates_b["ar_excitation"] * self._energy_loss_eV["ar_excitation"]
+            )
+            ar_inelastic_hot_b = ar_inelastic_b
+            p_elastic_b = self._alpha_elastic_ar * rates_b["ar_elastic"] * n_g_b * w_b
+            elastic_hot_b = p_elastic_b
+        p_inelastic_b = ar_inelastic_b + metal_energy_loss_b
         metal_elastic_loss_b = 0.0
+        metal_elastic_hot_b = 0.0
         if p.include_theoretical_metal_elastic:
-            from pvdplasmatwin.data.collision_models import theoretical_elastic_energy_loss_rate_W_m3
             if self.target.element in ("Al", "Cu"):
-                metal_elastic_loss_b = theoretical_elastic_energy_loss_rate_W_m3(
-                    self.target.element,
-                    electron_temperature_eV=te_b,
-                    electron_density_m3=n_e_b,
-                    neutral_density_m3=n_m_b + n1_b + n2_b + n3_b,
-                )
+                if group_b is not None:
+                    metal_elastic_loss_b = (
+                        theoretical_elastic_energy_loss_rate_W_m3(
+                            self.target.element,
+                            electron_temperature_eV=group_b["te_cold"],
+                            electron_density_m3=group_b["n_cold"],
+                            neutral_density_m3=n_m_b + n1_b + n2_b + n3_b,
+                        )
+                        + theoretical_elastic_energy_loss_rate_W_m3(
+                            self.target.element,
+                            electron_temperature_eV=group_b["te_hot"],
+                            electron_density_m3=group_b["n_hot"],
+                            neutral_density_m3=n_m_b + n1_b + n2_b + n3_b,
+                        )
+                    )
+                    metal_elastic_hot_b = theoretical_elastic_energy_loss_rate_W_m3(
+                        self.target.element,
+                        electron_temperature_eV=group_b["te_hot"],
+                        electron_density_m3=group_b["n_hot"],
+                        neutral_density_m3=n_m_b + n1_b + n2_b + n3_b,
+                    )
+                else:
+                    metal_elastic_loss_b = theoretical_elastic_energy_loss_rate_W_m3(
+                        self.target.element,
+                        electron_temperature_eV=te_b,
+                        electron_density_m3=n_e_b,
+                        neutral_density_m3=n_m_b + n1_b + n2_b + n3_b,
+                    )
+                    metal_elastic_hot_b = metal_elastic_loss_b
                 p_elastic_b += metal_elastic_loss_b
-        p_wall_b = e * eps_wall_b * (wall_b_ar + wall_b_m)
+        if group_b is not None:
+            particle_loss_b = wall_b_ar + wall_b_m
+            eps_cold_b = p.wall_kinetic_energy_factor * group_b["te_cold"] + p.wall_sheath_energy_eV
+            eps_hot_b = p.wall_kinetic_energy_factor * group_b["te_hot"] + p.wall_sheath_energy_eV
+            f_hot_loss_b = group_b["n_hot"] / n_e_b
+            wall_loss_hot_b = e * eps_hot_b * f_hot_loss_b * particle_loss_b
+            wall_loss_cold_b = e * eps_cold_b * (1.0 - f_hot_loss_b) * particle_loss_b
+            p_wall_b = wall_loss_hot_b + wall_loss_cold_b
+            loss_hot_b = (
+                ar_inelastic_hot_b + metal_hot_b + elastic_hot_b
+                + metal_elastic_hot_b + wall_loss_hot_b
+            )
+        else:
+            p_wall_b = e * eps_wall_b * (wall_b_ar + wall_b_m)
+            loss_hot_b = 0.0
         loss_b = p_inelastic_b + p_elastic_b + p_wall_b
 
         nu_ee = p.electron_energy_exchange_frequency_per_s
@@ -2066,41 +2383,21 @@ class HipimsIrmModel:
                 }
             )
 
-        # --- Phase 15 WP3: optional two-group electron energy partition ---
-        two_group_active = hot_slice is not None
+        # --- Phase 16A: group-resolved two-group electron energy feedback ---
         f_hot_ir = f_hot_b = 0.0
+        p_ex_hot_ir = 0.0
         if two_group_active:
-            f_hot = p.two_group_hot_fraction
             input_hot = p.two_group_input_hot_fraction
-            n_hot_ir = f_hot * n_e_ir
-            n_hot_b = f_hot * n_e_b
-            n_cold_ir = n_e_ir - n_hot_ir
-            n_cold_b = n_e_b - n_hot_b
-            hot_ir = min(max(hot_ir, 0.0), w_ir)
-            hot_b = min(max(hot_b, 0.0), w_b)
-            w_cold_ir = max(w_ir - hot_ir, 0.0)
-            w_cold_b = max(w_b - hot_b, 0.0)
-            te_hot_ir = _TE_FROM_W_FACTOR * hot_ir / max(n_hot_ir, 1.0e-300)
-            te_hot_b = _TE_FROM_W_FACTOR * hot_b / max(n_hot_b, 1.0e-300)
-            te_cold_ir = _TE_FROM_W_FACTOR * w_cold_ir / max(n_cold_ir, 1.0e-300)
-            te_cold_b = _TE_FROM_W_FACTOR * w_cold_b / max(n_cold_b, 1.0e-300)
-
-            def _hot_loss_fraction(n_hot: float, n_cold: float) -> float:
-                hot_act = n_hot * (
-                    p.two_group_hot_ionization_rate_m3_s
-                    + p.two_group_hot_excitation_rate_m3_s
-                )
-                cold_act = n_cold * (
-                    p.two_group_cold_ionization_rate_m3_s
-                    + p.two_group_cold_excitation_rate_m3_s
-                )
-                total = hot_act + cold_act
-                if total <= 0.0:
-                    return f_hot
-                return min(max(hot_act / total, 0.0), 1.0)
-
-            share_ir = _hot_loss_fraction(n_hot_ir, n_cold_ir)
-            share_b = _hot_loss_fraction(n_hot_b, n_cold_b)
+            n_hot_ir = group_ir["n_hot"]
+            n_hot_b = group_b["n_hot"]
+            n_cold_ir = group_ir["n_cold"]
+            n_cold_b = group_b["n_cold"]
+            te_hot_ir = group_ir["te_hot"]
+            te_hot_b = group_b["te_hot"]
+            te_cold_ir = group_ir["te_cold"]
+            te_cold_b = group_b["te_cold"]
+            share_ir = loss_hot_ir / loss_ir if loss_ir > 0.0 else p.two_group_hot_fraction
+            share_b = loss_hot_b / loss_b if loss_b > 0.0 else p.two_group_hot_fraction
             q_hc_ir = (
                 p.two_group_intergroup_exchange_frequency_per_s
                 * (n_hot_ir * n_cold_ir / n_e_ir)
@@ -2115,11 +2412,10 @@ class HipimsIrmModel:
                 * (te_hot_b - te_cold_b)
                 * e
             )
-            # Base total electron energy w remains the sum of hot+cold; the
-            # hot equation splits the existing input and existing losses so no
-            # electron energy loss is counted twice.
-            f_hot_ir = input_hot * p_in_ir_density - share_ir * loss_ir - q_hc_ir
-            f_hot_b = input_hot * p_in_b_density - share_b * loss_b - q_hc_b
+            p_ex_hot_ir = nu_ee * (group_ir["w_hot"] - group_b["w_hot"])
+            p_ex_hot_b = r_v * p_ex_hot_ir
+            f_hot_ir = input_hot * p_in_ir_density - loss_hot_ir - q_hc_ir - p_ex_hot_ir
+            f_hot_b = input_hot * p_in_b_density - loss_hot_b - q_hc_b - p_ex_hot_b
             coupling_terms.update(
                 {
                     "hot_electron_temperature_ir_eV": float(te_hot_ir),
@@ -2128,8 +2424,23 @@ class HipimsIrmModel:
                     "cold_electron_temperature_bulk_eV": float(te_cold_b),
                     "hot_electron_loss_fraction_ir": float(share_ir),
                     "hot_electron_loss_fraction_bulk": float(share_b),
+                    "hot_electron_loss_ir_W_m3": float(loss_hot_ir),
+                    "hot_electron_loss_bulk_W_m3": float(loss_hot_b),
                     "hot_cold_exchange_ir_W_m3": float(q_hc_ir),
                     "hot_cold_exchange_bulk_W_m3": float(q_hc_b),
+                    "hot_cold_interzone_exchange_ir_W_m3": float(p_ex_hot_ir),
+                    "group_averaged_rate_ratio_ir": float(
+                        rates_ir["ar_ionization"]
+                        / max(rates_cold_ir.get("ar_ionization", 0.0), 1.0e-300)
+                    ),
+                    "group_averaged_rate_ratio_bulk": float(
+                        rates_b["ar_ionization"]
+                        / max(rates_cold_b.get("ar_ionization", 0.0), 1.0e-300)
+                    ),
+                    "group_averaged_to_hot_rate_ratio_ir": float(
+                        rates_ir["ar_ionization"]
+                        / max(rates_hot_ir.get("ar_ionization", 0.0), 1.0e-300)
+                    ),
                     "two_group_input_hot_fraction_used": float(input_hot),
                 }
             )
@@ -2324,24 +2635,7 @@ class HipimsIrmModel:
             ),
         }
 
-    def _resolved_cu_zone(
-        self,
-        *,
-        te: float,
-        ne: float,
-        n_iA: float,
-        n0: float,
-        n1: float,
-        n2: float,
-        rates: Mapping[str, float],
-    ) -> dict[str, Any]:
-        """Resolved Cu level terms for one zone (ground dynamic, no double counting).
-
-        The 2P resonance state is evaluated in quasi-steady state because its
-        radiative lifetime (~7 ns) is many orders shorter than the IRM period;
-        its population and radiative/ionizing flows are still coupled into the
-        ground, metastable and Cu+ balances and into the electron energy loss.
-        """
+    def _cu_rate_coeffs(self, te: float, rates: Mapping[str, float]) -> dict[str, float]:
         k01 = rates["metal_cu_exc_2d5"]
         k02 = rates["metal_cu_exc_2d3"]
         k03 = rates["metal_cu_exc_2p"]
@@ -2350,10 +2644,6 @@ class HipimsIrmModel:
         kiz1 = rates["metal_cu_step_2d5"]
         kiz2 = rates["metal_cu_step_2d3"]
         kiz3 = rates["metal_cu_step_2p"]
-        # Superelastic electron de-excitation: use the published Table 1
-        # R13/R17/R18 cold fits inside the published range; below 1 eV under
-        # the explicit low-Te cross-section extension use detailed balance of
-        # the cross-section-integrated excitation/mixing rates.
         if self.params.low_te_collision_model == "cross_section_extension" and te < 1.0:
             k10 = self._safe_detailed_balance(k01, 2.0 / 6.0, 1.39, te)
             k20 = self._safe_detailed_balance(k02, 2.0 / 4.0, 1.64, te)
@@ -2364,12 +2654,47 @@ class HipimsIrmModel:
             k10 = max(float(evaluate_rate_fit(self._cu_deexcitation_fits["cu_deexcitation_2d5_ground"], te)), 0.0)
             k20 = max(float(evaluate_rate_fit(self._cu_deexcitation_fits["cu_deexcitation_2d3_ground"], te)), 0.0)
             k30 = max(float(evaluate_rate_fit(self._cu_deexcitation_fits["cu_deexcitation_2p_ground"], te)), 0.0)
-            k21 = (6.0 / 4.0) * math.exp(0.25 / te) * k12
+            k21 = (6.0 / 4.0) * math.exp(min(0.25 / te, 700.0)) * k12
         else:
-            k10 = (2.0 / 6.0) * math.exp(1.39 / te) * k01
-            k20 = (2.0 / 4.0) * math.exp(1.64 / te) * k02
-            k30 = (2.0 / 6.0) * math.exp(3.8033 / te) * k03
-            k21 = (6.0 / 4.0) * math.exp(0.25 / te) * k12
+            k10 = (2.0 / 6.0) * math.exp(min(1.39 / te, 700.0)) * k01
+            k20 = (2.0 / 4.0) * math.exp(min(1.64 / te, 700.0)) * k02
+            k30 = (2.0 / 6.0) * math.exp(min(3.8033 / te, 700.0)) * k03
+            k21 = (6.0 / 4.0) * math.exp(min(0.25 / te, 700.0)) * k12
+        return {
+            "k01": k01, "k02": k02, "k03": k03, "k12": k12,
+            "kiz0": kiz0, "kiz1": kiz1, "kiz2": kiz2, "kiz3": kiz3,
+            "k10": k10, "k20": k20, "k30": k30, "k21": k21,
+        }
+
+    def _resolved_cu_zone(
+        self,
+        *,
+        te: float,
+        ne: float,
+        n_iA: float,
+        n0: float,
+        n1: float,
+        n2: float,
+        rates: Mapping[str, float],
+        electron_groups: Sequence[tuple[float, float, Mapping[str, float]]] | None = None,
+    ) -> dict[str, Any]:
+        """Resolved Cu level terms for one zone (ground dynamic, no double counting).
+
+        The 2P resonance state is evaluated in quasi-steady state because its
+        radiative lifetime (~7 ns) is many orders shorter than the IRM period;
+        its population and radiative/ionizing flows are still coupled into the
+        ground, metastable and Cu+ balances and into the electron energy loss.
+        With two-group electrons, each group evaluates its own rate coefficients
+        while sharing one QSS 2P population; hot-group electron energy loss is
+        returned separately for the hot energy balance.
+        """
+        if electron_groups is None:
+            groups = [(float(ne), float(te), rates)]
+        else:
+            groups = [(float(n_g), float(t_g), r_g) for n_g, t_g, r_g in electron_groups]
+            if len(groups) != 2:
+                raise ValueError("electron_groups must contain exactly cold and hot groups")
+        coeffs = [self._cu_rate_coeffs(t_g, r_g) for _, t_g, r_g in groups]
         a30 = self._cu_radiative_decays_per_s["cu_deexcitation_2p_to_ground_rad"]
         a31 = self._cu_radiative_decays_per_s["cu_deexcitation_2p_to_2d5"]
         a32 = self._cu_radiative_decays_per_s["cu_deexcitation_2p_to_2d3"]
@@ -2377,29 +2702,30 @@ class HipimsIrmModel:
         # Ar* Penning requires an explicit Ar* population; the 10-state IRM
         # does not carry one, so it is not invented here (audited in Phase 11/12).
         ct_rate = k_ct * n_iA * n0
-        r_ex01 = ne * k01 * n0
-        r_ex02 = ne * k02 * n0
-        r_ex03 = ne * k03 * n0
-        r_de10 = ne * k10 * n1
-        r_de20 = ne * k20 * n2
-        r_mix12 = ne * k12 * n1
-        r_mix21 = ne * k21 * n2
-        # 2P resonance QSS: production ne*k03*n0; losses radiative + electron
-        # de-excitation + stepwise ionization.  Its net flows are distributed
-        # back into ground/2D5/2D3/Cu+ so no 2P accumulation state is needed.
-        n3 = (ne * k03 * n0) / max(
-            ne * (k30 + kiz3) + a30 + a31 + a32, 1.0e-300
-        )
-        r_de30 = ne * k30 * n3
+
+        def _group_sum(key: str, target_n: float) -> float:
+            return sum(n_g * c[key] * target_n for (n_g, _, _), c in zip(groups, coeffs))
+
+        r_ex01 = _group_sum("k01", n0)
+        r_ex02 = _group_sum("k02", n0)
+        r_ex03 = _group_sum("k03", n0)
+        r_de10 = _group_sum("k10", n1)
+        r_de20 = _group_sum("k20", n2)
+        r_mix12 = _group_sum("k12", n1)
+        r_mix21 = _group_sum("k21", n2)
+        # 2P resonance QSS across both electron groups: production is the sum
+        # over groups; losses include group-resolved electron channels plus
+        # radiative decay counted once.
+        qss_loss = sum(n_g * (c["k30"] + c["kiz3"]) for (n_g, _, _), c in zip(groups, coeffs)) + a30 + a31 + a32
+        n3 = r_ex03 / max(qss_loss, 1.0e-300)
+        r_de30 = _group_sum("k30", n3)
         r_rad30 = a30 * n3
         r_rad31 = a31 * n3
         r_rad32 = a32 * n3
-        r_iz0 = ne * kiz0 * n0
-        r_iz1 = ne * kiz1 * n1
-        r_iz2 = ne * kiz2 * n2
-        r_iz3 = ne * kiz3 * n3
-        # r_ex03 is a QSS pass-through: excitation out of ground is balanced by
-        # 2P radiative/electron/ionization exits in the same algebraic step.
+        r_iz0 = _group_sum("kiz0", n0)
+        r_iz1 = _group_sum("kiz1", n1)
+        r_iz2 = _group_sum("kiz2", n2)
+        r_iz3 = _group_sum("kiz3", n3)
         f0 = (
             -r_ex01 - r_ex02 - r_ex03 + r_de10 + r_de20 + r_de30
             + r_rad30 - r_iz0 - ct_rate
@@ -2407,21 +2733,34 @@ class HipimsIrmModel:
         f1 = r_ex01 - r_de10 - r_mix12 + r_mix21 + r_rad31 - r_iz1
         f2 = r_ex02 - r_de20 + r_mix12 - r_mix21 + r_rad32 - r_iz2
         ionization_source = r_iz0 + r_iz1 + r_iz2 + r_iz3
-        loss_eV_rate = ne * (
-            k01 * n0 * 1.39 + k02 * n0 * 1.64 + k03 * n0 * 3.8033
-            - k10 * n1 * 1.39 - k20 * n2 * 1.64 - k30 * n3 * 3.8033
-            + k12 * n1 * 0.25 - k21 * n2 * 0.25
-            + kiz0 * n0 * 7.726 + kiz1 * n1 * 6.34
-            + kiz2 * n2 * 6.04 + kiz3 * n3 * 3.94
-        )
-        return {
+        # Build loss per group with its own coefficients.
+        loss_eV_groups: list[float] = []
+        for (n_g, _, _), c in zip(groups, coeffs):
+            loss_eV_groups.append(
+                n_g * (
+                    c["k01"] * n0 * 1.39 + c["k02"] * n0 * 1.64 + c["k03"] * n0 * 3.8033
+                    - c["k10"] * n1 * 1.39 - c["k20"] * n2 * 1.64 - c["k30"] * n3 * 3.8033
+                    + c["k12"] * n1 * 0.25 - c["k21"] * n2 * 0.25
+                    + c["kiz0"] * n0 * 7.726 + c["kiz1"] * n1 * 6.34
+                    + c["kiz2"] * n2 * 6.04 + c["kiz3"] * n3 * 3.94
+                )
+            )
+        loss_eV_rate = sum(loss_eV_groups)
+        result = {
             "level_terms_m3_s": (f0, f1, f2),
             "n_2p_m3": float(n3),
             "electron_ionization_source_m3_s": ionization_source,
             "charge_transfer_source_m3_s": ct_rate,
             "electron_energy_loss_W_m3": ELEMENTARY_CHARGE_C * loss_eV_rate,
-            "k_deexcitation": {"k10": k10, "k20": k20, "k30": k30, "k21": k21},
+            "k_deexcitation": {
+                "k10": coeffs[0]["k10"], "k20": coeffs[0]["k20"],
+                "k30": coeffs[0]["k30"], "k21": coeffs[0]["k21"],
+            },
         }
+        if electron_groups is not None and len(loss_eV_groups) == 2:
+            result["electron_energy_loss_cold_W_m3"] = ELEMENTARY_CHARGE_C * loss_eV_groups[0]
+            result["electron_energy_loss_hot_W_m3"] = ELEMENTARY_CHARGE_C * loss_eV_groups[1]
+        return result
 
     def rhs_and_balance(self, t: float, y) -> tuple[np.ndarray, dict[str, Any]]:
         values = self._unpack(y)
