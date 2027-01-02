@@ -32,6 +32,9 @@ def test_unified_workbench_runs_dcms_hipims_and_berg_tasks():
     assert dcms_result["success"] is True
     assert dcms_result["target_current_ratio_bohm_to_measured"] > 0.0
 
+    assert at.selectbox(key="unified_hipims_control_mode").value == "auto"
+    assert at.selectbox(key="unified_hipims_circuit_model").value == "ideal_waveform"
+    assert at.number_input(key="unified_hipims_series_resistance_ohm").value == 20.0
     at.button(key="btn_unified_hipims_run").click().run()
     _clean(at, "unified HiPIMS")
     hipims_state = at.session_state["unified_hipims_state"]

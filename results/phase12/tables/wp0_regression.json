@@ -13,7 +13,10 @@
     "good": {
       "case_id": "cu_gudmundsson2022_case1",
       "comparison_time_us": 40.0,
+      "target_time_s": 3.9999999999999996e-05,
       "actual_time_s": 4e-05,
+      "time_match": true,
+      "time_failure_reason": null,
       "observables": {
         "electron_temperature_eV": {
           "model_value": 4.3,
@@ -81,7 +84,10 @@
     "bad_ratio": {
       "case_id": "cu_gudmundsson2022_case1",
       "comparison_time_us": 40.0,
+      "target_time_s": 3.9999999999999996e-05,
       "actual_time_s": 4e-05,
+      "time_match": true,
+      "time_failure_reason": null,
       "observables": {
         "electron_temperature_eV": {
           "model_value": 4.3,
@@ -153,7 +159,10 @@
     "invalid": {
       "case_id": "cu_gudmundsson2022_case1",
       "comparison_time_us": 40.0,
+      "target_time_s": 3.9999999999999996e-05,
       "actual_time_s": 4e-05,
+      "time_match": true,
+      "time_failure_reason": null,
       "observables": {
         "electron_temperature_eV": {
           "model_value": 4.3,
@@ -223,7 +232,10 @@
     "conflict": {
       "case_id": "cu_gudmundsson2022_case1",
       "comparison_time_us": 40.0,
+      "target_time_s": 3.9999999999999996e-05,
       "actual_time_s": 4e-05,
+      "time_match": true,
+      "time_failure_reason": null,
       "observables": {
         "electron_temperature_eV": {
           "model_value": 4.3,

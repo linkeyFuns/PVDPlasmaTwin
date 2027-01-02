@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -139,6 +140,9 @@ class DeviceConfig:
     include_theoretical_metal_elastic: bool = False
     low_te_collision_model: str = "published_only"
     low_te_extension_floor_eV: float = 0.01
+    control_mode: str = "auto"
+    circuit_model: str = "ideal_waveform"
+    series_resistance_ohm: float = 0.0
     self_sputter_yield_ratio: float = 1.2
     notes: str = ""
 
@@ -228,6 +232,29 @@ class DeviceConfig:
         object.__setattr__(self, "low_te_extension_floor_eV", low_te_floor)
         if low_te_model == "cross_section_extension" and level_model != "resolved_cu":
             raise ConfigError("low_te_collision_model='cross_section_extension' requires metal_level_model='resolved_cu'")
+        control = str(self.control_mode).strip()
+        if control not in ("auto", "current", "voltage"):
+            raise ConfigError("control_mode must be 'auto', 'current' or 'voltage'")
+        if control == "voltage" and closure != "predicted":
+            raise ConfigError("control_mode='voltage' requires current_closure='predicted'")
+        if control == "current" and closure == "predicted":
+            raise ConfigError("control_mode='current' cannot be combined with current_closure='predicted'")
+        object.__setattr__(self, "control_mode", control)
+        circuit = str(self.circuit_model).strip()
+        if circuit not in ("ideal_waveform", "series_resistance"):
+            raise ConfigError("circuit_model must be 'ideal_waveform' or 'series_resistance'")
+        if circuit == "series_resistance":
+            if closure != "predicted":
+                raise ConfigError("circuit_model='series_resistance' requires current_closure='predicted'")
+            if control == "current":
+                raise ConfigError("circuit_model='series_resistance' cannot use control_mode='current'")
+        object.__setattr__(self, "circuit_model", circuit)
+        resistance = float(self.series_resistance_ohm)
+        if not math.isfinite(resistance) or resistance < 0.0:
+            raise ConfigError("series_resistance_ohm must be finite and >= 0")
+        if circuit == "series_resistance" and resistance <= 0.0:
+            raise ConfigError("series_resistance_ohm must be > 0 for circuit_model='series_resistance'")
+        object.__setattr__(self, "series_resistance_ohm", resistance)
         if self.effective_wall_loss_area_bulk_m2 is not None:
             value = float(self.effective_wall_loss_area_bulk_m2)
             if not math.isfinite(value) or value <= 0.0:
@@ -405,6 +432,14 @@ def _resolve_ref(value: Any, base_dir: Path) -> str | Path | None:
     return candidate
 
 
+def _portable_ref(path: Any, base_dir: Path) -> str:
+    try:
+        relative = os.path.relpath(str(path), str(base_dir))
+    except ValueError:
+        return Path(str(path)).name
+    return Path(relative).as_posix()
+
+
 def _load_condition_assets(
     config: ConditionConfig,
     base_dir: Path,
@@ -473,9 +508,9 @@ def _load_condition_assets(
         "surface_component": surface_component,
         "credibility": credibility,
         "selection": {
-            "ar_rate_manifest": None if ar_ref is None else str(ar_ref),
-            "metal_rate_manifest": None if metal_ref is None else str(metal_ref),
-            "target_manifest": None if target_ref is None else str(target_ref),
+            "ar_rate_manifest": None if ar_ref is None else _portable_ref(ar_ref, base_dir),
+            "metal_rate_manifest": None if metal_ref is None else _portable_ref(metal_ref, base_dir),
+            "target_manifest": None if target_ref is None else _portable_ref(target_ref, base_dir),
             "target_element": target_element,
             "allow_restricted_local": allow_restricted,
             "ar_dataset_id": ar_rates.dataset_id,
@@ -554,6 +589,9 @@ def _device_irm_parameters(device: DeviceConfig, parameters: Mapping[str, Any]) 
             include_theoretical_metal_elastic=device.include_theoretical_metal_elastic,
             low_te_collision_model=device.low_te_collision_model,
             low_te_extension_floor_eV=device.low_te_extension_floor_eV,
+            control_mode=device.control_mode,
+            circuit_model=device.circuit_model,
+            series_resistance_ohm=device.series_resistance_ohm,
             self_sputter_yield_ratio=device.self_sputter_yield_ratio,
             plasma_potential_V=device.plasma_potential_V,
             edge_to_center_ratio=device.edge_to_center_ratio,

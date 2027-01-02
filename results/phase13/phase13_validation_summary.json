@@ -1,0 +1,591 @@
+{
+  "phase": "Phase 13 — Ar-Al/Cu multi-physics discharge closure and spectral chain construction",
+  "date": "2027-01-02",
+  "gate_status": "PARTIAL_PASS_ARSPEC_CONSUMER_AND_RESOLVED_CASE1_BLOCKED_WP3_GAPS",
+  "core_checks_passed": true,
+  "failed_check_ids": [],
+  "blocked_check_ids": [
+    "P13-WP1-REAL-CASE1-RESOLVED-01",
+    "P13-WP5-ARSPEC-CONSUMER-01"
+  ],
+  "checks": [
+    {
+      "id": "P13-WP0-REVIEW-FIXES-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp0_review_fixes",
+      "name": "WP0: same-time actual-time check, tri-level channel audit, legacy stepwise usage corrected, Cu ground/current export semantics code checked in tests",
+      "value": {
+        "same_time_ok": "PASS",
+        "wrong_time_status": "NOT_MATCHED",
+        "wrong_time_match": false,
+        "legacy_stepwise_equ_status": "available_not_used_in_legacy_10_state_irm",
+        "legacy_stepwise_equation_used": false,
+        "resolved_cu_audit_statuses": [
+          "included_in_optional_resolved_cu_irm",
+          "included_in_optional_resolved_cu_irm"
+        ],
+        "resolved_cu_audit_equation_used": true,
+        "audit_matrix_rows": 11
+      },
+      "threshold": "wrong sample time -> NOT_MATCHED; tri-level fields complete; legacy stepwise not marked equation-used",
+      "evidence": "results/phase13/tables/wp0_review_fixes.json"
+    },
+    {
+      "id": "P13-WP1-SINGLE-ZONE-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp1_single_zone",
+      "name": "WP1: independent 5-state single-zone IRM benchmark vs two-zone IRM at same geometry/waveform for Al and Cu",
+      "value": {
+        "rows": [
+          {
+            "case_id": "al_raadu2011_reference_discharge",
+            "target": "Al",
+            "single_zone_Te_eV": 8.326888408205946,
+            "single_zone_ne_m3": 3.1617310244399882e+19,
+            "single_zone_metal_ion_fraction": 0.2750575691376147,
+            "single_zone_argon_depletion_fraction": 0.9295644679327488,
+            "single_zone_peak_Te_eV": 10.806676198283869,
+            "two_zone_Te_eV": 5.2418515765650575,
+            "two_zone_ne_m3": 7.810889159137335e+18,
+            "two_zone_metal_ion_fraction": 0.34216808546544764,
+            "two_zone_argon_depletion_fraction": 0.4049641882091961,
+            "two_zone_peak_Te_eV": 11.370211267993325,
+            "single_zone_nfev": 1946
+          },
+          {
+            "case_id": "cu_gudmundsson2022_case1",
+            "target": "Cu",
+            "single_zone_Te_eV": 2.1918028447699736,
+            "single_zone_ne_m3": 2.850326878133078e+19,
+            "single_zone_metal_ion_fraction": 0.9982186834758737,
+            "single_zone_argon_depletion_fraction": 0.9987457618375482,
+            "single_zone_peak_Te_eV": 6.609732845053606,
+            "two_zone_Te_eV": 1.8212580055238192,
+            "two_zone_ne_m3": 9.303534976544817e+18,
+            "two_zone_metal_ion_fraction": 0.9888148897344098,
+            "two_zone_argon_depletion_fraction": 0.9956326658954955,
+            "two_zone_peak_Te_eV": 5.254440430381861,
+            "single_zone_nfev": 2906
+          }
+        ]
+      },
+      "threshold": "true single-zone 5-state balance finite at 50/40 us; geometry/waveform kept identical to two-zone comparison",
+      "evidence": "results/phase13/tables/single_zone_vs_two_zone.csv"
+    },
+    {
+      "id": "P13-WP1-CIRCUIT-PREDICTED-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp1_circuit_coupling",
+      "name": "WP1: voltage-controlled predicted-current series-resistance circuit case with full circuit energy budget (no forced input current)",
+      "value": {
+        "converged": true,
+        "elapsed_s": 107.29644600000029,
+        "n_periods": 30,
+        "peak_input_current_A": 20.58616090407281,
+        "peak_predicted_effective_current_A": 9.292842380826652,
+        "peak_bohm_supply_A": 9.29284238082665,
+        "peak_series_resistor_loss_W": 1727.1383902977593,
+        "electrical_energy_from_supply_J": 0.14357254403117653,
+        "electrical_energy_delivered_J": 0.10680467722270659,
+        "series_resistor_energy_J": 0.03676786680846994,
+        "budget_relative_error": 0.0,
+        "max_circuit_kcl_relative_residual": 2.5669830194508813e-13,
+        "max_circuit_voltage_residual_V": 0.0,
+        "circuit_voltage_limited_sample_count": 1,
+        "peak_Te_ir_eV": 3.4502781911632,
+        "min_Te_ir_eV": 0.030263795503264124,
+        "peak_ne_ir_m3": 1.750693449977047e+19,
+        "closure_relative": 4.3032390237854074e-06,
+        "energy_imbalance_relative": 7.568386832381701e-07,
+        "credible_main": true,
+        "credible_full": false,
+        "physical_validity_status": "valid_model_scope_with_low_te_cross_section_extension",
+        "status_flags": [
+          "low_temperature_cross_section_extension_active",
+          "predicted_current_zero_at_some_active_sample"
+        ]
+      },
+      "threshold": "converges; predicted current positive and below waveform reference; E_supply=E_delivered+I^2R; closure<1e-5; energy imbalance<1e-4; circuit KCL residual<1e-8; voltage residual<1e-9 V",
+      "evidence": "results/phase13/tables/circuit_predicted_case.json"
+    },
+    {
+      "id": "P13-WP1-REAL-CASE1-RESOLVED-01",
+      "status": "BLOCKED",
+      "passed": false,
+      "validation_type": "wp1_real_case1_resolved",
+      "name": "WP1: real Cu Case I 560 Hz resolved-Cu low-Te full-period attempt",
+      "value": {
+        "converged": false,
+        "elapsed_s": 8.89213970000128,
+        "error": "period 3/15: periodic integration failed: state must contain only finite values: ir_cu_2d5_density_m3=inf",
+        "event": null,
+        "period_index": 3,
+        "last_time_s": 0.0,
+        "last_state_finite": true,
+        "diagnosis": "resolved-Cu real Case I real-current waveform fails within early periods under bohm_limited/low-Te extension; the remaining residual is algebraic/species-state stiffness near the supply-limited/afterglow edge; no density/Te floor or heating coefficient was raised to force convergence."
+      },
+      "threshold": "if converged, report full-period particle/energy/current/validity; if not converged, record failure period/event and residual mechanism without forcing convergence",
+      "evidence": "results/phase13/tables/real_case1_resolved_attempt.json"
+    },
+    {
+      "id": "P13-WP2-RAREFACTION-ABLATION-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp2_gas_transport",
+      "name": "WP2: independent gas-rarefaction / exchange ablation on Cu Case I single pulse; quantitative attribution of Ar depletion",
+      "value": {
+        "rows": [
+          {
+            "rarefaction_coupling": 0.0,
+            "time_s": 4e-05,
+            "electron_temperature_eV": 2.1951902078926993,
+            "electron_density_m3": 4.2041113967066186e+19,
+            "metal_ion_fraction": 0.9691255009241521,
+            "argon_depletion_fraction": 0.003296672527908995,
+            "ar_plus_density_m3": 1.297998334323802e+18,
+            "metal_ion_density_m3": 4.074311563274238e+19,
+            "current_maintenance_ratio": 1.221859870098126,
+            "current_limited": false,
+            "peak_Te_eV": 5.027392345610986,
+            "peak_ne_m3": 4.765340305177602e+19,
+            "case": "cu_case1_single_pulse_resolved_cu"
+          },
+          {
+            "rarefaction_coupling": 0.1,
+            "time_s": 4e-05,
+            "electron_temperature_eV": 2.1925965276486985,
+            "electron_density_m3": 4.252789843791275e+19,
+            "metal_ion_fraction": 0.9707700523035065,
+            "argon_depletion_fraction": 0.11098473559012223,
+            "ar_plus_density_m3": 1.2430882469819768e+18,
+            "metal_ion_density_m3": 4.128481019093077e+19,
+            "current_maintenance_ratio": 1.234750651808491,
+            "current_limited": false,
+            "peak_Te_eV": 5.028812522892772,
+            "peak_ne_m3": 4.819460376151663e+19,
+            "case": "cu_case1_single_pulse_resolved_cu"
+          },
+          {
+            "rarefaction_coupling": 0.25,
+            "time_s": 4e-05,
+            "electron_temperature_eV": 2.1871012314873663,
+            "electron_density_m3": 4.321708463713834e+19,
+            "metal_ion_fraction": 0.9730381372172359,
+            "argon_depletion_fraction": 0.252324197698068,
+            "ar_plus_density_m3": 1.16521310585763e+18,
+            "metal_ion_density_m3": 4.205187153128071e+19,
+            "current_maintenance_ratio": 1.2524501312270513,
+            "current_limited": false,
+            "peak_Te_eV": 5.030792530683306,
+            "peak_ne_m3": 4.895069775768115e+19,
+            "case": "cu_case1_single_pulse_resolved_cu"
+          },
+          {
+            "rarefaction_coupling": 0.5,
+            "time_s": 4e-05,
+            "electron_temperature_eV": 2.178114049764962,
+            "electron_density_m3": 4.429224235973176e+19,
+            "metal_ion_fraction": 0.9763313287951824,
+            "argon_depletion_fraction": 0.4418656924414286,
+            "ar_plus_density_m3": 1.0483385213365894e+18,
+            "metal_ion_density_m3": 4.324390383839517e+19,
+            "current_maintenance_ratio": 1.279874361269671,
+            "current_limited": false,
+            "peak_Te_eV": 5.034145060470956,
+            "peak_ne_m3": 5.01171645645321e+19,
+            "case": "cu_case1_single_pulse_resolved_cu"
+          },
+          {
+            "rarefaction_coupling": 1.0,
+            "time_s": 4e-05,
+            "electron_temperature_eV": 2.1624127431346984,
+            "electron_density_m3": 4.619614690766293e+19,
+            "metal_ion_fraction": 0.9814456514330059,
+            "argon_depletion_fraction": 0.6924097539916346,
+            "ar_plus_density_m3": 8.571394121768481e+17,
+            "metal_ion_density_m3": 4.533900749548609e+19,
+            "current_maintenance_ratio": 1.328303622675717,
+            "current_limited": false,
+            "peak_Te_eV": 5.040795392054663,
+            "peak_ne_m3": 5.215438008362645e+19,
+            "case": "cu_case1_single_pulse_resolved_cu"
+          },
+          {
+            "rarefaction_coupling": 2.0,
+            "time_s": 4e-05,
+            "electron_temperature_eV": 2.1350914465797377,
+            "electron_density_m3": 4.915339404884899e+19,
+            "metal_ion_fraction": 0.9877398977712247,
+            "argon_depletion_fraction": 0.9082458742765482,
+            "ar_plus_density_m3": 6.026256359301632e+17,
+            "metal_ion_density_m3": 4.8550768412918825e+19,
+            "current_maintenance_ratio": 1.4020800710152066,
+            "current_limited": false,
+            "peak_Te_eV": 5.0543868833830095,
+            "peak_ne_m3": 5.526708212307427e+19,
+            "case": "cu_case1_single_pulse_resolved_cu"
+          },
+          {
+            "rarefaction_coupling": 5.0,
+            "time_s": 4e-05,
+            "electron_temperature_eV": 2.079309569862023,
+            "electron_density_m3": 5.445708205258326e+19,
+            "metal_ion_fraction": 0.9945268450711072,
+            "argon_depletion_fraction": 0.9955121384613973,
+            "ar_plus_density_m3": 2.9805204704921376e+17,
+            "metal_ion_density_m3": 5.415903000553405e+19,
+            "current_maintenance_ratio": 1.53023025099424,
+            "current_limited": false,
+            "peak_Te_eV": 5.101457698564487,
+            "peak_ne_m3": 6.070157150615045e+19,
+            "case": "cu_case1_single_pulse_resolved_cu"
+          },
+          {
+            "rarefaction_coupling": 10.0,
+            "time_s": 4e-05,
+            "electron_temperature_eV": 2.032110836755697,
+            "electron_density_m3": 5.883325816889173e+19,
+            "metal_ion_fraction": 0.9973145638587524,
+            "argon_depletion_fraction": 0.9988275969963223,
+            "ar_plus_density_m3": 1.5799295779408944e+17,
+            "metal_ion_density_m3": 5.867526521109764e+19,
+            "current_maintenance_ratio": 1.6331403005804126,
+            "current_limited": false,
+            "peak_Te_eV": 5.271230540736561,
+            "peak_ne_m3": 6.513033411667406e+19,
+            "case": "cu_case1_single_pulse_resolved_cu"
+          },
+          {
+            "rarefaction_coupling": 10.0,
+            "gas_exchange_frequency_per_s": 100.0,
+            "case": "cu_case1_gas_exchange_ablation_resolved_cu",
+            "time_s": 4e-05,
+            "electron_temperature_eV": 2.0321305289383873,
+            "electron_density_m3": 5.882905526127213e+19,
+            "metal_ion_fraction": 0.9973148411725009,
+            "argon_depletion_fraction": 0.9988275811280797,
+            "ar_plus_density_m3": 1.5796535704823187e+17,
+            "metal_ion_density_m3": 5.8671089904223896e+19,
+            "current_maintenance_ratio": 1.6330314271055313,
+            "current_limited": false,
+            "peak_Te_eV": 5.271426619704696,
+            "peak_ne_m3": 6.5121512673978655e+19
+          },
+          {
+            "rarefaction_coupling": 10.0,
+            "gas_exchange_frequency_per_s": 1000.0,
+            "case": "cu_case1_gas_exchange_ablation_resolved_cu",
+            "time_s": 4e-05,
+            "electron_temperature_eV": 2.032110836755697,
+            "electron_density_m3": 5.883325816889173e+19,
+            "metal_ion_fraction": 0.9973145638587524,
+            "argon_depletion_fraction": 0.9988275969963223,
+            "ar_plus_density_m3": 1.5799295779408944e+17,
+            "metal_ion_density_m3": 5.867526521109764e+19,
+            "current_maintenance_ratio": 1.6331403005804126,
+            "current_limited": false,
+            "peak_Te_eV": 5.271230540736561,
+            "peak_ne_m3": 6.513033411667406e+19
+          },
+          {
+            "rarefaction_coupling": 10.0,
+            "gas_exchange_frequency_per_s": 5000.0,
+            "case": "cu_case1_gas_exchange_ablation_resolved_cu",
+            "time_s": 4e-05,
+            "electron_temperature_eV": 2.032174100079573,
+            "electron_density_m3": 5.883033909033805e+19,
+            "metal_ion_fraction": 0.9973148694780954,
+            "argon_depletion_fraction": 0.9988278672390779,
+            "ar_plus_density_m3": 1.57967139105468e+17,
+            "metal_ion_density_m3": 5.867237195123258e+19,
+            "current_maintenance_ratio": 1.6330845600492792,
+            "current_limited": false,
+            "peak_Te_eV": 5.2713477010134415,
+            "peak_ne_m3": 6.51311786954894e+19
+          },
+          {
+            "rarefaction_coupling": 10.0,
+            "gas_exchange_frequency_per_s": 20000.0,
+            "case": "cu_case1_gas_exchange_ablation_resolved_cu",
+            "time_s": 4e-05,
+            "electron_temperature_eV": 2.0317798357710077,
+            "electron_density_m3": 5.883428985746173e+19,
+            "metal_ion_fraction": 0.9973144945821335,
+            "argon_depletion_fraction": 0.9988282970206355,
+            "ar_plus_density_m3": 1.5799980416854554e+17,
+            "metal_ion_density_m3": 5.867629005329319e+19,
+            "current_maintenance_ratio": 1.633035953520692,
+            "current_limited": false,
+            "peak_Te_eV": 5.2712674992188715,
+            "peak_ne_m3": 6.512887213786842e+19
+          }
+        ],
+        "depletion_at_rc0": 0.003296672527908995,
+        "depletion_at_rc10": 0.9988275969963223,
+        "dominant_cause": "effective rarefaction coupling (sputter-wind expulsion) with gas-exchange refill too slow to offset IR depletion; gas exchange ablation also recorded",
+        "note": "no empirical coefficient was tuned to literature depletion; ablation provides sensitivity/uncertainty range for a bounded revision"
+      },
+      "threshold": "monotonic depletion vs rarefaction_coupling; rc=0 near zero depletion; quantitative attribution recorded",
+      "evidence": "results/phase13/tables/rarefaction_transport_ablation.csv"
+    },
+    {
+      "id": "P13-WP3-COLLISION-USAGE-AUDIT-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp3_collision_usage",
+      "name": "WP3: tri-level collision-channel audit (data acquired / code wired / equation used) and explicit online-dynamics gaps",
+      "value": {
+        "cu_audit_counts": {
+          "included": 7,
+          "offline_diagnostic": 1,
+          "missing_or_blocked": 3
+        },
+        "legacy_stepwise_state": "available_not_used_in_legacy_10_state_irm",
+        "matrix_rows": 11
+      },
+      "threshold": "tri-level status complete; online Ar* pool/Penning, Cu high levels, Al resolved levels and hot-electron group remain explicitly blocked/not yet implemented (not fabricated)",
+      "evidence": "results/phase13/tables/collision_usage_audit.json"
+    },
+    {
+      "id": "P13-WP4-PARAMETER-SCAN-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp4_parameter_scan",
+      "name": "WP4: systematic Al/Cu parameter scan across pressure, voltage, pulse width, period/frequency/duty/target (>=100 cases), phase map and sensitivity ranking",
+      "value": {
+        "n_cases": 162,
+        "n_completed": 120,
+        "n_failed": 42,
+        "elapsed_s": 70.86990279999736,
+        "non_maintainable_count": 120,
+        "non_maintainable_fraction": 0.7407407407407407,
+        "strict_non_maintainable_any_active_sample_count": 120,
+        "failed_unknown_count": 42,
+        "completed_maintained_count": 0,
+        "unclassified_count": 0,
+        "maintenance_criterion": "main-current plateau samples (I_input >= 25% peak input); strict any-active-sample deficit reported separately; numerical failures classified unknown, not non-maintainable",
+        "sensitivity_ranking": [
+          {
+            "parameter": "duty_fraction",
+            "relative_Te_range": 2.83940876159167,
+            "relative_ne_range": 2.5144957813756954,
+            "relative_argon_depletion_range": 1.9739823767217954,
+            "relative_metal_fraction_range": 1.0512334630918203,
+            "raw_Te_range_eV": 1.904851383714321,
+            "raw_ne_range_m3": 3.5941942068689953e+19,
+            "raw_argon_depletion_range": 0.6276853659807287,
+            "raw_metal_fraction_range": 0.3927162523642992,
+            "score": 8.37912038278098
+          },
+          {
+            "parameter": "voltage_V",
+            "relative_Te_range": 0.7086835238885413,
+            "relative_ne_range": 2.32084621754583,
+            "relative_argon_depletion_range": 1.5269948104664657,
+            "relative_metal_fraction_range": 0.9339865540791732,
+            "raw_Te_range_eV": 0.4754288320001884,
+            "raw_ne_range_m3": 3.317393527529929e+19,
+            "raw_argon_depletion_range": 0.4855526106824002,
+            "raw_metal_fraction_range": 0.3489155474539733,
+            "score": 5.49051110598001
+          },
+          {
+            "parameter": "pulse_width_us",
+            "relative_Te_range": 0.8763523034897259,
+            "relative_ne_range": 1.924041792745735,
+            "relative_argon_depletion_range": 1.3975199931884237,
+            "relative_metal_fraction_range": 0.9941356912331437,
+            "raw_Te_range_eV": 0.5879114414607484,
+            "raw_ne_range_m3": 2.7502053956428243e+19,
+            "raw_argon_depletion_range": 0.4443823099609619,
+            "raw_metal_fraction_range": 0.3713858592880157,
+            "score": 5.192049780657028
+          },
+          {
+            "parameter": "period_ms",
+            "relative_Te_range": 1.492126835182576,
+            "relative_ne_range": 0.6596321512364661,
+            "relative_argon_depletion_range": 0.6886264223072,
+            "relative_metal_fraction_range": 0.04795398047633955,
+            "raw_Te_range_eV": 1.00101116300054,
+            "raw_ne_range_m3": 9.428713598165338e+18,
+            "raw_argon_depletion_range": 0.21896888898659744,
+            "raw_metal_fraction_range": 0.017914486324693724,
+            "score": 2.8883393892025815
+          },
+          {
+            "parameter": "frequency_Hz",
+            "relative_Te_range": 1.492126835182576,
+            "relative_ne_range": 0.6596321512364661,
+            "relative_argon_depletion_range": 0.6886264223072,
+            "relative_metal_fraction_range": 0.04795398047633955,
+            "raw_Te_range_eV": 1.00101116300054,
+            "raw_ne_range_m3": 9.428713598165338e+18,
+            "raw_argon_depletion_range": 0.21896888898659744,
+            "raw_metal_fraction_range": 0.017914486324693724,
+            "score": 2.8883393892025815
+          },
+          {
+            "parameter": "target",
+            "relative_Te_range": 0.5878698871802356,
+            "relative_ne_range": 1.266596261472077,
+            "relative_argon_depletion_range": 0.2931158133458032,
+            "relative_metal_fraction_range": 0.22216645675276228,
+            "raw_Te_range_eV": 0.39437955647200706,
+            "raw_ne_range_m3": 1.8104595677365684e+19,
+            "raw_argon_depletion_range": 0.09320473614371555,
+            "raw_metal_fraction_range": 0.0829961957645361,
+            "score": 2.369748418750878
+          },
+          {
+            "parameter": "pressure_Pa",
+            "relative_Te_range": 0.7109589189148757,
+            "relative_ne_range": 0.21551585454361616,
+            "relative_argon_depletion_range": 0.4760781773756554,
+            "relative_metal_fraction_range": 0.14586019204220851,
+            "raw_Te_range_eV": 0.47695530801274394,
+            "raw_ne_range_m3": 3.080561286387583e+18,
+            "raw_argon_depletion_range": 0.15138296497749937,
+            "raw_metal_fraction_range": 0.05448995870002077,
+            "score": 1.5484131428763557
+          }
+        ],
+        "scan_model_scope": "two-zone 10-state lumped IRM single-pulse scan; resolved_Cu/low-Te not used in bulk scan"
+      },
+      "threshold": ">=100 completed single-pulse cases with phase map, non-maintainable region flags and parameter sensitivity ranking",
+      "evidence": "results/phase13/tables/parameter_scan_phase_map.csv; parameter_scan_sensitivity_ranking.csv"
+    },
+    {
+      "id": "P13-WP5-STATE-ARSPEC-REQUESTS-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp5_state_contract",
+      "name": "WP5: three PVD cases exported to PlasmaState and versioned ArSpec requests with WP0 Cu-ground/current semantics checks",
+      "value": {
+        "states": [
+          {
+            "case": "pure_ar_baseline",
+            "state_id": "phase7-pure-ar-real-ieeej",
+            "n_times": 1,
+            "quasineutrality_max_rel_residual": 0.0,
+            "Te_min_eV": 2.4733411546912936,
+            "Te_max_eV": 2.4733411546912936,
+            "ne_min_m3": 3.8484475796017754e+17,
+            "ne_max_m3": 3.8484475796017754e+17,
+            "species": [
+              "Ar",
+              "Ar+"
+            ],
+            "applicability_status": "mixed_synthetic_external_sources",
+            "request_file": "results/phase13/interop/arspec_request_pure_ar_baseline.json",
+            "customer_blocked_expected": true
+          },
+          {
+            "case": "ar_al_dcms",
+            "state_id": "phase7-ar-al-dcms-real",
+            "n_times": 1,
+            "quasineutrality_max_rel_residual": 0.0,
+            "Te_min_eV": 2.514509632037916,
+            "Te_max_eV": 2.514509632037916,
+            "ne_min_m3": 8.293846061053475e+17,
+            "ne_max_m3": 8.293846061053475e+17,
+            "species": [
+              "Ar",
+              "Ar+",
+              "Al",
+              "Al+"
+            ],
+            "applicability_status": "mixed_synthetic_external_sources",
+            "request_file": "results/phase13/interop/arspec_request_ar_al_dcms.json",
+            "customer_blocked_expected": true
+          },
+          {
+            "case": "ar_cu_hipims_predicted_circuit",
+            "state_id": "phase13-ar-cu-hipims-predicted-circuit",
+            "n_times": 61,
+            "quasineutrality_max_rel_residual": 0.0,
+            "Te_min_eV": 0.030263795503264124,
+            "Te_max_eV": 2.8541375109379996,
+            "ne_min_m3": 8.93069074589858e+16,
+            "ne_max_m3": 1.6831330083300725e+19,
+            "species": [
+              "Ar",
+              "Ar+",
+              "Cu",
+              "Cu+"
+            ],
+            "applicability_status": "mixed_synthetic_external_sources",
+            "request_file": "data_local/phase13/interop/arspec_request_ar_cu_hipims_predicted_circuit.json",
+            "customer_blocked_expected": true,
+            "cu_ground_semantic_ok": true,
+            "current_export_semantics_ok": true,
+            "circuit_export_semantics_ok": true
+          }
+        ],
+        "restricted_state_file": "data_local/phase13/states/ar_cu_hipims_predicted_circuit_plasma_state.json"
+      },
+      "threshold": "pure Ar/Ar-Al DCMS public states + Ar-Cu HiPIMS restricted state in data_local/phase13; requests validate; canonical Cu=ground 2S; current_A=effective",
+      "evidence": "results/phase13/tables/phase13_state_to_arspec.csv; results/phase13/interop/; data_local/phase13/"
+    },
+    {
+      "id": "P13-WP5-ARSPEC-CONSUMER-01",
+      "status": "BLOCKED",
+      "passed": false,
+      "validation_type": "wp5_arspec_consumer",
+      "name": "WP5: ArSpecTwin consumer boundary probe for fixed charge-state populations and end-to-end spectrum chain",
+      "value": {
+        "arspec_root_exists": true,
+        "arspec_request_reader_hits": [
+          "core.py",
+          "pvd_bridge.py"
+        ],
+        "fixed_charge_state_constraint_signals": [],
+        "arspec_request_schema_supported": true,
+        "fixed_charge_state_population_constraint_supported": false,
+        "consumer_status": "BLOCKED_CONSUMER_SYNC_REQUIRED_NO_CR_REQUEST_READER_AND_NO_FIXED_CHARGE_STATE_CONSTRAINT",
+        "action": "PVD state/request files preserved; ArSpecTwin repository was not modified; simultaneous consumer-side development (versioned reader + fixed charge-state constraint) is required before end-to-end spectrum generation."
+      },
+      "threshold": "requires consumer-side arspec_cr_request reader and fixed per-charge-state population constraint; if absent, mark BLOCKED and continue other WPs",
+      "evidence": "results/phase13/tables/arspec_consumer_probe.json"
+    },
+    {
+      "id": "P13-WP0-EVIDENCE-PATHS-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "wp0_evidence_hygiene",
+      "name": "WP0: generated Phase 13 public evidence contains no Windows/local absolute paths",
+      "value": {
+        "absolute_path_hits": []
+      },
+      "threshold": "no local absolute-path prefixes in results/phase13",
+      "evidence": "results/phase13/tables/evidence_hashes.csv"
+    }
+  ],
+  "headline": {
+    "single_zone_ok": true,
+    "circuit_predicted_ok": true,
+    "rarefaction_ablation_ok": true,
+    "parameter_scan_ok": true,
+    "scan_cases": 162,
+    "arspec_consumer_status": "BLOCKED_CONSUMER_SYNC_REQUIRED_NO_CR_REQUEST_READER_AND_NO_FIXED_CHARGE_STATE_CONSTRAINT",
+    "arspec_consumer_blocked": true
+  },
+  "limitations": [
+    "ArSpecTwin still lacks an arspec_cr_request reader and fixed per-charge-state population constraint; WP5 end-to-end spectrum output remains BLOCKED until synchronized consumer-side development in the ArSpecTwin repository.",
+    "Real Case I with resolved-Cu low-Te extension did not converge to a full period (fails in early periods; see real_case1_resolved_attempt.json); the stable predicted-current circuit case is model-scope evidence, not a real-current full-period reproduction.",
+    "Dynamic Ar* effective pool, online Penning coupling, Cu high-lying excited levels, resolved Al level network and an independent hot-electron group were not implemented in this round; collision audit records them as explicit data/model gaps (not fabricated).",
+    "Rarefaction ablation shows the effective rarefaction coupling dominates Cu Ar depletion (rc=0 -> ~0.3% depletion; rc=10 -> ~99.9%), while gas-exchange refill is too slow; no calibrated physical coefficient was fabricated to match literature.",
+    "The voltage-controlled series-resistance predicted-current case is model-scope evidence only; it does not validate device behavior or replace literature-condition parameter validation.",
+    "Parameter scan uses the 10-state lumped single-pulse model (single pulse window per period), not full periodic memory; frequency/duty trends are therefore transient scan trends, not multi-period convergence maps.",
+    "Device-level physical validation remains BLOCKED."
+  ],
+  "reproduce": [
+    "python scripts/ingest_local_physical_data.py",
+    "python scripts/run_phase13_validation.py --require-local-data",
+    "python scripts/run_phase13_validation.py --interface-only",
+    "python -m pytest -q"
+  ]
+}

@@ -128,7 +128,10 @@
         "low_temperature_afterglow_rate_audit",
         "phase12_three_case_state_to_oes_export",
         "low_temperature_cross_section_extension_model_scope",
-        "published_vs_extended_validity_scope_separation"
+        "published_vs_extended_validity_scope_separation",
+        "single_zone_irm_5state_benchmark",
+        "voltage_control_series_resistance_predicted_current",
+        "circuit_energy_budget"
       ],
       "species": [
         "Ar",
@@ -173,7 +176,8 @@
         "SEE/other heating efficiencies and rarefaction coupling are effective parameters; no parameter calibration to literature observables",
         "no per-time/per-zone EEDF in PlasmaState v0.1; ArSpecTwin currently lacks arspec_cr_request reader and fixed charge-state constraint (consumer boundary BLOCKED)",
         "no metal CR/spectra; device-level physical validation remains BLOCKED",
-        "explicit low-Temperature cross-section extension (floor 0.01 eV) uses Eq.3/Eq.4 excitation, ALADDIN scaled ionization, step-threshold fine-structure mixing anchored at 1 eV and theoretical elastic; it is a documented model-scope approximation, not evaluated low-energy data; published-fit validity [1,5] eV and published-fit full-period credibility remain separately false."
+        "explicit low-Temperature cross-section extension (floor 0.01 eV) uses Eq.3/Eq.4 excitation, ALADDIN scaled ionization, step-threshold fine-structure mixing anchored at 1 eV and theoretical elastic; it is a documented model-scope approximation, not evaluated low-energy data; published-fit validity [1,5] eV and published-fit full-period credibility remain separately false.",
+        "Phase 13: real-case resolved-Cu full-period solve fails early (period 3 non-finite); dynamic Ar* pool/online Penning, Cu high excited levels, resolved Al levels and independent hot-electron group remain blocked; ArSpecTwin consumer lacks fixed charge-state reader; device validation BLOCKED."
       ],
       "excluded_features": [
         "first-principles gas heating/expansion",

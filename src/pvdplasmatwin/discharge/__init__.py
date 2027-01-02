@@ -86,6 +86,13 @@ from pvdplasmatwin.discharge.irm_solver import (
     solve_periodic_hipims_continuation,
 )
 
+from pvdplasmatwin.discharge.single_zone_irm import (  # noqa: E402
+    SINGLE_ZONE_STATE_NAMES,
+    SinglePulseResult,
+    SingleZoneIrmModel,
+    simulate_single_zone_pulse,
+)
+
 __all__ = [
     "ArGlobalModel",
     "ArGlobalParameters",
@@ -123,6 +130,10 @@ __all__ = [
     "IrmParameters",
     "IrmDiagnostics",
     "HipimsIrmModel",
+    "SingleZoneIrmModel",
+    "SinglePulseResult",
+    "SINGLE_ZONE_STATE_NAMES",
+    "simulate_single_zone_pulse",
     "IRM_STATE_NAMES",
     "IRM_ZONE_IDS",
     "IRM_CUMULATIVE_NAMES",

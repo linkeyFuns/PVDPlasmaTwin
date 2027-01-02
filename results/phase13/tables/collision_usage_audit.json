@@ -1,0 +1,366 @@
+{
+  "target_element": "Cu",
+  "ar_dataset_id": "ar_nifs_ieej_20261224",
+  "metal_dataset_id": "ar_metal_cu_gudmundsson2022_reduced",
+  "ar_process_ids": [
+    "ar_elastic_momentum_transfer",
+    "ar_excitation_lumped",
+    "ar_ionization"
+  ],
+  "ar_process_kinds": {
+    "elastic_momentum_transfer": [
+      "ar_elastic_momentum_transfer"
+    ],
+    "excitation_lumped": [
+      "ar_excitation_lumped"
+    ],
+    "ionization": [
+      "ar_ionization"
+    ]
+  },
+  "metal_process_ids": [
+    "cu_excitation_2d3_2",
+    "cu_excitation_2d5_2",
+    "cu_excitation_2p",
+    "cu_excitation_lumped",
+    "cu_ionization",
+    "cu_mixing_2d5_to_2d3",
+    "cu_stepwise_ionization_2d3",
+    "cu_stepwise_ionization_2d5",
+    "cu_stepwise_ionization_2p",
+    "cu_stepwise_ionization_lumped"
+  ],
+  "metal_process_kinds": {
+    "excitation_lumped": [
+      "cu_excitation_2d3_2",
+      "cu_excitation_2d5_2",
+      "cu_excitation_2p",
+      "cu_excitation_lumped",
+      "cu_mixing_2d5_to_2d3"
+    ],
+    "ionization": [
+      "cu_ionization"
+    ],
+    "stepwise_ionization": [
+      "cu_stepwise_ionization_2d3",
+      "cu_stepwise_ionization_2d5",
+      "cu_stepwise_ionization_2p",
+      "cu_stepwise_ionization_lumped"
+    ]
+  },
+  "included_channels": [
+    {
+      "process": "Ar electron elastic momentum transfer",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "ar_elastic_momentum_transfer"
+      ],
+      "note": "Engine electron energy loss uses elastic_mass_ratio energy-loss rule.",
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "data_acquired_code_wired_equation_used"
+    },
+    {
+      "process": "Ar electron-impact excitation",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "ar_excitation_lumped"
+      ],
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "data_acquired_code_wired_equation_used"
+    },
+    {
+      "process": "Cu electron-impact excitation",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "cu_excitation_2d3_2",
+        "cu_excitation_2d5_2",
+        "cu_excitation_2p",
+        "cu_excitation_lumped",
+        "cu_mixing_2d5_to_2d3"
+      ],
+      "dataset_id": "ar_metal_cu_gudmundsson2022_reduced",
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "data_acquired_code_wired_equation_used"
+    },
+    {
+      "process": "Ar electron-impact ionization",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "ar_ionization"
+      ],
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "data_acquired_code_wired_equation_used"
+    },
+    {
+      "process": "Cu electron-impact ionization",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "cu_ionization"
+      ],
+      "dataset_id": "ar_metal_cu_gudmundsson2022_reduced",
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "data_acquired_code_wired_equation_used"
+    },
+    {
+      "process": "Cu stepwise ionization (resolved Cu metastable/2P levels)",
+      "status": "included_in_optional_resolved_cu_irm",
+      "process_ids": [
+        "cu_stepwise_ionization_2d3",
+        "cu_stepwise_ionization_2d5",
+        "cu_stepwise_ionization_2p",
+        "cu_stepwise_ionization_lumped"
+      ],
+      "note": "Resolved Cu stepwise ionization (2D5/2,2D3/2,2P) is used in metal_level_model='resolved_cu'; the legacy lumped 10-state IRM does not use these processes.",
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "data_acquired_code_wired_equation_used"
+    },
+    {
+      "process": "Cu resolved-level IRM back-coupled metastables, stepwise ionization and Ar+ charge transfer",
+      "status": "included_in_optional_resolved_cu_irm",
+      "process_ids": [
+        "cu_excitation_2d5_2",
+        "cu_excitation_2d3_2",
+        "cu_excitation_2p",
+        "cu_mixing_2d5_to_2d3",
+        "cu_stepwise_ionization_2d5",
+        "cu_stepwise_ionization_2d3",
+        "cu_stepwise_ionization_2p",
+        "cu_charge_transfer_ar_plus"
+      ],
+      "note": "Optional metal_level_model='resolved_cu' back-couples ground/2D5/2/2D3/2 dynamically and 2P in QSS (ns radiative lifetime), with Ar+ charge transfer; legacy lumped 10-state IRM does not use these processes. Ar* Penning still requires an Ar* population (absent in 10/14-state IRM) and remains offline/blocked.",
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "data_acquired_code_wired_equation_used"
+    }
+  ],
+  "offline_diagnostic_channels": [
+    {
+      "process": "Ar* stepwise ionization (BEB theoretical cross section / optional lumped pool)",
+      "status": "optional_effective_pool_only",
+      "requirement_id": "DATA-AR-STEPWISE-IONIZATION",
+      "note": "No resolved spectroscopic Ar* state in the 10-state IRM; optional lumped pool uses an effective closure.",
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": false,
+      "usage_level": "data_acquired_code_wired_offline_not_irm_equation"
+    }
+  ],
+  "missing_or_blocked_channels": [
+    {
+      "process": "Cu electron elastic momentum transfer",
+      "status": "blocked_missing_data",
+      "requirement_id": "DATA-CU-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
+      "blocking_reason": "No traceable evaluated dataset acquired; explicit screened-Coulomb Born theoretical model is available separately as source_class=theoretical (not evaluated data).",
+      "theoretical_supplement": "screened_coulomb_born_elastic_v0.1",
+      "effect": "Metal elastic electron cooling uses explicit theoretical model",
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "theoretical_model_equation_used_not_evaluated_data"
+    },
+    {
+      "process": "Cu Ar* Penning ionization (online Ar* pool absent)",
+      "status": "blocked_no_ar_star_state_in_online_irm",
+      "requirement_id": "DATA-CU-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
+      "process_ids": [
+        "cu_penning_ar_metastable"
+      ],
+      "blocking_reason": "Optional resolved_cu couples Ar+ charge transfer online, but no dynamic Ar* population state exists in the online 10/14-state IRM; Penning remains offline/blocked.",
+      "data_acquired": false,
+      "code_wired": false,
+      "equation_used": false,
+      "usage_level": "data_not_acquired"
+    },
+    {
+      "process": "Ar* quenching (electron/atom/wall)",
+      "status": "blocked_missing_data",
+      "requirement_id": "DATA-AR-QUENCHING",
+      "blocking_reason": "No reliable traceable quenching dataset; only explicit user/effective star_quench_frequency_per_s.",
+      "data_acquired": false,
+      "code_wired": false,
+      "equation_used": false,
+      "usage_level": "data_not_acquired"
+    }
+  ],
+  "channel_usage_matrix": [
+    {
+      "process": "Ar electron elastic momentum transfer",
+      "bucket": "included",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "ar_elastic_momentum_transfer"
+      ],
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "data_acquired_code_wired_equation_used"
+    },
+    {
+      "process": "Ar electron-impact excitation",
+      "bucket": "included",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "ar_excitation_lumped"
+      ],
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "data_acquired_code_wired_equation_used"
+    },
+    {
+      "process": "Cu electron-impact excitation",
+      "bucket": "included",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "cu_excitation_2d3_2",
+        "cu_excitation_2d5_2",
+        "cu_excitation_2p",
+        "cu_excitation_lumped",
+        "cu_mixing_2d5_to_2d3"
+      ],
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "data_acquired_code_wired_equation_used"
+    },
+    {
+      "process": "Ar electron-impact ionization",
+      "bucket": "included",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "ar_ionization"
+      ],
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "data_acquired_code_wired_equation_used"
+    },
+    {
+      "process": "Cu electron-impact ionization",
+      "bucket": "included",
+      "status": "included_in_10_state_irm",
+      "process_ids": [
+        "cu_ionization"
+      ],
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "data_acquired_code_wired_equation_used"
+    },
+    {
+      "process": "Cu stepwise ionization (resolved Cu metastable/2P levels)",
+      "bucket": "included",
+      "status": "included_in_optional_resolved_cu_irm",
+      "process_ids": [
+        "cu_stepwise_ionization_2d3",
+        "cu_stepwise_ionization_2d5",
+        "cu_stepwise_ionization_2p",
+        "cu_stepwise_ionization_lumped"
+      ],
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "data_acquired_code_wired_equation_used"
+    },
+    {
+      "process": "Cu resolved-level IRM back-coupled metastables, stepwise ionization and Ar+ charge transfer",
+      "bucket": "included",
+      "status": "included_in_optional_resolved_cu_irm",
+      "process_ids": [
+        "cu_excitation_2d5_2",
+        "cu_excitation_2d3_2",
+        "cu_excitation_2p",
+        "cu_mixing_2d5_to_2d3",
+        "cu_stepwise_ionization_2d5",
+        "cu_stepwise_ionization_2d3",
+        "cu_stepwise_ionization_2p",
+        "cu_charge_transfer_ar_plus"
+      ],
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "data_acquired_code_wired_equation_used"
+    },
+    {
+      "process": "Ar* stepwise ionization (BEB theoretical cross section / optional lumped pool)",
+      "bucket": "offline_diagnostic",
+      "status": "optional_effective_pool_only",
+      "process_ids": [],
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": false,
+      "usage_level": "data_acquired_code_wired_offline_not_irm_equation"
+    },
+    {
+      "process": "Cu electron elastic momentum transfer",
+      "bucket": "missing_or_blocked",
+      "status": "blocked_missing_data",
+      "process_ids": [],
+      "data_acquired": true,
+      "code_wired": true,
+      "equation_used": true,
+      "usage_level": "theoretical_model_equation_used_not_evaluated_data"
+    },
+    {
+      "process": "Cu Ar* Penning ionization (online Ar* pool absent)",
+      "bucket": "missing_or_blocked",
+      "status": "blocked_no_ar_star_state_in_online_irm",
+      "process_ids": [
+        "cu_penning_ar_metastable"
+      ],
+      "data_acquired": false,
+      "code_wired": false,
+      "equation_used": false,
+      "usage_level": "data_not_acquired"
+    },
+    {
+      "process": "Ar* quenching (electron/atom/wall)",
+      "bucket": "missing_or_blocked",
+      "status": "blocked_missing_data",
+      "process_ids": [],
+      "data_acquired": false,
+      "code_wired": false,
+      "equation_used": false,
+      "usage_level": "data_not_acquired"
+    }
+  ],
+  "tri_level_status_legend": {
+    "data_acquired": "dataset/process present in loaded dataset or theoretical metadata available",
+    "code_wired": "code path exists in main IRM, offline diagnostic, or theoretical supplement",
+    "equation_used": "channel is actually evaluated in the main solver equation for the selected model mode"
+  },
+  "theoretical_models": [
+    {
+      "model_id": "screened_coulomb_born_elastic_v0.1",
+      "element": "Cu",
+      "atomic_number": 29,
+      "source_class": "theoretical",
+      "origin": "first_born_screened_coulomb_thomas_fermi",
+      "formula": "sigma_m(E) = 4*pi*Z^2*a0^2/K^4 * integral_0^(2K) x^3/(x^2+c^2)^2 dx; K=sqrt(E/Ry); c=Z^(1/3)/0.8853",
+      "screening_length_m": 1.5248446413329942e-11,
+      "scope_note": "First Born screened-Coulomb estimate, not evaluated data. Reliable as an order-of-magnitude transport/energy-loss estimate at intermediate energies; low-energy (<~1 eV) polarization, exchange and resonances are omitted. Use only with this explicit theoretical label.",
+      "not_for": "literature benchmark acceptance or evaluated elastic cross-section claim"
+    }
+  ],
+  "resolved_cu_back_coupled": true,
+  "all_missing_explicit": true,
+  "no_fabricated_rates": true,
+  "counts": {
+    "included": 7,
+    "offline_diagnostic": 1,
+    "missing_or_blocked": 3
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "arspec_root_exists": true,
+  "arspec_request_reader_hits": [
+    "core.py",
+    "pvd_bridge.py"
+  ],
+  "fixed_charge_state_constraint_signals": [],
+  "arspec_request_schema_supported": true,
+  "fixed_charge_state_population_constraint_supported": false,
+  "consumer_status": "BLOCKED_CONSUMER_SYNC_REQUIRED_NO_CR_REQUEST_READER_AND_NO_FIXED_CHARGE_STATE_CONSTRAINT",
+  "action": "PVD state/request files preserved; ArSpecTwin repository was not modified; simultaneous consumer-side development (versioned reader + fixed charge-state constraint) is required before end-to-end spectrum generation."
+}

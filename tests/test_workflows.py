@@ -160,7 +160,7 @@ def test_explicit_external_target_manifest_selection_and_mixed_credibility(tmp_p
     save_condition_config(condition, cpath)
     result = run_condition_config(cpath, output_dir=tmp_path / "out")
     state = load_plasma_state(tmp_path / "out" / "plasma_state.json")
-    assert result["data_selection"]["target_manifest"] == str(target_path)
+    assert result["data_selection"]["target_manifest"] == "external_targets.json"
     assert state.applicability["status"] == "mixed_synthetic_external_sources"
     classes = {c["source_class"] for c in state.applicability["data_credibility"]["components"]}
     assert classes == {"synthetic", "theoretical"}

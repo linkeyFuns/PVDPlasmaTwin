@@ -71,14 +71,30 @@ def build_collision_network_audit(
                 }
             )
     if "stepwise_ionization" in metal_kinds:
-        included.append(
-            {
-                "process": f"{element} stepwise ionization (lumped excited pool)",
-                "status": "included_in_10_state_irm_lumped",
-                "process_ids": metal_kinds["stepwise_ionization"],
-                "note": "Excited metal density is a lumped excited-state pool, not resolved 2D5/2, 2D3/2 and 2P levels.",
-            }
-        )
+        if resolved_cu_back_coupled and element.lower() == "cu":
+            included.append(
+                {
+                    "process": f"{element} stepwise ionization (resolved Cu metastable/2P levels)",
+                    "status": "included_in_optional_resolved_cu_irm",
+                    "process_ids": metal_kinds["stepwise_ionization"],
+                    "note": (
+                        "Resolved Cu stepwise ionization (2D5/2,2D3/2,2P) is used in metal_level_model='resolved_cu'; "
+                        "the legacy lumped 10-state IRM does not use these processes."
+                    ),
+                }
+            )
+        else:
+            included.append(
+                {
+                    "process": f"{element} stepwise ionization (lumped excited pool)",
+                    "status": "available_not_used_in_legacy_10_state_irm",
+                    "process_ids": metal_kinds["stepwise_ionization"],
+                    "note": (
+                        "Processes are stored in the dataset but the legacy 10-state lumped IRM only calls ground "
+                        "metal ionization and lumped excitation; stepwise ionization is not used in the actual equations."
+                    ),
+                }
+            )
     if "elastic_momentum_transfer" in metal_kinds:
         included.append(
             {
@@ -97,33 +113,59 @@ def build_collision_network_audit(
             if "process_id" in entry
         )
         if element.lower() == "cu":
-            offline.append(
-                {
-                    "process": "Cu resolved metastable dynamics and stepwise ionization",
-                    "status": "available_offline_diagnostic_not_10_state_irm",
-                    "process_ids": [
-                        "cu_excitation_2d5_2",
-                        "cu_excitation_2d3_2",
-                        "cu_excitation_2p",
-                        "cu_mixing_2d5_to_2d3",
-                        "cu_stepwise_ionization_2d5",
-                        "cu_stepwise_ionization_2d3",
-                        "cu_stepwise_ionization_2p",
-                    ],
-                    "note": (
-                        "Periodic reduced Cu(2D5,2D3,2P) ODE is driven one-way by the IRM trajectory; "
-                        "not back-coupled into the 10-state IRM and valid only in the published Cu Te window [1, 7] eV."
-                    ),
-                }
-            )
-            if "cu_charge_transfer_ar_plus" in cu_heavy_ids:
-                offline.append(
+            if resolved_cu_back_coupled:
+                resolved_ids = [
+                    "cu_excitation_2d5_2",
+                    "cu_excitation_2d3_2",
+                    "cu_excitation_2p",
+                    "cu_mixing_2d5_to_2d3",
+                    "cu_stepwise_ionization_2d5",
+                    "cu_stepwise_ionization_2d3",
+                    "cu_stepwise_ionization_2p",
+                ] + [
+                    pid for pid in cu_heavy_ids if pid == "cu_charge_transfer_ar_plus"
+                ]
+                included.append(
                     {
-                        "process": "Cu Ar+ charge transfer and Ar* Penning ionization",
-                        "status": "available_offline_diagnostic_not_10_state_irm",
-                        "process_ids": [pid for pid in cu_heavy_ids if pid in ("cu_charge_transfer_ar_plus", "cu_penning_ar_metastable")],
+                        "process": "Cu resolved-level IRM back-coupled metastables, stepwise ionization and Ar+ charge transfer",
+                        "status": "included_in_optional_resolved_cu_irm",
+                        "process_ids": resolved_ids,
+                        "note": (
+                            "Optional metal_level_model='resolved_cu' back-couples ground/2D5/2/2D3/2 dynamically "
+                            "and 2P in QSS (ns radiative lifetime), with Ar+ charge transfer; legacy lumped 10-state "
+                            "IRM does not use these processes. Ar* Penning still requires an Ar* population "
+                            "(absent in 10/14-state IRM) and remains offline/blocked."
+                        ),
                     }
                 )
+            else:
+                offline.append(
+                    {
+                        "process": "Cu resolved metastable dynamics and stepwise ionization",
+                        "status": "available_offline_diagnostic_not_10_state_irm",
+                        "process_ids": [
+                            "cu_excitation_2d5_2",
+                            "cu_excitation_2d3_2",
+                            "cu_excitation_2p",
+                            "cu_mixing_2d5_to_2d3",
+                            "cu_stepwise_ionization_2d5",
+                            "cu_stepwise_ionization_2d3",
+                            "cu_stepwise_ionization_2p",
+                        ],
+                        "note": (
+                            "Periodic reduced Cu(2D5,2D3,2P) ODE is driven one-way by the IRM trajectory; "
+                            "not back-coupled into the 10-state IRM and valid only in the published Cu Te window [1, 7] eV."
+                        ),
+                    }
+                )
+                if "cu_charge_transfer_ar_plus" in cu_heavy_ids:
+                    offline.append(
+                        {
+                            "process": "Cu Ar+ charge transfer and Ar* Penning ionization",
+                            "status": "available_offline_diagnostic_not_10_state_irm",
+                            "process_ids": [pid for pid in cu_heavy_ids if pid in ("cu_charge_transfer_ar_plus", "cu_penning_ar_metastable")],
+                        }
+                    )
     offline.append(
         {
             "process": "Ar* stepwise ionization (BEB theoretical cross section / optional lumped pool)",
@@ -162,38 +204,32 @@ def build_collision_network_audit(
                     "blocking_reason": "No heavy-particle rate available in the loaded reduced table.",
                 }
             )
-        else:
-            if resolved_cu_back_coupled:
-                offline.append(
-                    {
-                        "process": "Cu resolved-level IRM back-coupled metastables and Ar+ charge transfer",
-                        "status": "included_in_optional_resolved_cu_irm",
-                        "process_ids": [
-                            "cu_excitation_2d5_2", "cu_excitation_2d3_2", "cu_excitation_2p",
-                            "cu_mixing_2d5_to_2d3", "cu_stepwise_ionization_2d5",
-                            "cu_stepwise_ionization_2d3", "cu_stepwise_ionization_2p",
-                            "cu_charge_transfer_ar_plus",
-                        ],
-                        "note": (
-                            "Optional metal_level_model='resolved_cu' couples ground/2D5/2/2D3/2 dynamically, "
-                            "2P in QSS (ns radiative lifetime), and Ar+ charge transfer; Ar* Penning still "
-                            "requires an Ar* population (absent in 10/14-state IRM) and remains offline/blocked."
-                        ),
-                    }
-                )
-            else:
-                # Document the remaining IRM coupling gap for the legacy lumped mode.
-                missing.append(
-                    {
-                        "process": "Cu heavy-particle losses coupled into 10-state IRM",
-                        "status": "blocked_not_coupled_in_10_state_irm",
-                        "requirement_id": "DATA-CU-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
-                        "blocking_reason": (
-                            "Table rates exist in the offline reduced-network diagnostic, but the legacy lumped "
-                            "10-state IRM does not carry resolved Cu metastable or Ar* populations."
-                        ),
-                    }
-                )
+        if resolved_cu_back_coupled and "cu_penning_ar_metastable" in cu_heavy_ids:
+            missing.append(
+                {
+                    "process": "Cu Ar* Penning ionization (online Ar* pool absent)",
+                    "status": "blocked_no_ar_star_state_in_online_irm",
+                    "requirement_id": "DATA-CU-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
+                    "process_ids": ["cu_penning_ar_metastable"],
+                    "blocking_reason": (
+                        "Optional resolved_cu couples Ar+ charge transfer online, but no dynamic Ar* "
+                        "population state exists in the online 10/14-state IRM; Penning remains offline/blocked."
+                    ),
+                }
+            )
+        if not resolved_cu_back_coupled:
+            # Document the remaining IRM coupling gap for the legacy lumped mode.
+            missing.append(
+                {
+                    "process": "Cu heavy-particle losses coupled into 10-state IRM",
+                    "status": "blocked_not_coupled_in_10_state_irm",
+                    "requirement_id": "DATA-CU-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
+                    "blocking_reason": (
+                        "Table rates exist in the offline reduced-network diagnostic, but the legacy lumped "
+                        "10-state IRM does not carry resolved Cu metastable or Ar* populations."
+                    ),
+                }
+            )
     else:
         missing.append(
             {
@@ -220,6 +256,63 @@ def build_collision_network_audit(
         }
     )
 
+    def _classify(entry: dict[str, Any], *, bucket: str) -> dict[str, Any]:
+        status = str(entry.get("status", ""))
+        has_theoretical = bool(entry.get("theoretical_supplement"))
+        if bucket == "included":
+            data_acquired = True
+            code_wired = True
+            equation_used = status in (
+                "included_in_10_state_irm",
+                "included_in_10_state_irm_lumped",
+                "included_in_optional_resolved_cu_irm",
+            ) and "not_used" not in status
+        elif bucket == "offline":
+            data_acquired = True
+            code_wired = True
+            equation_used = status == "included_in_optional_resolved_cu_irm"
+        else:
+            data_acquired = has_theoretical and bool(include_theoretical_metal_elastic)
+            code_wired = has_theoretical
+            equation_used = has_theoretical and bool(include_theoretical_metal_elastic)
+        if "missing" in status or "blocked" in status:
+            usage_level = (
+                "theoretical_model_equation_used_not_evaluated_data"
+                if equation_used else (
+                    "code_wired_data_missing" if code_wired else "data_not_acquired"
+                )
+            )
+        elif not equation_used and bucket == "included":
+            usage_level = "data_acquired_and_loaded_not_equation_used"
+        elif bucket == "offline" and not equation_used:
+            usage_level = "data_acquired_code_wired_offline_not_irm_equation"
+        else:
+            usage_level = "data_acquired_code_wired_equation_used"
+        out = dict(entry)
+        out["data_acquired"] = bool(data_acquired)
+        out["code_wired"] = bool(code_wired)
+        out["equation_used"] = bool(equation_used)
+        out["usage_level"] = usage_level
+        return out
+
+    included = [_classify(e, bucket="included") for e in included]
+    offline = [_classify(e, bucket="offline") for e in offline]
+    missing = [_classify(e, bucket="missing") for e in missing]
+    usage_matrix = []
+    for bucket_name, entries in (("included", included), ("offline_diagnostic", offline), ("missing_or_blocked", missing)):
+        for e in entries:
+            usage_matrix.append(
+                {
+                    "process": e.get("process"),
+                    "bucket": bucket_name,
+                    "status": e.get("status"),
+                    "process_ids": e.get("process_ids", []),
+                    "data_acquired": e["data_acquired"],
+                    "code_wired": e["code_wired"],
+                    "equation_used": e["equation_used"],
+                    "usage_level": e["usage_level"],
+                }
+            )
     return {
         "target_element": element,
         "ar_dataset_id": str(getattr(ar_dataset, "dataset_id", "")),
@@ -231,6 +324,12 @@ def build_collision_network_audit(
         "included_channels": included,
         "offline_diagnostic_channels": offline,
         "missing_or_blocked_channels": missing,
+        "channel_usage_matrix": usage_matrix,
+        "tri_level_status_legend": {
+            "data_acquired": "dataset/process present in loaded dataset or theoretical metadata available",
+            "code_wired": "code path exists in main IRM, offline diagnostic, or theoretical supplement",
+            "equation_used": "channel is actually evaluated in the main solver equation for the selected model mode",
+        },
         "theoretical_models": theoretical_models,
         "resolved_cu_back_coupled": bool(resolved_cu_back_coupled),
         "all_missing_explicit": True,
