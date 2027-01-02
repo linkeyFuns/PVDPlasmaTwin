@@ -302,7 +302,7 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 - **WP1**：新增真正 5 态 `SingleZoneIrmModel`（Al Raadu @50us 单区 8.33eV/3.16e19/0.275/0.930 vs 双区 5.24eV/7.81e18/0.342/0.405；Cu CaseI @40us 2.19eV/2.85e19/0.998/0.999 vs 双区 1.82eV/9.30e18/0.989/0.996）；新增 `control_mode=voltage` + `circuit_model=series_resistance`，Cu Case I R_s=20Ω 23 周期，预测峰值 9.30A vs 参考 20.59A，E_supply 0.14425J = E_delivered 0.10722J + E_resistor 0.03702J（误差 6.3e-9），closure 4.7e-6；真实 Case I resolved 全周期第 3 周期非有限，如实记录 BLOCKED。
 - **WP2**：Cu Ar 稀化消融 rc=0→0.003、0.1→0.111、0.25→0.252、0.5→0.442、1→0.692、2→0.908、5→0.996、10→0.999；gas exchange 消融记录；定量归因有效稀化耦合支配，未标定/拟合文献耗尽系数。
 - **WP3**：三级通道审计完成；Ar* 动态池/在线 Penning、Cu 高激发态、Al 分辨能级、高能电子群仍阻塞。
-- **WP4**：162 组 Al/Cu 单脉冲参数扫描（压力/电压/脉宽/周期频率 duty/target），120 完成/42 求解失败，非维持/失败 162/162（0 组全程维持，点火建立阶段供给不足）；相图与敏感性排序输出。
+- **WP4**：162 组 Al/Cu 单脉冲参数扫描（压力/电压/脉宽/周期频率 duty/target），120 完成/42 数值失败；完成样本均非维持（0 组全程维持，点火建立阶段供给不足），数值失败独立为未知；相图与敏感性排序输出。
 - **WP5**：三案例 PlasmaState + ArSpec 请求；Ar–Cu 受限波形派生态仅本地 `data_local/phase13/`；ArSpecTwin 消费端无 reader/固定各价态布居约束，BLOCKED（未修改对方仓库）。
 
 **Phase 13 状态**：Gate `PARTIAL_PASS_ARSPEC_CONSUMER_AND_RESOLVED_CASE1_BLOCKED_WP3_GAPS`；WP0/单区/电路/稀化消融/扫描/状态请求/路径检查通过；真实 Case I resolved 全周期与 ArSpecTwin 消费端及 WP3 在线通道阻塞；器件级验证 BLOCKED。

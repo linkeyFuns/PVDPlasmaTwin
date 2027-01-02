@@ -453,6 +453,8 @@ def main(argv=None) -> int:
         e_del = float(s.get("electrical_energy_per_pulse_J", 0.0))
         e_res = float(s.get("series_resistor_energy_per_pulse_J", 0.0))
         budget_rel_err = abs(e_sup - (e_del + e_res)) / max(abs(e_sup), abs(e_del), e_res, 1e-30)
+        circuit_kcl_residual = float(s.get("max_circuit_kcl_relative_residual", 0.0))
+        circuit_voltage_residual = float(s.get("max_circuit_voltage_residual_V", 0.0))
         circuit_ok = bool(
             circuit_conv
             and s.get("peak_effective_current_A", 0.0) > 0.0
@@ -460,6 +462,8 @@ def main(argv=None) -> int:
             and budget_rel_err < 1e-4
             and circuit_solution.period_metrics["max_closure_relative"] < 1e-5
             and circuit_solution.period_metrics["pulse_energy_imbalance_relative"] < 1e-4
+            and circuit_kcl_residual < 1e-8
+            and circuit_voltage_residual < 1e-9
         )
         circuit_value = {
             "converged": True,
@@ -473,6 +477,9 @@ def main(argv=None) -> int:
             "electrical_energy_delivered_J": e_del,
             "series_resistor_energy_J": e_res,
             "budget_relative_error": budget_rel_err,
+            "max_circuit_kcl_relative_residual": circuit_kcl_residual,
+            "max_circuit_voltage_residual_V": circuit_voltage_residual,
+            "circuit_voltage_limited_sample_count": s.get("circuit_voltage_limited_sample_count"),
             "peak_Te_ir_eV": s.get("peak_Te_ir_eV"),
             "min_Te_ir_eV": s.get("min_Te_ir_eV"),
             "peak_ne_ir_m3": s.get("peak_ne_ir_m3"),
@@ -491,7 +498,7 @@ def main(argv=None) -> int:
         "WP1: voltage-controlled predicted-current series-resistance circuit case with full circuit energy budget (no forced input current)",
         circuit_ok,
         circuit_value,
-        "converges; predicted current positive and below waveform reference; E_supply=E_delivered+I^2R; closure<1e-5; energy imbalance<1e-4",
+        "converges; predicted current positive and below waveform reference; E_supply=E_delivered+I^2R; closure<1e-5; energy imbalance<1e-4; circuit KCL residual<1e-8; voltage residual<1e-9 V",
         "results/phase13/tables/circuit_predicted_case.json",
         validation_type="wp1_circuit_coupling",
     )
@@ -698,14 +705,18 @@ def main(argv=None) -> int:
                                 # deficit is retained separately.
                                 "non_maintainable": not maintained_main,
                                 "non_maintainable_any_active_sample": not maintained_strict,
+                                "maintenance_classification": (
+                                    "maintained" if maintained_main else "non_maintainable"
+                                ),
                             })
                         except Exception as exc:
                             row.update({
                                 "status": "failed", "error": str(exc)[:300],
-                                "maintained_active_phase": False,
-                                "maintained_main_current_phase": False,
-                                "non_maintainable": True,
-                                "non_maintainable_any_active_sample": True,
+                                "maintained_active_phase": None,
+                                "maintained_main_current_phase": None,
+                                "non_maintainable": False,
+                                "non_maintainable_any_active_sample": None,
+                                "maintenance_classification": "numerical_failure_unknown",
                             })
                         scan_rows.append(row)
     scan_elapsed = time.perf_counter() - scan_started
@@ -744,11 +755,16 @@ def main(argv=None) -> int:
     if not sensitivity_frame.empty:
         sensitivity_rows = sensitivity_frame.to_dict("records")
     _write_csv(TABLES / "parameter_scan_sensitivity_ranking.csv", sensitivity_frame)
-    non_maintainable_count = int(scan_frame["non_maintainable"].astype(bool).sum()) if "non_maintainable" in scan_frame.columns else 0
-    strict_non_maintainable_count = int(scan_frame["non_maintainable_any_active_sample"].astype(bool).sum()) if "non_maintainable_any_active_sample" in scan_frame.columns else None
-    completed_maintained_count = int(completed["maintained_main_current_phase"].astype(bool).sum()) if not completed.empty and "maintained_main_current_phase" in completed.columns else 0
-    n_unclassified = int(len(scan_rows) - non_maintainable_count - completed_maintained_count)
-    scan_ok = bool(len(scan_rows) >= 100 and len(completed) >= 100 and n_unclassified == 0)
+    classification = scan_frame["maintenance_classification"] if "maintenance_classification" in scan_frame.columns else pd.Series(dtype=str)
+    non_maintainable_count = int((classification == "non_maintainable").sum())
+    failed_unknown_count = int((classification == "numerical_failure_unknown").sum())
+    completed_maintained_count = int((classification == "maintained").sum())
+    strict_non_maintainable_count = (
+        int(scan_frame["non_maintainable_any_active_sample"].fillna(False).astype(bool).sum())
+        if "non_maintainable_any_active_sample" in scan_frame.columns else None
+    )
+    n_unclassified = int(len(scan_rows) - non_maintainable_count - failed_unknown_count - completed_maintained_count)
+    scan_ok = bool(len(scan_rows) >= 100 and len(completed) >= 100 and n_unclassified == 0 and failed_unknown_count == len(scan_rows) - len(completed))
     add(
         "P13-WP4-PARAMETER-SCAN-01",
         "WP4: systematic Al/Cu parameter scan across pressure, voltage, pulse width, period/frequency/duty/target (>=100 cases), phase map and sensitivity ranking",
@@ -761,9 +777,10 @@ def main(argv=None) -> int:
             "non_maintainable_count": non_maintainable_count,
             "non_maintainable_fraction": float(scan_frame["non_maintainable"].astype(bool).mean()) if "non_maintainable" in scan_frame.columns else None,
             "strict_non_maintainable_any_active_sample_count": strict_non_maintainable_count,
+            "failed_unknown_count": failed_unknown_count,
             "completed_maintained_count": completed_maintained_count,
             "unclassified_count": n_unclassified,
-            "maintenance_criterion": "main-current plateau samples (I_input >= 25% peak input); strict any-active-sample deficit reported separately",
+            "maintenance_criterion": "main-current plateau samples (I_input >= 25% peak input); strict any-active-sample deficit reported separately; numerical failures classified unknown, not non-maintainable",
             "sensitivity_ranking": sensitivity_rows,
             "scan_model_scope": "two-zone 10-state lumped IRM single-pulse scan; resolved_Cu/low-Te not used in bulk scan",
         },

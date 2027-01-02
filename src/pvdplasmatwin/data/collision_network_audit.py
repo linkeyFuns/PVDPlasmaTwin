@@ -123,8 +123,7 @@ def build_collision_network_audit(
                     "cu_stepwise_ionization_2d3",
                     "cu_stepwise_ionization_2p",
                 ] + [
-                    pid for pid in cu_heavy_ids
-                    if pid in ("cu_charge_transfer_ar_plus", "cu_penning_ar_metastable")
+                    pid for pid in cu_heavy_ids if pid == "cu_charge_transfer_ar_plus"
                 ]
                 included.append(
                     {
@@ -203,6 +202,19 @@ def build_collision_network_audit(
                     "status": "blocked_missing_data",
                     "requirement_id": "DATA-CU-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
                     "blocking_reason": "No heavy-particle rate available in the loaded reduced table.",
+                }
+            )
+        if resolved_cu_back_coupled and "cu_penning_ar_metastable" in cu_heavy_ids:
+            missing.append(
+                {
+                    "process": "Cu Ar* Penning ionization (online Ar* pool absent)",
+                    "status": "blocked_no_ar_star_state_in_online_irm",
+                    "requirement_id": "DATA-CU-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
+                    "process_ids": ["cu_penning_ar_metastable"],
+                    "blocking_reason": (
+                        "Optional resolved_cu couples Ar+ charge transfer online, but no dynamic Ar* "
+                        "population state exists in the online 10/14-state IRM; Penning remains offline/blocked."
+                    ),
                 }
             )
         if not resolved_cu_back_coupled:

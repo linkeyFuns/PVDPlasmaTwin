@@ -26,7 +26,7 @@
           "included_in_optional_resolved_cu_irm"
         ],
         "resolved_cu_audit_equation_used": true,
-        "audit_matrix_rows": 10
+        "audit_matrix_rows": 11
       },
       "threshold": "wrong sample time -> NOT_MATCHED; tri-level fields complete; legacy stepwise not marked equation-used",
       "evidence": "results/phase13/tables/wp0_review_fixes.json"
@@ -82,29 +82,33 @@
       "name": "WP1: voltage-controlled predicted-current series-resistance circuit case with full circuit energy budget (no forced input current)",
       "value": {
         "converged": true,
-        "elapsed_s": 47.30255559999932,
-        "n_periods": 23,
+        "elapsed_s": 107.29644600000029,
+        "n_periods": 30,
         "peak_input_current_A": 20.58616090407281,
-        "peak_predicted_effective_current_A": 9.29736072839012,
-        "peak_bohm_supply_A": 9.297360944826817,
-        "peak_series_resistor_loss_W": 1728.818330276217,
-        "electrical_energy_from_supply_J": 0.14424594891313844,
-        "electrical_energy_delivered_J": 0.10722497314096238,
-        "series_resistor_energy_J": 0.03702097667527859,
-        "budget_relative_error": 6.26085199620632e-09,
-        "peak_Te_ir_eV": 3.440379620636048,
-        "min_Te_ir_eV": 0.029536794528096703,
-        "peak_ne_ir_m3": 1.7531294505744566e+19,
-        "closure_relative": 4.701096014839998e-06,
-        "energy_imbalance_relative": 7.759946078479664e-07,
+        "peak_predicted_effective_current_A": 9.292842380826652,
+        "peak_bohm_supply_A": 9.29284238082665,
+        "peak_series_resistor_loss_W": 1727.1383902977593,
+        "electrical_energy_from_supply_J": 0.14357254403117653,
+        "electrical_energy_delivered_J": 0.10680467722270659,
+        "series_resistor_energy_J": 0.03676786680846994,
+        "budget_relative_error": 0.0,
+        "max_circuit_kcl_relative_residual": 2.5669830194508813e-13,
+        "max_circuit_voltage_residual_V": 0.0,
+        "circuit_voltage_limited_sample_count": 1,
+        "peak_Te_ir_eV": 3.4502781911632,
+        "min_Te_ir_eV": 0.030263795503264124,
+        "peak_ne_ir_m3": 1.750693449977047e+19,
+        "closure_relative": 4.3032390237854074e-06,
+        "energy_imbalance_relative": 7.568386832381701e-07,
         "credible_main": true,
-        "credible_full": true,
+        "credible_full": false,
         "physical_validity_status": "valid_model_scope_with_low_te_cross_section_extension",
         "status_flags": [
-          "low_temperature_cross_section_extension_active"
+          "low_temperature_cross_section_extension_active",
+          "predicted_current_zero_at_some_active_sample"
         ]
       },
-      "threshold": "converges; predicted current positive and below waveform reference; E_supply=E_delivered+I^2R; closure<1e-5; energy imbalance<1e-4",
+      "threshold": "converges; predicted current positive and below waveform reference; E_supply=E_delivered+I^2R; closure<1e-5; energy imbalance<1e-4; circuit KCL residual<1e-8; voltage residual<1e-9 V",
       "evidence": "results/phase13/tables/circuit_predicted_case.json"
     },
     {
@@ -115,8 +119,8 @@
       "name": "WP1: real Cu Case I 560 Hz resolved-Cu low-Te full-period attempt",
       "value": {
         "converged": false,
-        "elapsed_s": 3.9738676999986637,
-        "error": "period 3/15: periodic integration failed: state must contain only finite values",
+        "elapsed_s": 8.89213970000128,
+        "error": "period 3/15: periodic integration failed: state must contain only finite values: ir_cu_2d5_density_m3=inf",
         "event": null,
         "period_index": 3,
         "last_time_s": 0.0,
@@ -337,10 +341,10 @@
         "cu_audit_counts": {
           "included": 7,
           "offline_diagnostic": 1,
-          "missing_or_blocked": 2
+          "missing_or_blocked": 3
         },
         "legacy_stepwise_state": "available_not_used_in_legacy_10_state_irm",
-        "matrix_rows": 10
+        "matrix_rows": 11
       },
       "threshold": "tri-level status complete; online Ar* pool/Penning, Cu high levels, Al resolved levels and hot-electron group remain explicitly blocked/not yet implemented (not fabricated)",
       "evidence": "results/phase13/tables/collision_usage_audit.json"
@@ -355,13 +359,14 @@
         "n_cases": 162,
         "n_completed": 120,
         "n_failed": 42,
-        "elapsed_s": 34.46946219999518,
-        "non_maintainable_count": 162,
-        "non_maintainable_fraction": 1.0,
-        "strict_non_maintainable_any_active_sample_count": 162,
+        "elapsed_s": 70.86990279999736,
+        "non_maintainable_count": 120,
+        "non_maintainable_fraction": 0.7407407407407407,
+        "strict_non_maintainable_any_active_sample_count": 120,
+        "failed_unknown_count": 42,
         "completed_maintained_count": 0,
         "unclassified_count": 0,
-        "maintenance_criterion": "main-current plateau samples (I_input >= 25% peak input); strict any-active-sample deficit reported separately",
+        "maintenance_criterion": "main-current plateau samples (I_input >= 25% peak input); strict any-active-sample deficit reported separately; numerical failures classified unknown, not non-maintainable",
         "sensitivity_ranking": [
           {
             "parameter": "duty_fraction",
@@ -502,10 +507,10 @@
             "state_id": "phase13-ar-cu-hipims-predicted-circuit",
             "n_times": 61,
             "quasineutrality_max_rel_residual": 0.0,
-            "Te_min_eV": 0.029536794528096703,
-            "Te_max_eV": 2.849708040991989,
-            "ne_min_m3": 9.027953493509664e+16,
-            "ne_max_m3": 1.7110696714088278e+19,
+            "Te_min_eV": 0.030263795503264124,
+            "Te_max_eV": 2.8541375109379996,
+            "ne_min_m3": 8.93069074589858e+16,
+            "ne_max_m3": 1.6831330083300725e+19,
             "species": [
               "Ar",
               "Ar+",
@@ -533,9 +538,12 @@
       "name": "WP5: ArSpecTwin consumer boundary probe for fixed charge-state populations and end-to-end spectrum chain",
       "value": {
         "arspec_root_exists": true,
-        "arspec_request_reader_hits": [],
+        "arspec_request_reader_hits": [
+          "core.py",
+          "pvd_bridge.py"
+        ],
         "fixed_charge_state_constraint_signals": [],
-        "arspec_request_schema_supported": false,
+        "arspec_request_schema_supported": true,
         "fixed_charge_state_population_constraint_supported": false,
         "consumer_status": "BLOCKED_CONSUMER_SYNC_REQUIRED_NO_CR_REQUEST_READER_AND_NO_FIXED_CHARGE_STATE_CONSTRAINT",
         "action": "PVD state/request files preserved; ArSpecTwin repository was not modified; simultaneous consumer-side development (versioned reader + fixed charge-state constraint) is required before end-to-end spectrum generation."

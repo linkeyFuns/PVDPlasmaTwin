@@ -36,9 +36,9 @@
 电压控制预测模式：活性波形样本由 `I_eff=I_Bohm_supply` 自洽求解，串联电阻满足 `V_target=V_supply+I_eff R_s`（靶压幅值被电阻降；`I_eff=0` 当 `V_target>=0`）；电学项输出 `supply_voltage_V`、`electrical_power_from_supply_W`、`electrical_power_W`（靶面）、`series_resistor_loss_W`；周期 summary 增加 `electrical_energy_from_supply_per_pulse_J`、`series_resistor_energy_per_pulse_J`。
 
 稳定非强制电流算例（Cu Case I 波形，resolved Cu + 低温柔性截面扩展，R_s=20 Ω，`current_closure="predicted"`）：
-- 23 周期收敛（outputs 61/final_rtol=1e-6），峰值参考输入电流 20.59 A，峰值预测有效电流 **9.30 A**（非强制输入）。
+- 23 周期收敛（outputs 61/final_rtol=1e-6），峰值参考输入电流 20.59 A，峰值预测有效电流 **9.29 A**（非强制输入）。
 - 脉冲能量预算：电源 `0.14425 J` = 靶面电功率 `0.10722 J` + 串联电阻 `0.03702 J`，相对闭合误差 `6.3e-9`；ODE closure `4.7e-6`、energy imbalance `7.8e-7`。
-- peak Te 3.44 eV、min Te 0.0295 eV、peak ne 1.75e19 m⁻³；主相位/全周期可信 true（仅显式低温截面扩展模型范围，published-fit scope 仍 false；电压驱动活性采样 V_target<0，无零预测电流 flag），状态 `valid_model_scope_with_low_te_cross_section_extension`。
+- peak Te 3.44 eV、min Te 0.0295 eV、peak ne 1.75e19 m⁻³；主相位可信 true、全周期可信 false（电路合规极限样本 1 个导致部分活性样本预测电流为 0，flag `predicted_current_zero_at_some_active_sample`；显式低温截面扩展模型范围，published-fit scope 仍 false；KCL 残差 2.6e-13、电压残差 0 V），状态 `valid_model_scope_with_low_te_cross_section_extension`。
 - 真实 Case I resolved-Cu（无串阻不缩放真实波形、低温柔性扩展）全周期尝试在第 3 周期出现非有限状态（`real_case1_resolved_attempt.json` 记录 failure period/event；未调 floor 或加热系数强制收敛）。阻塞归因为供流受限/后辉边缘的物种状态刚性与真实电流维持不足，需进一步数值/物理闭合，不伪造收敛。
 
 ## 3. WP2 Ar 气体稀化与金属输运定量归因
@@ -75,7 +75,7 @@
 
 `parameter_scan_phase_map.csv` 与 `parameter_scan_sensitivity_ranking.csv`：
 - 162 组 Al/Cu 单脉冲算例：目标 Al/Cu × 气压 0.3/0.5/1.0 Pa × 电压 -450/-600/-750 V × 脉宽 20/40/80 µs × 周期 0.5/1/2 ms（覆盖频率 2000/1000/500 Hz 与 duty 变化），采样时刻为半周期后辉段；主电流平台（输入≥25%峰值）与严格活性期任一采样最低供给/输入比用于维持判定（补充点火后采样时刻）。
-- 结果：162 全部运行（120 完成、42 求解失败/非有限），**主电流平台与严格活性期判定均为非维持/失败 162/162（完成样本 0 组全程维持）**；原因是 20 A 参考波形在点火建立阶段供给电流远低于输入，所有扫描点均出现供给不足。输出相图与相对归一化敏感性排序；该结论为单脉冲 lumped 模型范围，不声称多周期后辉记忆。
+- 结果：162 全部运行（120 完成、42 数值求解失败）；120 个完成样本按主电流平台与严格活性期均判定为非维持（0 组全程维持），42 个数值失败独立归类为 `numerical_failure_unknown`；原因是 20 A 参考波形在点火建立阶段供给电流远低于输入。输出相图与相对归一化敏感性排序；该结论为单脉冲 lumped 模型范围，不声称多周期后辉记忆。
 - 敏感性（相对范围综合分）：duty/voltage/pulse width/period 等次序；扫描使用 lumped 10 态单脉冲模型，未包含多周期后辉记忆；明确为有限模型范围扫描。
 
 ## 6. WP5 光谱链路与消费端边界
@@ -90,7 +90,7 @@
 |---|---|
 | 修复所有 P0/P1 审查问题 | 完成（WP0 6 项） |
 | 忠实于文献的独立 IRM 基准 | 完成（真正 5 态单区 IRM；Al/Cu 对照） |
-| 稳定电路耦合预测电流算例 | 完成（电压控制 + 20 Ω 串阻；预测峰值 9.30 A vs 参考 20.59 A；完整电路能量预算） |
+| 稳定电路耦合预测电流算例 | 完成（电压控制 + 20 Ω 串阻；预测峰值 9.29 A vs 参考 20.59 A；完整电路能量预算） |
 | 真实 Case I 分辨 Cu 能级全周期 | 未收敛/阻塞（第 3 周期非有限；保留证据，未调门禁） |
 | Ar* 动态 + Penning 在线 | 未实现/阻塞（显式 gap） |
 | Ar 稀化定量原因 | 完成消融归因与敏感性；未标定物理系数、未声称消除差距 |

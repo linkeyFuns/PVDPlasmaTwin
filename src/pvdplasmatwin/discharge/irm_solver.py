@@ -1060,6 +1060,18 @@ def solve_periodic_hipims(
             float(fine_array("electrical_power_from_supply_W").max())
             if "electrical_power_from_supply_W" in fine_diagnostics.columns else float(fine_array("electrical_power_W").max())
         ),
+        "max_circuit_kcl_relative_residual": (
+            float(np.max(np.abs(fine_diagnostics["circuit_kcl_relative_residual"].to_numpy(dtype=float))))
+            if "circuit_kcl_relative_residual" in fine_diagnostics.columns else 0.0
+        ),
+        "max_circuit_voltage_residual_V": (
+            float(np.max(np.abs(fine_diagnostics["circuit_voltage_residual_V"].to_numpy(dtype=float))))
+            if "circuit_voltage_residual_V" in fine_diagnostics.columns else 0.0
+        ),
+        "circuit_voltage_limited_sample_count": (
+            int(fine_diagnostics["circuit_voltage_limited"].astype(bool).sum())
+            if "circuit_voltage_limited" in fine_diagnostics.columns else 0
+        ),
         "circuit_model": str(model.params.circuit_model),
         "series_resistance_ohm": float(model.params.series_resistance_ohm),
         "control_mode": str(model.params.control_mode),

@@ -137,8 +137,7 @@
         "cu_stepwise_ionization_2d5",
         "cu_stepwise_ionization_2d3",
         "cu_stepwise_ionization_2p",
-        "cu_charge_transfer_ar_plus",
-        "cu_penning_ar_metastable"
+        "cu_charge_transfer_ar_plus"
       ],
       "note": "Optional metal_level_model='resolved_cu' back-couples ground/2D5/2/2D3/2 dynamically and 2P in QSS (ns radiative lifetime), with Ar+ charge transfer; legacy lumped 10-state IRM does not use these processes. Ar* Penning still requires an Ar* population (absent in 10/14-state IRM) and remains offline/blocked.",
       "data_acquired": true,
@@ -171,6 +170,19 @@
       "code_wired": true,
       "equation_used": true,
       "usage_level": "theoretical_model_equation_used_not_evaluated_data"
+    },
+    {
+      "process": "Cu Ar* Penning ionization (online Ar* pool absent)",
+      "status": "blocked_no_ar_star_state_in_online_irm",
+      "requirement_id": "DATA-CU-EXCITATION-ELASTIC-CHARGE-EXCHANGE",
+      "process_ids": [
+        "cu_penning_ar_metastable"
+      ],
+      "blocking_reason": "Optional resolved_cu couples Ar+ charge transfer online, but no dynamic Ar* population state exists in the online 10/14-state IRM; Penning remains offline/blocked.",
+      "data_acquired": false,
+      "code_wired": false,
+      "equation_used": false,
+      "usage_level": "data_not_acquired"
     },
     {
       "process": "Ar* quenching (electron/atom/wall)",
@@ -275,8 +287,7 @@
         "cu_stepwise_ionization_2d5",
         "cu_stepwise_ionization_2d3",
         "cu_stepwise_ionization_2p",
-        "cu_charge_transfer_ar_plus",
-        "cu_penning_ar_metastable"
+        "cu_charge_transfer_ar_plus"
       ],
       "data_acquired": true,
       "code_wired": true,
@@ -302,6 +313,18 @@
       "code_wired": true,
       "equation_used": true,
       "usage_level": "theoretical_model_equation_used_not_evaluated_data"
+    },
+    {
+      "process": "Cu Ar* Penning ionization (online Ar* pool absent)",
+      "bucket": "missing_or_blocked",
+      "status": "blocked_no_ar_star_state_in_online_irm",
+      "process_ids": [
+        "cu_penning_ar_metastable"
+      ],
+      "data_acquired": false,
+      "code_wired": false,
+      "equation_used": false,
+      "usage_level": "data_not_acquired"
     },
     {
       "process": "Ar* quenching (electron/atom/wall)",
@@ -338,6 +361,6 @@
   "counts": {
     "included": 7,
     "offline_diagnostic": 1,
-    "missing_or_blocked": 2
+    "missing_or_blocked": 3
   }
 }

@@ -91,6 +91,7 @@ import math
 from typing import Any, Mapping
 
 import numpy as np
+from scipy.optimize import brentq
 from scipy.interpolate import PchipInterpolator
 
 from pvdplasmatwin.constants import (
@@ -664,6 +665,9 @@ class IrmDiagnostics:
     supply_voltage_V: float = 0.0
     series_resistor_loss_W: float = 0.0
     electrical_power_from_supply_W: float = 0.0
+    circuit_kcl_relative_residual: float = 0.0
+    circuit_voltage_residual_V: float = 0.0
+    circuit_voltage_limited: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return dict(self.__dict__)
@@ -1260,7 +1264,12 @@ class HipimsIrmModel:
         if arr.ndim != 1 or arr.size != self.state_size:
             raise ValueError(f"state must be a 1-D vector of length {self.state_size}; got shape {arr.shape}")
         if not np.all(np.isfinite(arr)):
-            raise ValueError("state must contain only finite values")
+            names = self.state_names
+            bad = [
+                f"{names[i] if i < len(names) else f'component_{i}'}={arr[i]}"
+                for i in range(arr.size) if not np.isfinite(arr[i])
+            ]
+            raise ValueError("state must contain only finite values: " + ", ".join(bad))
         values = tuple(float(v) for v in arr)
         n_g_ir, n_iA_ir, n_m_ir, n_iM_ir, w_ir = values[:5]
         n_g_b, n_iA_b, n_m_b, n_iM_b, w_b = values[5:10]
@@ -1422,40 +1431,84 @@ class HipimsIrmModel:
         current = current_wave
         series_resistance_loss_W = 0.0
         electrical_power_from_supply_W = 0.0
+        circuit_kcl_relative_residual = 0.0
+        circuit_voltage_residual_V = 0.0
+        circuit_voltage_limited = False
         if p.circuit_model == "series_resistance" and p.current_closure == "predicted":
             if voltage_wave < 0.0:
-                current_guess = 0.0
-                voltage_target = voltage_wave
-                bohm_supply = 0.0
-                gamma_latest = 0.0
-                for _ in range(25):
-                    voltage_target = voltage_wave + current_guess * p.series_resistance_ohm
+                r_series = float(p.series_resistance_ohm)
+                u_b = math.sqrt(max(te_ir, 0.0))
+                bohm_flux_base = p.target_edge_to_center_ratio * u_b * (
+                    n_iA_ir * self._bohm_ar + n_iM_ir * self._bohm_metal
+                )
+                prefactor = ELEMENTARY_CHARGE_C * p.target_area_m2 * bohm_flux_base
+
+                def _supply_at(voltage_target: float) -> tuple[float, float]:
                     if voltage_target >= 0.0:
-                        current_new = 0.0
-                        voltage_target = 0.0
-                        gamma_latest = 0.0
-                        bohm_supply = 0.0
-                        break
-                    probe_current = current_guess if current_guess > 0.0 else 1.0e-9
-                    probe = self.electrical_terms(voltage_target, probe_current, metal_ion_fraction=frac_m_flux)
-                    gamma_latest = float(probe["secondary_electron_yield"])
-                    u_b = math.sqrt(max(te_ir, 0.0))
-                    bohm_flux = p.target_edge_to_center_ratio * u_b * (
-                        n_iA_ir * self._bohm_ar + n_iM_ir * self._bohm_metal
+                        return 0.0, 0.0
+                    probe = self.electrical_terms(
+                        voltage_target, 1.0, metal_ion_fraction=frac_m_flux
                     )
-                    bohm_supply = float(
-                        ELEMENTARY_CHARGE_C * p.target_area_m2 * (1.0 + gamma_latest) * bohm_flux
-                    )
-                    current_new = max(bohm_supply, 0.0)
-                    if abs(current_new - current_guess) <= 1.0e-10 * max(current_new, 1.0):
-                        current_guess = current_new
-                        break
-                    current_guess = 0.5 * current_guess + 0.5 * current_new
-                effective_current = current_guess if voltage_target < 0.0 else 0.0
+                    gamma_probe = float(probe["secondary_electron_yield"])
+                    return max(prefactor * (1.0 + gamma_probe), 0.0), gamma_probe
+
+                current_upper = max(-voltage_wave / r_series, 0.0)
+                supply_zero, gamma_latest = _supply_at(voltage_wave)
+                circuit_voltage_limited = False
+                if supply_zero <= 0.0 or current_upper <= 0.0:
+                    effective_current = 0.0
+                    voltage_target = voltage_wave
+                    bohm_supply = 0.0
+                else:
+                    def _kcl_residual(current_trial: float) -> float:
+                        supply_trial, _ = _supply_at(voltage_wave + current_trial * r_series)
+                        return supply_trial - current_trial
+
+                    f_low = _kcl_residual(0.0)
+                    f_high = _kcl_residual(current_upper)
+                    if f_low < 0.0:
+                        raise ValueError(
+                            "series-resistance circuit KCL has negative supply margin at zero current "
+                            f"(f_low={f_low:.3e} A, V_wave={voltage_wave:.3f} V)"
+                        )
+                    if f_high >= 0.0:
+                        # The series circuit cannot drive the plasma-supplied current:
+                        # -V_wave/R_s is below the Bohm supply even at zero target bias.
+                        # Keep zero current with the undropped supply voltage V_wave
+                        # (KVL exact), and flag the circuit-limited sample.
+                        effective_current = 0.0
+                        voltage_target = voltage_wave
+                        circuit_voltage_limited = True
+                    else:
+                        effective_current = float(
+                            brentq(_kcl_residual, 0.0, current_upper, xtol=1e-13, rtol=1e-12, maxiter=100)
+                        )
+                        voltage_target = voltage_wave + effective_current * r_series
+                        if voltage_target >= 0.0:
+                            effective_current = 0.0
+                            voltage_target = voltage_wave
+                            circuit_voltage_limited = True
+                    bohm_supply = 0.0
                 voltage = voltage_target
                 elec = self.electrical_terms(voltage, effective_current, metal_ion_fraction=frac_m_flux)
-                series_resistance_loss_W = effective_current * effective_current * p.series_resistance_ohm
+                if supply_zero > 0.0 and current_upper > 0.0:
+                    bohm_supply = max(
+                        prefactor * (1.0 + float(elec["secondary_electron_yield"])), 0.0
+                    )
+                series_resistance_loss_W = effective_current * effective_current * r_series
                 electrical_power_from_supply_W = abs(voltage_wave) * effective_current
+                circuit_voltage_residual_V = abs(
+                    voltage - (voltage_wave + effective_current * r_series)
+                )
+                if circuit_voltage_limited:
+                    # Complementarity: circuit-limited current must not exceed plasma supply.
+                    circuit_kcl_relative_residual = max(effective_current - bohm_supply, 0.0) / max(
+                        abs(effective_current), abs(bohm_supply), 1.0e-30
+                    )
+                else:
+                    circuit_kcl_relative_residual = abs(effective_current - bohm_supply) / max(
+                        abs(effective_current), abs(bohm_supply), 1.0e-30
+                    )
             else:
                 effective_current = 0.0
                 bohm_supply = 0.0
@@ -1471,6 +1524,9 @@ class HipimsIrmModel:
         elec["supply_voltage_V"] = float(voltage_wave)
         elec["series_resistor_loss_W"] = float(series_resistance_loss_W)
         elec["electrical_power_from_supply_W"] = float(electrical_power_from_supply_W)
+        elec["circuit_kcl_relative_residual"] = float(circuit_kcl_relative_residual)
+        elec["circuit_voltage_residual_V"] = float(circuit_voltage_residual_V)
+        elec["circuit_voltage_limited"] = bool(circuit_voltage_limited)
         elec["input_current_A"] = float(current_wave)
         elec["effective_current_A"] = float(effective_current)
         elec["bohm_supply_current_A"] = float(bohm_supply)
@@ -2026,6 +2082,9 @@ class HipimsIrmModel:
             supply_voltage_V=float(elec.get("supply_voltage_V", elec.get("voltage_V", 0.0))),
             series_resistor_loss_W=float(elec.get("series_resistor_loss_W", 0.0)),
             electrical_power_from_supply_W=float(elec.get("electrical_power_from_supply_W", elec.get("electrical_power_W", 0.0))),
+            circuit_kcl_relative_residual=float(elec.get("circuit_kcl_relative_residual", 0.0)),
+            circuit_voltage_residual_V=float(elec.get("circuit_voltage_residual_V", 0.0)),
+            circuit_voltage_limited=bool(elec.get("circuit_voltage_limited", False)),
         )
 
     def initial_state_guess(

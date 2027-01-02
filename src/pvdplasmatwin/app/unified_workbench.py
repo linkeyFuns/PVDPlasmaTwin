@@ -562,6 +562,27 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
         format_func=lambda v: "集总激发" if v == "lumped" else "Cu 分辨能级(2S/2D/2P/Cu+)",
         key="unified_hipims_metal_level_model",
     )
+    hc = st.columns(3)
+    control_mode = hc[0].selectbox(
+        "外电路控制模式",
+        ["auto", "voltage", "current"],
+        format_func=lambda v: "自动（由闭合模式决定）" if v == "auto" else ("电压控制" if v == "voltage" else "电流控制"),
+        key="unified_hipims_control_mode",
+    )
+    circuit_model = hc[1].selectbox(
+        "外电路模型",
+        ["ideal_waveform", "series_resistance"],
+        format_func=lambda v: "理想波形" if v == "ideal_waveform" else "串联电阻外电路",
+        key="unified_hipims_circuit_model",
+    )
+    series_resistance_ohm = hc[2].number_input(
+        "串联电阻 (Ω)",
+        min_value=0.0,
+        value=20.0,
+        step=1.0,
+        disabled=circuit_model != "series_resistance",
+        key="unified_hipims_series_resistance_ohm",
+    )
     if power_deposition_model == "two_channel":
         q = st.columns(2)
         fast_recapture = q[0].number_input(
@@ -632,6 +653,11 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
                 fast_secondary_recapture_fraction=float(fast_recapture),
                 fast_secondary_bulk_fraction=float(fast_bulk),
                 current_closure=current_closure,
+                control_mode=control_mode,
+                circuit_model=circuit_model,
+                series_resistance_ohm=(
+                    float(series_resistance_ohm) if circuit_model == "series_resistance" else 0.0
+                ),
                 metal_level_model=metal_level_model,
                 self_sputter_yield_ratio=device.self_sputter_yield_ratio,
                 plasma_potential_V=device.plasma_potential_V,
@@ -685,7 +711,8 @@ def _render_hipims_tab(assets: dict[str, Any]) -> None:
             f"波形来源 {result['waveform_info']['kind']} · 速率域内比例 "
             f"{summary.get('within_rates_validity_fraction_all_zones', float('nan')):.3f} · "
             f"主电流阶段速率域内比例 "
-            f"{summary.get('within_rates_validity_fraction_main_current_phase', float('nan')):.3f}"
+            f"{summary.get('within_rates_validity_fraction_main_current_phase', float('nan')):.3f} · "
+            f"电路KCL残差 {summary.get('max_circuit_kcl_relative_residual', 0.0):.2e}"
         )
         flags = cred.get("status_flags") or []
         if flags:
