@@ -131,7 +131,13 @@
         "published_vs_extended_validity_scope_separation",
         "single_zone_irm_5state_benchmark",
         "voltage_control_series_resistance_predicted_current",
-        "circuit_energy_budget"
+        "circuit_energy_budget",
+        "phase16a_integrated_periodic_neutral_gas_ar_star_two_group_ablation",
+        "phase16a_hybrid_solver_state_transform_logistic_two_group_boundary",
+        "phase16a_group_resolved_collision_rates_main_network_feedback",
+        "phase16a_full_model_waveform_config_data_fingerprint_checkpoints",
+        "phase16a_extended_36case_scan_same_target_warm_start",
+        "phase16a_periodic_state_b_line_handoff_readonly"
       ],
       "species": [
         "Ar",
@@ -151,7 +157,8 @@
         "optional conservative Cu(2S,2D5/2,2D3/2,2P-QSS,Cu+) level balance with radiative decay and Ar+ charge transfer",
         "optional explicit theoretical screened-Coulomb Born Cu/Al elastic energy loss (source_class=theoretical)",
         "Phase 15 optional integrated extension states: dynamic two-zone neutral gas density/internal energy, dynamic Ar* pool with online stepwise ionization and Penning pathway, and optional two-group hot/cold electron energy partition without double-counting base losses",
-        "Phase 15 continuation checkpoint save/resume and adaptive operating-domain scan with separate numerical/physical/maintenance axes"
+        "Phase 15 continuation checkpoint save/resume and adaptive operating-domain scan with separate numerical/physical/maintenance axes",
+        "Phase 16A: shifted-log Ar* and logistic energy-fraction two-group solver coordinates; density-weighted group-resolved collision rates feed main reaction network and loss terms without double counting; full-period gas ledger includes elastic, wind, refill, exchange, rarefaction, conversion and wall terms"
       ],
       "operating_envelope": {
         "electron_temperature_eV_rate_table": [
@@ -165,7 +172,7 @@
         "geometry": "reduced two-zone IR/bulk 0D",
         "eedf": "Maxwellian (not stored for multi-time/zone state; eedf=None)"
       },
-      "numerical_validation": "Phase 3/6/10/11 regression + Phase 12 WP0 units/conservation/ratio + single-vs-two-zone + two-tolerance BDF numerical checks + Phase 15 WP1 real-case continuation/checkpoint/conservation + WP3 integrated coupling conservation + WP4 adaptive operating-domain anchors",
+      "numerical_validation": "Phase 3/6/10/11 regression + Phase 12 WP0 units/conservation/ratio + single-vs-two-zone + two-tolerance BDF numerical checks + Phase 15 WP1 real-case continuation/checkpoint/conservation + WP3 integrated coupling conservation + WP4 adaptive operating-domain anchors + Phase 16A WP1 integrated periodic gas/Ar*/two-group ablations with independent dense gas energy ledger, WP2 Cu Case I full-target Ar budget, WP3 strict two-group boundary/group-rate feedback, WP4 36-case extended scan with fingerprinted checkpoints, WP5 fingerprint audit, WP7 B-line handoff validation",
       "physical_validation": "not_validated (module/numerical/model scope only; strict published-fit full-period credible cycle NOT_ESTABLISHED; explicit low-Te cross-section extension yields a model-scope full-period real Cu Case I current continuation case with published-fit scope false; strict v0.5 same-time literature Al/Cu NOT_MATCHED; fixed_charge_state pure-Ar Ar I/Ar II spectral loop demonstrated read-only with exact species preservation; metal/Ar* fixed-state spectra blocked; device validation BLOCKED)",
       "known_limitations": [
         "reduced two-zone closure not spatial/PIC",
@@ -179,7 +186,10 @@
         "no per-time/per-zone EEDF in PlasmaState v0.1; Phase 15 fixed-charge-state consumer preserves Ar I/Ar II species totals and charge neutrality but remains pure-Ar Ar I/Ar II scope; multi-species metal/Ar* fixed-state consumption remains BLOCKED",
         "no metal CR/spectra; device-level physical validation remains BLOCKED",
         "explicit low-Temperature cross-section extension (floor 0.01 eV) uses Eq.3/Eq.4 excitation, ALADDIN scaled ionization, step-threshold fine-structure mixing anchored at 1 eV and theoretical elastic; it is a documented model-scope approximation, not evaluated low-energy data; published-fit validity [1,5] eV and published-fit full-period credibility remain separately false.",
-        "Phase 15: real Cu Case I 15%->100% continuation converges under the explicit low-Te cross-section extension model-scope approximation; published-fit full-period credible solution still not established; ArSpecTwin was not modified and no runtime dependency was added; device validation BLOCKED."
+        "Phase 15: real Cu Case I 15%->100% continuation converges under the explicit low-Te cross-section extension model-scope approximation; published-fit full-period credible solution still not established; ArSpecTwin was not modified and no runtime dependency was added; device validation BLOCKED.",
+        "Phase 16A: dynamic gas, Ar* quenching/wall/stepwise/Penning and two-group exchange parameters remain explicit effective/uncalibrated model-scope assumptions; group-resolved rates use the same datasets at cold/hot group temperatures and are not a self-consistent EEDF.",
+        "Phase 16A: evaluated Ar* quenching/Penning, Cu high-lying transition rates (Bogaerts levels 6-8 scheme only locally) and full resolved Al network remain BLOCKED; public Ar* BEB stepwise ionization layer is theoretical and separate from evaluated data.",
+        "Phase 16A: full model/waveform/config/data/version fingerprint checkpoints reject legacy/tampered/stale checkpoints; B-line periodic-state handoff is read-only additive negotiation and does not change PlasmaState v0.1 schema or B-line UI; device validation remains BLOCKED."
       ],
       "excluded_features": [
         "first-principles gas heating/expansion",

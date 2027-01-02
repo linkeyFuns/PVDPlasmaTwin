@@ -1,0 +1,1257 @@
+{
+  "anchor_case": {
+    "element": "Al",
+    "geometry": "Raadu 2011 reference discharge (local benchmark manifest)",
+    "waveform": "trapezoidal period 1 ms, pulse 80 us, rise/fall 5 us, delay 2 us, -600 V, 2 A",
+    "pressure_Pa": 0.5,
+    "model_scope": "real local Al rate/target datasets; effective/uncalibrated gas/Ar*/two-group extension parameters; no device validation"
+  },
+  "config_order": [
+    "base",
+    "gas",
+    "ar_star",
+    "two_group",
+    "gas_ar_star",
+    "all"
+  ],
+  "rows": [
+    {
+      "config": "base",
+      "couple_neutral_gas_dynamic": false,
+      "couple_ar_star_penning": false,
+      "couple_two_group_electrons": false,
+      "state_size": 10,
+      "warm_start_from": "initial_guess",
+      "attempts": [
+        {
+          "budget_periods": 30,
+          "converged": true,
+          "error": null
+        }
+      ],
+      "elapsed_s": 13.359994700000243,
+      "converged": true,
+      "n_periods": 19,
+      "last_iteration_max_log_state_change": 8.860716941694332e-05,
+      "final_resolved_max_log_state_change": 6.008702575855458e-05,
+      "max_closure_relative": 3.3667870401018334e-06,
+      "electron_particle_closure_relative": 2.454675623352439e-06,
+      "argon_nuclei_closure_relative": 1.3123272433904813e-08,
+      "metal_nuclei_closure_relative": 1.085674582053377e-06,
+      "electron_energy_closure_relative": 3.3667870401018334e-06,
+      "pulse_energy_imbalance_relative": 3.3136520338979092e-06,
+      "peak_Te_ir_eV": 3.489967776563639,
+      "min_Te_ir_eV": 0.10118886932163673,
+      "peak_Te_bulk_eV": 2.459071820369943,
+      "min_Te_bulk_eV": 0.537949635600054,
+      "peak_ne_ir_m3": 1.749233849944688e+18,
+      "peak_ne_bulk_m3": 1.399819025819923e+17,
+      "max_ir_argon_depletion_fraction": 0.190200824823603,
+      "peak_metal_ion_fraction_ir": 0.48077584450097177,
+      "peak_self_sputter_fraction": 0.5685503505932056,
+      "peak_effective_sputter_yield": 0.8630050576402034,
+      "peak_bohm_supply_current_A": 11.86162146234069,
+      "peak_effective_current_A": 2.0,
+      "current_maintained_during_active_phase": true,
+      "current_maintained_during_main_current_phase": true,
+      "within_rates_validity_fraction_full_period": 1.0,
+      "within_rates_validity_fraction_main_current_phase": 1.0,
+      "absorbed_heating_energy_per_pulse_J": 0.01254796132435278,
+      "electrical_energy_per_pulse_J": 0.08638688867460265,
+      "peak_gas_temperature_ir_K": 0.0,
+      "peak_gas_temperature_bulk_K": 0.0,
+      "peak_ar_star_density_ir_m3": 0.0,
+      "peak_ar_star_density_bulk_m3": 0.0,
+      "peak_penning_source_ir_m3_s": 0.0,
+      "peak_penning_source_bulk_m3_s": 0.0,
+      "peak_ar_star_stepwise_source_ir_m3_s": 0.0,
+      "max_hot_electron_temperature_ir_eV": 0.0,
+      "max_hot_electron_temperature_bulk_eV": 0.0,
+      "min_cold_electron_temperature_ir_eV": 0.0,
+      "max_group_averaged_rate_ratio_ir": 0.0,
+      "min_group_averaged_to_hot_rate_ratio_ir": 0.0,
+      "model_fingerprint_sha256": "82a94cb6e37738d2d98b12f415c89bd7eff63176d75e18e0eb414598d0ef37d3",
+      "device_validation_eligible": false,
+      "published_fit_scope_claimed": false,
+      "gas_ledger_summary": null,
+      "gas_temperature_ir_range_K": [
+        0.0,
+        0.0
+      ],
+      "gas_temperature_bulk_range_K": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "config": "gas",
+      "couple_neutral_gas_dynamic": true,
+      "couple_ar_star_penning": false,
+      "couple_two_group_electrons": false,
+      "state_size": 12,
+      "warm_start_from": "base",
+      "attempts": [
+        {
+          "budget_periods": 300,
+          "converged": false,
+          "error": "periodic IRM did not converge within 300 periods: last max log state change=1.016e-03 (tol 0.0001), max closure=1.943e-06 (tol 1e-05)",
+          "event": null,
+          "period_index": 300,
+          "last_time_s": 0.001,
+          "last_state_finite": true
+        },
+        {
+          "budget_periods": 800,
+          "converged": true,
+          "error": null
+        }
+      ],
+      "elapsed_s": 367.07014359999994,
+      "converged": true,
+      "n_periods": 427,
+      "last_iteration_max_log_state_change": 9.989582789529036e-05,
+      "final_resolved_max_log_state_change": 9.942659882758923e-05,
+      "max_closure_relative": 4.278082238646789e-06,
+      "electron_particle_closure_relative": 2.2696672021160243e-06,
+      "argon_nuclei_closure_relative": 6.375846054560753e-09,
+      "metal_nuclei_closure_relative": 1.888357356924671e-06,
+      "electron_energy_closure_relative": 4.278082238646789e-06,
+      "pulse_energy_imbalance_relative": 4.374129022413396e-06,
+      "peak_Te_ir_eV": 3.4896489311518994,
+      "min_Te_ir_eV": 0.10114666024322566,
+      "peak_Te_bulk_eV": 2.457206971686071,
+      "min_Te_bulk_eV": 0.5376891193794935,
+      "peak_ne_ir_m3": 1.7489796041457733e+18,
+      "peak_ne_bulk_m3": 1.3995025019217042e+17,
+      "max_ir_argon_depletion_fraction": 0.18982965164742682,
+      "peak_metal_ion_fraction_ir": 0.4807820683064379,
+      "peak_self_sputter_fraction": 0.5685588269753812,
+      "peak_effective_sputter_yield": 0.8630062661023894,
+      "peak_bohm_supply_current_A": 11.85954339402947,
+      "peak_effective_current_A": 2.0,
+      "current_maintained_during_active_phase": true,
+      "current_maintained_during_main_current_phase": true,
+      "within_rates_validity_fraction_full_period": 1.0,
+      "within_rates_validity_fraction_main_current_phase": 1.0,
+      "absorbed_heating_energy_per_pulse_J": 0.01254796132435278,
+      "electrical_energy_per_pulse_J": 0.08638688867460265,
+      "peak_gas_temperature_ir_K": 1011.2631550323947,
+      "peak_gas_temperature_bulk_K": 1133.2524719471019,
+      "peak_ar_star_density_ir_m3": 0.0,
+      "peak_ar_star_density_bulk_m3": 0.0,
+      "peak_penning_source_ir_m3_s": 0.0,
+      "peak_penning_source_bulk_m3_s": 0.0,
+      "peak_ar_star_stepwise_source_ir_m3_s": 0.0,
+      "max_hot_electron_temperature_ir_eV": 0.0,
+      "max_hot_electron_temperature_bulk_eV": 0.0,
+      "min_cold_electron_temperature_ir_eV": 0.0,
+      "max_group_averaged_rate_ratio_ir": 0.0,
+      "min_group_averaged_to_hot_rate_ratio_ir": 0.0,
+      "model_fingerprint_sha256": "61b7792cc084af1f0b491dcf64346df349477ef90c63055e2303e8ecd1307eb7",
+      "device_validation_eligible": false,
+      "published_fit_scope_claimed": false,
+      "gas_ledger_summary": {
+        "delta_gas_internal_energy_total_J": 2.8269505017353573e-06,
+        "component_integral_total_J": 2.828392778804598e-06,
+        "gas_rhs_integral_total_J": 2.8283927788045608e-06,
+        "absolute_component_integral_total_J": 0.000558975417403822,
+        "gas_internal_energy_inventory_J": 0.02933279589409245,
+        "delta_minus_components_relative": 0.0005099281401256876,
+        "delta_minus_gas_rhs_relative": 0.0005099281401125175,
+        "delta_minus_components_relative_to_gross": 4.916943732360763e-08,
+        "delta_minus_gas_rhs_relative_to_gross": 4.9169437322337063e-08,
+        "delta_minus_components_relative_to_inventory": 4.916943732360763e-08,
+        "delta_minus_gas_rhs_relative_to_inventory": 4.9169437322337063e-08
+      },
+      "gas_temperature_ir_range_K": [
+        924.129322122816,
+        1011.2631550323947
+      ],
+      "gas_temperature_bulk_range_K": [
+        1132.736348224073,
+        1133.2524719471019
+      ]
+    },
+    {
+      "config": "ar_star",
+      "couple_neutral_gas_dynamic": false,
+      "couple_ar_star_penning": true,
+      "couple_two_group_electrons": false,
+      "state_size": 12,
+      "warm_start_from": "base",
+      "attempts": [
+        {
+          "budget_periods": 30,
+          "converged": true,
+          "error": null
+        }
+      ],
+      "elapsed_s": 16.980196200000137,
+      "converged": true,
+      "n_periods": 16,
+      "last_iteration_max_log_state_change": 6.527539414224005e-05,
+      "final_resolved_max_log_state_change": 0.000814057772995898,
+      "max_closure_relative": 1.8439362011706034e-06,
+      "electron_particle_closure_relative": 1.8439362011706034e-06,
+      "argon_nuclei_closure_relative": 7.234074382577354e-08,
+      "metal_nuclei_closure_relative": 9.79805004185099e-07,
+      "electron_energy_closure_relative": 7.114632745448809e-07,
+      "pulse_energy_imbalance_relative": 9.901372694326452e-07,
+      "peak_Te_ir_eV": 3.4591138689519827,
+      "min_Te_ir_eV": 0.10086866019429756,
+      "peak_Te_bulk_eV": 2.4541977060248032,
+      "min_Te_bulk_eV": 0.5471205650587873,
+      "peak_ne_ir_m3": 1.83012118902431e+18,
+      "peak_ne_bulk_m3": 1.4201117798746981e+17,
+      "max_ir_argon_depletion_fraction": 0.1920451157813925,
+      "peak_metal_ion_fraction_ir": 0.4753399288991208,
+      "peak_self_sputter_fraction": 0.5630752966155632,
+      "peak_effective_sputter_yield": 0.8622341553595014,
+      "peak_bohm_supply_current_A": 12.328920023448678,
+      "peak_effective_current_A": 2.0,
+      "current_maintained_during_active_phase": true,
+      "current_maintained_during_main_current_phase": true,
+      "within_rates_validity_fraction_full_period": 1.0,
+      "within_rates_validity_fraction_main_current_phase": 1.0,
+      "absorbed_heating_energy_per_pulse_J": 0.01254796132435278,
+      "electrical_energy_per_pulse_J": 0.08638688867460265,
+      "peak_gas_temperature_ir_K": 0.0,
+      "peak_gas_temperature_bulk_K": 0.0,
+      "peak_ar_star_density_ir_m3": 3.7833672052879085e+17,
+      "peak_ar_star_density_bulk_m3": 1.3940840837853888e+16,
+      "peak_penning_source_ir_m3_s": 6.805545059520441e+20,
+      "peak_penning_source_bulk_m3_s": 1.285649591109038e+18,
+      "peak_ar_star_stepwise_source_ir_m3_s": 5.6853907992767975e+20,
+      "max_hot_electron_temperature_ir_eV": 0.0,
+      "max_hot_electron_temperature_bulk_eV": 0.0,
+      "min_cold_electron_temperature_ir_eV": 0.0,
+      "max_group_averaged_rate_ratio_ir": 0.0,
+      "min_group_averaged_to_hot_rate_ratio_ir": 0.0,
+      "model_fingerprint_sha256": "477a67f146d3f12b2e61984f68f2b15a8ca4c1eaab2c196158e64025540d5c9b",
+      "device_validation_eligible": false,
+      "published_fit_scope_claimed": false,
+      "gas_ledger_summary": null,
+      "gas_temperature_ir_range_K": [
+        0.0,
+        0.0
+      ],
+      "gas_temperature_bulk_range_K": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "config": "two_group",
+      "couple_neutral_gas_dynamic": false,
+      "couple_ar_star_penning": false,
+      "couple_two_group_electrons": true,
+      "state_size": 12,
+      "warm_start_from": "base",
+      "attempts": [
+        {
+          "budget_periods": 30,
+          "converged": true,
+          "error": null
+        }
+      ],
+      "elapsed_s": 24.491030500001216,
+      "converged": true,
+      "n_periods": 22,
+      "last_iteration_max_log_state_change": 8.418520867782255e-05,
+      "final_resolved_max_log_state_change": 6.171145687251762e-05,
+      "max_closure_relative": 8.247682422071838e-06,
+      "electron_particle_closure_relative": 2.718148795430893e-07,
+      "argon_nuclei_closure_relative": 1.1172048300368332e-09,
+      "metal_nuclei_closure_relative": 7.281205399218234e-07,
+      "electron_energy_closure_relative": 8.247682422071838e-06,
+      "pulse_energy_imbalance_relative": 8.245757155816343e-06,
+      "peak_Te_ir_eV": 2.689379452328491,
+      "min_Te_ir_eV": 0.09141841256937869,
+      "peak_Te_bulk_eV": 2.098996325073929,
+      "min_Te_bulk_eV": 0.4757396638808263,
+      "peak_ne_ir_m3": 2.204046580661219e+18,
+      "peak_ne_bulk_m3": 1.770484128420324e+17,
+      "max_ir_argon_depletion_fraction": 0.19105816792235775,
+      "peak_metal_ion_fraction_ir": 0.3582492890039827,
+      "peak_self_sputter_fraction": 0.4459380578646938,
+      "peak_effective_sputter_yield": 0.8444728562864225,
+      "peak_bohm_supply_current_A": 12.247933530151455,
+      "peak_effective_current_A": 2.0,
+      "current_maintained_during_active_phase": true,
+      "current_maintained_during_main_current_phase": true,
+      "within_rates_validity_fraction_full_period": 0.9295352323838081,
+      "within_rates_validity_fraction_main_current_phase": 0.06622516556291391,
+      "absorbed_heating_energy_per_pulse_J": 0.01254796132435278,
+      "electrical_energy_per_pulse_J": 0.08638688867460265,
+      "peak_gas_temperature_ir_K": 0.0,
+      "peak_gas_temperature_bulk_K": 0.0,
+      "peak_ar_star_density_ir_m3": 0.0,
+      "peak_ar_star_density_bulk_m3": 0.0,
+      "peak_penning_source_ir_m3_s": 0.0,
+      "peak_penning_source_bulk_m3_s": 0.0,
+      "peak_ar_star_stepwise_source_ir_m3_s": 0.0,
+      "max_hot_electron_temperature_ir_eV": 6.763591152563235,
+      "max_hot_electron_temperature_bulk_eV": 3.7385997843041396,
+      "min_cold_electron_temperature_ir_eV": 0.09140714750088269,
+      "max_group_averaged_rate_ratio_ir": 9.004622549012992e+283,
+      "min_group_averaged_to_hot_rate_ratio_ir": 0.0,
+      "model_fingerprint_sha256": "62a7f9a249a15ac8ecaee30e7a9617c3abc6216ff9a418fe2fa94466a0f556ea",
+      "device_validation_eligible": false,
+      "published_fit_scope_claimed": false,
+      "gas_ledger_summary": null,
+      "gas_temperature_ir_range_K": [
+        0.0,
+        0.0
+      ],
+      "gas_temperature_bulk_range_K": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "config": "gas_ar_star",
+      "couple_neutral_gas_dynamic": true,
+      "couple_ar_star_penning": true,
+      "couple_two_group_electrons": false,
+      "state_size": 14,
+      "warm_start_from": "gas",
+      "attempts": [
+        {
+          "budget_periods": 60,
+          "converged": false,
+          "error": "periodic IRM did not converge within 60 periods: last max log state change=2.589e-04 (tol 0.0001), max closure=2.535e-06 (tol 1e-05)",
+          "event": null,
+          "period_index": 60,
+          "last_time_s": 0.001,
+          "last_state_finite": true
+        },
+        {
+          "budget_periods": 160,
+          "converged": true,
+          "error": null
+        }
+      ],
+      "elapsed_s": 83.62564810000003,
+      "converged": true,
+      "n_periods": 26,
+      "last_iteration_max_log_state_change": 9.627625879325969e-05,
+      "final_resolved_max_log_state_change": 0.00016747705856623018,
+      "max_closure_relative": 3.907993095039411e-06,
+      "electron_particle_closure_relative": 9.643569134996674e-07,
+      "argon_nuclei_closure_relative": 7.777427775338353e-08,
+      "metal_nuclei_closure_relative": 7.835578286636191e-07,
+      "electron_energy_closure_relative": 3.907993095039411e-06,
+      "pulse_energy_imbalance_relative": 3.819686575605406e-06,
+      "peak_Te_ir_eV": 3.458809481540202,
+      "min_Te_ir_eV": 0.10082766871254642,
+      "peak_Te_bulk_eV": 2.452327860524812,
+      "min_Te_bulk_eV": 0.5468932986836424,
+      "peak_ne_ir_m3": 1.8298751282000404e+18,
+      "peak_ne_bulk_m3": 1.4197847405067536e+17,
+      "max_ir_argon_depletion_fraction": 0.19166333423539883,
+      "peak_metal_ion_fraction_ir": 0.4753525290255907,
+      "peak_self_sputter_fraction": 0.5630845095177756,
+      "peak_effective_sputter_yield": 0.8622353226737844,
+      "peak_bohm_supply_current_A": 12.326920748988654,
+      "peak_effective_current_A": 2.0,
+      "current_maintained_during_active_phase": true,
+      "current_maintained_during_main_current_phase": true,
+      "within_rates_validity_fraction_full_period": 1.0,
+      "within_rates_validity_fraction_main_current_phase": 1.0,
+      "absorbed_heating_energy_per_pulse_J": 0.01254796132435278,
+      "electrical_energy_per_pulse_J": 0.08638688867460265,
+      "peak_gas_temperature_ir_K": 1015.1719624481888,
+      "peak_gas_temperature_bulk_K": 1144.9797403951827,
+      "peak_ar_star_density_ir_m3": 3.783492231635229e+17,
+      "peak_ar_star_density_bulk_m3": 1.3947057089353752e+16,
+      "peak_penning_source_ir_m3_s": 6.807391295794737e+20,
+      "peak_penning_source_bulk_m3_s": 1.2881356730891748e+18,
+      "peak_ar_star_stepwise_source_ir_m3_s": 5.684678190019332e+20,
+      "max_hot_electron_temperature_ir_eV": 0.0,
+      "max_hot_electron_temperature_bulk_eV": 0.0,
+      "min_cold_electron_temperature_ir_eV": 0.0,
+      "max_group_averaged_rate_ratio_ir": 0.0,
+      "min_group_averaged_to_hot_rate_ratio_ir": 0.0,
+      "model_fingerprint_sha256": "d138c21a079f16209fc898448b395e17022f648f7dc95e87ab264251a4c330d0",
+      "device_validation_eligible": false,
+      "published_fit_scope_claimed": false,
+      "gas_ledger_summary": {
+        "delta_gas_internal_energy_total_J": 2.753609604976993e-06,
+        "component_integral_total_J": 2.7538330076635883e-06,
+        "gas_rhs_integral_total_J": 2.7538330076636204e-06,
+        "absolute_component_integral_total_J": 0.0005622793542578383,
+        "gas_internal_energy_inventory_J": 0.029630978363116678,
+        "delta_minus_components_relative": 8.112426787443312e-05,
+        "delta_minus_gas_rhs_relative": 8.112426788612033e-05,
+        "delta_minus_components_relative_to_gross": 7.53949747650717e-09,
+        "delta_minus_gas_rhs_relative_to_gross": 7.539497477593441e-09,
+        "delta_minus_components_relative_to_inventory": 7.53949747650717e-09,
+        "delta_minus_gas_rhs_relative_to_inventory": 7.539497477593441e-09
+      },
+      "gas_temperature_ir_range_K": [
+        927.80929839803,
+        1015.1719624481888
+      ],
+      "gas_temperature_bulk_range_K": [
+        1144.4346765700222,
+        1144.9797403951827
+      ]
+    },
+    {
+      "config": "all",
+      "couple_neutral_gas_dynamic": true,
+      "couple_ar_star_penning": true,
+      "couple_two_group_electrons": true,
+      "state_size": 16,
+      "warm_start_from": "gas_ar_star",
+      "attempts": [
+        {
+          "budget_periods": 60,
+          "converged": true,
+          "error": null
+        }
+      ],
+      "elapsed_s": 51.04045059999953,
+      "converged": true,
+      "n_periods": 27,
+      "last_iteration_max_log_state_change": 9.556589843683064e-05,
+      "final_resolved_max_log_state_change": 0.00016061857691565548,
+      "max_closure_relative": 5.28671790078849e-06,
+      "electron_particle_closure_relative": 2.3619467021034544e-07,
+      "argon_nuclei_closure_relative": 2.8254141165742872e-08,
+      "metal_nuclei_closure_relative": 2.0274576112811552e-08,
+      "electron_energy_closure_relative": 5.28671790078849e-06,
+      "pulse_energy_imbalance_relative": 5.335452051581226e-06,
+      "peak_Te_ir_eV": 2.673964869219816,
+      "min_Te_ir_eV": 0.09108685414062735,
+      "peak_Te_bulk_eV": 2.1005071228414653,
+      "min_Te_bulk_eV": 0.4828167483383493,
+      "peak_ne_ir_m3": 2.2962923872309432e+18,
+      "peak_ne_bulk_m3": 1.79508473275394e+17,
+      "max_ir_argon_depletion_fraction": 0.19217469945731092,
+      "peak_metal_ion_fraction_ir": 0.36021097664386115,
+      "peak_self_sputter_fraction": 0.44736489536866675,
+      "peak_effective_sputter_yield": 0.8446879147604334,
+      "peak_bohm_supply_current_A": 12.754052858722924,
+      "peak_effective_current_A": 2.0,
+      "current_maintained_during_active_phase": true,
+      "current_maintained_during_main_current_phase": true,
+      "within_rates_validity_fraction_full_period": 0.9295352323838081,
+      "within_rates_validity_fraction_main_current_phase": 0.06622516556291391,
+      "absorbed_heating_energy_per_pulse_J": 0.01254796132435278,
+      "electrical_energy_per_pulse_J": 0.08638688867460265,
+      "peak_gas_temperature_ir_K": 983.906349260523,
+      "peak_gas_temperature_bulk_K": 1143.0460098479998,
+      "peak_ar_star_density_ir_m3": 2.8856718682175974e+17,
+      "peak_ar_star_density_bulk_m3": 1.1775625555915396e+16,
+      "peak_penning_source_ir_m3_s": 6.920896930978188e+20,
+      "peak_penning_source_bulk_m3_s": 2.100566581958699e+18,
+      "peak_ar_star_stepwise_source_ir_m3_s": 5.362490404274751e+20,
+      "max_hot_electron_temperature_ir_eV": 6.664003248317595,
+      "max_hot_electron_temperature_bulk_eV": 3.7206059352351706,
+      "min_cold_electron_temperature_ir_eV": 0.09107499225831303,
+      "max_group_averaged_rate_ratio_ir": 1.1744781016134154e+284,
+      "min_group_averaged_to_hot_rate_ratio_ir": 0.0,
+      "model_fingerprint_sha256": "c124010d8b610dfeb246921a689d8dc9fa03ea457474b92cb186ac32a721b92c",
+      "device_validation_eligible": false,
+      "published_fit_scope_claimed": false,
+      "gas_ledger_summary": {
+        "delta_gas_internal_energy_total_J": -2.72015337262224e-06,
+        "component_integral_total_J": -2.716668568210615e-06,
+        "gas_rhs_integral_total_J": -2.716668568210629e-06,
+        "absolute_component_integral_total_J": 0.0005517655995000026,
+        "gas_internal_energy_inventory_J": 0.02955643333100747,
+        "delta_minus_components_relative": 0.0012811058548017078,
+        "delta_minus_gas_rhs_relative": 0.00128110585479657,
+        "delta_minus_components_relative_to_gross": 1.1790341454931493e-07,
+        "delta_minus_gas_rhs_relative_to_gross": 1.1790341454884207e-07,
+        "delta_minus_components_relative_to_inventory": 1.1790341454931493e-07,
+        "delta_minus_gas_rhs_relative_to_inventory": 1.1790341454884207e-07
+      },
+      "gas_temperature_ir_range_K": [
+        899.836298984316,
+        983.906349260523
+      ],
+      "gas_temperature_bulk_range_K": [
+        1142.440092851825,
+        1143.0460098479998
+      ]
+    }
+  ],
+  "comparisons_vs_base": {
+    "base": {
+      "peak_Te_ir_eV": {
+        "value": 3.489967776563639,
+        "relative_difference_vs_base": 0.0
+      },
+      "peak_ne_ir_m3": {
+        "value": 1.749233849944688e+18,
+        "relative_difference_vs_base": 0.0
+      },
+      "max_ir_argon_depletion_fraction": {
+        "value": 0.190200824823603,
+        "relative_difference_vs_base": 0.0
+      },
+      "peak_bohm_supply_current_A": {
+        "value": 11.86162146234069,
+        "relative_difference_vs_base": 0.0
+      },
+      "peak_metal_ion_fraction_ir": {
+        "value": 0.48077584450097177,
+        "relative_difference_vs_base": 0.0
+      },
+      "peak_self_sputter_fraction": {
+        "value": 0.5685503505932056,
+        "relative_difference_vs_base": 0.0
+      },
+      "absorbed_heating_energy_per_pulse_J": {
+        "value": 0.01254796132435278,
+        "relative_difference_vs_base": 0.0
+      }
+    },
+    "gas": {
+      "peak_Te_ir_eV": {
+        "value": 3.4896489311518994,
+        "relative_difference_vs_base": -9.136056036990498e-05
+      },
+      "peak_ne_ir_m3": {
+        "value": 1.7489796041457733e+18,
+        "relative_difference_vs_base": -0.00014534694656340855
+      },
+      "max_ir_argon_depletion_fraction": {
+        "value": 0.18982965164742682,
+        "relative_difference_vs_base": -0.0019514803709206963
+      },
+      "peak_bohm_supply_current_A": {
+        "value": 11.85954339402947,
+        "relative_difference_vs_base": -0.0001751926005914588
+      },
+      "peak_metal_ion_fraction_ir": {
+        "value": 0.4807820683064379,
+        "relative_difference_vs_base": 1.2945337286173789e-05
+      },
+      "peak_self_sputter_fraction": {
+        "value": 0.5685588269753812,
+        "relative_difference_vs_base": 1.4908762551566488e-05
+      },
+      "absorbed_heating_energy_per_pulse_J": {
+        "value": 0.01254796132435278,
+        "relative_difference_vs_base": 0.0
+      }
+    },
+    "ar_star": {
+      "peak_Te_ir_eV": {
+        "value": 3.4591138689519827,
+        "relative_difference_vs_base": -0.008840742834031693
+      },
+      "peak_ne_ir_m3": {
+        "value": 1.83012118902431e+18,
+        "relative_difference_vs_base": 0.046241581182630095
+      },
+      "max_ir_argon_depletion_fraction": {
+        "value": 0.1920451157813925,
+        "relative_difference_vs_base": 0.00969654553023062
+      },
+      "peak_bohm_supply_current_A": {
+        "value": 12.328920023448678,
+        "relative_difference_vs_base": 0.03939584167237239
+      },
+      "peak_metal_ion_fraction_ir": {
+        "value": 0.4753399288991208,
+        "relative_difference_vs_base": -0.011306548912608657
+      },
+      "peak_self_sputter_fraction": {
+        "value": 0.5630752966155632,
+        "relative_difference_vs_base": -0.009629848916511762
+      },
+      "absorbed_heating_energy_per_pulse_J": {
+        "value": 0.01254796132435278,
+        "relative_difference_vs_base": 0.0
+      }
+    },
+    "two_group": {
+      "peak_Te_ir_eV": {
+        "value": 2.689379452328491,
+        "relative_difference_vs_base": -0.2293970533514322
+      },
+      "peak_ne_ir_m3": {
+        "value": 2.204046580661219e+18,
+        "relative_difference_vs_base": 0.2600068199748778
+      },
+      "max_ir_argon_depletion_fraction": {
+        "value": 0.19105816792235775,
+        "relative_difference_vs_base": 0.004507567722431585
+      },
+      "peak_bohm_supply_current_A": {
+        "value": 12.247933530151455,
+        "relative_difference_vs_base": 0.03256823437143585
+      },
+      "peak_metal_ion_fraction_ir": {
+        "value": 0.3582492890039827,
+        "relative_difference_vs_base": -0.25485172955011354
+      },
+      "peak_self_sputter_fraction": {
+        "value": 0.4459380578646938,
+        "relative_difference_vs_base": -0.21565775590602024
+      },
+      "absorbed_heating_energy_per_pulse_J": {
+        "value": 0.01254796132435278,
+        "relative_difference_vs_base": 0.0
+      }
+    },
+    "gas_ar_star": {
+      "peak_Te_ir_eV": {
+        "value": 3.458809481540202,
+        "relative_difference_vs_base": -0.00892796066275344
+      },
+      "peak_ne_ir_m3": {
+        "value": 1.8298751282000404e+18,
+        "relative_difference_vs_base": 0.0461009134129792
+      },
+      "max_ir_argon_depletion_fraction": {
+        "value": 0.19166333423539883,
+        "relative_difference_vs_base": 0.007689290586159067
+      },
+      "peak_bohm_supply_current_A": {
+        "value": 12.326920748988654,
+        "relative_difference_vs_base": 0.039227291827279825
+      },
+      "peak_metal_ion_fraction_ir": {
+        "value": 0.4753525290255907,
+        "relative_difference_vs_base": -0.011280341010081862
+      },
+      "peak_self_sputter_fraction": {
+        "value": 0.5630845095177756,
+        "relative_difference_vs_base": -0.009613644718936774
+      },
+      "absorbed_heating_energy_per_pulse_J": {
+        "value": 0.01254796132435278,
+        "relative_difference_vs_base": 0.0
+      }
+    },
+    "all": {
+      "peak_Te_ir_eV": {
+        "value": 2.673964869219816,
+        "relative_difference_vs_base": -0.23381388012335522
+      },
+      "peak_ne_ir_m3": {
+        "value": 2.2962923872309432e+18,
+        "relative_difference_vs_base": 0.3127417968178202
+      },
+      "max_ir_argon_depletion_fraction": {
+        "value": 0.19217469945731092,
+        "relative_difference_vs_base": 0.010377844762442679
+      },
+      "peak_bohm_supply_current_A": {
+        "value": 12.754052858722924,
+        "relative_difference_vs_base": 0.07523688049020978
+      },
+      "peak_metal_ion_fraction_ir": {
+        "value": 0.36021097664386115,
+        "relative_difference_vs_base": -0.2507714753894357
+      },
+      "peak_self_sputter_fraction": {
+        "value": 0.44736489536866675,
+        "relative_difference_vs_base": -0.21314814967240484
+      },
+      "absorbed_heating_energy_per_pulse_J": {
+        "value": 0.01254796132435278,
+        "relative_difference_vs_base": 0.0
+      }
+    }
+  },
+  "all_configs_converged": true,
+  "gas_ar_star_converged": true,
+  "all_extensions_converged": true,
+  "closure_ok": true,
+  "gas_ledger_ok": true,
+  "non_coupling_metrics_finite": true,
+  "extension_activity": {
+    "gas_temperature_non_isothermal": true,
+    "ar_star_present": true,
+    "penning_active": true,
+    "two_group_hot_gt_cold": true
+  },
+  "device_validation_eligible": false,
+  "published_fit_scope_claimed": false,
+  "gas_ledger_details": {
+    "gas": {
+      "initial_gas_internal_energy_density_ir_J_m3": 2.1362515010042795,
+      "final_gas_internal_energy_density_ir_J_m3": 2.1362531823086934,
+      "initial_gas_internal_energy_density_bulk_J_m3": 2.8423952638242285,
+      "final_gas_internal_energy_density_bulk_J_m3": 2.84267788756776,
+      "delta_gas_internal_energy_ir_J": 7.130664215071868e-10,
+      "delta_gas_internal_energy_bulk_J": 2.82623743531385e-06,
+      "delta_gas_internal_energy_total_J": 2.8269505017353573e-06,
+      "component_integral_ir_J": 1.7473808096794802e-10,
+      "component_integral_bulk_J": 2.82821804072363e-06,
+      "component_integral_total_J": 2.828392778804598e-06,
+      "absolute_component_integral_total_J": 0.000558975417403822,
+      "gas_internal_energy_inventory_J": 0.02933279589409245,
+      "gas_rhs_integral_total_J": 2.8283927788045608e-06,
+      "delta_minus_components_relative": 0.0005099281401256876,
+      "delta_minus_gas_rhs_relative": 0.0005099281401125175,
+      "delta_minus_components_relative_to_gross": 4.916943732360763e-08,
+      "delta_minus_gas_rhs_relative_to_gross": 4.9169437322337063e-08,
+      "delta_minus_components_relative_to_inventory": 4.916943732360763e-08,
+      "delta_minus_gas_rhs_relative_to_inventory": 4.9169437322337063e-08,
+      "components": {
+        "gas_elastic_heating_ir_W_m3": {
+          "integral_W_s_m3": 0.019265934430221066,
+          "J": 8.170971780873207e-06
+        },
+        "gas_wind_heating_ir_W_m3": {
+          "integral_W_s_m3": 0.18824753748902445,
+          "J": 7.98386043621576e-05
+        },
+        "gas_flow_refill_ir_W_m3": {
+          "integral_W_s_m3": 0.09353508089219192,
+          "J": 3.9669630832591977e-05
+        },
+        "gas_flow_exchange_ir_W_m3": {
+          "integral_W_s_m3": 0.0006670240285598121,
+          "J": 2.8289489587264467e-07
+        },
+        "gas_rarefaction_ir_W_m3": {
+          "integral_W_s_m3": -0.2908217662939652,
+          "J": -0.00012334187341176504
+        },
+        "gas_conversion_ir_W_m3": {
+          "integral_W_s_m3": -0.010893398539663616,
+          "J": -4.620053721649434e-06
+        },
+        "gas_wall_loss_ir_W_m3": {
+          "integral_W_s_m3": 0.0,
+          "J": 0.0
+        },
+        "gas_elastic_heating_bulk_W_m3": {
+          "integral_W_s_m3": 0.0024128849640268923,
+          "J": 2.4128849640268924e-05
+        },
+        "gas_flow_refill_bulk_W_m3": {
+          "integral_W_s_m3": -0.014982869028322158,
+          "J": -0.00014982869028322158
+        },
+        "gas_flow_exchange_bulk_W_m3": {
+          "integral_W_s_m3": -2.8289489587264467e-05,
+          "J": -2.8289489587264467e-07
+        },
+        "gas_rarefaction_bulk_W_m3": {
+          "integral_W_s_m3": 0.012334187341176505,
+          "J": 0.00012334187341176507
+        },
+        "gas_conversion_bulk_W_m3": {
+          "integral_W_s_m3": 0.0005469080167783871,
+          "J": 5.469080167783871e-06
+        },
+        "gas_wall_loss_bulk_W_m3": {
+          "integral_W_s_m3": 0.0,
+          "J": 0.0
+        }
+      }
+    },
+    "gas_ar_star": {
+      "initial_gas_internal_energy_density_ir_J_m3": 2.1451505259367316,
+      "final_gas_internal_energy_density_ir_J_m3": 2.1451539827672335,
+      "initial_gas_internal_energy_density_bulk_J_m3": 2.8718434238204043,
+      "final_gas_internal_energy_density_bulk_J_m3": 2.872118638171535,
+      "delta_gas_internal_energy_ir_J": 1.4660936682907353e-09,
+      "delta_gas_internal_energy_bulk_J": 2.7521435113087023e-06,
+      "delta_gas_internal_energy_total_J": 2.753609604976993e-06,
+      "component_integral_ir_J": -3.467552593743075e-10,
+      "component_integral_bulk_J": 2.7541797629229626e-06,
+      "component_integral_total_J": 2.7538330076635883e-06,
+      "absolute_component_integral_total_J": 0.0005622793542578383,
+      "gas_internal_energy_inventory_J": 0.029630978363116678,
+      "gas_rhs_integral_total_J": 2.7538330076636204e-06,
+      "delta_minus_components_relative": 8.112426787443312e-05,
+      "delta_minus_gas_rhs_relative": 8.112426788612033e-05,
+      "delta_minus_components_relative_to_gross": 7.53949747650717e-09,
+      "delta_minus_gas_rhs_relative_to_gross": 7.539497477593441e-09,
+      "delta_minus_components_relative_to_inventory": 7.53949747650717e-09,
+      "delta_minus_gas_rhs_relative_to_inventory": 7.539497477593441e-09,
+      "components": {
+        "gas_elastic_heating_ir_W_m3": {
+          "integral_W_s_m3": 0.01980489723611453,
+          "J": 8.399553991294713e-06
+        },
+        "gas_wind_heating_ir_W_m3": {
+          "integral_W_s_m3": 0.18821542918376272,
+          "J": 7.982498674827153e-05
+        },
+        "gas_flow_refill_ir_W_m3": {
+          "integral_W_s_m3": 0.09348656273271942,
+          "J": 3.9649053553387296e-05
+        },
+        "gas_flow_exchange_ir_W_m3": {
+          "integral_W_s_m3": 0.0006928169539683056,
+          "J": 2.938340624322679e-07
+        },
+        "gas_rarefaction_ir_W_m3": {
+          "integral_W_s_m3": -0.2911344352138313,
+          "J": -0.00012347448099071405
+        },
+        "gas_conversion_ir_W_m3": {
+          "integral_W_s_m3": -0.011066088489987684,
+          "J": -4.693294119931126e-06
+        },
+        "gas_wall_loss_ir_W_m3": {
+          "integral_W_s_m3": 0.0,
+          "J": 0.0
+        },
+        "gas_elastic_heating_bulk_W_m3": {
+          "integral_W_s_m3": 0.0025006687992132513,
+          "J": 2.5006687992132514e-05
+        },
+        "gas_flow_refill_bulk_W_m3": {
+          "integral_W_s_m3": -0.015130115145200986,
+          "J": -0.00015130115145200988
+        },
+        "gas_flow_exchange_bulk_W_m3": {
+          "integral_W_s_m3": -2.9383406243226795e-05,
+          "J": -2.9383406243226796e-07
+        },
+        "gas_rarefaction_bulk_W_m3": {
+          "integral_W_s_m3": 0.012347448099071404,
+          "J": 0.00012347448099071405
+        },
+        "gas_conversion_bulk_W_m3": {
+          "integral_W_s_m3": 0.0005867996294518537,
+          "J": 5.867996294518537e-06
+        },
+        "gas_wall_loss_bulk_W_m3": {
+          "integral_W_s_m3": 0.0,
+          "J": 0.0
+        }
+      }
+    },
+    "all": {
+      "initial_gas_internal_energy_density_ir_J_m3": 2.079475384750154,
+      "final_gas_internal_energy_density_ir_J_m3": 2.079303588721456,
+      "initial_gas_internal_energy_density_bulk_J_m3": 2.867449662820416,
+      "final_gas_internal_energy_density_bulk_J_m3": 2.867184933610425,
+      "delta_gas_internal_energy_ir_J": -7.286127271124814e-08,
+      "delta_gas_internal_energy_bulk_J": -2.647292099910992e-06,
+      "delta_gas_internal_energy_total_J": -2.72015337262224e-06,
+      "component_integral_ir_J": -7.334253547387897e-08,
+      "component_integral_bulk_J": -2.643326032736736e-06,
+      "component_integral_total_J": -2.716668568210615e-06,
+      "absolute_component_integral_total_J": 0.0005517655995000026,
+      "gas_internal_energy_inventory_J": 0.02955643333100747,
+      "gas_rhs_integral_total_J": -2.716668568210629e-06,
+      "delta_minus_components_relative": 0.0012811058548017078,
+      "delta_minus_gas_rhs_relative": 0.00128110585479657,
+      "delta_minus_components_relative_to_gross": 1.1790341454931493e-07,
+      "delta_minus_gas_rhs_relative_to_gross": 1.1790341454884207e-07,
+      "delta_minus_components_relative_to_inventory": 1.1790341454931493e-07,
+      "delta_minus_gas_rhs_relative_to_inventory": 1.1790341454884207e-07,
+      "components": {
+        "gas_elastic_heating_ir_W_m3": {
+          "integral_W_s_m3": 0.014676518262687744,
+          "J": 6.224531542979813e-06
+        },
+        "gas_wind_heating_ir_W_m3": {
+          "integral_W_s_m3": 0.18526799989567933,
+          "J": 7.857493777575603e-05
+        },
+        "gas_flow_refill_ir_W_m3": {
+          "integral_W_s_m3": 0.09400302551056215,
+          "J": 3.986809316441206e-05
+        },
+        "gas_flow_exchange_ir_W_m3": {
+          "integral_W_s_m3": 0.0007463176492924817,
+          "J": 3.1652450982968087e-07
+        },
+        "gas_rarefaction_ir_W_m3": {
+          "integral_W_s_m3": -0.2778662595234074,
+          "J": -0.00011784724865776991
+        },
+        "gas_conversion_ir_W_m3": {
+          "integral_W_s_m3": -0.017000532569424718,
+          "J": -7.210180870681564e-06
+        },
+        "gas_wall_loss_ir_W_m3": {
+          "integral_W_s_m3": 0.0,
+          "J": 0.0
+        },
+        "gas_elastic_heating_bulk_W_m3": {
+          "integral_W_s_m3": 0.00226847231044104,
+          "J": 2.2684723104410403e-05
+        },
+        "gas_flow_refill_bulk_W_m3": {
+          "integral_W_s_m3": -0.01518671799958254,
+          "J": -0.0001518671799958254
+        },
+        "gas_flow_exchange_bulk_W_m3": {
+          "integral_W_s_m3": -3.165245098296808e-05,
+          "J": -3.165245098296808e-07
+        },
+        "gas_rarefaction_bulk_W_m3": {
+          "integral_W_s_m3": 0.011784724865776992,
+          "J": 0.00011784724865776992
+        },
+        "gas_conversion_bulk_W_m3": {
+          "integral_W_s_m3": 0.0009008406710738007,
+          "J": 9.008406710738007e-06
+        },
+        "gas_wall_loss_bulk_W_m3": {
+          "integral_W_s_m3": 0.0,
+          "J": 0.0
+        }
+      }
+    }
+  },
+  "dense_extension_details": {
+    "base": {
+      "dense_points": 4002,
+      "peak_ar_star_density_ir_m3": 0.0,
+      "peak_ar_star_density_bulk_m3": 0.0,
+      "final_ar_star_density_ir_m3": 0.0,
+      "final_ar_star_density_bulk_m3": 0.0,
+      "peak_penning_source_ir_m3_s": 0.0,
+      "peak_penning_source_bulk_m3_s": 0.0,
+      "peak_ar_star_stepwise_source_ir_m3_s": 0.0,
+      "peak_ar_star_stepwise_source_bulk_m3_s": 0.0,
+      "min_gas_temperature_ir_K": 0.0,
+      "max_gas_temperature_ir_K": 0.0,
+      "min_gas_temperature_bulk_K": 0.0,
+      "max_gas_temperature_bulk_K": 0.0,
+      "max_hot_electron_temperature_ir_eV": 0.0,
+      "max_hot_electron_temperature_bulk_eV": 0.0,
+      "min_cold_electron_temperature_ir_eV": 0.0,
+      "max_group_averaged_rate_ratio_ir": 0.0,
+      "max_group_averaged_rate_ratio_bulk": 0.0,
+      "min_group_averaged_to_hot_rate_ratio_ir": 0.0
+    },
+    "gas": {
+      "dense_points": 4002,
+      "peak_ar_star_density_ir_m3": 0.0,
+      "peak_ar_star_density_bulk_m3": 0.0,
+      "final_ar_star_density_ir_m3": 0.0,
+      "final_ar_star_density_bulk_m3": 0.0,
+      "peak_penning_source_ir_m3_s": 0.0,
+      "peak_penning_source_bulk_m3_s": 0.0,
+      "peak_ar_star_stepwise_source_ir_m3_s": 0.0,
+      "peak_ar_star_stepwise_source_bulk_m3_s": 0.0,
+      "min_gas_temperature_ir_K": 924.129322122816,
+      "max_gas_temperature_ir_K": 1011.2631550323947,
+      "min_gas_temperature_bulk_K": 1132.736348224073,
+      "max_gas_temperature_bulk_K": 1133.2524719471019,
+      "max_hot_electron_temperature_ir_eV": 0.0,
+      "max_hot_electron_temperature_bulk_eV": 0.0,
+      "min_cold_electron_temperature_ir_eV": 0.0,
+      "max_group_averaged_rate_ratio_ir": 0.0,
+      "max_group_averaged_rate_ratio_bulk": 0.0,
+      "min_group_averaged_to_hot_rate_ratio_ir": 0.0,
+      "gas_ledger": {
+        "initial_gas_internal_energy_density_ir_J_m3": 2.1362515010042795,
+        "final_gas_internal_energy_density_ir_J_m3": 2.1362531823086934,
+        "initial_gas_internal_energy_density_bulk_J_m3": 2.8423952638242285,
+        "final_gas_internal_energy_density_bulk_J_m3": 2.84267788756776,
+        "delta_gas_internal_energy_ir_J": 7.130664215071868e-10,
+        "delta_gas_internal_energy_bulk_J": 2.82623743531385e-06,
+        "delta_gas_internal_energy_total_J": 2.8269505017353573e-06,
+        "component_integral_ir_J": 1.7473808096794802e-10,
+        "component_integral_bulk_J": 2.82821804072363e-06,
+        "component_integral_total_J": 2.828392778804598e-06,
+        "absolute_component_integral_total_J": 0.000558975417403822,
+        "gas_internal_energy_inventory_J": 0.02933279589409245,
+        "gas_rhs_integral_total_J": 2.8283927788045608e-06,
+        "delta_minus_components_relative": 0.0005099281401256876,
+        "delta_minus_gas_rhs_relative": 0.0005099281401125175,
+        "delta_minus_components_relative_to_gross": 4.916943732360763e-08,
+        "delta_minus_gas_rhs_relative_to_gross": 4.9169437322337063e-08,
+        "delta_minus_components_relative_to_inventory": 4.916943732360763e-08,
+        "delta_minus_gas_rhs_relative_to_inventory": 4.9169437322337063e-08,
+        "components": {
+          "gas_elastic_heating_ir_W_m3": {
+            "integral_W_s_m3": 0.019265934430221066,
+            "J": 8.170971780873207e-06
+          },
+          "gas_wind_heating_ir_W_m3": {
+            "integral_W_s_m3": 0.18824753748902445,
+            "J": 7.98386043621576e-05
+          },
+          "gas_flow_refill_ir_W_m3": {
+            "integral_W_s_m3": 0.09353508089219192,
+            "J": 3.9669630832591977e-05
+          },
+          "gas_flow_exchange_ir_W_m3": {
+            "integral_W_s_m3": 0.0006670240285598121,
+            "J": 2.8289489587264467e-07
+          },
+          "gas_rarefaction_ir_W_m3": {
+            "integral_W_s_m3": -0.2908217662939652,
+            "J": -0.00012334187341176504
+          },
+          "gas_conversion_ir_W_m3": {
+            "integral_W_s_m3": -0.010893398539663616,
+            "J": -4.620053721649434e-06
+          },
+          "gas_wall_loss_ir_W_m3": {
+            "integral_W_s_m3": 0.0,
+            "J": 0.0
+          },
+          "gas_elastic_heating_bulk_W_m3": {
+            "integral_W_s_m3": 0.0024128849640268923,
+            "J": 2.4128849640268924e-05
+          },
+          "gas_flow_refill_bulk_W_m3": {
+            "integral_W_s_m3": -0.014982869028322158,
+            "J": -0.00014982869028322158
+          },
+          "gas_flow_exchange_bulk_W_m3": {
+            "integral_W_s_m3": -2.8289489587264467e-05,
+            "J": -2.8289489587264467e-07
+          },
+          "gas_rarefaction_bulk_W_m3": {
+            "integral_W_s_m3": 0.012334187341176505,
+            "J": 0.00012334187341176507
+          },
+          "gas_conversion_bulk_W_m3": {
+            "integral_W_s_m3": 0.0005469080167783871,
+            "J": 5.469080167783871e-06
+          },
+          "gas_wall_loss_bulk_W_m3": {
+            "integral_W_s_m3": 0.0,
+            "J": 0.0
+          }
+        }
+      }
+    },
+    "ar_star": {
+      "dense_points": 4002,
+      "peak_ar_star_density_ir_m3": 3.7833672052879085e+17,
+      "peak_ar_star_density_bulk_m3": 1.3940840837853888e+16,
+      "final_ar_star_density_ir_m3": 0.0,
+      "final_ar_star_density_bulk_m3": 183554365.6321587,
+      "peak_penning_source_ir_m3_s": 6.805545059520441e+20,
+      "peak_penning_source_bulk_m3_s": 1.285649591109038e+18,
+      "peak_ar_star_stepwise_source_ir_m3_s": 5.6853907992767975e+20,
+      "peak_ar_star_stepwise_source_bulk_m3_s": 1.9537876907364006e+18,
+      "min_gas_temperature_ir_K": 0.0,
+      "max_gas_temperature_ir_K": 0.0,
+      "min_gas_temperature_bulk_K": 0.0,
+      "max_gas_temperature_bulk_K": 0.0,
+      "max_hot_electron_temperature_ir_eV": 0.0,
+      "max_hot_electron_temperature_bulk_eV": 0.0,
+      "min_cold_electron_temperature_ir_eV": 0.0,
+      "max_group_averaged_rate_ratio_ir": 0.0,
+      "max_group_averaged_rate_ratio_bulk": 0.0,
+      "min_group_averaged_to_hot_rate_ratio_ir": 0.0
+    },
+    "two_group": {
+      "dense_points": 4002,
+      "peak_ar_star_density_ir_m3": 0.0,
+      "peak_ar_star_density_bulk_m3": 0.0,
+      "final_ar_star_density_ir_m3": 0.0,
+      "final_ar_star_density_bulk_m3": 0.0,
+      "peak_penning_source_ir_m3_s": 0.0,
+      "peak_penning_source_bulk_m3_s": 0.0,
+      "peak_ar_star_stepwise_source_ir_m3_s": 0.0,
+      "peak_ar_star_stepwise_source_bulk_m3_s": 0.0,
+      "min_gas_temperature_ir_K": 0.0,
+      "max_gas_temperature_ir_K": 0.0,
+      "min_gas_temperature_bulk_K": 0.0,
+      "max_gas_temperature_bulk_K": 0.0,
+      "max_hot_electron_temperature_ir_eV": 6.763591152563235,
+      "max_hot_electron_temperature_bulk_eV": 3.7385997843041396,
+      "min_cold_electron_temperature_ir_eV": 0.09140714750088269,
+      "max_group_averaged_rate_ratio_ir": 9.004622549012992e+283,
+      "max_group_averaged_rate_ratio_bulk": 4.166062050757278e+278,
+      "min_group_averaged_to_hot_rate_ratio_ir": 0.0
+    },
+    "gas_ar_star": {
+      "dense_points": 4002,
+      "peak_ar_star_density_ir_m3": 3.783492231635229e+17,
+      "peak_ar_star_density_bulk_m3": 1.3947057089353752e+16,
+      "final_ar_star_density_ir_m3": 0.0,
+      "final_ar_star_density_bulk_m3": 182875610.50296667,
+      "peak_penning_source_ir_m3_s": 6.807391295794737e+20,
+      "peak_penning_source_bulk_m3_s": 1.2881356730891748e+18,
+      "peak_ar_star_stepwise_source_ir_m3_s": 5.684678190019332e+20,
+      "peak_ar_star_stepwise_source_bulk_m3_s": 1.9542382613439427e+18,
+      "min_gas_temperature_ir_K": 927.80929839803,
+      "max_gas_temperature_ir_K": 1015.1719624481888,
+      "min_gas_temperature_bulk_K": 1144.4346765700222,
+      "max_gas_temperature_bulk_K": 1144.9797403951827,
+      "max_hot_electron_temperature_ir_eV": 0.0,
+      "max_hot_electron_temperature_bulk_eV": 0.0,
+      "min_cold_electron_temperature_ir_eV": 0.0,
+      "max_group_averaged_rate_ratio_ir": 0.0,
+      "max_group_averaged_rate_ratio_bulk": 0.0,
+      "min_group_averaged_to_hot_rate_ratio_ir": 0.0,
+      "gas_ledger": {
+        "initial_gas_internal_energy_density_ir_J_m3": 2.1451505259367316,
+        "final_gas_internal_energy_density_ir_J_m3": 2.1451539827672335,
+        "initial_gas_internal_energy_density_bulk_J_m3": 2.8718434238204043,
+        "final_gas_internal_energy_density_bulk_J_m3": 2.872118638171535,
+        "delta_gas_internal_energy_ir_J": 1.4660936682907353e-09,
+        "delta_gas_internal_energy_bulk_J": 2.7521435113087023e-06,
+        "delta_gas_internal_energy_total_J": 2.753609604976993e-06,
+        "component_integral_ir_J": -3.467552593743075e-10,
+        "component_integral_bulk_J": 2.7541797629229626e-06,
+        "component_integral_total_J": 2.7538330076635883e-06,
+        "absolute_component_integral_total_J": 0.0005622793542578383,
+        "gas_internal_energy_inventory_J": 0.029630978363116678,
+        "gas_rhs_integral_total_J": 2.7538330076636204e-06,
+        "delta_minus_components_relative": 8.112426787443312e-05,
+        "delta_minus_gas_rhs_relative": 8.112426788612033e-05,
+        "delta_minus_components_relative_to_gross": 7.53949747650717e-09,
+        "delta_minus_gas_rhs_relative_to_gross": 7.539497477593441e-09,
+        "delta_minus_components_relative_to_inventory": 7.53949747650717e-09,
+        "delta_minus_gas_rhs_relative_to_inventory": 7.539497477593441e-09,
+        "components": {
+          "gas_elastic_heating_ir_W_m3": {
+            "integral_W_s_m3": 0.01980489723611453,
+            "J": 8.399553991294713e-06
+          },
+          "gas_wind_heating_ir_W_m3": {
+            "integral_W_s_m3": 0.18821542918376272,
+            "J": 7.982498674827153e-05
+          },
+          "gas_flow_refill_ir_W_m3": {
+            "integral_W_s_m3": 0.09348656273271942,
+            "J": 3.9649053553387296e-05
+          },
+          "gas_flow_exchange_ir_W_m3": {
+            "integral_W_s_m3": 0.0006928169539683056,
+            "J": 2.938340624322679e-07
+          },
+          "gas_rarefaction_ir_W_m3": {
+            "integral_W_s_m3": -0.2911344352138313,
+            "J": -0.00012347448099071405
+          },
+          "gas_conversion_ir_W_m3": {
+            "integral_W_s_m3": -0.011066088489987684,
+            "J": -4.693294119931126e-06
+          },
+          "gas_wall_loss_ir_W_m3": {
+            "integral_W_s_m3": 0.0,
+            "J": 0.0
+          },
+          "gas_elastic_heating_bulk_W_m3": {
+            "integral_W_s_m3": 0.0025006687992132513,
+            "J": 2.5006687992132514e-05
+          },
+          "gas_flow_refill_bulk_W_m3": {
+            "integral_W_s_m3": -0.015130115145200986,
+            "J": -0.00015130115145200988
+          },
+          "gas_flow_exchange_bulk_W_m3": {
+            "integral_W_s_m3": -2.9383406243226795e-05,
+            "J": -2.9383406243226796e-07
+          },
+          "gas_rarefaction_bulk_W_m3": {
+            "integral_W_s_m3": 0.012347448099071404,
+            "J": 0.00012347448099071405
+          },
+          "gas_conversion_bulk_W_m3": {
+            "integral_W_s_m3": 0.0005867996294518537,
+            "J": 5.867996294518537e-06
+          },
+          "gas_wall_loss_bulk_W_m3": {
+            "integral_W_s_m3": 0.0,
+            "J": 0.0
+          }
+        }
+      }
+    },
+    "all": {
+      "dense_points": 4002,
+      "peak_ar_star_density_ir_m3": 2.8856718682175974e+17,
+      "peak_ar_star_density_bulk_m3": 1.1775625555915396e+16,
+      "final_ar_star_density_ir_m3": 0.0,
+      "final_ar_star_density_bulk_m3": 12089896.692257166,
+      "peak_penning_source_ir_m3_s": 6.920896930978188e+20,
+      "peak_penning_source_bulk_m3_s": 2.100566581958699e+18,
+      "peak_ar_star_stepwise_source_ir_m3_s": 5.362490404274751e+20,
+      "peak_ar_star_stepwise_source_bulk_m3_s": 2.0944896818445955e+18,
+      "min_gas_temperature_ir_K": 899.836298984316,
+      "max_gas_temperature_ir_K": 983.906349260523,
+      "min_gas_temperature_bulk_K": 1142.440092851825,
+      "max_gas_temperature_bulk_K": 1143.0460098479998,
+      "max_hot_electron_temperature_ir_eV": 6.664003248317595,
+      "max_hot_electron_temperature_bulk_eV": 3.7206059352351706,
+      "min_cold_electron_temperature_ir_eV": 0.09107499225831303,
+      "max_group_averaged_rate_ratio_ir": 1.1744781016134154e+284,
+      "max_group_averaged_rate_ratio_bulk": 3.568526784964152e+277,
+      "min_group_averaged_to_hot_rate_ratio_ir": 0.0,
+      "gas_ledger": {
+        "initial_gas_internal_energy_density_ir_J_m3": 2.079475384750154,
+        "final_gas_internal_energy_density_ir_J_m3": 2.079303588721456,
+        "initial_gas_internal_energy_density_bulk_J_m3": 2.867449662820416,
+        "final_gas_internal_energy_density_bulk_J_m3": 2.867184933610425,
+        "delta_gas_internal_energy_ir_J": -7.286127271124814e-08,
+        "delta_gas_internal_energy_bulk_J": -2.647292099910992e-06,
+        "delta_gas_internal_energy_total_J": -2.72015337262224e-06,
+        "component_integral_ir_J": -7.334253547387897e-08,
+        "component_integral_bulk_J": -2.643326032736736e-06,
+        "component_integral_total_J": -2.716668568210615e-06,
+        "absolute_component_integral_total_J": 0.0005517655995000026,
+        "gas_internal_energy_inventory_J": 0.02955643333100747,
+        "gas_rhs_integral_total_J": -2.716668568210629e-06,
+        "delta_minus_components_relative": 0.0012811058548017078,
+        "delta_minus_gas_rhs_relative": 0.00128110585479657,
+        "delta_minus_components_relative_to_gross": 1.1790341454931493e-07,
+        "delta_minus_gas_rhs_relative_to_gross": 1.1790341454884207e-07,
+        "delta_minus_components_relative_to_inventory": 1.1790341454931493e-07,
+        "delta_minus_gas_rhs_relative_to_inventory": 1.1790341454884207e-07,
+        "components": {
+          "gas_elastic_heating_ir_W_m3": {
+            "integral_W_s_m3": 0.014676518262687744,
+            "J": 6.224531542979813e-06
+          },
+          "gas_wind_heating_ir_W_m3": {
+            "integral_W_s_m3": 0.18526799989567933,
+            "J": 7.857493777575603e-05
+          },
+          "gas_flow_refill_ir_W_m3": {
+            "integral_W_s_m3": 0.09400302551056215,
+            "J": 3.986809316441206e-05
+          },
+          "gas_flow_exchange_ir_W_m3": {
+            "integral_W_s_m3": 0.0007463176492924817,
+            "J": 3.1652450982968087e-07
+          },
+          "gas_rarefaction_ir_W_m3": {
+            "integral_W_s_m3": -0.2778662595234074,
+            "J": -0.00011784724865776991
+          },
+          "gas_conversion_ir_W_m3": {
+            "integral_W_s_m3": -0.017000532569424718,
+            "J": -7.210180870681564e-06
+          },
+          "gas_wall_loss_ir_W_m3": {
+            "integral_W_s_m3": 0.0,
+            "J": 0.0
+          },
+          "gas_elastic_heating_bulk_W_m3": {
+            "integral_W_s_m3": 0.00226847231044104,
+            "J": 2.2684723104410403e-05
+          },
+          "gas_flow_refill_bulk_W_m3": {
+            "integral_W_s_m3": -0.01518671799958254,
+            "J": -0.0001518671799958254
+          },
+          "gas_flow_exchange_bulk_W_m3": {
+            "integral_W_s_m3": -3.165245098296808e-05,
+            "J": -3.165245098296808e-07
+          },
+          "gas_rarefaction_bulk_W_m3": {
+            "integral_W_s_m3": 0.011784724865776992,
+            "J": 0.00011784724865776992
+          },
+          "gas_conversion_bulk_W_m3": {
+            "integral_W_s_m3": 0.0009008406710738007,
+            "J": 9.008406710738007e-06
+          },
+          "gas_wall_loss_bulk_W_m3": {
+            "integral_W_s_m3": 0.0,
+            "J": 0.0
+          }
+        }
+      }
+    }
+  }
+}

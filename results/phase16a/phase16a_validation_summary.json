@@ -1,0 +1,1352 @@
+{
+  "phase": "16A",
+  "date": "2027-01-02",
+  "gate_status": "PARTIAL_PASS_MODEL_SCOPE_WITH_EXPLICIT_BLOCKED_DATA_AND_DEVICE_GAPS",
+  "core_checks_passed": true,
+  "failed_check_ids": [],
+  "blocked_check_ids": [
+    "P16A-WP2-PUBLISHED-FIT-DEVICE-BOUNDARY-01",
+    "P16A-WP6-EVALUATED-DATA-GAPS-01"
+  ],
+  "checks": [
+    {
+      "id": "P16A-WP3-TWO-GROUP-BOUNDARY-NETWORK-FEEDBACK-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16a_two_group_boundary_feedback",
+      "name": "WP3: strict hot/cold boundary transform and density-weighted group-resolved rates feed main network without double counting",
+      "value": {
+        "ok": true,
+        "roundtrip_boundary_ok": true,
+        "analytic_derivative_ok": true,
+        "invalid_domain_rejections": {
+          "hot_zero": true,
+          "hot_equal_total_ir": true,
+          "hot_equal_total_bulk": true,
+          "negative_ar_star": true
+        },
+        "group_rate_identity_ok": true,
+        "energy_rhs_identity_ok": true,
+        "interzone_hot_exchange_ir_W_m3": 75.10202971874999,
+        "interzone_hot_exchange_bulk_W_m3": 8.344669968749999,
+        "interzone_hot_exchange_volume_weighted_residual_W": 0.0,
+        "solver_transform_signature": {
+          "name": "phase16a_hybrid_solver_state_transform",
+          "version": "1.0.0",
+          "ar_star_shifted_log": true,
+          "ar_star_offset_m3": 1e-06,
+          "two_group_logistic_fraction": true,
+          "two_group_fraction_eps": 1e-12,
+          "two_group_group_resolved_collision_rates": true
+        },
+        "state_size": 16,
+        "extension_slices": {
+          "neutral_gas_energy": [
+            10,
+            12
+          ],
+          "ar_star": [
+            12,
+            14
+          ],
+          "two_group_hot": [
+            14,
+            16
+          ]
+        },
+        "expected_rate_m3_s": 2.6575998155217377e-15,
+        "rates_cold_m3_s": 1.4170914830806132e-19,
+        "rates_hot_m3_s": 5.3149303836616896e-14,
+        "group_averaged_rate_ratio_ir": 18753.904368576015,
+        "hot_temperature_ir_eV": 25.0,
+        "cold_temperature_ir_eV": 1.3157894736842106,
+        "hot_temperature_bulk_eV": 12.5,
+        "cold_temperature_bulk_eV": 1.9736842105263162
+      },
+      "threshold": "strict hot boundary, analytic transform derivative, density-weighted rate identity, total/hot energy RHS identities",
+      "evidence": "results/phase16a/tables/wp3_two_group_boundary_and_feedback.json"
+    },
+    {
+      "id": "P16A-WP1-INTEGRATED-PERIODIC-ABLATION-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16a_integrated_ablation",
+      "name": "WP1: baseline and per-extension ablations of dynamic gas, Ar*/Penning and two-group electrons converge in full periodic solve with full closure",
+      "value": {
+        "configs": {
+          "base": {
+            "converged": true,
+            "n_periods": 19,
+            "last_iteration_max_log_state_change": 8.860716941694332e-05,
+            "final_resolved_max_log_state_change": 6.008702575855458e-05,
+            "max_closure_relative": 3.3667870401018334e-06,
+            "pulse_energy_imbalance_relative": 3.3136520338979092e-06
+          },
+          "gas": {
+            "converged": true,
+            "n_periods": 427,
+            "last_iteration_max_log_state_change": 9.989582789529036e-05,
+            "final_resolved_max_log_state_change": 9.942659882758923e-05,
+            "max_closure_relative": 4.278082238646789e-06,
+            "pulse_energy_imbalance_relative": 4.374129022413396e-06
+          },
+          "ar_star": {
+            "converged": true,
+            "n_periods": 16,
+            "last_iteration_max_log_state_change": 6.527539414224005e-05,
+            "final_resolved_max_log_state_change": 0.000814057772995898,
+            "max_closure_relative": 1.8439362011706034e-06,
+            "pulse_energy_imbalance_relative": 9.901372694326452e-07
+          },
+          "two_group": {
+            "converged": true,
+            "n_periods": 22,
+            "last_iteration_max_log_state_change": 8.418520867782255e-05,
+            "final_resolved_max_log_state_change": 6.171145687251762e-05,
+            "max_closure_relative": 8.247682422071838e-06,
+            "pulse_energy_imbalance_relative": 8.245757155816343e-06
+          },
+          "gas_ar_star": {
+            "converged": true,
+            "n_periods": 26,
+            "last_iteration_max_log_state_change": 9.627625879325969e-05,
+            "final_resolved_max_log_state_change": 0.00016747705856623018,
+            "max_closure_relative": 3.907993095039411e-06,
+            "pulse_energy_imbalance_relative": 3.819686575605406e-06
+          },
+          "all": {
+            "converged": true,
+            "n_periods": 27,
+            "last_iteration_max_log_state_change": 9.556589843683064e-05,
+            "final_resolved_max_log_state_change": 0.00016061857691565548,
+            "max_closure_relative": 5.28671790078849e-06,
+            "pulse_energy_imbalance_relative": 5.335452051581226e-06
+          }
+        },
+        "all_configs_converged": true,
+        "closure_ok": true
+      },
+      "threshold": "all six ablations converge with max log change <= 0.0001, closures <= 1e-05; at least gas+Ar* converged",
+      "evidence": "results/phase16a/tables/wp1_integrated_ablation_summary.json"
+    },
+    {
+      "id": "P16A-WP1-GAS-AR-STAR-CONVERGENCE-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16a_gas_ar_star_convergence",
+      "name": "WP1: accepted coupled periodic states with dynamic neutral gas and Ar*/Penning confirmed with full conservation",
+      "value": {
+        "gas_ar_star_converged": true,
+        "all_extensions_converged": true,
+        "closure_ok": true,
+        "gas_ar_star_row": {
+          "config": "gas_ar_star",
+          "couple_neutral_gas_dynamic": true,
+          "couple_ar_star_penning": true,
+          "couple_two_group_electrons": false,
+          "state_size": 14,
+          "warm_start_from": "gas",
+          "attempts": [
+            {
+              "budget_periods": 60,
+              "converged": false,
+              "error": "periodic IRM did not converge within 60 periods: last max log state change=2.589e-04 (tol 0.0001), max closure=2.535e-06 (tol 1e-05)",
+              "event": null,
+              "period_index": 60,
+              "last_time_s": 0.001,
+              "last_state_finite": true
+            },
+            {
+              "budget_periods": 160,
+              "converged": true,
+              "error": null
+            }
+          ],
+          "elapsed_s": 83.62564810000003,
+          "converged": true,
+          "n_periods": 26,
+          "last_iteration_max_log_state_change": 9.627625879325969e-05,
+          "final_resolved_max_log_state_change": 0.00016747705856623018,
+          "max_closure_relative": 3.907993095039411e-06,
+          "electron_particle_closure_relative": 9.643569134996674e-07,
+          "argon_nuclei_closure_relative": 7.777427775338353e-08,
+          "metal_nuclei_closure_relative": 7.835578286636191e-07,
+          "electron_energy_closure_relative": 3.907993095039411e-06,
+          "pulse_energy_imbalance_relative": 3.819686575605406e-06,
+          "peak_Te_ir_eV": 3.458809481540202,
+          "min_Te_ir_eV": 0.10082766871254642,
+          "peak_Te_bulk_eV": 2.452327860524812,
+          "min_Te_bulk_eV": 0.5468932986836424,
+          "peak_ne_ir_m3": 1.8298751282000404e+18,
+          "peak_ne_bulk_m3": 1.4197847405067536e+17,
+          "max_ir_argon_depletion_fraction": 0.19166333423539883,
+          "peak_metal_ion_fraction_ir": 0.4753525290255907,
+          "peak_self_sputter_fraction": 0.5630845095177756,
+          "peak_effective_sputter_yield": 0.8622353226737844,
+          "peak_bohm_supply_current_A": 12.326920748988654,
+          "peak_effective_current_A": 2.0,
+          "current_maintained_during_active_phase": true,
+          "current_maintained_during_main_current_phase": true,
+          "within_rates_validity_fraction_full_period": 1.0,
+          "within_rates_validity_fraction_main_current_phase": 1.0,
+          "absorbed_heating_energy_per_pulse_J": 0.01254796132435278,
+          "electrical_energy_per_pulse_J": 0.08638688867460265,
+          "peak_gas_temperature_ir_K": 1015.1719624481888,
+          "peak_gas_temperature_bulk_K": 1144.9797403951827,
+          "peak_ar_star_density_ir_m3": 3.783492231635229e+17,
+          "peak_ar_star_density_bulk_m3": 1.3947057089353752e+16,
+          "peak_penning_source_ir_m3_s": 6.807391295794737e+20,
+          "peak_penning_source_bulk_m3_s": 1.2881356730891748e+18,
+          "peak_ar_star_stepwise_source_ir_m3_s": 5.684678190019332e+20,
+          "max_hot_electron_temperature_ir_eV": 0.0,
+          "max_hot_electron_temperature_bulk_eV": 0.0,
+          "min_cold_electron_temperature_ir_eV": 0.0,
+          "max_group_averaged_rate_ratio_ir": 0.0,
+          "min_group_averaged_to_hot_rate_ratio_ir": 0.0,
+          "dense_extension": {
+            "dense_points": 4002,
+            "peak_ar_star_density_ir_m3": 3.783492231635229e+17,
+            "peak_ar_star_density_bulk_m3": 1.3947057089353752e+16,
+            "final_ar_star_density_ir_m3": 0.0,
+            "final_ar_star_density_bulk_m3": 182875610.50296667,
+            "peak_penning_source_ir_m3_s": 6.807391295794737e+20,
+            "peak_penning_source_bulk_m3_s": 1.2881356730891748e+18,
+            "peak_ar_star_stepwise_source_ir_m3_s": 5.684678190019332e+20,
+            "peak_ar_star_stepwise_source_bulk_m3_s": 1.9542382613439427e+18,
+            "min_gas_temperature_ir_K": 927.80929839803,
+            "max_gas_temperature_ir_K": 1015.1719624481888,
+            "min_gas_temperature_bulk_K": 1144.4346765700222,
+            "max_gas_temperature_bulk_K": 1144.9797403951827,
+            "max_hot_electron_temperature_ir_eV": 0.0,
+            "max_hot_electron_temperature_bulk_eV": 0.0,
+            "min_cold_electron_temperature_ir_eV": 0.0,
+            "max_group_averaged_rate_ratio_ir": 0.0,
+            "max_group_averaged_rate_ratio_bulk": 0.0,
+            "min_group_averaged_to_hot_rate_ratio_ir": 0.0,
+            "gas_ledger": {
+              "initial_gas_internal_energy_density_ir_J_m3": 2.1451505259367316,
+              "final_gas_internal_energy_density_ir_J_m3": 2.1451539827672335,
+              "initial_gas_internal_energy_density_bulk_J_m3": 2.8718434238204043,
+              "final_gas_internal_energy_density_bulk_J_m3": 2.872118638171535,
+              "delta_gas_internal_energy_ir_J": 1.4660936682907353e-09,
+              "delta_gas_internal_energy_bulk_J": 2.7521435113087023e-06,
+              "delta_gas_internal_energy_total_J": 2.753609604976993e-06,
+              "component_integral_ir_J": -3.467552593743075e-10,
+              "component_integral_bulk_J": 2.7541797629229626e-06,
+              "component_integral_total_J": 2.7538330076635883e-06,
+              "absolute_component_integral_total_J": 0.0005622793542578383,
+              "gas_internal_energy_inventory_J": 0.029630978363116678,
+              "gas_rhs_integral_total_J": 2.7538330076636204e-06,
+              "delta_minus_components_relative": 8.112426787443312e-05,
+              "delta_minus_gas_rhs_relative": 8.112426788612033e-05,
+              "delta_minus_components_relative_to_gross": 7.53949747650717e-09,
+              "delta_minus_gas_rhs_relative_to_gross": 7.539497477593441e-09,
+              "delta_minus_components_relative_to_inventory": 7.53949747650717e-09,
+              "delta_minus_gas_rhs_relative_to_inventory": 7.539497477593441e-09,
+              "components": {
+                "gas_elastic_heating_ir_W_m3": {
+                  "integral_W_s_m3": 0.01980489723611453,
+                  "J": 8.399553991294713e-06
+                },
+                "gas_wind_heating_ir_W_m3": {
+                  "integral_W_s_m3": 0.18821542918376272,
+                  "J": 7.982498674827153e-05
+                },
+                "gas_flow_refill_ir_W_m3": {
+                  "integral_W_s_m3": 0.09348656273271942,
+                  "J": 3.9649053553387296e-05
+                },
+                "gas_flow_exchange_ir_W_m3": {
+                  "integral_W_s_m3": 0.0006928169539683056,
+                  "J": 2.938340624322679e-07
+                },
+                "gas_rarefaction_ir_W_m3": {
+                  "integral_W_s_m3": -0.2911344352138313,
+                  "J": -0.00012347448099071405
+                },
+                "gas_conversion_ir_W_m3": {
+                  "integral_W_s_m3": -0.011066088489987684,
+                  "J": -4.693294119931126e-06
+                },
+                "gas_wall_loss_ir_W_m3": {
+                  "integral_W_s_m3": 0.0,
+                  "J": 0.0
+                },
+                "gas_elastic_heating_bulk_W_m3": {
+                  "integral_W_s_m3": 0.0025006687992132513,
+                  "J": 2.5006687992132514e-05
+                },
+                "gas_flow_refill_bulk_W_m3": {
+                  "integral_W_s_m3": -0.015130115145200986,
+                  "J": -0.00015130115145200988
+                },
+                "gas_flow_exchange_bulk_W_m3": {
+                  "integral_W_s_m3": -2.9383406243226795e-05,
+                  "J": -2.9383406243226796e-07
+                },
+                "gas_rarefaction_bulk_W_m3": {
+                  "integral_W_s_m3": 0.012347448099071404,
+                  "J": 0.00012347448099071405
+                },
+                "gas_conversion_bulk_W_m3": {
+                  "integral_W_s_m3": 0.0005867996294518537,
+                  "J": 5.867996294518537e-06
+                },
+                "gas_wall_loss_bulk_W_m3": {
+                  "integral_W_s_m3": 0.0,
+                  "J": 0.0
+                }
+              }
+            }
+          },
+          "gas_ledger": {
+            "initial_gas_internal_energy_density_ir_J_m3": 2.1451505259367316,
+            "final_gas_internal_energy_density_ir_J_m3": 2.1451539827672335,
+            "initial_gas_internal_energy_density_bulk_J_m3": 2.8718434238204043,
+            "final_gas_internal_energy_density_bulk_J_m3": 2.872118638171535,
+            "delta_gas_internal_energy_ir_J": 1.4660936682907353e-09,
+            "delta_gas_internal_energy_bulk_J": 2.7521435113087023e-06,
+            "delta_gas_internal_energy_total_J": 2.753609604976993e-06,
+            "component_integral_ir_J": -3.467552593743075e-10,
+            "component_integral_bulk_J": 2.7541797629229626e-06,
+            "component_integral_total_J": 2.7538330076635883e-06,
+            "absolute_component_integral_total_J": 0.0005622793542578383,
+            "gas_internal_energy_inventory_J": 0.029630978363116678,
+            "gas_rhs_integral_total_J": 2.7538330076636204e-06,
+            "delta_minus_components_relative": 8.112426787443312e-05,
+            "delta_minus_gas_rhs_relative": 8.112426788612033e-05,
+            "delta_minus_components_relative_to_gross": 7.53949747650717e-09,
+            "delta_minus_gas_rhs_relative_to_gross": 7.539497477593441e-09,
+            "delta_minus_components_relative_to_inventory": 7.53949747650717e-09,
+            "delta_minus_gas_rhs_relative_to_inventory": 7.539497477593441e-09,
+            "components": {
+              "gas_elastic_heating_ir_W_m3": {
+                "integral_W_s_m3": 0.01980489723611453,
+                "J": 8.399553991294713e-06
+              },
+              "gas_wind_heating_ir_W_m3": {
+                "integral_W_s_m3": 0.18821542918376272,
+                "J": 7.982498674827153e-05
+              },
+              "gas_flow_refill_ir_W_m3": {
+                "integral_W_s_m3": 0.09348656273271942,
+                "J": 3.9649053553387296e-05
+              },
+              "gas_flow_exchange_ir_W_m3": {
+                "integral_W_s_m3": 0.0006928169539683056,
+                "J": 2.938340624322679e-07
+              },
+              "gas_rarefaction_ir_W_m3": {
+                "integral_W_s_m3": -0.2911344352138313,
+                "J": -0.00012347448099071405
+              },
+              "gas_conversion_ir_W_m3": {
+                "integral_W_s_m3": -0.011066088489987684,
+                "J": -4.693294119931126e-06
+              },
+              "gas_wall_loss_ir_W_m3": {
+                "integral_W_s_m3": 0.0,
+                "J": 0.0
+              },
+              "gas_elastic_heating_bulk_W_m3": {
+                "integral_W_s_m3": 0.0025006687992132513,
+                "J": 2.5006687992132514e-05
+              },
+              "gas_flow_refill_bulk_W_m3": {
+                "integral_W_s_m3": -0.015130115145200986,
+                "J": -0.00015130115145200988
+              },
+              "gas_flow_exchange_bulk_W_m3": {
+                "integral_W_s_m3": -2.9383406243226795e-05,
+                "J": -2.9383406243226796e-07
+              },
+              "gas_rarefaction_bulk_W_m3": {
+                "integral_W_s_m3": 0.012347448099071404,
+                "J": 0.00012347448099071405
+              },
+              "gas_conversion_bulk_W_m3": {
+                "integral_W_s_m3": 0.0005867996294518537,
+                "J": 5.867996294518537e-06
+              },
+              "gas_wall_loss_bulk_W_m3": {
+                "integral_W_s_m3": 0.0,
+                "J": 0.0
+              }
+            }
+          },
+          "model_fingerprint_sha256": "d138c21a079f16209fc898448b395e17022f648f7dc95e87ab264251a4c330d0",
+          "device_validation_eligible": false,
+          "published_fit_scope_claimed": false
+        },
+        "all_row": {
+          "config": "all",
+          "couple_neutral_gas_dynamic": true,
+          "couple_ar_star_penning": true,
+          "couple_two_group_electrons": true,
+          "state_size": 16,
+          "warm_start_from": "gas_ar_star",
+          "attempts": [
+            {
+              "budget_periods": 60,
+              "converged": true,
+              "error": null
+            }
+          ],
+          "elapsed_s": 51.04045059999953,
+          "converged": true,
+          "n_periods": 27,
+          "last_iteration_max_log_state_change": 9.556589843683064e-05,
+          "final_resolved_max_log_state_change": 0.00016061857691565548,
+          "max_closure_relative": 5.28671790078849e-06,
+          "electron_particle_closure_relative": 2.3619467021034544e-07,
+          "argon_nuclei_closure_relative": 2.8254141165742872e-08,
+          "metal_nuclei_closure_relative": 2.0274576112811552e-08,
+          "electron_energy_closure_relative": 5.28671790078849e-06,
+          "pulse_energy_imbalance_relative": 5.335452051581226e-06,
+          "peak_Te_ir_eV": 2.673964869219816,
+          "min_Te_ir_eV": 0.09108685414062735,
+          "peak_Te_bulk_eV": 2.1005071228414653,
+          "min_Te_bulk_eV": 0.4828167483383493,
+          "peak_ne_ir_m3": 2.2962923872309432e+18,
+          "peak_ne_bulk_m3": 1.79508473275394e+17,
+          "max_ir_argon_depletion_fraction": 0.19217469945731092,
+          "peak_metal_ion_fraction_ir": 0.36021097664386115,
+          "peak_self_sputter_fraction": 0.44736489536866675,
+          "peak_effective_sputter_yield": 0.8446879147604334,
+          "peak_bohm_supply_current_A": 12.754052858722924,
+          "peak_effective_current_A": 2.0,
+          "current_maintained_during_active_phase": true,
+          "current_maintained_during_main_current_phase": true,
+          "within_rates_validity_fraction_full_period": 0.9295352323838081,
+          "within_rates_validity_fraction_main_current_phase": 0.06622516556291391,
+          "absorbed_heating_energy_per_pulse_J": 0.01254796132435278,
+          "electrical_energy_per_pulse_J": 0.08638688867460265,
+          "peak_gas_temperature_ir_K": 983.906349260523,
+          "peak_gas_temperature_bulk_K": 1143.0460098479998,
+          "peak_ar_star_density_ir_m3": 2.8856718682175974e+17,
+          "peak_ar_star_density_bulk_m3": 1.1775625555915396e+16,
+          "peak_penning_source_ir_m3_s": 6.920896930978188e+20,
+          "peak_penning_source_bulk_m3_s": 2.100566581958699e+18,
+          "peak_ar_star_stepwise_source_ir_m3_s": 5.362490404274751e+20,
+          "max_hot_electron_temperature_ir_eV": 6.664003248317595,
+          "max_hot_electron_temperature_bulk_eV": 3.7206059352351706,
+          "min_cold_electron_temperature_ir_eV": 0.09107499225831303,
+          "max_group_averaged_rate_ratio_ir": 1.1744781016134154e+284,
+          "min_group_averaged_to_hot_rate_ratio_ir": 0.0,
+          "dense_extension": {
+            "dense_points": 4002,
+            "peak_ar_star_density_ir_m3": 2.8856718682175974e+17,
+            "peak_ar_star_density_bulk_m3": 1.1775625555915396e+16,
+            "final_ar_star_density_ir_m3": 0.0,
+            "final_ar_star_density_bulk_m3": 12089896.692257166,
+            "peak_penning_source_ir_m3_s": 6.920896930978188e+20,
+            "peak_penning_source_bulk_m3_s": 2.100566581958699e+18,
+            "peak_ar_star_stepwise_source_ir_m3_s": 5.362490404274751e+20,
+            "peak_ar_star_stepwise_source_bulk_m3_s": 2.0944896818445955e+18,
+            "min_gas_temperature_ir_K": 899.836298984316,
+            "max_gas_temperature_ir_K": 983.906349260523,
+            "min_gas_temperature_bulk_K": 1142.440092851825,
+            "max_gas_temperature_bulk_K": 1143.0460098479998,
+            "max_hot_electron_temperature_ir_eV": 6.664003248317595,
+            "max_hot_electron_temperature_bulk_eV": 3.7206059352351706,
+            "min_cold_electron_temperature_ir_eV": 0.09107499225831303,
+            "max_group_averaged_rate_ratio_ir": 1.1744781016134154e+284,
+            "max_group_averaged_rate_ratio_bulk": 3.568526784964152e+277,
+            "min_group_averaged_to_hot_rate_ratio_ir": 0.0,
+            "gas_ledger": {
+              "initial_gas_internal_energy_density_ir_J_m3": 2.079475384750154,
+              "final_gas_internal_energy_density_ir_J_m3": 2.079303588721456,
+              "initial_gas_internal_energy_density_bulk_J_m3": 2.867449662820416,
+              "final_gas_internal_energy_density_bulk_J_m3": 2.867184933610425,
+              "delta_gas_internal_energy_ir_J": -7.286127271124814e-08,
+              "delta_gas_internal_energy_bulk_J": -2.647292099910992e-06,
+              "delta_gas_internal_energy_total_J": -2.72015337262224e-06,
+              "component_integral_ir_J": -7.334253547387897e-08,
+              "component_integral_bulk_J": -2.643326032736736e-06,
+              "component_integral_total_J": -2.716668568210615e-06,
+              "absolute_component_integral_total_J": 0.0005517655995000026,
+              "gas_internal_energy_inventory_J": 0.02955643333100747,
+              "gas_rhs_integral_total_J": -2.716668568210629e-06,
+              "delta_minus_components_relative": 0.0012811058548017078,
+              "delta_minus_gas_rhs_relative": 0.00128110585479657,
+              "delta_minus_components_relative_to_gross": 1.1790341454931493e-07,
+              "delta_minus_gas_rhs_relative_to_gross": 1.1790341454884207e-07,
+              "delta_minus_components_relative_to_inventory": 1.1790341454931493e-07,
+              "delta_minus_gas_rhs_relative_to_inventory": 1.1790341454884207e-07,
+              "components": {
+                "gas_elastic_heating_ir_W_m3": {
+                  "integral_W_s_m3": 0.014676518262687744,
+                  "J": 6.224531542979813e-06
+                },
+                "gas_wind_heating_ir_W_m3": {
+                  "integral_W_s_m3": 0.18526799989567933,
+                  "J": 7.857493777575603e-05
+                },
+                "gas_flow_refill_ir_W_m3": {
+                  "integral_W_s_m3": 0.09400302551056215,
+                  "J": 3.986809316441206e-05
+                },
+                "gas_flow_exchange_ir_W_m3": {
+                  "integral_W_s_m3": 0.0007463176492924817,
+                  "J": 3.1652450982968087e-07
+                },
+                "gas_rarefaction_ir_W_m3": {
+                  "integral_W_s_m3": -0.2778662595234074,
+                  "J": -0.00011784724865776991
+                },
+                "gas_conversion_ir_W_m3": {
+                  "integral_W_s_m3": -0.017000532569424718,
+                  "J": -7.210180870681564e-06
+                },
+                "gas_wall_loss_ir_W_m3": {
+                  "integral_W_s_m3": 0.0,
+                  "J": 0.0
+                },
+                "gas_elastic_heating_bulk_W_m3": {
+                  "integral_W_s_m3": 0.00226847231044104,
+                  "J": 2.2684723104410403e-05
+                },
+                "gas_flow_refill_bulk_W_m3": {
+                  "integral_W_s_m3": -0.01518671799958254,
+                  "J": -0.0001518671799958254
+                },
+                "gas_flow_exchange_bulk_W_m3": {
+                  "integral_W_s_m3": -3.165245098296808e-05,
+                  "J": -3.165245098296808e-07
+                },
+                "gas_rarefaction_bulk_W_m3": {
+                  "integral_W_s_m3": 0.011784724865776992,
+                  "J": 0.00011784724865776992
+                },
+                "gas_conversion_bulk_W_m3": {
+                  "integral_W_s_m3": 0.0009008406710738007,
+                  "J": 9.008406710738007e-06
+                },
+                "gas_wall_loss_bulk_W_m3": {
+                  "integral_W_s_m3": 0.0,
+                  "J": 0.0
+                }
+              }
+            }
+          },
+          "gas_ledger": {
+            "initial_gas_internal_energy_density_ir_J_m3": 2.079475384750154,
+            "final_gas_internal_energy_density_ir_J_m3": 2.079303588721456,
+            "initial_gas_internal_energy_density_bulk_J_m3": 2.867449662820416,
+            "final_gas_internal_energy_density_bulk_J_m3": 2.867184933610425,
+            "delta_gas_internal_energy_ir_J": -7.286127271124814e-08,
+            "delta_gas_internal_energy_bulk_J": -2.647292099910992e-06,
+            "delta_gas_internal_energy_total_J": -2.72015337262224e-06,
+            "component_integral_ir_J": -7.334253547387897e-08,
+            "component_integral_bulk_J": -2.643326032736736e-06,
+            "component_integral_total_J": -2.716668568210615e-06,
+            "absolute_component_integral_total_J": 0.0005517655995000026,
+            "gas_internal_energy_inventory_J": 0.02955643333100747,
+            "gas_rhs_integral_total_J": -2.716668568210629e-06,
+            "delta_minus_components_relative": 0.0012811058548017078,
+            "delta_minus_gas_rhs_relative": 0.00128110585479657,
+            "delta_minus_components_relative_to_gross": 1.1790341454931493e-07,
+            "delta_minus_gas_rhs_relative_to_gross": 1.1790341454884207e-07,
+            "delta_minus_components_relative_to_inventory": 1.1790341454931493e-07,
+            "delta_minus_gas_rhs_relative_to_inventory": 1.1790341454884207e-07,
+            "components": {
+              "gas_elastic_heating_ir_W_m3": {
+                "integral_W_s_m3": 0.014676518262687744,
+                "J": 6.224531542979813e-06
+              },
+              "gas_wind_heating_ir_W_m3": {
+                "integral_W_s_m3": 0.18526799989567933,
+                "J": 7.857493777575603e-05
+              },
+              "gas_flow_refill_ir_W_m3": {
+                "integral_W_s_m3": 0.09400302551056215,
+                "J": 3.986809316441206e-05
+              },
+              "gas_flow_exchange_ir_W_m3": {
+                "integral_W_s_m3": 0.0007463176492924817,
+                "J": 3.1652450982968087e-07
+              },
+              "gas_rarefaction_ir_W_m3": {
+                "integral_W_s_m3": -0.2778662595234074,
+                "J": -0.00011784724865776991
+              },
+              "gas_conversion_ir_W_m3": {
+                "integral_W_s_m3": -0.017000532569424718,
+                "J": -7.210180870681564e-06
+              },
+              "gas_wall_loss_ir_W_m3": {
+                "integral_W_s_m3": 0.0,
+                "J": 0.0
+              },
+              "gas_elastic_heating_bulk_W_m3": {
+                "integral_W_s_m3": 0.00226847231044104,
+                "J": 2.2684723104410403e-05
+              },
+              "gas_flow_refill_bulk_W_m3": {
+                "integral_W_s_m3": -0.01518671799958254,
+                "J": -0.0001518671799958254
+              },
+              "gas_flow_exchange_bulk_W_m3": {
+                "integral_W_s_m3": -3.165245098296808e-05,
+                "J": -3.165245098296808e-07
+              },
+              "gas_rarefaction_bulk_W_m3": {
+                "integral_W_s_m3": 0.011784724865776992,
+                "J": 0.00011784724865776992
+              },
+              "gas_conversion_bulk_W_m3": {
+                "integral_W_s_m3": 0.0009008406710738007,
+                "J": 9.008406710738007e-06
+              },
+              "gas_wall_loss_bulk_W_m3": {
+                "integral_W_s_m3": 0.0,
+                "J": 0.0
+              }
+            }
+          },
+          "model_fingerprint_sha256": "c124010d8b610dfeb246921a689d8dc9fa03ea457474b92cb186ac32a721b92c",
+          "device_validation_eligible": false,
+          "published_fit_scope_claimed": false
+        }
+      },
+      "threshold": "at least gas+Ar* (and combined all-extension) periodic solution converged with particle/energy closures within tolerance",
+      "evidence": "results/phase16a/tables/wp1_integrated_ablation.csv"
+    },
+    {
+      "id": "P16A-WP1-GAS-ENERGY-LEDGER-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16a_gas_energy_ledger",
+      "name": "WP1: dynamic neutral-gas energy ledger closes over the full period on the dense final-period grid",
+      "value": {
+        "gas": null,
+        "gas_ar_star": null,
+        "all": null
+      },
+      "threshold": "delta gas internal energy vs integrated gas ledger components/rhs relative to gross/inventory scale <= 1e-05 (net-change ratio retained as cancellation diagnostic)",
+      "evidence": "results/phase16a/tables/wp1_integrated_ablation_summary.json"
+    },
+    {
+      "id": "P16A-WP1-COUPLING-CONTRAST-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16a_coupling_contrast",
+      "name": "WP1: coupling-before/after metrics and extension activity are recorded for gas, Ar*/Penning and two-group electrons",
+      "value": {
+        "extension_activity": {
+          "gas_temperature_non_isothermal": true,
+          "ar_star_present": true,
+          "penning_active": true,
+          "two_group_hot_gt_cold": true
+        },
+        "comparisons_vs_base": {
+          "base": {
+            "peak_Te_ir_eV": {
+              "value": 3.489967776563639,
+              "relative_difference_vs_base": 0.0
+            },
+            "peak_ne_ir_m3": {
+              "value": 1.749233849944688e+18,
+              "relative_difference_vs_base": 0.0
+            },
+            "max_ir_argon_depletion_fraction": {
+              "value": 0.190200824823603,
+              "relative_difference_vs_base": 0.0
+            },
+            "peak_bohm_supply_current_A": {
+              "value": 11.86162146234069,
+              "relative_difference_vs_base": 0.0
+            },
+            "peak_metal_ion_fraction_ir": {
+              "value": 0.48077584450097177,
+              "relative_difference_vs_base": 0.0
+            },
+            "peak_self_sputter_fraction": {
+              "value": 0.5685503505932056,
+              "relative_difference_vs_base": 0.0
+            },
+            "absorbed_heating_energy_per_pulse_J": {
+              "value": 0.01254796132435278,
+              "relative_difference_vs_base": 0.0
+            }
+          },
+          "gas": {
+            "peak_Te_ir_eV": {
+              "value": 3.4896489311518994,
+              "relative_difference_vs_base": -9.136056036990498e-05
+            },
+            "peak_ne_ir_m3": {
+              "value": 1.7489796041457733e+18,
+              "relative_difference_vs_base": -0.00014534694656340855
+            },
+            "max_ir_argon_depletion_fraction": {
+              "value": 0.18982965164742682,
+              "relative_difference_vs_base": -0.0019514803709206963
+            },
+            "peak_bohm_supply_current_A": {
+              "value": 11.85954339402947,
+              "relative_difference_vs_base": -0.0001751926005914588
+            },
+            "peak_metal_ion_fraction_ir": {
+              "value": 0.4807820683064379,
+              "relative_difference_vs_base": 1.2945337286173789e-05
+            },
+            "peak_self_sputter_fraction": {
+              "value": 0.5685588269753812,
+              "relative_difference_vs_base": 1.4908762551566488e-05
+            },
+            "absorbed_heating_energy_per_pulse_J": {
+              "value": 0.01254796132435278,
+              "relative_difference_vs_base": 0.0
+            }
+          },
+          "ar_star": {
+            "peak_Te_ir_eV": {
+              "value": 3.4591138689519827,
+              "relative_difference_vs_base": -0.008840742834031693
+            },
+            "peak_ne_ir_m3": {
+              "value": 1.83012118902431e+18,
+              "relative_difference_vs_base": 0.046241581182630095
+            },
+            "max_ir_argon_depletion_fraction": {
+              "value": 0.1920451157813925,
+              "relative_difference_vs_base": 0.00969654553023062
+            },
+            "peak_bohm_supply_current_A": {
+              "value": 12.328920023448678,
+              "relative_difference_vs_base": 0.03939584167237239
+            },
+            "peak_metal_ion_fraction_ir": {
+              "value": 0.4753399288991208,
+              "relative_difference_vs_base": -0.011306548912608657
+            },
+            "peak_self_sputter_fraction": {
+              "value": 0.5630752966155632,
+              "relative_difference_vs_base": -0.009629848916511762
+            },
+            "absorbed_heating_energy_per_pulse_J": {
+              "value": 0.01254796132435278,
+              "relative_difference_vs_base": 0.0
+            }
+          },
+          "two_group": {
+            "peak_Te_ir_eV": {
+              "value": 2.689379452328491,
+              "relative_difference_vs_base": -0.2293970533514322
+            },
+            "peak_ne_ir_m3": {
+              "value": 2.204046580661219e+18,
+              "relative_difference_vs_base": 0.2600068199748778
+            },
+            "max_ir_argon_depletion_fraction": {
+              "value": 0.19105816792235775,
+              "relative_difference_vs_base": 0.004507567722431585
+            },
+            "peak_bohm_supply_current_A": {
+              "value": 12.247933530151455,
+              "relative_difference_vs_base": 0.03256823437143585
+            },
+            "peak_metal_ion_fraction_ir": {
+              "value": 0.3582492890039827,
+              "relative_difference_vs_base": -0.25485172955011354
+            },
+            "peak_self_sputter_fraction": {
+              "value": 0.4459380578646938,
+              "relative_difference_vs_base": -0.21565775590602024
+            },
+            "absorbed_heating_energy_per_pulse_J": {
+              "value": 0.01254796132435278,
+              "relative_difference_vs_base": 0.0
+            }
+          },
+          "gas_ar_star": {
+            "peak_Te_ir_eV": {
+              "value": 3.458809481540202,
+              "relative_difference_vs_base": -0.00892796066275344
+            },
+            "peak_ne_ir_m3": {
+              "value": 1.8298751282000404e+18,
+              "relative_difference_vs_base": 0.0461009134129792
+            },
+            "max_ir_argon_depletion_fraction": {
+              "value": 0.19166333423539883,
+              "relative_difference_vs_base": 0.007689290586159067
+            },
+            "peak_bohm_supply_current_A": {
+              "value": 12.326920748988654,
+              "relative_difference_vs_base": 0.039227291827279825
+            },
+            "peak_metal_ion_fraction_ir": {
+              "value": 0.4753525290255907,
+              "relative_difference_vs_base": -0.011280341010081862
+            },
+            "peak_self_sputter_fraction": {
+              "value": 0.5630845095177756,
+              "relative_difference_vs_base": -0.009613644718936774
+            },
+            "absorbed_heating_energy_per_pulse_J": {
+              "value": 0.01254796132435278,
+              "relative_difference_vs_base": 0.0
+            }
+          },
+          "all": {
+            "peak_Te_ir_eV": {
+              "value": 2.673964869219816,
+              "relative_difference_vs_base": -0.23381388012335522
+            },
+            "peak_ne_ir_m3": {
+              "value": 2.2962923872309432e+18,
+              "relative_difference_vs_base": 0.3127417968178202
+            },
+            "max_ir_argon_depletion_fraction": {
+              "value": 0.19217469945731092,
+              "relative_difference_vs_base": 0.010377844762442679
+            },
+            "peak_bohm_supply_current_A": {
+              "value": 12.754052858722924,
+              "relative_difference_vs_base": 0.07523688049020978
+            },
+            "peak_metal_ion_fraction_ir": {
+              "value": 0.36021097664386115,
+              "relative_difference_vs_base": -0.2507714753894357
+            },
+            "peak_self_sputter_fraction": {
+              "value": 0.44736489536866675,
+              "relative_difference_vs_base": -0.21314814967240484
+            },
+            "absorbed_heating_energy_per_pulse_J": {
+              "value": 0.01254796132435278,
+              "relative_difference_vs_base": 0.0
+            }
+          }
+        }
+      },
+      "threshold": "all extension activity flags true and finite before/after comparison table versus baseline",
+      "evidence": "results/phase16a/tables/wp1_integrated_ablation_summary.json"
+    },
+    {
+      "id": "P16A-WP2-CU-CASE1-FULL-TARGET-BUDGET-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16a_cu_case1_budget",
+      "name": "WP2: full-target-current Cu Case I exact augmented-ODE budget identifies 99.898% IR Ar depletion as local rarefaction/exchange cycle",
+      "value": {
+        "peak_state": {
+          "peak_ir_argon_depletion_fraction": 0.9989817581820027,
+          "peak_depletion_time_s": 4.0178571428571427e-05,
+          "peak_depletion_time_us": 40.17857142857142,
+          "ng_ir_at_peak_depletion_m3": 1.2291825776588922e+17,
+          "restored_fraction_after_peak": -0.8245699282326308,
+          "minimum_ng_ir_m3": 1.2291825776588922e+17,
+          "peak_effective_current_A": 20.35612057667103,
+          "peak_current_time_s": 4.0178571428571427e-05,
+          "peak_bohm_supply_current_A": 39.15535724632017,
+          "Te_ir_at_peak_current_eV": 1.67022973309113,
+          "ne_ir_at_peak_current_m3": 7.400755479920963e+19,
+          "ne_bulk_at_peak_current_m3": 3.767848097926807e+17
+        },
+        "full_period_checks": {
+          "f_ng_ir_integral_m3": 3549615174376.0,
+          "delta_ng_ir_m3": 2828064718848.0,
+          "f_ng_ir_minus_delta_relative_to_net_change": 0.20327568485077935,
+          "f_ng_ir_minus_delta_relative_to_reservoir": 5.977247489245667e-09,
+          "global_argon_change_from_f_particles": -658407120.9738241,
+          "global_argon_state_change_particles": -699451360.8682628,
+          "global_argon_inventory_particles": 1.211025737412864e+18,
+          "global_argon_closure_relative_to_net_change": 0.058680620541631985,
+          "global_argon_closure_relative_to_inventory": 3.389212848780751e-11,
+          "bulk_refill_particles": -658407115.4846876,
+          "global_argon_change_to_refill_ratio": 1.0000000083369947,
+          "energy_in_J": 0.024915877061673225,
+          "energy_loss_J": 0.024915877232287942,
+          "delta_stored_electron_energy_J": 8.982847455183487e-11,
+          "energy_imbalance_relative": 1.0452900731640892e-08,
+          "rarefaction_coupling": 10.0,
+          "peak_self_sputter_fraction": 0.9999132400061299,
+          "peak_effective_sputter_yield": 3.3602394156216753,
+          "peak_metal_ion_fraction_ir": 0.9999816924981368,
+          "peak_bohm_supply_current_A": 39.15535724632017,
+          "peak_electrical_power_W": 11538.718880118999,
+          "peak_target_ion_flux_m2_s": 6.127545696133136e+22
+        },
+        "interpretation": {
+          "cause": "99.898% local IR ground-Ar depletion is produced by the local IR rarefaction term (target-flux-driven, rarefaction_coupling=10) exceeding IR pressure-exchange replenishment during the main pulse; in the afterglow the pressure-exchange term restores IR Ar while net full-period Ar changes only by bulk reservoir refill. This is a model-scope local rarefaction/redistribution cycle, not a pump-out or timing/threshold artifact.",
+          "no_threshold_or_parameter_tuning": true,
+          "published_fit_scope": false,
+          "device_validation_eligible": false
+        }
+      },
+      "threshold": "exact target-state ODE integration successful; f_ng_ir integral vs delta normalized to reservoir inventory <= 1e-5; global Ar vs bulk refill closure normalized to inventory <= 1e-5; energy imbalance <= 1e-5",
+      "evidence": "results/phase16a/tables/wp2_cu_case1_full_target_budget.json"
+    },
+    {
+      "id": "P16A-WP2-PUBLISHED-FIT-DEVICE-BOUNDARY-01",
+      "status": "BLOCKED",
+      "passed": false,
+      "validation_type": "phase16a_scope_boundary",
+      "name": "WP2: Cu Case I analysis remains model-scope with published-fit and device validation eligibility explicitly false",
+      "value": {
+        "published_fit_scope": false,
+        "device_validation_eligible": false,
+        "reason": "low-Te cross-section extension model scope; published-fit full-period credible solution and device validation not established"
+      },
+      "threshold": "must remain BLOCKED until published-fit scope and real device validation are independently established",
+      "evidence": "results/phase16a/tables/wp2_cu_case1_full_target_budget.json"
+    },
+    {
+      "id": "P16A-WP4-EXTENDED-OPERATING-SCAN-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16a_extended_operating_scan",
+      "name": "WP4: 36-case pressure/voltage/current scan with same-target model-compatible warm starts and fingerprinted checkpoints",
+      "value": {
+        "n_cases": 36,
+        "completed_count": 33,
+        "numerical_failure_count": 3,
+        "classification_counts_all": {
+          "out_of_validity_domain": 17,
+          "stable_maintained": 16
+        },
+        "warm_start_used_count": 34,
+        "warm_start_cross_target_count": 0,
+        "checkpoint_files_verified_count": 33,
+        "checkpoint_rejected_count": 0,
+        "scan_closure_ok": true,
+        "failed_rows_have_errors": true
+      },
+      "threshold": "24-48 cases; no cross-target warm starts; converged rows meet closure thresholds; all converged checkpoints verified with full fingerprint; failures retained with explicit error",
+      "evidence": "results/phase16a/tables/wp4_extended_operating_scan_summary.json"
+    },
+    {
+      "id": "P16A-WP4-CU-ANCHOR-OR-FAILURE-EVIDENCE-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16a_cu_anchor_or_failure_evidence",
+      "name": "WP4: Cu valid-domain stable anchor result or precise quantitative failure evidence with unchanged thresholds",
+      "value": {
+        "cu_valid_anchor_ids": [],
+        "cu_converged": 17,
+        "cu_classification_counts": {
+          "out_of_validity_domain": 17
+        },
+        "cu_evidence_ok": true,
+        "cu_failure_evidence_columns": [
+          "dense_min_te_bulk_main_eV",
+          "dense_te_bulk_below_1eV_fraction_main",
+          "dense_te_bulk_below_1eV_duration_main_s",
+          "dense_within_validity_fraction_main",
+          "min_current_maintenance_ratio_during_active_current"
+        ],
+        "thresholds": {
+          "depletion_limit": 0.98,
+          "peak_ne_threshold_m3": 1e+16,
+          "periodic_tolerance": 0.0001,
+          "closure_tolerance": 1e-05,
+          "cu_validity_bounds_eV": [
+            1.0,
+            5.0
+          ],
+          "unchanged_from_phase15": true
+        },
+        "no_threshold_relaxation": true
+      },
+      "threshold": "either >=1 stable_maintained Cu anchor within reduced validity domain, or every converged Cu case has dense early bulk Te/supply/validity evidence; thresholds remain 0.98 depletion/1e16 m^-3/Cu 1-5 eV",
+      "evidence": "results/phase16a/tables/wp4_extended_operating_scan.csv"
+    },
+    {
+      "id": "P16A-WP5-CHECKPOINT-FINGERPRINT-AUDIT-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16a_checkpoint_fingerprint",
+      "name": "WP5: deterministic full model/waveform/config/data/version fingerprint rejects legacy, tampered and stale checkpoints in audit and WP4 scan",
+      "value": {
+        "ok": true,
+        "fingerprint_schema": "pvdplasmatwin_checkpoint_fingerprint",
+        "fingerprint_version": "1.0.0",
+        "deterministic_digest_ok": true,
+        "sensitivity_changes_digest": {
+          "params": true,
+          "extension_flags": true,
+          "waveform": true,
+          "extra_metadata": true
+        },
+        "dataset_file_bytes_hash_ok": true,
+        "legacy_without_fingerprint_rejected": true,
+        "tampered_fingerprint_rejected": true,
+        "stale_fingerprint_mismatch_rejected": true,
+        "stale_error": "checkpoint fingerprint does not match current model/waveform/config/data/version; stale checkpoint refused (mismatch in: params)",
+        "model_fingerprint_sha256": "8240bb0114103e881b9c1b94b04475cf6bbef66a282165b1480fc8867527c2f3",
+        "wp4_checkpoint_audit_summary": {
+          "schema": "pvdplasmatwin_phase16a_operating_checkpoint",
+          "version": "0.2.0",
+          "written_verified_count": 0,
+          "reused_verified_count": 33,
+          "rejected_count": 0,
+          "files_verified_count": 33
+        }
+      },
+      "threshold": "same model deterministic digest; params/flags/waveform/extra/data bytes change digest; legacy/tampered/stale rejected; all completed WP4 checkpoints verified",
+      "evidence": "results/phase16a/tables/wp5_checkpoint_fingerprint_audit.json"
+    },
+    {
+      "id": "P16A-WP6-DATA-SUPPLEMENT-LAYERS-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16a_data_layers",
+      "name": "WP6: theoretical Ar* BEB layer, local Cu high-level/Al-resolved inventory and explicit evaluated gaps are separated",
+      "value": {
+        "theoretical_layer": {
+          "status": "AVAILABLE_THEORETICAL_LAYER",
+          "dataset_id": "ar_star_stepwise_beb_v0.1",
+          "manifest_path": "src/pvdplasmatwin/data/manifests/ar_star_stepwise_beb_v0.1.manifest.json",
+          "source_class": "theoretical",
+          "redistributable": true,
+          "validity_electron_temperature_eV": [
+            0.05,
+            5.0
+          ],
+          "process_id": "ar_star_stepwise_ionization",
+          "threshold_eV": 4.2113,
+          "rate_at_1eV_m3_s": 1.364420323292406e-15,
+          "rate_at_2eV_m3_s": 1.605377691942267e-14,
+          "note": "Ali & Stone (2008) BEB theoretical Ar(3P2) stepwise ionization cross section; not evaluated/experimental; no Ar* quenching.",
+          "rows": [
+            {
+              "electron_temperature_eV": 0.1,
+              "rate_m3_s": 0.0,
+              "source_class": "theoretical",
+              "origin": "external",
+              "redistributable": true,
+              "within_dataset_validity": true
+            },
+            {
+              "electron_temperature_eV": 0.2,
+              "rate_m3_s": 2.5648945723229658e-23,
+              "source_class": "theoretical",
+              "origin": "external",
+              "redistributable": true,
+              "within_dataset_validity": true
+            },
+            {
+              "electron_temperature_eV": 0.5,
+              "rate_m3_s": 1.3553553256205873e-17,
+              "source_class": "theoretical",
+              "origin": "external",
+              "redistributable": true,
+              "within_dataset_validity": true
+            },
+            {
+              "electron_temperature_eV": 1.0,
+              "rate_m3_s": 1.364420323292406e-15,
+              "source_class": "theoretical",
+              "origin": "external",
+              "redistributable": true,
+              "within_dataset_validity": true
+            },
+            {
+              "electron_temperature_eV": 1.5,
+              "rate_m3_s": 6.904226418892119e-15,
+              "source_class": "theoretical",
+              "origin": "external",
+              "redistributable": true,
+              "within_dataset_validity": true
+            },
+            {
+              "electron_temperature_eV": 2.0,
+              "rate_m3_s": 1.605377691942267e-14,
+              "source_class": "theoretical",
+              "origin": "external",
+              "redistributable": true,
+              "within_dataset_validity": true
+            },
+            {
+              "electron_temperature_eV": 3.0,
+              "rate_m3_s": 3.8708225688714796e-14,
+              "source_class": "theoretical",
+              "origin": "external",
+              "redistributable": true,
+              "within_dataset_validity": true
+            },
+            {
+              "electron_temperature_eV": 5.0,
+              "rate_m3_s": 8.158906710944847e-14,
+              "source_class": "theoretical",
+              "origin": "external",
+              "redistributable": true,
+              "within_dataset_validity": true
+            }
+          ]
+        },
+        "evaluated_available_layer": {
+          "ar_star_stepwise_theoretical": "available via public BEB dataset",
+          "cu_low_levels_evaluated": "OPEN-ADAS Cu I ADF04 7 low levels ingested locally as lumped Maxwellian excitation",
+          "al_ground_term_evaluated": "OPEN-ADAS Al I ADF04 14 bound/24 ground-term transitions ingested locally as lumped Maxwellian excitation",
+          "cu_high_lying_level_scheme": "Bogaerts 1998 levels 6-8 local scheme only"
+        },
+        "blocked_or_model_gap_layer": {
+          "status": "BLOCKED_EVALUATED_DATA_UNAVAILABLE",
+          "ar_star_quenching": "No evaluated Ar* quenching/Penning dataset available locally; model uses explicit effective parameters.",
+          "ar_star_penning": "No evaluated Ar* + Cu/Al Penning cross-section dataset available locally; effective rate parameter.",
+          "cu_high_lying_transitions": "Local Bogaerts 1998 Table 1 supplies effective levels 6-8 (energies/weights) only; no cross sections or transition rates for those levels were found locally.",
+          "al_resolved_full_network": "Local OPEN-ADAS Al I ADF04 supplies 14 bound levels and 24 ground-term excitation transitions; production IRM uses lumped ground-term excitation; full resolved Al network not integrated."
+        },
+        "local_source_availability": {
+          "checked": true,
+          "cu_high_levels_source_present": true,
+          "cu_high_levels_6_8_count": 3,
+          "cu_high_level_energies_eV": [
+            5.2,
+            5.35,
+            6.17
+          ],
+          "al_resolved_adf04_hash_ok": true,
+          "al_resolved_inventory": {
+            "hash_ok": true,
+            "n_levels_total": 294,
+            "n_bound_levels": 14,
+            "n_ground_term_transitions_used": 24,
+            "n_transition_rows_in_file": 40418,
+            "threshold_eV": 3.4308971078510653,
+            "reference_energy_loss_eV": 4.095090415058056,
+            "status": "EVALUATED_RESOLVED_SOURCE_AVAILABLE_LOCALLY_LUMPED_IN_PRODUCTION",
+            "note": "Ground-term ADF04 excitation is ingested as a Maxwellian lumped table; full level-resolved Al network integration remains a model gap."
+          },
+          "local_inventory_file": "data_local/phase16a/data_supplement/cu_high_levels_and_al_resolved_inventory.json"
+        },
+        "all_layers_separated": true
+      },
+      "threshold": "public theoretical Ar* BEB table computed; local Cu levels 6-8 scheme and OPEN-ADAS Al I resolved inventory verified; layers separated",
+      "evidence": "results/phase16a/tables/wp6_data_layers_and_supplement.json"
+    },
+    {
+      "id": "P16A-WP6-EVALUATED-DATA-GAPS-01",
+      "status": "BLOCKED",
+      "passed": false,
+      "validation_type": "phase16a_evaluated_data_gaps",
+      "name": "WP6: evaluated Ar* quenching/Penning, Cu high-lying transition rates and full resolved Al network gaps remain explicit",
+      "value": {
+        "status": "BLOCKED_EVALUATED_DATA_UNAVAILABLE",
+        "ar_star_quenching": "No evaluated Ar* quenching/Penning dataset available locally; model uses explicit effective parameters.",
+        "ar_star_penning": "No evaluated Ar* + Cu/Al Penning cross-section dataset available locally; effective rate parameter.",
+        "cu_high_lying_transitions": "Local Bogaerts 1998 Table 1 supplies effective levels 6-8 (energies/weights) only; no cross sections or transition rates for those levels were found locally.",
+        "al_resolved_full_network": "Local OPEN-ADAS Al I ADF04 supplies 14 bound levels and 24 ground-term excitation transitions; production IRM uses lumped ground-term excitation; full resolved Al network not integrated."
+      },
+      "threshold": "must remain BLOCKED until traceable evaluated transition/rate data are ingested; theoretical layer is separate",
+      "evidence": "results/phase16a/tables/wp6_data_layers_and_supplement.json"
+    },
+    {
+      "id": "P16A-WP7-B-LINE-STATE-HANDOFF-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16a_state_handoff",
+      "name": "WP7: validated real periodic state plus dynamic gas/Ar*/two-group variables exported as additive B-line handoff artifact",
+      "value": {
+        "schema": "pvdplasmatwin_phase16a_periodic_state_handoff",
+        "schema_version": "0.1.0",
+        "handoff_id": "phase16a-wp1-integrated-al-anchor",
+        "source_config": "all",
+        "validation": {
+          "ok": true,
+          "failures": [],
+          "schema": "pvdplasmatwin_phase16a_periodic_state_handoff",
+          "schema_version": "0.1.0",
+          "handoff_id": "phase16a-wp1-integrated-al-anchor",
+          "has_gas_extension": true,
+          "has_ar_star_extension": true,
+          "has_two_group_extension": true,
+          "has_resolved_level_populations": false,
+          "fingerprint_sha256": "8b041f49a4bda7e01430f25612948d0e609cbbfe60e4d772c05fa2bc12de6e96"
+        },
+        "artifact_path": "results/phase16a/interop/phase16a_periodic_state_handoff.json",
+        "artifact_sha256": "50ada8cf1c26a8820202d4ddf064160db0fbf22b1bd451a90be3b7357fe98716",
+        "target_consumer_contract": "PlasmaState v0.2 additive fields (read-only negotiation)",
+        "semantic_guards": {
+          "device_validation_eligible": false,
+          "published_fit_scope_claimed": false,
+          "ar_star_is_effective_lumped": true,
+          "ar_star_allowed_in_level_populations": false,
+          "plasma_state_v01_schema_unchanged": true,
+          "b_line_ui_modified_by_phase16a": false
+        },
+        "periodicity": {
+          "n_times": 31,
+          "state_names": [
+            "ir_ground_ar_density_m3",
+            "ir_ar_ion_density_m3",
+            "ir_metal_neutral_density_m3",
+            "ir_metal_ion_density_m3",
+            "ir_electron_energy_density_J_m3",
+            "bulk_ground_ar_density_m3",
+            "bulk_ar_ion_density_m3",
+            "bulk_metal_neutral_density_m3",
+            "bulk_metal_ion_density_m3",
+            "bulk_electron_energy_density_J_m3",
+            "ir_gas_internal_energy_density_J_m3",
+            "bulk_gas_internal_energy_density_J_m3",
+            "ir_ar_star_density_m3",
+            "bulk_ar_star_density_m3",
+            "ir_hot_electron_energy_density_J_m3",
+            "bulk_hot_electron_energy_density_J_m3"
+          ],
+          "converged": true,
+          "n_periods": 27
+        },
+        "closure": {
+          "periodic_converged": true,
+          "n_periods_iterated": 27,
+          "periodic_tolerance": 0.0001,
+          "closure_tolerance": 1e-05,
+          "last_iteration_max_log_state_change": 9.556589843683064e-05,
+          "final_resolved_max_log_state_change": 0.00016061857691565548,
+          "max_closure_relative": 5.28671790078849e-06,
+          "pulse_energy_imbalance_relative": 5.335452051581226e-06,
+          "electron_particle_closure_relative": 2.3619467021034544e-07,
+          "argon_nuclei_closure_relative": 2.8254141165742872e-08,
+          "metal_nuclei_closure_relative": 2.0274576112811552e-08,
+          "electron_energy_closure_relative": 5.28671790078849e-06,
+          "summary_credibility": {
+            "numerical_convergence": true,
+            "periodic_convergence": true,
+            "max_closure_relative": 5.28671790078849e-06,
+            "pulse_energy_imbalance_relative": 5.335452051581226e-06,
+            "within_rates_validity_full_period": false,
+            "within_rates_validity_active_phase": false,
+            "within_rates_validity_high_current_phase": false,
+            "within_rates_validity_main_current_phase": false,
+            "within_rates_validity_afterglow": true,
+            "within_rates_validity_fraction_active_phase": 0.09615384615384616,
+            "within_rates_validity_fraction_afterglow": 1.0,
+            "within_rates_validity_fraction_high_current_phase": 0.08441558441558442,
+            "within_rates_validity_fraction_main_current_phase": 0.06622516556291391,
+            "main_current_phase_definition": "input current >= 25% of peak input current",
+            "high_current_phase_definition": "input current >= 10% of peak input current",
+            "rates_validity_electron_temperature_eV": [
+              0.05,
+              5.0
+            ],
+            "current_closure_mode": "bohm_limited",
+            "current_maintained_during_active_phase": true,
+            "current_maintained_during_high_current_phase": true,
+            "current_maintained_during_main_current_phase": true,
+            "current_maintenance_criterion": "predicted-current mode: nonzero self-consistent Bohm target current over active waveform samples; imposed/bohm_limited modes: min(I_Bohm_supply / I_input) >= 1 - 1e-6 over input-current-active samples, independent of whether the closure clips the current. Phase-scoped variants use high-current (>=10% peak) and main-current (>=25% peak) windows.",
+            "predicted_current_mode": false,
+            "current_supply_sufficient_fraction_active_phase": 1.0,
+            "current_supply_deficit_fraction_active_phase": 0.0,
+            "current_limited_fraction_active_phase": 0.0,
+            "current_supply_sufficient_fraction_high_current_phase": 1.0,
+            "current_supply_deficit_fraction_high_current_phase": 0.0,
+            "current_supply_sufficient_fraction_main_current_phase": 1.0,
+            "current_supply_deficit_fraction_main_current_phase": 0.0,
+            "nonphysical_condition_detected": false,
+            "physical_validity_status": "rate_extrapolation_main_current_phase",
+            "status_flags": [
+              "outside_rates_validity_active_phase",
+              "outside_rates_validity_high_current_phase",
+              "outside_rates_validity_main_current_phase"
+            ],
+            "warnings": [
+              "outside_rates_validity_active_phase",
+              "outside_rates_validity_high_current_phase",
+              "outside_rates_validity_main_current_phase"
+            ],
+            "credible_for_main_current_phase_analysis": false,
+            "credible_for_active_phase_analysis": false,
+            "credible_for_full_period_analysis": false,
+            "low_temperature_rate_model": "published_only",
+            "low_temperature_extension_floor_eV": 0.01,
+            "published_rates_validity_electron_temperature_eV": [
+              0.05,
+              5.0
+            ],
+            "within_published_rates_validity_full_period": false,
+            "within_published_rates_validity_fraction_active_phase": 0.09615384615384616,
+            "within_published_rates_validity_fraction_afterglow": 1.0,
+            "credible_for_full_period_published_fit_scope": false,
+            "low_te_extension_scope_note": null,
+            "device_validation_eligible": false
+          },
+          "published_fit_scope_full_period": false,
+          "low_temperature_rate_model": "published_only",
+          "omissions": [
+            "resolved Cu level populations not active for this target/model"
+          ]
+        },
+        "derived_keys": [
+          "ar_star_density_m3",
+          "electron_density_m3",
+          "electron_energy_density_J_m3",
+          "electron_groups",
+          "electron_temperature_eV",
+          "gas_density_m3",
+          "gas_energy_balance_residual_W_m3",
+          "gas_internal_energy_density_J_m3",
+          "gas_temperature_K",
+          "ground_ar_density_m3",
+          "level_populations_m3",
+          "species",
+          "species_totals_m3",
+          "zones"
+        ],
+        "electron_groups_present": true,
+        "ar_star_present": true,
+        "gas_density_present": true,
+        "level_populations_present": false
+      },
+      "threshold": "validate_handoff_payload ok=true; gas/Ar*/two-group present; fingerprinted periodic state; device_validation_eligible=false; B-line UI untouched",
+      "evidence": "results/phase16a/interop/phase16a_periodic_state_handoff.json"
+    },
+    {
+      "id": "P16A-WP7-EVIDENCE-PATHS-01",
+      "status": "PASS",
+      "passed": true,
+      "validation_type": "phase16a_evidence_hygiene",
+      "name": "WP7: generated Phase 16A public evidence contains no local absolute paths",
+      "value": {
+        "absolute_path_hits": []
+      },
+      "threshold": "no local absolute-path prefixes in results/phase16a",
+      "evidence": "results/phase16a/tables/evidence_hashes.csv"
+    }
+  ],
+  "headline": {
+    "wp1_all_configs_converged": true,
+    "wp1_gas_ar_star_converged": true,
+    "wp1_all_extensions_converged": true,
+    "wp1_gas_ledger_ok": true,
+    "wp1_extension_activity": {
+      "gas_temperature_non_isothermal": true,
+      "ar_star_present": true,
+      "penning_active": true,
+      "two_group_hot_gt_cold": true
+    },
+    "wp2_peak_ir_argon_depletion_fraction": 0.9989817581820027,
+    "wp2_cause": "99.898% local IR ground-Ar depletion is produced by the local IR rarefaction term (target-flux-driven, rarefaction_coupling=10) exceeding IR pressure-exchange replenishment during the main pulse; in the afterglow the pressure-exchange term restores IR Ar while net full-period Ar changes only by bulk reservoir refill. This is a model-scope local rarefaction/redistribution cycle, not a pump-out or timing/threshold artifact.",
+    "wp3_two_group_boundary_feedback_ok": true,
+    "wp4_scan_cases": 36,
+    "wp4_completed": 33,
+    "wp4_numerical_failures": 3,
+    "wp4_classification_counts": {
+      "out_of_validity_domain": 17,
+      "stable_maintained": 16
+    },
+    "wp4_cu_valid_anchor_ids": [],
+    "wp4_cu_converged": 17,
+    "wp4_cu_classification_counts": {
+      "out_of_validity_domain": 17
+    },
+    "wp4_warm_start_used": 34,
+    "wp4_checkpoint_rejected": 0,
+    "wp5_checkpoint_fingerprint_ok": true,
+    "wp6_ar_star_theoretical_rate_1eV_m3_s": 1.364420323292406e-15,
+    "wp6_cu_high_levels_6_8_count": 3,
+    "wp6_al_resolved_inventory_present": true,
+    "wp7_handoff_ok": true,
+    "wp7_handoff_path": "results/phase16a/interop/phase16a_periodic_state_handoff.json",
+    "wp7_handoff_sha256": "50ada8cf1c26a8820202d4ddf064160db0fbf22b1bd451a90be3b7357fe98716",
+    "total_elapsed_s": 702.8322634000015,
+    "package_version": "0.2.0",
+    "physical_validation_status": "BLOCKED_DEVICE_LEVEL_VALIDATION"
+  },
+  "bounded_claim": "Phase 16A delivers integrated periodic gas/Ar*/two-group ablations on a real-data Al anchor, exact Cu Case I full-target Ar budget evidence, strict two-group boundary and group-resolved network feedback, an extended scan with compatible warm starts and full-fingerprint checkpoints, layered data inventory, and a validated periodic-state handoff artifact. Device validation and published-fit Cu scope remain BLOCKED; no Cu stable valid-domain anchor was claimed without meeting unchanged criteria."
+}

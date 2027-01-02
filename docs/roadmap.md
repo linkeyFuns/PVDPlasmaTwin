@@ -328,3 +328,17 @@ Phase 1 的开放项（真实 Ar 数据摄取与核对、真实装置验证）�
 - **WP5**：CLI/Workbench/能力清单同步耦合开关、continuation/checkpoint 参数与 Phase 15 结果；synthetic 与本地真实/文献数据分层；公开证据 `results/phase15/` 无本机绝对路径，完整受限谱/checkpoint 仅在 gitignored `data_local/phase15/`。
 
 **Phase 15 状态**：Gate `PARTIAL_PASS_MODEL_SCOPE_WITH_EXPLICIT_BLOCKED_DATA_AND_MULTISPECIES_GAPS`（11 PASS / 0 FAIL / 2 BLOCKED）；WP1 真实工况延拓/全周期守恒、WP2 固定电荷态纯 Ar 光谱闭环、WP3 一体化可选耦合、WP4 自适应有效工况域、WP5 同步与证据卫生通过；金属/Ar* 多物种固定态、evaluated Ar*/Cu 高激发态/Al 分辨数据与器件级验证 BLOCKED；严格 published-fit 全周期可信仍未建立；详见 [validation_phase15.md](validation_phase15.md)。
+
+## Phase 16A：集成 PVD 物理引擎（模型范围；evaluated 数据与器件验证阻塞）
+
+基线：已合并 main `3a0c5f0`（Phase 15）；独立 worktree 分支 `feat/phase16a-physics`。范围：WP1 动态中性气体与 Ar*/Penning 完整周期集成与消融，WP2 真实 Cu Case I 1.0× 目标电流 99.898% Ar 耗尽归因，WP3 双群电子热能严格边界与群分辨速率主网络反馈，WP4 扩展 36 工况扫描/同靶材兼容热启动/Cu 锚点或精确失败证据，WP5 内容寻址检查点完整模型/波形/配置/数据/版本指纹，WP6 Ar* 理论层与 Cu/Al 本地受限数据分层及 evaluated 阻塞边界，WP7 B 线只读周期状态交接。不修改 B 线应用界面与 ArSpecTwin；不降低门限、不伪造数据/速率/收敛；`PlasmaState v0.1` schema 不变；器件级验证保持 BLOCKED。
+
+- **WP1**：本地真实 Al 锚点六配置（base/gas/ar_star/two_group/gas_ar_star/all）完整周期全部收敛且闭合/脉冲能量守恒通过；独立 0.25 µs 密集气体能量账本按非相消标度（绝对分量积分/气体总内能库存）通过；全扩展（gas+Ar*+双群）周期收敛并提供耦合前后对照。
+- **WP2**：真实 Cu Case I 1.0× 全周期 BDF 成功；峰值 IR Ar 耗尽 0.998982（40.18 µs）；库存归一化全周期粒子/能量闭合 ≤1e-5（净变化比仅作诊断）；定量归因主脉冲 IR 局部稀化超过压力交换、余辉恢复、全局仅 bulk refill 变化；无调参/放宽容差；`published_fit_scope=false`、`device_validation_eligible=false`。
+- **WP3**：`phase16a_hybrid_solver_state_transform 1.0.0` 对数 logistic 热群分数严格保证 `0<E_hot<E_total`，非法域显式拒绝；群分辨速率 `k_eff=(n_c k_c+n_h k_h)/n_e` 回写主网络与能量损失无重复计数；求解签名记录。
+- **WP4**：36 组 Al/Cu×p{0.5,1,2}Pa×V{-600,-700}V×I{1,2,5}A 扫描：33 完成（Al 16 `stable_maintained`；Cu 17 全部 `out_of_validity_domain`）、3 数值失败显式保留（`Al_p2_V600_I5` final resolved closure 1.213e-5>1e-5；`Al_p1_V700_I5` 60 周期 max log 8.246e-5 但 closure 1.828e-5>1e-5；`Cu_p0.5_V700_I5` 60 周期 max log 2.671e-4>1e-4）；Cu 无有效域稳定锚点，但 17 组完成 Cu 全部有密集主相位 bulk Te/有效性证据（bulk 最低 Te 0.3128–0.3683 eV <1 eV，低于 1 eV 占比 4.97%–10.26%，有效域内占比 0.8907–0.9437）；同靶材热启动 34、跨靶 0；阈值/参数未放宽。
+- **WP5**：`pvdplasmatwin_checkpoint_fingerprint 1.0.0` 覆盖包/schema 版本、模型/状态/切片、全部参数、波形数组、靶、数据 manifest 与实际文件字节；continuation/Phase15/Phase16A 检查点均升级 v0.2.0，拒绝旧版/篡改/陈旧检查点。
+- **WP6**：公开可再分发理论层 Ar* BEB 逐级电离 Maxwell 速率表；本地受限 Cu 有效能级 6–8 与 OPEN-ADAS Al I 清单仅本地摘要/哈希；evaluated Ar* 猝灭/Penning、Cu 高激发态完整速率、Al 分辨网络缺口显式 BLOCKED。
+- **WP7**：`pvdplasmatwin_phase16a_periodic_state_handoff 0.1.0` 只读交接 B 线 `PlasmaState v0.2 additive fields`；语义守卫、闭合/可信度指标、完整指纹与校验器；不修改 B 线 UI/ArSpecTwin。
+
+**Phase 16A 状态**：Gate `PARTIAL_PASS_MODEL_SCOPE_WITH_EXPLICIT_BLOCKED_DATA_AND_DEVICE_GAPS`（12 PASS / 0 FAIL / 2 BLOCKED）；WP1 六配置完整周期消融与独立气体能量账本、WP2 真实 Cu Case I 1.0× 预算耗尽归因（模型范围）、WP3 双群严格边界与群分辨速率、WP4 36 工况扩展扫描/Cu 失败证据、WP5 指纹检查点、WP6 数据分层与阻塞、WP7 B 线只读交接通过；published-fit Cu 全周期与器件级验证、evaluated Ar* 猝灭/Penning、Cu 高能级完整速率、Al 分辨网络 BLOCKED；详见 [validation_phase16a.md](validation_phase16a.md)。

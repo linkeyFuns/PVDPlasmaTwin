@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "fingerprint_schema": "pvdplasmatwin_checkpoint_fingerprint",
+  "fingerprint_version": "1.0.0",
+  "deterministic_digest_ok": true,
+  "sensitivity_changes_digest": {
+    "params": true,
+    "extension_flags": true,
+    "waveform": true,
+    "extra_metadata": true
+  },
+  "dataset_file_bytes_hash_ok": true,
+  "legacy_without_fingerprint_rejected": true,
+  "tampered_fingerprint_rejected": true,
+  "stale_fingerprint_mismatch_rejected": true,
+  "stale_error": "checkpoint fingerprint does not match current model/waveform/config/data/version; stale checkpoint refused (mismatch in: params)",
+  "model_fingerprint_sha256": "8240bb0114103e881b9c1b94b04475cf6bbef66a282165b1480fc8867527c2f3",
+  "wp4_checkpoint_audit_summary": {
+    "schema": "pvdplasmatwin_phase16a_operating_checkpoint",
+    "version": "0.2.0",
+    "written_verified_count": 0,
+    "reused_verified_count": 33,
+    "rejected_count": 0,
+    "files_verified_count": 33
+  }
+}

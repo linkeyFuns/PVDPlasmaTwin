@@ -83,7 +83,7 @@ src/pvdplasmatwin/
 │   ├── plasma_state.py  # PlasmaState / Zone 与校验
 │   └── io.py            # JSON manifest + NPZ
 ├── export.py            # W4–6：模型结果 → PlasmaState v0.1（模式 A/B/C、可信度/能力/便携来源）
-├── discharge/           # Phase 1–3 模型/求解器；Phase 6 consistency.py/waveform_io.py；Phase 7 IRM Bohm 诊断
+├── discharge/           # Phase 1–3 模型/求解器；Phase 6 consistency.py/waveform_io.py；Phase 7 IRM Bohm 诊断；Phase 16A checkpoint.py 内容寻址指纹 / state_handoff.py B 线只读交接
 ├── surface/             # Phase 4：parameters.py/berg.py/protocols.py/solver.py/inference.py/coupling.py
 ├── inference/           # Phase 2：least_squares.py/uq.py/electrical_identifiability.py；Phase 5：assimilation.py/surrogate.py/process_optimization.py
 ├── data/                # rates.py、ingest.py、external.py、metal_targets.py（含 literature power_law_fit/self-sputter）、credibility.py、requirements.py、benchmarks.py、manifests/、rates/
